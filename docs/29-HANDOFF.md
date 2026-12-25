@@ -1,6 +1,6 @@
 # 29. Handoff
 
-**Updated:** 25 December 2026. **Phase:** the whole product works with real models on the development machine and on fixtures in public. The brand is frozen. **Credits used:** about 74 of the 100 approved for development.
+**Updated:** 25 December 2026. **Phase:** the whole product works with real models on the development machine and on fixtures in public. The brand is frozen. **Credits used:** about 74.5 of the 100 approved for development.
 
 ## State
 
@@ -25,7 +25,7 @@ Requirement status is in [02](02-PRODUCT-REQUIREMENTS.md), evidence is in the [b
 - If a browser blocks storage, conversations cannot be saved, and the planned in-memory fallback is not built.
 - Hindi, mixed and Telugu text has not been checked by a fluent speaker.
 - The sample has a male voice in English for the interview, the offer and the misunderstanding. Other second characters can be read, not heard. A set of lines for one character costs about 1 to 4 credits.
-- The nine newest scenarios have never run with a live model. Their openings in the other 11 languages are drafts that nobody has checked.
+- The nine newest scenarios have run live for one turn each. Their openings in the other 11 languages are drafts that nobody has checked.
 - About 93 of the 399 recordings were checked by sending them back through speech to text. No person has listened to all of them.
 - Untested: a person speaking into a real microphone, real phones, Safari, Firefox, VoiceOver, Lighthouse.
 

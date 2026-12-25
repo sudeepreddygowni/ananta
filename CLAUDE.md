@@ -38,6 +38,9 @@ Do not symlink libraries, run `brew upgrade`, or edit shell profiles.
 - Every provider sits behind an interface in `src/providers/types.ts` and has a mock. UI code never imports from `src/providers/` or `src/server/`.
 - Every provider route is built with `route()` from `src/server/gateway.ts`. Never call a provider around it, and never add an automatic retry: it can spend credits twice.
 - `LIVE_SCOPE` in `src/providers/registry.ts` is `"local"`: the owner approved live calls on this machine only. `"all"` needs a separate yes.
+- A scenario is data: `src/features/scenarios/` (`more.ts`, `samplesMore.ts`, `briefs.ts`, `questions.ts`). Never add a second engine. `sampledIn()` says which languages its sample has.
+- The landing page is the brand and stays as it is. Everything else sits inside `AppShell` and follows "Two environments" in `docs/12-DESIGN-SYSTEM.md`.
+- The conversation map and the Lab waveforms draw saved turns and real samples only.
 - What a language can do is stated only in `src/features/languages/registry.ts`. Never swap an unsupported language for another.
 - Speech markup is added only in `src/providers/sarvam/delivery.ts`, from the private configuration. Text from people or models never carries it, and no voice replaces another.
 - Suggested answers never invent facts. Missing facts are written as `[gaps]`, and nothing is sent for the person.

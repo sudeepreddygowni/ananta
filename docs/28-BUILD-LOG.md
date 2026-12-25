@@ -6,6 +6,7 @@ Newest first. Record facts only: what was done, the evidence, and what failed.
 
 | Date | Run | Estimated | Actual (dashboard) | Approved by |
 | --- | --- | --- | --- | --- |
+| 25 Dec 2026 | One live turn in each of the nine new scenarios | 0.54 | Counted by the app. Running total about 74.5 | Owner, up to 100 credits |
 | 25 Dec 2026 | Phase 04.6: first-character English lines for nine new scenarios, with a trial (9.4), male English lines for three (9.95), 38 clips sent back through speech to text (1.5) | 20.8 | Read the dashboard again | Owner, up to 100 credits, 10 of them for male voices |
 | 25 Dec 2026 | 255 sample lines recorded (34.4), 56 clips sent back through speech to text (2.5), three live conversations (1.6) | 38.6 | Read the dashboard again | Owner, up to 100 credits |
 | 25 Dec 2026 | 57 replies looking for broken answers (0.91), three spoken conversations in Chrome (2.05), help and branching (0.97) | 3.9 | Read the dashboard again | Owner, up to 100 credits |
@@ -35,8 +36,10 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 
 ## 25 December 2026: Phase 04.6, more conversations and one workspace
 
-- **Scenarios.** Nine new ones, eleven in all, in six groups. Each is data (character, goals, limits, topics, follow-ups, coaching, sample lines) run by the same engine. Nine have an English sample and are live only in other languages. The live versions of the nine have not been tried, and their openings in other languages are unchecked drafts.
+- **Scenarios.** Nine new ones, eleven in all, in six groups. Each is data (character, goals, limits, topics, follow-ups, coaching, sample lines) run by the same engine. Nine have an English sample and are live only in other languages. Openings in other languages are unchecked drafts.
 - **Voices.** 150 more clips, 399 in all. Shubh, a documented male speaker, plays Arvind, Rohan and Kabir in English. Other second characters have no recording and say so. 38 of the new clips went back through speech to text: 24 matched word for word and 14 differed, almost all in contractions or number style. One word came back wrong ("higher" as "hire").
+- **Live check.** Each of the nine gave a fitting reply and feedback for one turn with real models: seven in English, one in Hindi, one in Telugu. One reply first came back empty, was refused, and worked when sent again. The misunderstanding was also spoken by the male voice. That is one turn each, not a judgement of quality.
+- **Release.** Commit `c03eb39` is live. Checked in Chrome: eleven scenarios listed, recorded speech for both voices and both sides of the Lab, live requests refused with `live_off`. To undo it, roll back to `84bf556`.
 - **Workspace.** A folding sidebar, a drawer on phones, and pages for discovery, setup, sessions, settings and help. The landing page is unchanged.
 - **Map.** The faded character map is gone. A dial shows the saved turns, branches and topics covered, by mouse, touch, arrow keys or as a list.
 - **Voice Lab.** Waveforms come from the audio's own samples and share one time scale. New: switching voices at the same point, four ratings a voice, preference and notes, rated pairs in the results, export version 2, and expressiveness in the blind test. The latest model is still listed as not open.

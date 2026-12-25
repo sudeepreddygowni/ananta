@@ -26,7 +26,7 @@ The tests below run **on fixtures and recorded voices**. Verified means the crit
 | P0-16 | Verified on fixtures | E14, E15, E16 and the answer help tests in `api.test.ts` |
 | P0-17 | Verified on fixtures | `summary.test.ts`, E14 |
 | P0-18 | Verified with written answers | L1 to L4. The server answers are written in the test. Real models have answered on the development machine |
-| P0-19 Catalogue of scenarios | Verified on fixtures | `talks.test.ts`, E20. Nine new ones: English sample, other languages live only and not yet tried live |
+| P0-19 Catalogue of scenarios | Verified on fixtures | `talks.test.ts`, E20. Nine new ones: English sample, other languages live only. One live turn each |
 | P0-20 Workspace: sidebar, sessions, settings, help | Verified | E1, E21, `screens.spec.ts` at eight sizes |
 | P0-21 Ratings in the Voice Lab | Verified | `comparison.test.ts`, E7, E19 |
 | P1-1 | Verified | U5, E6 |
