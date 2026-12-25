@@ -23,6 +23,16 @@
 - **Honesty:** only languages that work in this mode can be chosen, and the others are named as live only. A character without a recording says so.
 - **Live:** an access code, then a consent box before Begin.
 
+**About your own work,** the fifth kind of job interview. It opens inside setup, not on a page of its own.
+
+- **Order:** add details (Choose your CV, Say it, or Type a line), check them in one editable list, paste the job, tick "I've checked these details", Write my questions. Begin stays off until the questions exist.
+- **Unsure:** a detail that was hard to read says so and names its page. Contact, birth and family details are left out, and refused if typed.
+- **Sample:** the details are an invented person, and the page says they are not from your file.
+- **Live:** consent names Sarvam and up to 45 days. Files stay off until the owner opens them.
+- **Afterwards:** the review adds "What the job asked for". "Delete these details" also clears them from past conversations.
+
+**Translate** sits under a line in the conversation and the review. The translation opens below the original, with its source named and "Not checked by a person". Challenge has none until it is over.
+
 ## `/sessions`, `/settings`, `/help`
 
 - Sessions lists every saved conversation with Continue, Review and Delete. Settings holds sound, explanation language, motion, live access and deletion of everything. Help explains the parts of a conversation, the keyboard and what the labels mean.

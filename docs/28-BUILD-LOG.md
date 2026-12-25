@@ -6,6 +6,9 @@ Newest first. Record facts only: what was done, the evidence, and what failed.
 
 | Date | Run | Estimated | Actual (dashboard) | Approved by |
 | --- | --- | --- | --- | --- |
+| 25 Dec 2026 | **Dashboard read at about 19:54 IST** | n/a | **72.68 spent, 1,027.32 left** | n/a |
+| 25 Dec 2026 | Phase 06B, building and testing on fixtures | 0 | Nothing sent | Not needed |
+| 25 Dec 2026 | One request to the latest checkpoint of Sarvam's TTS model, 33 characters | 0.132 | At most that | Owner, exactly one request, up to 2 credits |
 | 25 Dec 2026 | **Dashboard read at about 19:06 IST** | n/a | **72.65 spent, 1,027.35 left.** The running totals of 74.5 below were estimates, about 1.9 too high | n/a |
 | 25 Dec 2026 | Phase 06A, preparation only | 0 | Nothing sent | Not needed |
 | 25 Dec 2026 | Phase 05 | 0 | Nothing sent. Running total still about 74.5 | Not needed |
@@ -36,6 +39,42 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 | @playwright/test, @axe-core/playwright | Browser and accessibility tests |
 | @electric-sql/pglite | Development only: runs the real spending SQL in tests, and counts spending in a local file |
 | pg, with its types | Talks to a shared PostgreSQL. Plain, widely used, and works with Neon without tying the app to it |
+
+## 25 December 2026: Phase 06A and 06B, the first request and three more Sarvam products
+
+On the local branch `phase-06b`. **Not pushed and not deployed.** The public site still runs `6c122aa`.
+
+**The one approved request to the latest checkpoint of Sarvam's TTS model worked.** 33 characters, neutral. Clean sound, no warnings, played to the end in Chromium. It was not repeated. Nobody has judged the sound yet.
+
+**Built, all on fixtures. No paid request was sent for any of it.**
+
+| Part | Evidence |
+| --- | --- |
+| Translate one line, keep the original (Mayura) | P6, P7, `ecosystem.test.ts` |
+| CV to details you check (Document AI), with file checks before anything is sent | P1, P2, P10, P11, `documentFile.test.ts`, `profile.test.ts` |
+| Spoken description to the same details (Dictate) | P4, `profile.test.ts` |
+| Questions about your own work in the existing interview, and a review against the job | P1, P3, P5, `profile.test.ts` |
+| Comparison of Sarvam 105B with an open-weight model, with its rule written first | `trial.test.ts`, `npm run plans` |
+| First paid batch: 16 requests with invented people and four invented CVs | `trial.test.ts`, `npm run smoke -- --ecosystem` |
+| The counter accepts four more kinds of work (`0002_services.sql`) | `ecosystem.test.ts`. **Not applied to the shared database** |
+
+| Check | Result |
+| --- | --- |
+| Unit and integration, with both migrations on an embedded PostgreSQL | 739 passed |
+| Browser tests on the production build, with fixtures | 83 passed |
+| Types, lint, publication scan | Clean |
+| A conversation made with the new features, read by the released version `6c122aa` | Its session and turns pass that version's own checks. Not opened in its interface |
+| The spending race over many real connections | **Not run on this branch.** It runs in CI, and there is no PostgreSQL on this machine |
+
+**Found and fixed**
+
+- A component file differed from another only in capital letters, which breaks on a Mac. Renamed before it was committed.
+- The accessible name of a button did not contain its visible words. Found by axe.
+- The conversation said its voice was recorded, although questions about your own work have no recording.
+
+**Not known until real requests are made:** how well Mayura, Document AI, Dictate and the question writer work. Every result above comes from written answers.
+
+**No new package was added.** Pages in a PDF are counted by our own code. It agreed with macOS on 137 of 137 system PDFs.
 
 ## 25 December 2026: Phase 06A, ready for the first request to the latest checkpoint of Sarvam's TTS model
 

@@ -29,6 +29,9 @@ The tests below run **on fixtures and recorded voices**. Verified means the crit
 | P0-19 Catalogue of scenarios | Verified on fixtures | `talks.test.ts`, E20. Nine new ones: English sample, other languages live only. One live turn each |
 | P0-20 Workspace: sidebar, sessions, settings, help | Verified | E1, E21, `screens.spec.ts` at eight sizes |
 | P0-21 Ratings in the Voice Lab | Verified | `comparison.test.ts`, E7, E19 |
+| P1-8 Translate one line | Verified on fixtures | P6, P7, `ecosystem.test.ts`. Never tried with the real model |
+| P1-9 Interview about your own work, from a CV | Verified on fixtures | P1, P2, P5, P10, P11, `documentFile.test.ts`, `profile.test.ts`. No real document has been read |
+| P1-10 The same without a CV, spoken or typed | Verified on fixtures | P3, P4, `profile.test.ts`. Never tried with the real model |
 | P1-1 | Verified | U5, E6 |
 | P1-2 | Not built | |
 | P1-3 | Implemented | U8 passes. Needs real probabilities |
@@ -70,6 +73,9 @@ The tests below run **on fixtures and recorded voices**. Verified means the crit
 | P1-5 | Research page with actual findings | Every figure traces to a file in `experiments/` |
 | P1-6 | Artwork driven by the session graph | The landing artwork draws the same data structure the app uses |
 | P1-7 | Speaking pace from word timestamps | Shown only for spoken turns that have timestamps |
+| P1-8 | Translate one line on request | Only that line is sent; the original stays visible and unchanged; a second press costs nothing; no translation in Challenge until it is over |
+| P1-9 | Practise an interview about your own work | A file over 2 pages or 4 MB, locked, or of another type is refused before anything is sent; the person can correct or remove every detail; nothing unconfirmed reaches the questions; contact and family details are left out |
+| P1-10 | The same without a CV | Speaking or typing fills the same list, and the whole path works by keyboard |
 
 ## P2: drop without regret
 

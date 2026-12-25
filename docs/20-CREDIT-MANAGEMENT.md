@@ -1,15 +1,15 @@
 # 20. Credit management
 
-**Spent: 72.65 credits. Left: 1,027.35.** Both come from the Sarvam dashboard on 25 December 2026, about 19:06 IST, and they add up to the 1,100 we were given. The app's own counter now shows the same 72.65. Nothing was spent in Phases 05 and 06A. Prices read 25 December 2026 from [Sarvam pricing](https://docs.sarvam.ai/api/getting-started/pricing), pay-as-you-go plan, excluding GST.
+**Spent: 72.68 credits. Left: 1,027.32.** Both come from the Sarvam dashboard on 25 December 2026, about 19:54 IST, and they add up to the 1,100 we were given. The app's own counter shows 72.782. It is a little higher because clips from the latest checkpoint of Sarvam's TTS model are counted at a cautious planning price. Prices read 25 December 2026 from [Sarvam pricing](https://docs.sarvam.ai/api/getting-started/pricing), pay-as-you-go plan, excluding GST.
 
 **Approved today:** up to 100 credits for development with released models, counted from the beginning. Tell the owner at 25, 50, 75 and 90. Stop at 100. The local limit is set to 90, so 17.35 can still be spent before it refuses.
 
-**Proposed, not approved:**
+**Approved on 25 December 2026, evening. This replaces the paragraph above:**
 
 | Part | Ceiling | Used |
 | --- | --- | --- |
-| Development and testing | 125 | 72.65 |
-| Research with the latest checkpoint of Sarvam's TTS model | 75 | 0 |
+| Development and testing | 125 | 72.65. Of what is left, at most 20 for the products added in Phase 06B, and each batch needs its own yes |
+| Research with the latest checkpoint of Sarvam's TTS model | 75 | 0.132 as counted |
 | Reserve | 900 | 0 |
 
 These are ceilings, not targets. No personal money is spent, and credits are never bought.
@@ -30,7 +30,9 @@ These are ceilings, not targets. No personal money is spent, and credits are nev
 
 A typical 10-turn session costs about ₹7. A 12-turn session at every ceiling costs about ₹13.5. **Speech output is roughly 70% of the cost**, so reply length is the main lever. Token counts are estimates.
 
-**The exact price of the latest checkpoint of Sarvam's TTS model is not confirmed.** Every request to it is refused until the owner approves a planning price and a research budget.
+**The exact price of the latest checkpoint of Sarvam's TTS model is not confirmed.** The owner approved a planning price of 4 credits per 1,000 characters, twice Bulbul v4 Flash. We state no rate until Sarvam confirms one.
+
+**Phase 06B, at list prices:** a translated line of 60 characters ₹0.12; a CV page ₹1; a 20-second description ₹0.17; writing the questions at most ₹0.08. An interview about your own work costs about ₹1 to ₹2 more than an ordinary one.
 
 ## Limits enforced on the server
 
@@ -98,6 +100,10 @@ Nothing was sent. `npm run smoke` and `npm run smoke:tts` print these figures.
 | Run | Requests | Estimate |
 | --- | --- | --- |
 | Speech, listening, replies, feedback and help in English, Hindi and Telugu | 11 | 0.938 credits |
+| Phase 06B: 6 translations, 4 invented CVs (5 pages), 3 descriptions, 1 plan, 1 reply, 1 judgement (`npm run smoke -- --ecosystem`) | 16 | 6.188 credits |
+| Two Bulbul clips of invented lines, needed by the descriptions | 2 | 0.314 credits |
+| Sarvam 105B against an open-weight model (`npm run plans`) | 6 | 0.737 credits |
+| **Phase 06B together** | **24** | **7.239 credits at most.** Not approved yet |
 | One line from the latest checkpoint of Sarvam's TTS model, 72 characters | 1 | **Unknown price.** 1.944 credits if it costs ₹27 per 1,000 characters, the most that keeps the request under 2 |
 
 ## Ledger
@@ -109,7 +115,8 @@ Nothing was sent. `npm run smoke` and `npm run smoke:tts` print these figures.
 | Added afterwards: measured from the audio | 3.945 | Lengths and characters of files we still have |
 | Added afterwards: estimated | 0.910 | Requests known to have happened, at list prices |
 | Added afterwards: cannot be traced to a request | 5.668 | The dashboard total minus everything above |
-| **Total** | **72.65** | Equal to the dashboard |
+| The one request to the latest checkpoint of Sarvam's TTS model | 0.132 | Planning price |
+| **Total** | **72.782** | The dashboard says 72.68 |
 
 The entries are in `db/history/2026-12-25.json`. An earlier version of this page said about 74.5, which was about 1.9 too high.
 

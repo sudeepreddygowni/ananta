@@ -2,7 +2,7 @@
 
 `src/features/languages/registry.ts` is the source of truth, and `tests/unit/languages.test.ts` checks it. Read from Sarvam's public documentation on 25 December 2026.
 
-**Documented means Sarvam's pages say so. Tried once for real in all 12:** speech to text, conversation and the released voice ([record](../experiments/integration/2026-12-25.md)). Nobody fluent has judged them, and the latest checkpoint of Sarvam's TTS model is untried.
+**Documented means Sarvam's pages say so. Tried once for real in all 12:** speech to text, conversation and the released voice ([record](../experiments/integration/2026-12-25.md)). Nobody fluent has judged them, and the latest checkpoint of Sarvam's TTS model has spoken one English line.
 
 | Languages | Speech to text | Dialogue | Released voice | Latest TTS model | In the app today |
 | --- | --- | --- | --- | --- | --- |
@@ -27,6 +27,8 @@ The Research page shows the same table from the registry. `SMOKE_TESTED` and `HU
 **An assumption:** the dialogue model's page says it covers the ten most-spoken Indian languages and English, without naming them. We take these to be the ten the released voices support.
 
 **Hints and feedback on fixtures** are written in English, Hindi and Telugu. The Hindi and Telugu text is a draft that no fluent reader has checked.
+
+**Translating a line** (Mayura) offers the same languages, on request, in live mode. In the sample it works only where we have already written the same line in two languages. Never tried with the real model. **A CV or a spoken description** can be in any of them. The sample writes questions in English only.
 
 ## Four separate choices
 

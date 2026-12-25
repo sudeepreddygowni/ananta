@@ -4,7 +4,7 @@
 
 Ananta is a multilingual conversation simulator with a speech experiment lab. You practise a hard conversation with a character who has their own goals. When a moment goes badly, you go back to that turn, say something else, and see where it leads. Both versions stay on the map, so you can compare them.
 
-> **Status, 25 December 2026.** The public site runs on **mock providers**: fixed rules play the characters and the voices are real speech, recorded earlier with Sarvam's Bulbul. On the development machine the same interface holds real conversations with Sarvam's released models, tried in 12 languages ([record](experiments/integration/2026-12-25.md)). The latest checkpoint of Sarvam's TTS model has not been called. The listening study is built, and nobody has taken part yet. [What is verified and what isn't](docs/31-COMPLETION-MATRIX.md).
+> **Status, 25 December 2026.** The public site runs on **mock providers**: fixed rules play the characters and the voices are real speech, recorded earlier with Sarvam's Bulbul. On the development machine the same interface holds real conversations with Sarvam's released models, tried in 12 languages ([record](experiments/integration/2026-12-25.md)). The latest checkpoint of Sarvam's TTS model has answered one request. Translation, CVs and spoken descriptions are built and have never met the real services. The listening study is built, and nobody has taken part yet. [What is verified and what isn't](docs/31-COMPLETION-MATRIX.md).
 
 **Live, in mock mode:** [ananta-two.vercel.app](https://ananta-two.vercel.app) · [![CI](https://github.com/sudeepreddygowni/ananta/actions/workflows/ci.yml/badge.svg)](https://github.com/sudeepreddygowni/ananta/actions/workflows/ci.yml)
 
@@ -35,6 +35,8 @@ People prepare for interviews and pay talks by reading advice or rehearsing in t
 | Modes | Guided gives a hint at every turn, Practice helps when you ask, Challenge asks harder questions and gives no help |
 | Help | A hint, the reason behind it, steps, useful phrases and two ways to answer, with gaps for facts only you know. Nothing is sent for you |
 | Languages | Practise in one language and read hints and feedback in another: English, Hindi or Telugu. [What each language can do](docs/30-LANGUAGE-CAPABILITIES.md) |
+| Your own work | In a job interview, add a CV, describe yourself aloud or type, check every detail, paste the job, and be asked about it. The sample uses an invented person and never your file |
+| Translation | Read one line in another language when you ask. The original always stays |
 | Conversation | Check your microphone, type or record a reply, hear your recording, edit the transcript, replay any line, recover from errors without losing your words |
 | Map | A dial drawn from your own conversation: rings are turns, and each new answer leaves as a branch. Return to any of them, answer again, and move around by mouse, touch, keyboard or a plain text list |
 | Review | What worked, what to work on and one next exercise; feedback that quotes your own words, other ways to say an answer, turn-by-turn replay, two branches compared, JSON and text export, deletion |
@@ -60,7 +62,7 @@ flowchart LR
 
 ## Sarvam AI in this project
 
-The four released products run live on the development machine, and Bulbul's recorded voices play on the public site. Each product has an interface in [`src/providers/types.ts`](src/providers/types.ts), a mock in [`src/providers/mock/`](src/providers/mock/) and an adapter in [`src/providers/sarvam/`](src/providers/sarvam/), and all are switched off in public.
+Four released products run live on the development machine, and Bulbul's recorded voices play on the public site. Each product has an interface in [`src/providers/types.ts`](src/providers/types.ts), a mock in [`src/providers/mock/`](src/providers/mock/) and an adapter in [`src/providers/sarvam/`](src/providers/sarvam/), and all are switched off in public.
 
 | Product | Job | State |
 | --- | --- | --- |
@@ -68,7 +70,10 @@ The four released products run live on the development machine, and Bulbul's rec
 | Sarvam 105B | The character and the help with an answer | Used live |
 | Bulbul | The voices, and the baseline in experiments | Used live, and recorded for the public site |
 | Sarvam Prism | Narrow feedback questions, answered with a probability | Used live |
-| The latest checkpoint of Sarvam's TTS model | Expressive speech, the subject of the Voice Lab | Adapter tested against a stand-in. **Never called** |
+| Mayura | One line in another language, when asked | Built and tested with written answers. **Never called** |
+| Document AI | A CV into details you can correct | Built and tested with written answers. **Never called**, and closed to real CVs |
+| Dictate | A spoken description into the same details | Built and tested with written answers. **Never called** |
+| The latest checkpoint of Sarvam's TTS model | Expressive speech, the subject of the Voice Lab | One request, which worked. No findings yet |
 
 ## How the research works
 
@@ -120,6 +125,7 @@ src/features/review/      evidence, outcome, comparison
 src/features/lab/         comparison bench, blind test, listening study, analysis
 src/features/languages/   what each language can do
 src/features/assist/      help with an answer
+src/features/profile/     an interview about your own work: details, plan, coverage
 src/providers/            interfaces, mocks and disabled adapters
 src/server/               gateway, access and spending limits
 src/schemas/              every contract, in Zod
@@ -143,7 +149,7 @@ Ananta is for practice. It does not predict what a real person will do, assess y
 ## Next
 
 1. Open live mode to judges behind a code and a shared spending limit. It works on the development machine today.
-2. Make the study's clips with the latest checkpoint of Sarvam's TTS model, once its price is known.
+2. Make the study's clips with the latest checkpoint of Sarvam's TTS model.
 3. Run the listening study with real people and publish what it shows, whichever way it goes.
 
 Plans and decisions are in [`docs/`](docs/). Start with the [handoff](docs/29-HANDOFF.md).

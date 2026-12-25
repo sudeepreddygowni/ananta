@@ -6,7 +6,7 @@ ANANTA is a voice simulator for rehearsing important conversations, plus a Voice
 
 ## Hard rules
 
-1. **No live Sarvam call without the owner's explicit approval in chat.** Default is `ANANTA_PROVIDER_MODE=mock`. Approved on 25 December 2026: development and integration requests to released models, up to 100 credits in total. Tell the owner at 25, 50, 75 and 90, and stop at 100. The latest checkpoint of Sarvam's TTS model stays unsent until the owner approves each request in chat, and its audio stays private. Log actual spend in `docs/28-BUILD-LOG.md`. `npm run credits` shows the ledger.
+1. **No live Sarvam call without the owner's explicit approval in chat.** Default is `ANANTA_PROVIDER_MODE=mock`. Approved on 25 December 2026: 125 credits in total for development, 75 for research, 900 kept in reserve. Paid tests of Mayura, Document AI, Dictate and Token Factory need a yes for each batch, 20 credits at most together. Each request to the latest checkpoint of Sarvam's TTS model needs its own yes, and its audio stays private. Log actual spend in `docs/28-BUILD-LOG.md`. `npm run credits` shows the ledger.
 2. **Latest TTS model.** Never write its identifier, documentation URL, parameter names or endpoint in code, docs, commits, logs, fixtures, screenshots or posts. Publicly it is "the latest checkpoint of Sarvam's TTS model". It is configured only through `SARVAM_LATEST_TTS_CONFIG`. Notes about it go in `private/` (ignored by Git).
 3. **Fixtures are labelled.** Mock output always shows the "Fixture" label in the UI and `source: "fixture"` in data. Never present it as model output. The sample version's voices are real Bulbul recordings, labelled "Prerecorded" with `source: "recorded"`. **Never play a generated tone, or another voice, where speech is expected:** a line without a recording stays silent and says why. After changing a sample line, run `npm run record`.
 4. **No fabricated results.** Findings come only from files in `experiments/`. Untested means "untested".
@@ -43,6 +43,8 @@ Do not symlink libraries, run `brew upgrade`, or edit shell profiles.
 - The conversation map and the Lab waveforms draw saved turns and real samples only.
 - What a language can do is stated only in `src/features/languages/registry.ts`. Never swap an unsupported language for another.
 - Speech markup is added only in `src/providers/sarvam/delivery.ts`, from the private configuration. Text from people or models never carries it, and no voice replaces another.
+- A personal interview is a job interview with a `plan` (`src/features/profile/`). Only confirmed details reach a model, and `checkPlan()` drops questions with facts nobody gave. Never use a real person's CV. Real files stay refused until `ANANTA_DOCUMENTS_ALLOWED`, which needs the owner's yes.
+- Translate one line, only when asked, and never replace the original.
 - Suggested answers never invent facts. Missing facts are written as `[gaps]`, and nothing is sent for the person.
 - Validate all model output and all API input with the Zod schemas in `src/schemas/`.
 - Conversation nodes are append-only. Branching creates a sibling; it never edits a node.

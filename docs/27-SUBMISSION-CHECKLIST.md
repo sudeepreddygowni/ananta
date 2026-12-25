@@ -23,6 +23,7 @@ The official format will be announced on Discord. Update this list when it appea
 
 - [ ] Every P0 item Verified in the build log
 - [ ] Production smoke test passed in a private window and on a phone
+- [ ] Mayura, Document AI and Dictate have each worked with a real request, or are described as untested
 - [ ] Demo code works, and is given to judges only
 - [ ] Balance covers judging; automatic top-up is off
 - [ ] Fixture labels visible; research page contains real results only

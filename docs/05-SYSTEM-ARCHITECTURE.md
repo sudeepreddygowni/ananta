@@ -42,7 +42,7 @@ State management is `useReducer` plus context. No state library, animation libra
 
 ## Provider interfaces
 
-`src/providers/types.ts` defines five: `SpeechRecognizer`, `CharacterModel`, `Judge`, `SpeechSynth` and `AnswerAssistant`. Each call may receive a `CallContext`: an abort signal, `sending()`, which marks the moment credits could be spent, and `report()`, which passes back the cost worked out from the provider's own usage figures.
+`src/providers/types.ts` defines nine: `SpeechRecognizer`, `CharacterModel`, `Judge`, `SpeechSynth`, `AnswerAssistant`, and since Phase 06B `Translator`, `DocumentReader`, `Describer` and `InterviewPlanner`. Each call may receive a `CallContext`: an abort signal, `sending()`, which marks the moment credits could be spent, and `report()`, which passes back the cost worked out from the provider's own usage figures.
 
 `capabilities()` drives the Voice Lab: it can only draw a control that the active synthesiser declares. This is how we avoid inventing parameters.
 
@@ -55,6 +55,11 @@ State management is `useReducer` plus context. No state library, animation libra
 | `POST /api/speech` | Text, language, voice, delivery, controls | WAV | 8 KB | 30 s, or 60 s for the latest checkpoint of Sarvam's TTS model |
 | `POST /api/assess` | One reply | Judgements | 12 KB | 15 s |
 | `POST /api/assist` | State, last line, draft, explanation language | Hint and suggestions | 60 KB | 30 s |
+| `POST /api/translate` | One line, two languages, style | The translation | 8 KB | 20 s |
+| `POST /api/document` | One PDF, PNG or JPEG | Details found, or a sealed ticket if it is still being read | 4 MB, 2 pages | 50 s |
+| `POST /api/document/collect` | The ticket | The same. Asking again is free | 2 KB | 30 s |
+| `POST /api/describe` | WAV | What was heard, sorted into details | 1 MB, 28.5 s | 40 s |
+| `POST /api/plan` | Confirmed details, the job, language | Questions for the character | 60 KB | 40 s |
 | `GET, POST, DELETE /api/access` | Demo code | Whether live access is open | 1 KB | None |
 | `GET /api/capabilities` | None | Mode and allowed controls | None | None |
 
@@ -69,6 +74,18 @@ A plain request always runs on fixtures. A request is live only when it asks for
 
 A live request that fails is refused. It is **never** answered with a fixture. Every response carries `source`, and the interface labels fixtures from it.
 
+## An interview about your own work
+
+```
+CV, or your voice, or typing  ->  details you check  ->  POST /api/plan  ->  checkPlan()  ->  the same interview engine
+```
+
+- It is a job interview with a `plan` attached, not a second engine. Old conversations have no plan and open as before.
+- `src/server/documentFile.ts` reads the file's own bytes, not its name: type, pages, locks. Nothing is sent if it can't tell.
+- `checkPlan()` in `src/features/profile/plan.ts` drops a question with a figure or a name nobody gave, and any requirement that is not an exact quote from the job. Too few questions left means an error, never invented ones.
+- A slow document becomes a ticket, encrypted by the server and bound to that access. After a reload the page asks again with it, and is not charged again.
+- Prism judges replies against the job's own words as extra questions (`job-1`, `job-2`, ...). The review shows them under "What the job asked for".
+
 ## Two voices, two jobs
 
 | | Fast conversation | Expressive simulation |
@@ -77,7 +94,7 @@ A live request that fails is refused. It is **never** answered with a fixture. E
 | Model | Bulbul v4 Flash | The latest checkpoint of Sarvam's TTS model |
 | Good for | Replies that must come quickly | Lines where delivery matters, and the Voice Lab |
 | Delivery | Not applied. The text is spoken as written | Mapped on the server from the private configuration |
-| Status | Written, never run | Written against its private documentation, never run |
+| Status | Used live on the owner's machine | One request, 25 December 2026. It worked |
 
 **Decision:** a conversation keeps the voice chosen in setup until the person changes it. We never use one when the other fails. Each clip records its voice, and the server names the voice that spoke in `x-ananta-voice`. The page refuses audio from any other voice, so a comparison cannot be mislabelled.
 

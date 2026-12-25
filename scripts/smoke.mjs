@@ -1,5 +1,6 @@
 // First real requests to Sarvam's released models, run by hand on the owner's machine. Never part of the site, the tests or CI.
 //   npm run smoke                                              lists every case with its estimate; sends nothing
+//   npm run smoke -- --ecosystem                               the same for translation, documents, Dictate and planning
 //   npm run smoke -- --send --only=speak-en,hear-en --max-credits=0.5 --balance=1100    after the owner has approved those cases
 // Each case is one request and is never repeated on its own. Records go to private/smoke/, which Git ignores.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -7,7 +8,8 @@ import { resolve } from "node:path";
 import { meter } from "./meter.mjs";
 import { flag, root } from "./ts-loader.mjs";
 
-const { CASES, runCase } = await import("../src/server/matrix.ts");
+const { CASES: FIRST, ECOSYSTEM, runCase } = await import("../src/server/matrix.ts");
+const CASES = process.argv.includes("--ecosystem") ? ECOSYSTEM : flag("only") ? [...FIRST, ...ECOSYSTEM] : FIRST;
 const send = process.argv.includes("--send"), only = flag("only")?.split(","), balance = Number(flag("balance")), out = resolve(root, "private/smoke");
 const chosen = only ? CASES.filter((c) => only.includes(c.id)) : CASES;
 const stop = (why) => { console.error(`Refused. ${why}`); process.exit(1); };
@@ -20,6 +22,7 @@ const permit = send ? await meter("smoke", "demo", Number(flag("max-credits"))) 
 
 const wavOf = (id) => resolve(out, `${id}.wav`);
 const audio = (id) => { if (!existsSync(wavOf(id))) return null; const b = readFileSync(wavOf(id)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
+const file = (name) => { const b = readFileSync(resolve(root, "experiments/ecosystem", name)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
 let left = Math.round(Number(flag("max-credits")) * 1000) || 0, total = 0;
 const rows = [];
 for (const c of chosen) {
@@ -27,7 +30,7 @@ for (const c of chosen) {
   if (send && existsSync(record) && !process.argv.includes("--again")) { rows.push({ case: c.id, outcome: "skipped, already run once" }); continue; }
   const at = new Date().toISOString();
   if (send) writeFileSync(record, JSON.stringify({ at, ...c, outcome: "started" }, null, 2));
-  const { audio: wav, ...r } = await runCase(c, { apiKey: process.env.SARVAM_API_KEY?.trim() ?? "", latest: null, fetch, send, maxMilli: left, audio, ...(permit && { spend: permit.spend }) });
+  const { audio: wav, ...r } = await runCase(c, { apiKey: process.env.SARVAM_API_KEY?.trim() ?? "", latest: null, fetch, send, maxMilli: left, audio, file, ...(permit && { spend: permit.spend }) });
   if (send) { writeFileSync(record, JSON.stringify({ at, ...r }, null, 2)); if (wav) writeFileSync(wavOf(c.id), Buffer.from(wav)); }
   if (r.outcome === "ok" || r.outcome === "failed") left -= r.reportedMilli ?? r.estimateMilli; // a failure may have been billed
   total += r.estimateMilli;

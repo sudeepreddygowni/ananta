@@ -129,4 +129,6 @@ const Rating = z.object({ listenerId: id, study: z.enum(["S1", "S2", "S3"]), tri
 | `UserReply.helped` | The reply began as a suggestion or example |
 | `AssistRequest`, `Suggestion`, `AssistResponse` | Help with an answer |
 | Error codes `forbidden`, `too_large`, `duplicate`, `busy`, `unsupported_language`, `help_off` | Each has its own plain message |
+| `src/schemas/profile.ts` | Translation, details, document, description and plan. `Session` has an optional `plan`, so earlier conversations still open. Exports leave the plan out |
+| Error codes for files: too many pages, locked, wrong type, reading switched off | Each says what to do next |
 | `Judgement` questions carry a dimension and the exact test | Clarity, relevance, specificity, professional tone, reasoning. No overall score |

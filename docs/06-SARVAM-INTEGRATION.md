@@ -74,6 +74,26 @@ The public code knows only this generic shape. Real names never enter the reposi
 
 **Needed from the owner, placed in `private/`:** endpoint and auth; request and response examples; languages; voices; delivery controls; text limit; streaming; rate limit; price; and what may be shown publicly (rules Q5 and Q6).
 
+**First real request, 25 December 2026, 14:00 UTC.** One neutral line of 33 characters. It answered with clean sound, which a browser played to the end. One request says nothing about usual speed or quality, and no person has judged the sound. The figures for time, sound level and cost are kept privately until Sarvam says they may be published. The audio stays private.
+
+## Added in Phase 06B: written, never called
+
+Read from public documentation on 25 December 2026. Every one is tested against answers in the documented shape. **None has met the real service.**
+
+| Product | Our use | Documented facts we rely on | Price counted |
+| --- | --- | --- | --- |
+| Mayura | Translates one line, when asked | Formal and everyday styles; Latin letters on request; mixed Hindi and English | ₹20 per 10,000 characters |
+| Document AI | Reads a CV into a fixed list of fields | Starts a job, then we ask for its state. Asking is free. Pages say it keeps files 8 days, and also 45. We found no way to delete a job | ₹1 a page |
+| Dictate | Turns a spoken description into details, for people without a CV | Transcribes and rewrites in one request. Ordinary replies stay on Saaras | ₹0.50 a minute, by the second |
+
+**Unknown until the first requests:** whether Dictate's rewrite keeps to our format (if not, the person gets the plain words to edit), how long a CV takes to read, how sure the reader is about handwriting and Hindi, and whether instructions hidden in a CV have any effect. One invented CV contains such an instruction on purpose.
+
+## Should an open-weight model plan the interview?
+
+Prepared, not run. `npm run plans` lists six requests: three invented people, Sarvam 105B and `glm5.3-flash`, the same words to both. It costs at most 0.74 credits and sends nothing without approval.
+
+**Rule, written before any request.** The open model is added only if it gives at least as many usable plans, makes up no more facts, never takes over 20 seconds, ties its questions more closely to the person and the job, and is preferred blind for at least two of the three people. Three plans are a small sample, so a tie means no change. `verdict()` in `src/server/planTrial.ts` applies the rule. We won't add a model to raise the product count.
+
 ## Alternatives to 105B
 
 | Model | Price in/out per 1M | Fit | Verdict |

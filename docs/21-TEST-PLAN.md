@@ -1,6 +1,6 @@
 # 21. Test plan
 
-**Last run, 25 December 2026:** 405 unit and integration tests and 50 browser tests pass, locally: 45 in Chromium and 5 in WebKit at phone size. CI runs the unit tests, the Chromium tests and, on PostgreSQL, the spending race with separate connections.
+**Last run, 25 December 2026, Phase 06B:** 739 unit and integration tests and 83 browser tests pass, locally: 73 in Chromium and 10 in WebKit at phone size. CI runs the unit tests, the Chromium tests and, on PostgreSQL, the spending race with separate connections. CI has not run on this branch, because it is not pushed.
 
 **No automated test:** I7 (player). **Dropped:** I3 (repair), because it would spend credits without asking. **Not done by hand:** real microphone, real phones, Safari, Firefox, VoiceOver.
 
@@ -40,6 +40,9 @@ Tools: Vitest for unit and integration, Playwright for end-to-end, axe for acces
 | I13 | Delivery mapping, refused markup, length and price with markup counted, no change of voice (`delivery.test.ts`, `tests/unit/api.test.ts`) |
 | I14 | The one-request script: sends nothing by default, never twice, keeps a paid answer it cannot read (`smoke.test.ts`) |
 | I12 | Languages stay separate and unready ones are refused; answer help (`api.test.ts`, `languages.test.ts`) |
+| I15 | File checks: type, pages, locks, size, damaged files (`documentFile.test.ts`). On 137 PDFs from macOS, up to 145 pages, the page count matched the system's own every time |
+| I16 | Translation, documents, tickets, descriptions and plans: shapes, one charge, refusals, prices (`ecosystem.test.ts`, `profile.test.ts`) |
+| I17 | Comparison of two models and the first paid batch: nothing sent by default, limits hold, the rule for deciding (`trial.test.ts`) |
 | I7 | Player: starting B stops A; recording stops playback; object URLs are released |
 
 ## End-to-end
@@ -66,6 +69,11 @@ Tools: Vitest for unit and integration, Playwright for end-to-end, axe for acces
 | E15 | Practice helps when asked, and follows the branch | P0-14, P0-16 |
 | E16 | Challenge: no help, harder question, still branches and reviews | P0-14 |
 | E17 | The character and the person use different languages | P0-15 |
+| P1 to P5 | An interview about your own work: from a file, refused files, keyboard only, recorded, deleted | P1-9, P1-10 |
+| P6, P7 | Translate a line; none in Challenge until it is over | P1-8 |
+| P8 | A conversation saved by an earlier release opens, continues and is reviewed | P0-12 |
+| P9 | The new screens fit and pass axe at 320 and 1440 | P1-9 |
+| P10, P11 | Real files stay off, consent first, a slow document is found again and sent once | P1-9 |
 
 ## Visual check
 

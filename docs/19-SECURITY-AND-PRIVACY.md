@@ -14,6 +14,10 @@
 | Listener ratings | Participant's browser, then a file they choose to send | Random code only |
 | Server logs | Vercel runtime logs (1 hour on Hobby) | No content, see below |
 
+| CV file | Browser → our server (memory only) → Sarvam Document AI. In the sample it is checked and dropped | Not kept by us. Sarvam: 8 days on one page, 45 on another |
+| Details, the job, questions | This browser. The confirmed ones go to the model that writes questions and plays the character | Until "Delete these details", which also clears them from past conversations. Left out of the JSON export, except where the conversation itself mentions them |
+| Translations | One line through our server to Sarvam. The result is kept in this browser | Until the conversation is deleted |
+
 We have not verified how long Sarvam keeps submitted audio or text. The owner should check Sarvam's terms, and the consent text must not promise anything about Sarvam's retention.
 
 Consent is shown before the first recording (wording in [14](14-SCREEN-SPECIFICATIONS.md)). No analytics, no trackers, no accounts.
@@ -36,6 +40,10 @@ Consent is shown before the first recording (wording in [14](14-SCREEN-SPECIFICA
 | Prompt injection | Model has no tools or secrets; the reducer enforces limits; output checked against a schema |
 | Script injection from model text | Rendered as text only; Content Security Policy without inline scripts where Next.js allows it |
 | Abuse, harmful content | Two fixed scenarios, length limits, refusals handled; the character ends the conversation if abused |
+| Hostile or disguised file | Type, size, pages and locks are read from the bytes on the server, before anything is sent or charged. We never open or show the document itself |
+| Instructions hidden in a CV or job | Everything found is data to check. The model has no tools. `checkPlan()` drops questions with facts nobody gave, and text is shown as plain text |
+| One person's document read by another | The ticket is encrypted, bound to that access, and useless after it ends |
+| Real CVs sent too early | `ANANTA_DOCUMENTS_ALLOWED` is off. The server refuses real files whatever the page sends |
 | Vulnerable dependency | Few dependencies, lockfile, `npm audit` in CI, reviewed by hand |
 | Imported session file | Same schemas as any other input; size limit 5 MB. Import is P2 |
 
@@ -58,6 +66,14 @@ Before recording a video: use the deployed build, close developer tools, hide bo
 ## Logging
 
 Log: request ID, route, status, duration, character count, audio seconds, estimated credits, error code. Never log: text, transcripts, audio, headers, keys, request bodies, or anything that names the latest checkpoint of Sarvam's TTS model.
+
+## Before any real CV
+
+All three are still open. Until then the server refuses real files, and only invented people are used in development.
+
+1. The owner turns off training in the Sarvam account settings, and we confirm that it covers API requests.
+2. Sarvam says how long Document AI keeps a file, 8 days or 45, and whether a job can be deleted.
+3. The owner approves switching it on.
 
 ## Responsible use
 

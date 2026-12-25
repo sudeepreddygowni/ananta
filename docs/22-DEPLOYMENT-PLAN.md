@@ -28,7 +28,7 @@ ANANTA_E2E_URL=https://ananta-two.vercel.app npm run test:e2e   # from the worki
 
 | Constraint | Documented value | Effect on us |
 | --- | --- | --- |
-| Request body | 4.5 MB | Largest upload is about 0.9 MB. Fine |
+| Request body | 4.5 MB | Largest upload is a 4 MB CV. Fine |
 | Response body | 4.5 MB; streamed responses exempt | Largest clip is estimated at 1.5 MB. Return bytes, not base64 |
 | Function duration, Hobby | 300 s default and maximum with Fluid compute | Our routes end by 45 s |
 | Memory, Hobby | 2 GB, 1 vCPU | Fine |
@@ -47,6 +47,15 @@ Sources: [functions](https://vercel.com/docs/functions/limitations), [duration](
 3. Region: Mumbai (`bom1`) for functions if Hobby allows choosing it, since users and probably the API are in India. Measure it; do not assume.
 4. Route handlers use the Node runtime with an explicit `maxDuration`.
 5. Variables: all values from `.env.example`, in Production only. **Preview deployments stay in mock mode with no key.** Mark the key and latest TTS config as sensitive.
+
+## Releasing Phase 06B
+
+It is on the local branch `phase-06b`. Nothing is pushed. After the owner's yes:
+
+1. Apply `db/migrations/0002_services.sql` to the shared database (`npm run db -- migrate`). It widens one check, changes no row, and the current release keeps working with it. Without it, the four new kinds of request are refused, which is safe.
+2. Push the branch, wait for CI, then merge to `main`, which publishes it.
+3. The public site gets the sample version of the new features: an invented person, no uploads kept, no key. Live mode stays off.
+4. Roll back to `6c122aa` if needed. That version accepts conversations made with a plan and ignores the plan. This was checked against its data rules, not in its interface.
 
 ## Release steps
 

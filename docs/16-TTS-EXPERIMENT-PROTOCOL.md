@@ -94,11 +94,11 @@ It does not stop a listener from recognising a voice they know. For `sample-1`, 
 
 ## Runbook
 
-Nothing below has happened yet. Steps 2, 3 and 5 each need the owner's yes in chat.
+Steps 1 and 2 are done (25 December 2026). Steps 3 and 5 each need the owner's yes in chat.
 
 1. **Price.** The organiser gave an indication, not an exact figure. With the owner's approval, a planning price is set: `npm run latest -- --planning=N --source="..."`. It marks costs as estimates. The dashboard shows the real one.
-2. **One request.** `npm run smoke:tts` shows the plan and sends nothing. The request is line D-1, 33 characters, neutral, with nothing added. It is never repeated by itself. Listen to it, then read the balance.
-3. **Pilot clips.** `npm run corpus -- --pilot`: four lines in English, Hindi, mixed and Telugu, in both voices. 8 requests, 796 characters. It checks that both sides work before the larger spend. It cannot answer the study's question, and the two sides do not share a speaker.
+2. **One request. Done, 25 December 2026, 14:00 UTC.** Line D-1, 33 characters, neutral, with nothing added. It worked. It is not repeated. **Still to do:** the owner listens to it.
+3. **Pilot clips.** `npm run corpus -- --pilot`: four lines in English, Hindi, mixed and Telugu, in both voices. 8 requests, 796 characters, at most 2.388 credits. It checks that both sides work before the larger spend. It cannot answer the study's question, and the two sides do not share a speaker.
 4. **Freeze.** A fluent reader checks the Hindi and mixed lines. Check that the delivery controls change the sound.
 5. **Make the clips.** `npm run corpus` shows the cost of all 36. The owner approves that figure.
 6. **Trial,** with one person who chooses "I'm only trying it out".
