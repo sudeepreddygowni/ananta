@@ -18,6 +18,7 @@ The complete interface works on fixtures. Requirement status is in [02](02-PRODU
 ## Known defects and gaps
 
 - JavaScript on `/` is 12 KB over budget ([13](13-FRONTEND-ARCHITECTURE.md)). Fonts and paint time are within it.
+- A few live page loads stalled during heavy testing, cause unknown ([13](13-FRONTEND-ARCHITECTURE.md)). Test the live site gently: many quick requests trigger Vercel's bot check.
 - At 320 px wide the character's role wraps onto a second line.
 - Short conversations leave a large empty area above the first line on tall screens.
 - If a browser blocks storage, conversations cannot be saved, and the planned in-memory fallback is not built.

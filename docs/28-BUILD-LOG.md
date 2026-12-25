@@ -42,6 +42,8 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 | Automated checks | 146 unit and integration tests and 37 browser tests pass. axe reports nothing at wide and phone size |
 | Frame timing | [15](15-MOTION-AND-INTERACTION.md) |
 | WebKit at phone size | All three drawings appear, and tapping the map works |
+| CI | Passed on `59f8f2c`. It took 14 minutes, 13 of them GitHub's browser download |
+| Live site, `59f8f2c` | First run: 34 of 37 browser tests passed, and three timed out while opening a page. The full rerun passed 37 of 37. No server errors in Vercel's log |
 
 **Found and fixed on the way**
 
@@ -50,6 +52,10 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 - The names read aloud on the map did not match the names shown.
 - The lower answer ran into the closing line on small phones.
 - The slow-computer check waited too long to act, and lowered sharpness that was already low.
+
+**Surprise**
+
+- Hundreds of automated requests in a few minutes made Vercel show its bot check to the author's connection. Paint figures taken after that were of the bot check, so they were thrown away. Other connections were served normally.
 
 **Not done**
 

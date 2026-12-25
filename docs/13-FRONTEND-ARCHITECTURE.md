@@ -58,7 +58,9 @@ Impossible combinations therefore cannot be represented.
 | Fonts on `/` | 187 KB | 87 KB | Yes |
 | Fonts on `/scenarios`, which shows Devanagari | 381 KB | 172 KB | Devanagari only when needed |
 | Layout shift | 0 | 0 | Yes |
-| Largest Contentful Paint, 1.6 Mbps and processor slowed four times | 1.1 to 1.3 s, live site | 0.7 s, this computer | Yes. The two are not comparable: the live site adds network time |
+| Largest Contentful Paint on the live site, 1.6 Mbps and processor slowed four times | 1.1 to 1.3 s | 1.1 to 1.2 s in five of seven loads. One took 4.3 s and one did not finish | **Not always**, see below |
+
+The two slow loads came during heavy automated testing from one connection. Their cause is not known. Forty later loads without slowing all finished, the longest in 1.4 s.
 
 What changed: ₹ alone was fetching a 90 KB font file, so it now has its own 1 KB file. Devanagari keeps one weight. The landing page no longer loads validation or browser storage. Artwork timing is in [15](15-MOTION-AND-INTERACTION.md). Lighthouse and real devices have not been used.
 
