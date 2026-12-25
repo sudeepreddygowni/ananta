@@ -19,6 +19,12 @@ const ERRORS: Record<ErrorCode, { status: number; message: string; retryable: bo
   voice_off: { status: 422, message: "This account does not have that voice yet. Nothing was used in its place. Choose the other voice to carry on.", retryable: false },
   research_only: { status: 403, message: "That voice is open only for research sessions. Nothing was used in its place. Choose the other voice to carry on.", retryable: false },
   not_recorded: { status: 422, message: "This line has no recorded voice, so it can only be read here. Nothing was played in its place.", retryable: false },
+  no_translation: { status: 422, message: "The sample can translate only the lines it was written with. Other lines need a live model.", retryable: false },
+  file_type: { status: 415, message: "Use a PDF, PNG or JPEG. For a Word file, save it as a PDF first.", retryable: false },
+  file_pages: { status: 422, message: "That file has more than two pages. Choose the two that matter most.", retryable: false },
+  file_locked: { status: 422, message: "That PDF is locked with a password. Save a copy without one, then try again.", retryable: false },
+  file_damaged: { status: 422, message: "That file could not be opened. Save it again as a PDF, then try once more.", retryable: false },
+  documents_off: { status: 403, message: "Reading real files is not open yet. Type your details, or say them.", retryable: false },
   help_off: { status: 403, message: "Challenge mode has no help during the conversation. Your review has it afterwards.", retryable: false },
 };
 

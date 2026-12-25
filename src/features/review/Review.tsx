@@ -4,18 +4,18 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Button, ButtonLink, Confirm, Message, Notice, SourceLabel, TextButton } from "@/components/ui";
 import { GraphOutline, Observatory } from "@/features/graph/Observatory";
 import { ExplainIn } from "@/features/languages/ExplainIn";
-import { explainedInSample, htmlLang, isExplained, languageName, resolveLanguages } from "@/features/languages/registry";
+import { ReadIn } from "@/features/languages/ReadIn";
+import { explainedInSample, htmlLang, isExplained, languageName, resolveLanguages, sampledIn } from "@/features/languages/registry";
 import { characterOf, DIMENSIONS, SCENARIOS } from "@/features/scenarios/data";
 import { explainQuestion } from "@/features/scenarios/explanations";
 import { hiddenLimits } from "@/features/simulation/engine/reducer";
 import { branchName, byId, childrenOf, endFrom, leaves, pathTo, turnName } from "@/features/simulation/engine/tree";
 import { buildExport } from "@/features/simulation/session";
-import { useSession, type Loaded } from "@/features/simulation/useSession";
+import { hears, useSession, viaOf, type Loaded } from "@/features/simulation/useSession";
 import { download } from "@/lib/download";
 import { player } from "@/lib/player";
-import { hears } from "@/features/simulation/useSession";
 import { getStore } from "@/lib/storage";
-import type { Judgement } from "@/schemas";
+import type { ConversationNode, Judgement } from "@/schemas";
 import { Another } from "./Another";
 import { Compare } from "./Compare";
 import { normalise } from "./evidence";
@@ -58,6 +58,10 @@ function Loaded({ session, nodes, goTo, audioFor, assess, explainIn }: Loaded & 
   const sum = summarisePath(said, scenario.questions, session.difficulty, open.length);
   // Challenge keeps its promise: no help until the conversation is over.
   const helpOpen = session.mode !== "challenge" || end.state.outcome !== "open";
+
+  // The sample has other languages for two scenarios.
+  const readable = helpOpen && (live || sampledIn(session.scenarioId).length > 1);
+  const line = (n: ConversationNode, place: string) => <ReadIn key={`${place}-${n.id}`} text={n.character.text} from={session.language} owner={session.id} via={viaOf(session)} style="everyday" usual={spoken.explanation} name={`${first}'s line at ${turnName(nodes, n.id)}`} />;
 
   useEffect(() => () => { run.current++; player.stop(); }, []);
   const choose = (id: string) => { setQuote(null); setSelected(id); setReading((now) => endFrom(nodes, id, now)); };
@@ -124,9 +128,9 @@ function Loaded({ session, nodes, goTo, audioFor, assess, explainIn }: Loaded & 
 
         <div className={s.detail}>
           <section aria-label={`Turn ${turnName(nodes, node.id)}`} className={s.turn}>
-            {node.parentId && <blockquote className={s.asked} lang={lang}>{byId(nodes, node.parentId).character.text}</blockquote>}
-            {node.user && <p className={s.reply} lang={mine}><Marked text={node.user.text} quote={quote} /></p>}
-            <blockquote className={s.answered} lang={lang}>{node.character.text}</blockquote>
+            {node.parentId && <div className={s.said}><blockquote className={s.asked} lang={lang}>{byId(nodes, node.parentId).character.text}</blockquote>{readable && line(byId(nodes, node.parentId), "asked")}</div>}
+            {node.user && <div className={s.said}><p className={s.reply} lang={mine}><Marked text={node.user.text} quote={quote} /></p>{live && helpOpen && <ReadIn key={`you-${node.id}`} text={node.user.text} from={spoken.input} owner={session.id} via={viaOf(session)} style="everyday" usual={spoken.explanation} name="your answer" />}</div>}
+            <div className={s.said}><blockquote className={s.answered} lang={lang}>{node.character.text}</blockquote>{readable && line(node, "answered")}</div>
             {node.user?.transcript && <p className="quiet">Spoken, {node.user.transcript.durationSec} s. {node.user.transcript.source === "fixture" ? "The words came from an example transcript" : "Written down by a model"}{node.user.transcript.edited ? ", then edited by you." : "."}</p>}
             {live && node.replyMs !== undefined && <p className="data quiet">{[node.user?.transcript?.hearMs !== undefined && `Heard in ${(node.user.transcript.hearMs / 1000).toFixed(1)} s`, `Answered in ${(node.replyMs / 1000).toFixed(1)} s`, node.speech[0] && `Voiced in ${(node.speech[0].latencyMs / 1000).toFixed(1)} s`].filter(Boolean).join(". ")}.</p>}
             {node.user?.helped && <p className="quiet">Started from a suggestion.</p>}
@@ -150,6 +154,7 @@ function Loaded({ session, nodes, goTo, audioFor, assess, explainIn }: Loaded & 
                           <h3 lang={explained}>{explainQuestion(q, learnIn).label}</h3>
                           <button type="button" className={s.quote} lang={mine} aria-pressed={quote === e.quote} onClick={() => setQuote(quote === e.quote ? null : e.quote)}>{whole ? <span lang="en">Based on your whole reply</span> : `“${e.quote}”`}</button>
                           {(j.answer === "no" || j.status === "unclear") && <p className={s.tip} lang={explained}>{explainQuestion(q, learnIn).tip}</p>}
+                          {live && learnIn !== spoken.explanation && <ReadIn key={`${node.id}-${learnIn}`} text={`${explainQuestion(q, learnIn).label}${j.answer === "no" || j.status === "unclear" ? ` ${explainQuestion(q, learnIn).tip}` : ""}`} from={learnIn} owner={session.id} via={viaOf(session)} style="formal" usual={spoken.explanation} name={`the feedback on “${explainQuestion(q, "en-IN").label}”`} />}
                         </div>
                       </li>
                     );

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { hasMarkup } from "@/lib/markup";
+import { hasMarkup, plainText } from "@/lib/markup";
 
 const id = z.string().min(1).max(80);
 
@@ -97,12 +97,26 @@ export const ConversationNode = z.object({
   replyMs: z.number().optional(),
 });
 
+/* An interview about the person's own work. */
+export const DetailKind = z.enum(["role", "project", "skill", "result", "education"]);
+/** One thing about the person, in their words or read from their CV, after they confirmed it. Brackets and tags never pass, whatever they typed. */
+export const Detail = z.object({ kind: DetailKind, text: z.string().max(400).transform(plainText).pipe(z.string().min(1).max(200)) });
+export const InterviewPlan = z.object({
+  language: Language, /** Their first question, said on arrival. */ opening: z.string().min(1).max(320), details: z.array(Detail).min(1).max(24),
+  /** Copied word for word from the job description. */ requirements: z.array(z.object({ id: z.string().regex(/^job-[1-5]$/), text: z.string().min(1).max(200) })).max(5),
+  questions: z.array(z.object({
+    topic: z.enum(["ownership", "action", "result", "reflection"]), text: z.string().min(1).max(300),
+    /** The detail it asks about, by its place in the list. */ about: z.number().int().min(0).max(23).nullable(), /** The requirement it tests. */ requirement: z.string().nullable(),
+  })).min(3).max(6),
+});
+
 export const Session = z.object({
   schemaVersion: z.literal(1), id, createdAt: z.iso.datetime(), updatedAt: z.iso.datetime(),
   scenarioId: ScenarioId, scenarioVersion: z.number().int(), language: Language, characterId: id,
   difficulty: Difficulty, voice: VoiceKey, seed: z.number().int().min(0), rootNodeId: id, currentNodeId: id, source: Source,
   // Optional, so conversations saved before these existed still open. resolveLanguages() and modeOf() fill them in.
   mode: Mode.optional(), kind: InterviewKind.optional(), inputLanguage: Language.optional(), explanationLanguage: Language.optional(), interfaceLanguage: Language.optional(),
+  /** Only in an interview about the person's own work. It stays in this browser and is left out of exports. */ plan: InterviewPlan.optional(),
 });
 
 export const SessionExport = z.object({
@@ -111,7 +125,7 @@ export const SessionExport = z.object({
 });
 
 /* API contracts */
-export const SessionSettings = Session.pick({ scenarioId: true, language: true, characterId: true, difficulty: true, seed: true, mode: true, kind: true, inputLanguage: true, explanationLanguage: true, interfaceLanguage: true });
+export const SessionSettings = Session.pick({ scenarioId: true, language: true, characterId: true, difficulty: true, seed: true, mode: true, kind: true, inputLanguage: true, explanationLanguage: true, interfaceLanguage: true, plan: true });
 export const TurnRequest = z.object({
   settings: SessionSettings,
   history: z.array(z.object({ user: z.string().max(1200).nullable(), character: z.string().max(400) })).min(1).max(12),
@@ -145,9 +159,9 @@ export const Capabilities = z.object({
 });
 
 /** What the server tells a visitor about live access. Never the code, and never what others have used. */
-export const AccessStatus = z.object({ available: z.boolean(), active: z.boolean(), expiresAt: z.iso.datetime().nullable(), kind: z.enum(["demo", "research"]).nullable(), creditsLeft: z.number().nullable() });
+export const AccessStatus = z.object({ available: z.boolean(), active: z.boolean(), expiresAt: z.iso.datetime().nullable(), kind: z.enum(["demo", "research"]).nullable(), creditsLeft: z.number().nullable(), /** Whether the owner has allowed real documents to be sent to be read. */ documents: z.boolean().optional() });
 
-export const ErrorCode = z.enum(["bad_input", "unauthorised", "budget", "live_off", "rate_limited", "timeout", "model_invalid", "refused", "provider_down", "no_credits", "forbidden", "too_large", "duplicate", "busy", "unsupported_language", "help_off", "voice_off", "research_only", "not_recorded"]);
+export const ErrorCode = z.enum(["bad_input", "unauthorised", "budget", "live_off", "rate_limited", "timeout", "model_invalid", "refused", "provider_down", "no_credits", "forbidden", "too_large", "duplicate", "busy", "unsupported_language", "help_off", "voice_off", "research_only", "not_recorded", "no_translation", "file_type", "file_pages", "file_locked", "file_damaged", "documents_off"]);
 export const ApiError = z.object({ error: z.object({ code: ErrorCode, message: z.string(), retryable: z.boolean(), requestId: z.string() }) });
 
 /* Voice Lab */
@@ -184,6 +198,9 @@ export type AssistRequest = z.infer<typeof AssistRequest>;
 export type AssistResponse = z.infer<typeof AssistResponse>;
 export type Suggestion = z.infer<typeof Suggestion>;
 export type ScenarioId = z.infer<typeof ScenarioId>;
+export type Detail = z.infer<typeof Detail>;
+export type DetailKind = z.infer<typeof DetailKind>;
+export type InterviewPlan = z.infer<typeof InterviewPlan>;
 export type InterviewKind = z.infer<typeof InterviewKind>;
 export type Difficulty = z.infer<typeof Difficulty>;
 export type VoiceKey = z.infer<typeof VoiceKey>;

@@ -6,7 +6,8 @@ import { Icon } from "@/components/icons";
 import { GraphOutline, Observatory } from "@/features/graph/Observatory";
 import { lakh } from "@/lib/format";
 import { outcomeSentence } from "@/features/review/outcome";
-import { htmlLang, languageName, resolveLanguages } from "@/features/languages/registry";
+import { ReadIn } from "@/features/languages/ReadIn";
+import { htmlLang, languageName, resolveLanguages, sampledIn } from "@/features/languages/registry";
 import { LiveAccess } from "@/features/live/LiveAccess";
 import { useAccess } from "@/features/live/useAccess";
 import { useLatest } from "@/features/live/useLatest";
@@ -19,7 +20,7 @@ import { Composer } from "./Composer";
 import { maxTurnsOf } from "./engine/reducer";
 import { branchName, byId, childrenOf, forkFrom, pathTo, turnName } from "./engine/tree";
 import { readSound, readVolume, saveSound, saveVolume } from "./sound";
-import { hears, silence, useSession, type Loaded } from "./useSession";
+import { hears, silence, useSession, viaOf, type Loaded } from "./useSession";
 import s from "./Simulation.module.css";
 
 export function Simulation({ id }: { id: string }) {
@@ -55,6 +56,8 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
   const place = retry ? byId(nodes, forkFrom(nodes, retry).parentId) : current;
   const path = pathTo(nodes, place.id);
   const last = path.at(-1)!;
+  // Challenge keeps its promise: no help until the conversation is over. The sample has other languages for two scenarios.
+  const usual = resolveLanguages(session).explanation, readable = (modeOf(session) !== "challenge" || place.state.outcome !== "open") && (live || sampledIn(session.scenarioId).length > 1);
   const hasNext = childrenOf(nodes, place.id).length > 0;
   const canReply = place.state.outcome === "open" && (retry !== null || !hasNext);
   const clip = useClip(last.id), waitingForPress = clip?.status === "blocked";
@@ -133,7 +136,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
         </div>
 
         <div className={s.script} ref={script} tabIndex={0} role="region" aria-label="Transcript">
-          {nodes.length === 1 && !pending && <div className={s.scene}><p>{scenario.setting}</p><p><b>Your goal</b> {scenario.goal}</p></div>}
+          {nodes.length === 1 && !pending && <div className={s.scene}><p>{scenario.setting}</p><p><b>Your goal</b> {scenario.goal}</p>{live && <ReadIn text={`${scenario.setting} ${scenario.goal}`} from="en-IN" owner={session.id} via={viaOf(session)} style="formal" usual={usual} name="the scene" />}</div>}
           <ol>
             {path.map((n) => (
               <li key={n.id} data-now={n === last && !pending ? true : undefined}>
@@ -147,6 +150,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
                   <blockquote lang={lang}>{n.character.text}</blockquote>
                   {n !== last && <PlayButton small id={n.id} load={audioFor(n.id)} disabled={!hears(session, n)} label={`${first}'s line at ${turnName(nodes, n.id)}`} onError={() => setVoiceError(true)} />}
                 </div>
+                {readable && <ReadIn text={n.character.text} from={session.language} owner={session.id} via={viaOf(session)} style="everyday" usual={usual} name={`${first}'s line at ${turnName(nodes, n.id)}`} />}
               </li>
             ))}
             {pending && (

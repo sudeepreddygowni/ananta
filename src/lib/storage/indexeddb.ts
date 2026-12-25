@@ -1,6 +1,7 @@
 import { openDB, type DBSchema } from "idb";
 import type { z } from "zod";
 import { ConversationNode, Experiment, ListeningTest, Session } from "@/schemas";
+import { Translation } from "@/schemas/profile";
 import { StudyRun } from "@/schemas/study";
 import type { AnantaStore } from "./types";
 
@@ -9,8 +10,8 @@ interface Db extends DBSchema {
   nodes: { key: string; value: ConversationNode; indexes: { session: string } };
   audio: { key: string; value: { key: string; owner: string; bytes: ArrayBuffer }; indexes: { owner: string } };
   experiments: { key: string; value: Experiment };
-  /** Quick tests and study runs. They share a store so that the database version stays 1, and an earlier release can still open it after a rollback. */
-  tests: { key: string; value: ListeningTest | StudyRun };
+  /** Quick tests, study runs and translations. They share a store so that the database version stays 1, and an earlier release can still open it after a rollback. */
+  tests: { key: string; value: ListeningTest | StudyRun | Translation };
 }
 
 /** Records written by an older build, or damaged, are skipped rather than trusted. */
@@ -64,10 +65,12 @@ export async function openStore(name = "ananta"): Promise<AnantaStore> {
     },
     async deleteSession(id) {
       gone.add(id);
-      const tx = db.transaction(["sessions", "nodes", "audio"], "readwrite");
+      const tx = db.transaction(["sessions", "nodes", "audio", "tests"], "readwrite");
       const nodes = tx.objectStore("nodes"), audio = tx.objectStore("audio");
       for (const key of await nodes.index("session").getAllKeys(id)) await nodes.delete(key);
       for (const key of await audio.index("owner").getAllKeys(id)) await audio.delete(key);
+      const kept = tx.objectStore("tests");
+      for (const t of await kept.getAll()) if ("format" in t && t.format === "ananta.translation" && t.owner === id) await kept.delete(t.id);
       await tx.objectStore("sessions").delete(id);
       await tx.done;
     },
@@ -81,6 +84,9 @@ export async function openStore(name = "ananta"): Promise<AnantaStore> {
       await tx.done;
       return next;
     },
+    getTranslation: async (id) => valid(Translation, [await db.get("tests", id)])[0] ?? null,
+    async saveTranslation(t) { if (!gone.has(t.owner)) await db.put("tests", t); },
+
     async putAudio(key, owner, bytes) { if (!gone.has(owner)) await db.put("audio", { key, owner, bytes }); },
     getAudio: async (key) => (await db.get("audio", key))?.bytes ?? null,
 

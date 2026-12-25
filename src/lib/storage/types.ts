@@ -1,4 +1,5 @@
 import type { ConversationNode, Experiment, Judgement, ListeningTest, Session, SpeechVariant } from "@/schemas";
+import type { Translation } from "@/schemas/profile";
 import type { StudyRun } from "@/schemas/study";
 
 /**
@@ -14,6 +15,10 @@ export interface AnantaStore {
   /** Rejects if the node already exists. */
   addNode(node: ConversationNode): Promise<void>;
   attach(nodeId: string, add: { speech?: SpeechVariant[]; judgements?: Judgement[] }): Promise<ConversationNode>;
+
+  /** Kept apart from the conversation, and deleted with it. */
+  getTranslation(id: string): Promise<Translation | null>;
+  saveTranslation(t: Translation): Promise<void>;
 
   putAudio(key: string, owner: string, bytes: ArrayBuffer): Promise<void>;
   getAudio(key: string): Promise<ArrayBuffer | null>;

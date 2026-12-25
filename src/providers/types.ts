@@ -1,9 +1,12 @@
+import type { TranslateRequest } from "@/schemas/profile";
 import type { AssessRequest, AssistRequest, AssistResponse, Capabilities, Judgement, Language, ModelTurn, ScenarioState, SessionSettings, SpeechRequest } from "@/schemas";
 
 /** What the gateway gives a provider call, and what it must hear back so credits are counted correctly. */
 export type CallContext = {
   /** Aborts when the time limit passes or the visitor leaves. */
   signal: AbortSignal;
+  /** A name for this attempt, for providers that promise not to do the same work twice. */
+  key?: string;
   /** Call this just before the request leaves. Before it, nothing can have been billed. */
   sending(): void;
   /** The cost worked out from the provider's own usage figures. */
@@ -22,5 +25,7 @@ export interface Judge { assess(i: AssessRequest, ctx?: CallContext): Promise<Ju
 export interface SpeechSynth { capabilities(): Capabilities["voices"]; synthesize(i: SpeechRequest, ctx?: CallContext): Promise<ArrayBuffer> }
 /** Suggests how to answer. It never sends anything, and never states a fact about the person that they did not give. */
 export interface AnswerAssistant { suggest(i: AssistRequest, ctx?: CallContext): Promise<Omit<AssistResponse, "source">> }
+/** Puts one line into another language. The caller keeps the original beside it. */
+export interface Translator { translate(i: TranslateRequest, ctx?: CallContext): Promise<string> }
 
-export type Providers = { source: "live" | "fixture"; recognizer: SpeechRecognizer; character: CharacterModel; judge: Judge; synth: SpeechSynth; assistant: AnswerAssistant };
+export type Providers = { source: "live" | "fixture"; recognizer: SpeechRecognizer; character: CharacterModel; judge: Judge; synth: SpeechSynth; assistant: AnswerAssistant; translator: Translator };

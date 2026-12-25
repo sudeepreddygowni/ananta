@@ -11,3 +11,7 @@ export const hasMarkup = (text: string): boolean => { const t = text.normalize("
 /** Removes stage directions that a language model writes on its own, such as a gesture in brackets. Delivery is a separate field. */
 export const withoutDirections = (text: string): string =>
   !hasMarkup(text) ? text : text.normalize("NFKC").replace(/[[<{【][^\]>}】]{0,60}[\]>}】]/g, " ").replace(/[[\]<>{}【】]|&(?:lt|gt|#\w+);/gi, " ").replace(/\s+/g, " ").trim();
+
+/** Text as one plain line. Characters that markup is written with become spaces, and the words between them stay. */
+export const plainText = (text: string): string =>
+  (hasMarkup(text) ? text.normalize("NFKC").replace(/&(?:lt|gt|#\w+);/gi, " ").replace(/[[\]<>{}【】]/g, " ") : text.normalize("NFC")).replace(/[\p{Cc}\p{Cf}]/gu, (c) => (c === "\u200c" || c === "\u200d" ? c : " ")).replace(/\s+/g, " ").trim();

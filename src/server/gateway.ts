@@ -5,8 +5,10 @@ import type { CallContext, Providers } from "@/providers/types";
 import { cookieFrom, readToken } from "./access";
 import { limitsFor, type LiveConfig } from "./config";
 import { defaultDeps, type Deps, type Live } from "./deps";
+import { openTicket, sealTicket } from "./tickets";
 import type { HoldResult, Service, Settlement } from "./usage/types";
 
+export type Tickets = { seal(job: string): string; open(ticket: string): string | null };
 export type RouteSpec<I> = {
   name: string; service: Service; maxBytes: number; timeoutMs: number | ((i: I) => number);
   /** Validates the request. Throws a ProviderError when it is not acceptable. */
@@ -15,7 +17,7 @@ export type RouteSpec<I> = {
   estimate(i: I, c: LiveConfig): { milli: number; units: number } | null;
   /** Work that only a research access may ask for, because it is paid for from the research share. */
   researchOnly?(i: I): boolean;
-  run(i: I, x: { providers: Providers; ctx: CallContext }): Promise<Response>;
+  run(i: I, x: { providers: Providers; ctx: CallContext; /** Only for live calls, and only for this visitor. */ tickets?: Tickets }): Promise<Response>;
 };
 
 const limitOf = <I>({ timeoutMs: t }: RouteSpec<I>, i: I) => (typeof t === "number" ? t : t(i));
@@ -106,8 +108,8 @@ async function runLive<I>(spec: RouteSpec<I>, deps: Deps, req: Request, input: I
 
   let sent = false, actualMilli: number | undefined;
   try {
-    const res = await within(req, limitOf(spec, input), (signal) => spec.run(input, { providers, ctx: {
-      signal, sending() { sent = true; }, report(u) { actualMilli = u.milli; }, note({ providerRequestId, warnings, answer }) { note({ ...(providerRequestId && { providerRequestId }), ...(warnings && { warnings: warnings.length }), ...(answer && { answer }) }); },
+    const res = await within(req, limitOf(spec, input), (signal) => spec.run(input, { providers, tickets: { seal: (job) => sealTicket(config, access.id, job, now), open: (t) => openTicket(config, access.id, t, now) }, ctx: {
+      signal, key: id, sending() { sent = true; }, report(u) { actualMilli = u.milli; }, note({ providerRequestId, warnings, answer }) { note({ ...(providerRequestId && { providerRequestId }), ...(warnings && { warnings: warnings.length }), ...(answer && { answer }) }); },
     } }));
     await settle(live, id, { status: "charged", actualMilli }, note);
     res.headers.set("x-ananta-cost", String(actualMilli ?? cost.milli)); // thousandths of a credit, worked out from list prices

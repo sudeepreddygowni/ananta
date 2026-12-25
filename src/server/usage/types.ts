@@ -1,5 +1,5 @@
 /** One credit is 1,000 milli-credits. Whole numbers only, always rounded up, so rounding never hides spending. */
-export type Service = "stt" | "chat" | "tts" | "feedback" | "assist";
+export type Service = "stt" | "chat" | "tts" | "feedback" | "assist" | "document" | "translate" | "describe" | "plan";
 /** Demo access is for judges and visitors. Research access is for the Voice Lab, with a budget of its own. */
 export type AccessKind = "demo" | "research";
 export type Limits = { requestMilli: number; conversationMilli: number; accessMilli: number; globalMilli: number; /** What everyone with this kind of access may spend together. */ poolMilli: number; inFlight: number };

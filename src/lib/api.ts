@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import { AssessResponse, AssistResponse, Capabilities, TranscribeResponse, TurnResponse, type AssessRequest, type AssistRequest, type AudioSource, type Source, type SpeechRequest, type TurnRequest } from "@/schemas";
+import { TranslateResponse, type TranslateRequest } from "@/schemas/profile";
 import { playRecording, recordingOf } from "./recordings";
 import { call, CallError, json, read, sameSource, type Via } from "./request";
 
@@ -10,6 +11,7 @@ const post = async <T extends z.ZodType<{ source: Source }>>(path: string, init:
 export const askTurn = (body: TurnRequest, via: Via) => post("/api/turn", json(body), TurnResponse, via);
 export const askJudgements = (body: AssessRequest, via: Via) => post("/api/assess", json(body), AssessResponse, via);
 export const askHelp = (body: AssistRequest, via: Via) => post("/api/assist", json(body), AssistResponse, via);
+export const askTranslation = (body: TranslateRequest, via: Via) => post("/api/translate", json(body), TranslateResponse, via);
 export const askCapabilities = (via: Via) => post("/api/capabilities", {}, Capabilities, via);
 /** Live, a model speaks the line now. Otherwise only a recording of exactly this line will do, and a line without one stays silent. */
 export const askSpeech = async (body: SpeechRequest, via: Via): Promise<{ bytes: ArrayBuffer; latencyMs: number; costMilli: number; source: AudioSource }> => {

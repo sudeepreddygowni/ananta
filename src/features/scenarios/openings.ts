@@ -109,6 +109,9 @@ const KINDS: Record<string, Partial<Record<Exclude<InterviewKind, "general">, Pa
   },
 };
 
+/** The same first line in every language it was written in. */
+export const OPENING_SETS: Partial<Record<Language, string>>[] = [...Object.values(GENERAL), ...Object.values(KINDS).flatMap((k) => Object.values(k))];
+
 export function openingLine(s: { characterId: string; language: Language; kind?: InterviewKind }): string {
   const special = s.kind && s.kind !== "general" ? KINDS[s.characterId]?.[s.kind]?.[s.language] : undefined;
   const line = special ?? GENERAL[s.characterId]?.[s.language];

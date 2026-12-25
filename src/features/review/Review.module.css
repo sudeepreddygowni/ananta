@@ -27,6 +27,7 @@
 .detail > section { padding: var(--s6) var(--side) var(--s6) clamp(20px, 2.8vw, 44px); }
 .detail > section + section { border-top: var(--line); }
 .detail h2 { font-size: 20px; margin-bottom: var(--s3); }
+.said { display: grid; gap: 2px; width: 100%; }
 .turn { display: grid; gap: var(--s4); justify-items: start; }
 .turn blockquote, .reply { margin: 0; max-width: 36em; }
 .asked, .answered { font-size: 18px; line-height: 1.42; color: var(--ink-2); }
