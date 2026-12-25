@@ -1,4 +1,5 @@
 "use client";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, ButtonLink, ClipPlayer, Message, Notice, PlayButton, SourceLabel, TextButton } from "@/components/ui";
 import { ConversationGraph, GraphOutline } from "@/features/graph/ConversationGraph";
@@ -29,7 +30,9 @@ type Pending = { text: string; since: number };
 
 function Workspace({ session, nodes, goTo, reply, audioFor }: Loaded & Omit<ReturnType<typeof useSession>, "view">) {
   const scenario = SCENARIOS[session.scenarioId], who = characterOf(session.scenarioId, session.characterId), first = who.name.split(" ")[0]!;
-  const [retry, setRetry] = useState<string | null>(null);
+  // Review links here with ?retry=<turn> to answer that turn again.
+  const wanted = useSearchParams().get("retry");
+  const [retry, setRetry] = useState<string | null>(() => (nodes.some((n) => n.id === wanted && n.parentId) ? wanted : null));
   const [pending, setPending] = useState<Pending | null>(null);
   const [waited, setWaited] = useState(0);
   const [error, setError] = useState<CallError | null>(null);

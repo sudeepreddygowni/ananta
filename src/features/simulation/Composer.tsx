@@ -122,6 +122,7 @@ export function Composer({ session, state, busy, onSend, autoFocus }: Props) {
       <div className={s.help}>
         {heard ? <p><SourceLabel>Fixture transcript</SourceLabel> This is an example, not what you said. Edit it before you send.</p>
           : <TextButton disabled={busy || voice.status !== "idle"} onClick={() => { setText(sampleReply(session, state)); field.current?.focus(); }}>Show me an example answer</TextButton>}
+        {!heard && <SourceLabel />}
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 .loading { padding: var(--s7) var(--side); }
-.page { display: grid; grid-template-columns: minmax(0, 7fr) minmax(320px, 5fr); height: calc(100svh - var(--header)); min-height: 440px; }
+.page { display: grid; grid-template-columns: minmax(0, 7fr) minmax(320px, 5fr); grid-template-rows: minmax(0, 1fr); height: calc(100svh - var(--header)); min-height: 440px; }
 .stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .bar { display: flex; justify-content: space-between; align-items: center; gap: var(--s4); padding: var(--s3) var(--side); border-bottom: var(--hair); }
 .bar b { font-weight: 560; }
