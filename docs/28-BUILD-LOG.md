@@ -49,6 +49,11 @@ Evidence: [integration checks](../experiments/integration/2026-12-25.md).
 - The latest TTS model. Neither a price nor a free allowance was found in public pages or in the private document.
 - Live mode on the public site.
 
+| Release | |
+| --- | --- |
+| Released to https://ananta-two.vercel.app | `a95478c`, `ananta-kblny38eh`, mock mode. All CI jobs passed. A live voice request to the public site is refused with `live_off` |
+| To roll back | `vercel rollback ananta-76qjufgqx-sudeepreddygowni.vercel.app` |
+
 ## 25 December 2026: complete product sprint, without a Sarvam call
 
 **Done**
