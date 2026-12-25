@@ -8,7 +8,7 @@
 | --- | --- |
 | Repository | https://github.com/sudeepreddygowni/ananta, public, branch `main` |
 | Live site | https://ananta-two.vercel.app, mock mode, with prerecorded Bulbul voices |
-| Stable release | Phase 07, the latest commit on `main` |
+| Stable release | Phase 07, `355a894`. Later commits only change documents |
 | Roll back to | `8566d6d`, Phase 06 |
 | Deployment | Automatic on every push to `main`, without waiting for CI ([22](22-DEPLOYMENT-PLAN.md)) |
 | What is verified | [31](31-COMPLETION-MATRIX.md) |
@@ -40,6 +40,7 @@ Requirement status is in [02](02-PRODUCT-REQUIREMENTS.md), evidence is in the [b
 | 6 | Find a fluent reader for Hindi and Telugu, if the owner isn't one | The other 30 clips, submission |
 | 7 | Ask the organiser for the exact price, and whether its audio may be shown in public | Exact cost, public demo |
 | 8 | Choose a licence | Submission |
+| 9 | Whether iCloud may copy this project folder. It is inside Documents, which iCloud manages on this Mac, so private files and local settings may be uploaded to the owner's own iCloud | Keeping experimental audio only on this Mac |
 
 ## Biggest risks
 

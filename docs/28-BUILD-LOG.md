@@ -76,6 +76,12 @@ Nothing was sent and no credit was used. No clip was made. **Nobody has listened
 | `aria-hidden` on a canvas (4) | The canvas now sits in a hidden wrapper that takes no part in the layout. A canvas can't take focus, so nobody was affected |
 | Small faults (7): a style given twice, sums without a start value, unhandled promises, an old number function, a rejection without an error | Fixed |
 
+After the first fixes the pull request passed, but five smaller findings were still listed, so they were fixed too before the merge. **On `355a894`, `main` passes with no open finding.** None was dismissed or hidden.
+
+**Release.** `355a894`, published on 25 December 2026, about 22:03 IST, in sample mode. On it: 776 unit and integration tests, 88 browser tests, both CI runs, and the scan of the history. In one full local run the artwork test timed out while taking its picture, on an overloaded machine. It then passed 10 times out of 10, and in a second run of its group.
+
+**Public site, checked after the release:** six journeys passed in Chromium. The review page, its data and the experimental clips answer 404. A request for live access is refused. The files the site serves hold no private term. The server logged no error. The landing page has the same layout as before at two sizes.
+
 ## 25 December 2026: Phase 06, the pilot, the first real product tests and the release
 
 Approved by the owner: the pilot, the product tests and a release in sample mode.
