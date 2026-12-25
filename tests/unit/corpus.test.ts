@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { analyse, reportStudy, share } from "@/features/lab/analysis";
 import { answerItem, assemble, canonical, checkCorpus, clipsOf, experimental, exportRun, itemsOf, newRun, SAMPLE, sha256, stimulusId, type Item, type Made, type Spec, type StudyReply } from "@/features/lab/corpus";
 import { checkFor, HEARD, INCLUSION, PAIR_SCALES, QUESTIONNAIRE, SINGLE_SCALES, WORDS_CHECK } from "@/features/lab/questionnaire";
+import { AGREEMENT } from "@/features/lab/questionnaire";
 import { DELIVERY_SCRIPTS, scriptById, SCRIPTS } from "@/features/lab/scripts";
 import sampleBlind from "@/features/lab/corpora/sample-1.json" with { type: "json" };
 import sampleKey from "@/features/lab/corpora/sample-1.key.json" with { type: "json" };
@@ -25,8 +26,8 @@ function reply(item: Item, over: { careless?: boolean } = {}): StudyReply {
   const mixed = scriptById(item.scriptId)!.language === "hi-en" ? { switching: 3 } : {}, b = canonical(corpus.key.clips[item.first]!.condition) === canonical(corpus.key.sides.b);
   return { ...common, preferred: b ? "first" : "second", firstMarks: { ...marks, ...mixed }, secondMarks: { ...marks, ...mixed } };
 }
-function finish(o: { seed?: number; upTo?: number; careless?: boolean; synthetic?: boolean; repeat?: boolean } = {}): StudyRun {
-  let run = newRun(corpus.blind, about, { synthetic: !!o.synthetic, repeat: !!o.repeat, seed: o.seed ?? 5 });
+function finish(o: { seed?: number; upTo?: number; careless?: boolean; synthetic?: boolean; repeat?: boolean; unasked?: boolean } = {}): StudyRun {
+  let run = newRun(corpus.blind, about, { synthetic: !!o.synthetic, repeat: !!o.repeat, seed: o.seed ?? 5, agreed: !o.unasked });
   const items = itemsOf(corpus.blind, about.languages, run.seed);
   for (const i of items.slice(0, o.upTo ?? items.length)) run = answerItem(run, items, i.id, reply(i, o), NOW);
   return run;
@@ -120,11 +121,18 @@ describe("putting listeners together", () => {
   it("never counts a rehearsal, whatever else is right about it", async () => {
     const r = await analyse(await files(finish({ synthetic: true })), [corpus]); expect(r.everyone.listeners).toBe(0); expect(r.leftOut).toEqual([{ file: "f1.json", why: expect.stringMatching(/rehearsal/), synthetic: true }]); expect(reportStudy(r)).toMatch(/nothing to report/);
   });
+  it("counts nobody without a record that they are an adult, agreed, and set the volume", async () => {
+    expect(finish().agreement).toMatchObject({ version: AGREEMENT.version, adult: true, soundCheck: true }); const r = await analyse(await files(finish({ unasked: true })), [corpus]); expect(r.everyone.listeners).toBe(0); expect(r.leftOut[0]!.why).toMatch(/no record that the person agreed/);
+  });
+  it("says that the two sides are different speakers as well as different models", async () => {
+    expect(reportStudy(await analyse(await files(finish()), [corpus]))).toMatch(/different speakers.*never the model alone/s);
+    const same = structuredClone(corpus); same.key.sides.b = { ...same.key.sides.a, delivery: "warm" }; const r = await analyse(await files(finish()), [corpus]); r.sides = same.key.sides; expect(reportStudy(r)).not.toMatch(/different speakers/);
+  });
   it("names the reason for every file it leaves out", async () => {
     const good = finish({ seed: 1 }), [a, twice, half, again] = await files(good, good, finish({ seed: 2, upTo: 4 }), finish({ seed: 3, repeat: true })), edited = structuredClone(a!.data) as { run: StudyRun };
     (edited.run.answers[0] as { plays: number }).plays = 99;
     const old = structuredClone(a!.data) as { run: StudyRun }; old.run.questionnaire = 1;
-    const other = await made(experimental("exp-2")), stranger = { ...newRun(other.blind, about, { synthetic: false, repeat: false }), finishedAt: NOW };
+    const other = await made(experimental("exp-2")), stranger = { ...newRun(other.blind, about, { synthetic: false, repeat: false, agreed: true }), finishedAt: NOW };
     const list = [a!, twice!, half!, again!, { name: "edited", data: edited }, { name: "old", data: old }, { name: "junk", data: { hello: 1 } }, { name: "stranger", data: await exportRun(stranger) }], r = await analyse(list, [corpus]);
     expect(r.everyone.listeners).toBe(1);
     expect(r.leftOut.map((x) => x.why)).toEqual([/twice/, /not finished: 4 of/, /taken part before/, /changed after it was saved/, /version 1 of the questionnaire/, /not a complete study file/, /not on this machine/].map((x) => expect.stringMatching(x)));

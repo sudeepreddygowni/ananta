@@ -56,6 +56,6 @@ export function clearSide(spots: ReadonlyMap<string, Spot>, id: string): number 
   if (links.length < 2) return me.angle;
   const gaps = links.map((a, i) => ({ a, size: (i + 1 < links.length ? links[i + 1]! : links[0]! + 2 * Math.PI) - a }));
   const below = me.depth ? [] : gaps.filter((g) => g.size > 1.54 && Math.sin(g.a + g.size / 2) > 0); // the start is crowded above, where its neighbours keep their labels
-  const best = (below.length ? below : gaps).reduce((x, y) => (y.size > x.size ? y : x));
+  const open = below.length ? below : gaps, best = open.reduce((x, y) => (y.size > x.size ? y : x), open[0]!);
   return best.a + best.size / 2;
 }

@@ -1,4 +1,5 @@
 "use client";
+import { ScrollRegion } from "@/components/ScrollRegion";
 import { useEffect, useRef, useState } from "react";
 import { Button, Notice, SourceLabel, TextButton } from "@/components/ui";
 import { ExplainIn } from "@/features/languages/ExplainIn";
@@ -36,7 +37,7 @@ export function Help({ session, state, previousLine, draft, onUse, onExample, on
   const recheck = () => { ask.current = { session, state, previousLine, draft }; setTries((n) => n + 1); };
 
   return (
-    <section className={s.help} aria-label="Help with your answer" tabIndex={0} aria-busy={!now}>
+    <ScrollRegion className={s.help} aria-label="Help with your answer" aria-busy={!now}>
       <div className={s.top}><h2>Hint</h2><SourceLabel source={session.source}>{live ? "Written by a model" : "Fixture help"}</SourceLabel><ExplainIn value={explanation} onChange={onExplain} live={live} choices={live ? undefined : explainedInSample(session.scenarioId)} /></div>
       {!now && <p className="quiet">Finding a hint</p>}
       {now && "problem" in now && <Notice tone="error" action={<Button kind="secondary" onClick={() => setTries((n) => n + 1)}>Try again</Button>}>{now.problem}</Notice>}
@@ -69,6 +70,6 @@ export function Help({ session, state, previousLine, draft, onUse, onExample, on
           <p className={s.why}>The [brackets] are facts only you know.{onExample && <> <TextButton onClick={onExample}>Show a made-up example</TextButton></>}</p>
         </>
       )}
-    </section>
+    </ScrollRegion>
   );
 }

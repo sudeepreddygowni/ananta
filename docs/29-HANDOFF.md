@@ -1,6 +1,6 @@
 # 29. Handoff
 
-**Updated:** 25 December 2026, after Phase 06. **Phase:** the study's pilot clips are made. Translation, interviews about your own work and spoken descriptions work on fixtures and have answered their first real requests. **Credits:** 80.34 spent, 1,019.66 left, read from the dashboard. See [20](20-CREDIT-MANAGEMENT.md).
+**Updated:** 25 December 2026, during Phase 07. **Phase:** everything free is ready for the listening study, and it waits for the owner's private review. The study's pilot clips are made. Translation, interviews about your own work and spoken descriptions work on fixtures and have answered their first real requests. **Credits:** 80.34 spent, 1,019.66 left, read from the dashboard. See [20](20-CREDIT-MANAGEMENT.md).
 
 ## State
 
@@ -8,8 +8,8 @@
 | --- | --- |
 | Repository | https://github.com/sudeepreddygowni/ananta, public, branch `main` |
 | Live site | https://ananta-two.vercel.app, mock mode, with prerecorded Bulbul voices |
-| Stable release | Phase 06, `bfabc5a`. Later commits only change documents |
-| Roll back to | `6c122aa`, Phase 05. It accepts conversations saved by Phase 06 |
+| Stable release | Phase 07, the latest commit on `main` |
+| Roll back to | `8566d6d`, Phase 06 |
 | Deployment | Automatic on every push to `main`, without waiting for CI ([22](22-DEPLOYMENT-PLAN.md)) |
 | What is verified | [31](31-COMPLETION-MATRIX.md) |
 
@@ -33,12 +33,11 @@ Requirement status is in [02](02-PRODUCT-REQUIREMENTS.md), evidence is in the [b
 
 | # | Decision | Needed for |
 | --- | --- | --- |
-| 1 | Listen to the 8 pilot clips, in `private/review-pilot/` | The rest of the clips |
-| 2 | The other 30 clips of the study: 30 requests, at most 7.036 credits | The listening study |
-| 3 | Choose blind between two sets of questions, in `private/review-pilot/questions-blind.md` | Whether to add an open-weight model |
+| 1 | The private review at `http://localhost:3200/lab/review`: rate the 8 pilot clips and choose between three pairs of question lists, both blind | The other 30 clips, approved on that condition; whether to add an open-weight model |
+| 2 | On the same page, approve every Hindi and mixed line, as someone fluent or with someone fluent | The other 30 clips |
 | 4 | Turn off training in the Sarvam account, and ask Sarvam how long documents are kept | Any real CV |
 | 5 | Approve live access on the public site | Judges trying it live |
-| 6 | Find a fluent reader for Hindi and Telugu | Submission |
+| 6 | Find a fluent reader for Hindi and Telugu, if the owner isn't one | The other 30 clips, submission |
 | 7 | Ask the organiser for the exact price, and whether its audio may be shown in public | Exact cost, public demo |
 | 8 | Choose a licence | Submission |
 
@@ -76,8 +75,8 @@ Use Chrome. Press Ctrl+C in the first terminal to stop, or run `npm run live -- 
 
 ## Next task
 
-1. **The other 30 clips.** After the owner has listened to the pilot and said yes, follow step 4 of the runbook in [16](16-TTS-EXPERIMENT-PROTOCOL.md).
-2. **The blind choice** between two planners: `npm run plans -- --run=NAME --chose=...` prints the decision. Then publish the details in the record.
+1. **After the owner's review,** and not before: `npm run review` says what is still missing and gives nothing away. When both blind parts are handed in, `npm run review -- --open` joins the answers to the keys and applies the rule for the planners, which was fixed before any request. Write the outcome in the record, whichever way it goes.
+2. **The other 30 clips.** `npm run corpus` lists what it is waiting for. The limits, 30 requests and 7.036 credits, are in the program. Then `npm run corpus -- --inspect --play=http://localhost:3200`. The rest is in [32](32-LISTENING-STUDY.md).
 3. **Listeners.** Find 5 to 12, among them people fluent in Hindi. They can try `/lab/study` today on the sample clips.
 4. **Hands on.** A real microphone, a real phone, Safari.
 5. **Public live access** stays off until the owner approves it. The checklist is in [22](22-DEPLOYMENT-PLAN.md).

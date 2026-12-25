@@ -11,8 +11,9 @@ export async function loadCorpus(id: string | null): Promise<BlindCorpus | null>
 }
 
 const RATE = 24000;
+export type Playable = Pick<Stimulus, "file" | "sha256">;
 /** Fetches a clip, makes sure it is the one that was listed, and turns it into sound. A changed clip is never played. */
-async function sound(s: Stimulus): Promise<ArrayBuffer> {
+async function sound(s: Playable): Promise<ArrayBuffer> {
   const res = await fetch(s.file);
   if (!res.ok) throw new Error("load");
   const bytes = await res.arrayBuffer();
@@ -21,7 +22,7 @@ async function sound(s: Stimulus): Promise<ArrayBuffer> {
 }
 
 /** One or two clips, set to the same loudness, with the time this browser took to load them. */
-export async function loadClips(stimuli: Stimulus[]): Promise<{ clips: ArrayBuffer[]; loadMs: number }> {
+export async function loadClips(stimuli: readonly Playable[]): Promise<{ clips: ArrayBuffer[]; loadMs: number }> {
   const began = performance.now(), wavs = await Promise.all(stimuli.map(sound)), loadMs = Math.round(performance.now() - began);
   const [a, b = a] = wavs as [ArrayBuffer, ArrayBuffer?], matched = matchLoudness(a, b);
   return { clips: matched.slice(0, wavs.length), loadMs };

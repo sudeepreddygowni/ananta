@@ -119,7 +119,7 @@ export function Atlas() {
       <div className={s.field} role="group" aria-label="Sample conversation map. Use the arrow keys to move between turns."
         onPointerMove={(e) => { if (e.pointerType !== "mouse") return; const b = canvas.current!.getBoundingClientRect(); Object.assign(live.current, { x: e.clientX - b.left, y: e.clientY - b.top, want: 1 }); wake(); }}
         onPointerLeave={() => { live.current.want = 0; hover(null); }}>
-        <canvas ref={canvas} aria-hidden="true" />
+        <canvas ref={canvas} role="presentation" />
         {SAMPLE.map((n) => {
           const last = !childrenOf(SAMPLE, n.id).length, side = clearSide(target, n.id);
           return (

@@ -10,6 +10,9 @@ export function rng(seed: number): () => number {
   };
 }
 
+/** A start for a new order. Nobody can work it out from an earlier one. */
+export const randomSeed = (): number => crypto.getRandomValues(new Uint32Array(1))[0]! >>> 1;
+
 /** FNV-1a, for stable choices from text. */
 export function hash(text: string): number {
   let h = 2166136261;

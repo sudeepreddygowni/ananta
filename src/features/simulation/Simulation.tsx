@@ -1,4 +1,5 @@
 "use client";
+import { ScrollRegion } from "@/components/ScrollRegion";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, ButtonLink, ClipPlayer, Message, Notice, PlayButton, SourceLabel, TextButton } from "@/components/ui";
@@ -135,7 +136,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
           <div className={s.compact}>{facts}<Button kind="secondary" className={s.mapButton} onClick={() => sheet.current?.showModal()}>Map</Button></div>
         </div>
 
-        <div className={s.script} ref={script} tabIndex={0} role="region" aria-label="Transcript">
+        <ScrollRegion className={s.script} box={script} aria-label="Transcript">
           {nodes.length === 1 && !pending && <div className={s.scene}><p>{scenario.setting}</p><p><b>Your goal</b> {scenario.goal}</p>{live && <ReadIn text={`${scenario.setting} ${scenario.goal}`} from="en-IN" owner={session.id} via={viaOf(session)} style="formal" usual={usual} name="the scene" />}</div>}
           <ol>
             {path.map((n) => (
@@ -160,7 +161,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
               </li>
             )}
           </ol>
-        </div>
+        </ScrollRegion>
 
         <div className={s.dock}><div>
           {!pending && <ClipPlayer id={last.id} audioKey={speechKey} load={audioFor(last.id)} disabled={!heard} label={`${first}'s line`} onError={() => setVoiceError(true)} />}

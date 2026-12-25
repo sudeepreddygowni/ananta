@@ -38,6 +38,7 @@ Do not symlink libraries, run `brew upgrade`, or edit shell profiles.
 - Every provider sits behind an interface in `src/providers/types.ts` and has a mock. UI code never imports from `src/providers/` or `src/server/`.
 - Every provider route is built with `route()` from `src/server/gateway.ts`. Never call a provider around it, and never add an automatic retry: it can spend credits twice. A script that sends paid requests goes through `scripts/meter.mjs`.
 - `LIVE_SCOPE` in `src/providers/registry.ts` is `"local"`: the owner approved live calls on this machine only. `"all"` needs a separate yes.
+- The owner's review (`/lab/review`) exists only on this machine. Never say which model made what until both blind parts are handed in (`npm run review`), and never fill it in. The other 30 clips stay locked by `notReady()` and `BATCHES`.
 - A scenario is data: `src/features/scenarios/` (`more.ts`, `samplesMore.ts`, `briefs.ts`, `questions.ts`). Never add a second engine. `sampledIn()` says which languages its sample has.
 - The landing page is the brand and stays as it is. Everything else sits inside `AppShell` and follows "Two environments" in `docs/12-DESIGN-SYSTEM.md`.
 - The conversation map and the Lab waveforms draw saved turns and real samples only.

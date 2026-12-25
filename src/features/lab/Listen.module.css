@@ -7,7 +7,7 @@
 .line:focus { outline: none; }
 .line:not(:lang(en)) { letter-spacing: 0; line-height: 1.45; font-size: clamp(22px, 2.1vw, 30px); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
-.clip { border-radius: var(--r-l); overflow: hidden; position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: var(--s4); padding: clamp(16px, 1.7vw, 24px); background: var(--ink); color: var(--paper); overflow: hidden; }
+.clip { border-radius: var(--r-l); overflow: hidden; position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: var(--s4); padding: clamp(16px, 1.7vw, 24px); background: var(--ink); color: var(--paper); }
 .clip:hover, .clip[data-on] { background: var(--cobalt); }
 .clip svg { width: 24px; height: 24px; fill: currentColor; }
 .clip span { font-size: clamp(21px, 1.9vw, 28px); font-weight: 560; letter-spacing: -0.04em; line-height: 1; }
@@ -49,3 +49,6 @@
   .prefer[data-many] label span, .prefer[data-many] label:first-child span, .prefer[data-many] label:last-child span, .prefer[data-many] label + label span { border: 0; border-radius: 0; background: #fff; }
   .prefer[data-many] input:checked + span { background: var(--cobalt); color: var(--paper); }
 }
+.sub { font-size: 17.5px; font-weight: 560; letter-spacing: -0.015em; }
+.agree { display: flex; align-items: center; gap: var(--s3); min-height: 48px; font-size: 17.5px; font-weight: 520; cursor: pointer; border-top: var(--line); padding-top: var(--s3); }
+.agree input { width: 20px; height: 20px; accent-color: var(--cobalt); flex: none; }

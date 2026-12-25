@@ -5,7 +5,7 @@ import { encodeWav } from "@/lib/wav";
 import { createSarvamProviders } from "@/providers/sarvam";
 import { LatestTtsConfig } from "@/providers/sarvam/latestConfig";
 import { Refused } from "@/server/usage/metered";
-import { buildCorpus, planBuild, setupOf, type Entry } from "@/server/corpusBuild";
+import { BATCHES, buildCorpus, outsideBatch, planBuild, setupOf, type Entry } from "@/server/corpusBuild";
 
 const latest = LatestTtsConfig.schema.parse({
   url: "https://tts.example/v0", model: "secret-name", fields: { text: "t", language: "l", voice: "v", model: "m" }, audioPath: "out.0", requestIdPath: "id", warningsPath: "notes",
@@ -47,10 +47,17 @@ describe("making the study's clips", () => {
     const { blind } = await assemble(pilot("pilot-1"), r.made, "2026-12-25T10:00:00.000Z"); expect(blind.pairs).toHaveLength(4); expect(itemsOf(blind, ["en-IN"], 1).length).toBe(3);
   });
   it("takes the pilot's clips into the whole set instead of paying for them again", async () => {
-    const shared = sameClips(spec, pilot("pilot-1")); expect(shared).toHaveLength(6); expect(new Set(shared.map((c) => c.scriptId))).toEqual(new Set(["EN-2", "HI-2", "MX-4"]));
+    const made = await run({ spec: pilot("pilot-1") }).go(), { blind } = await assemble(pilot("pilot-1"), made.made, "2026-12-25T10:00:00.000Z"), shared = sameClips(spec, pilot("pilot-1"), blind); expect(shared).toHaveLength(6); expect(new Set(shared.map((c) => c.scriptId))).toEqual(new Set(["EN-2", "HI-2", "MX-4"]));
     const own = new Map(clipsOf(spec).map((w) => [w.id, w])), first = new Map(clipsOf(pilot("pilot-1")).map((w) => [w.id, w]));
     for (const c of shared) { expect(own.get(c.id)).toMatchObject({ scriptId: c.scriptId, condition: first.get(c.from)!.condition }); expect(first.get(c.from)!.scriptId).toBe(c.scriptId); }
     const t = run(); expect(await t.go({ have: new Set(shared.map((c) => c.id)) })).toMatchObject({ outcome: "complete", sent: all - 6 });
+  });
+  it("never goes past the batch the owner approved, counting every request ever sent for it", () => {
+    const batch = { requests: 30, milli: 7036 }, sent = (n: number, milli = 100): Entry[] => Array.from({ length: n }, (_, i) => ({ id: `s${i}`, at: "2026-12-26T10:00:00.000Z", outcome: "sent", milli }));
+    expect(BATCHES["exp-1"]).toEqual(batch); expect(BATCHES["exp-2"]).toBeUndefined();
+    expect(outsideBatch({ requests: 30, credits: 7.036 }, [], batch)).toBeNull(); expect(outsideBatch({ requests: 30, credits: 7.037 }, [], batch)).toMatch(/credits/);
+    expect(outsideBatch({ requests: 31, credits: 1 }, [], batch)).toMatch(/requests/); expect(outsideBatch({ requests: 2, credits: 0.4 }, sent(29), batch)).toMatch(/requests/); expect(outsideBatch({ requests: 1, credits: 0.2 }, sent(29), batch)).toBeNull();
+    expect(outsideBatch({ requests: 1, credits: 1 }, sent(10, 610), batch)).toMatch(/credits/); expect(outsideBatch({ requests: 1, credits: null }, [], batch)).toMatch(/price/); expect(outsideBatch({ requests: 1, credits: 0.1 }, [], undefined)).toMatch(/approved/);
   });
   it("knows when the private settings have changed since a clip was made, but not when only its price has", async () => {
     const before = await setupOf(latest); expect(before).toMatch(/^[0-9a-f]{64}$/); expect(await setupOf({ ...latest, creditsPer1000Chars: 9, priceConfirmed: true })).toBe(before);

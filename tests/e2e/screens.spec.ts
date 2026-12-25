@@ -136,3 +136,8 @@ test("the conversation map answers to pointer, keyboard and list", async ({ page
   await page.getByRole("listitem").getByRole("button", { name: /I'd be leading a team of six/ }).click();
   await expect(route.getByRole("button")).toHaveText(["Start", "H1"]);
 });
+
+test("E44 a table takes a Tab stop only while part of it is out of view", async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 }); await page.goto("/research"); const table = page.getByRole("region", { name: /Languages, and how far/ }).filter({ has: page.locator("> table") }).last();
+  await expect(table).not.toHaveAttribute("tabindex", "0"); await page.setViewportSize({ width: 375, height: 800 }); await expect(table).toHaveAttribute("tabindex", "0");
+});

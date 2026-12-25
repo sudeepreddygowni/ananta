@@ -1,3 +1,4 @@
+import { ScrollRegion } from "@/components/ScrollRegion";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { htmlLang, LANGUAGE_CODES, languageName, languageStatus, nativeName } from "@/features/languages/registry";
@@ -64,14 +65,14 @@ export default function Research() {
       </section>
       <section className={s.split} aria-labelledby="languages">
         <h2 id="languages">Languages, and how far each one has got</h2>
-        <div className={s.table} tabIndex={0} role="region" aria-labelledby="languages">
+        <ScrollRegion className={s.table} aria-labelledby="languages">
           <table>
             <thead><tr><th scope="col">Language</th><th scope="col">Documented by Sarvam</th><th scope="col">Built here</th><th scope="col">Tried with a real model</th><th scope="col">Judged by a fluent person</th></tr></thead>
             <tbody>{LANGUAGE_CODES.map((code) => { const x = languageStatus(code); return (
               <tr key={code}><th scope="row"><span lang={htmlLang(code)}>{nativeName(code)}</span> <span className="quiet">{languageName(code)}</span></th>
                 <td>{x.documented ? "Yes" : "No"}</td><td>{x.implemented === "without a model" ? "Yes, with fixtures too" : "For live models only"}</td><td>{x.smokeTested.length ? x.smokeTested.join(", ") : "Not yet"}</td><td>{x.humanEvaluated ?? "Not yet"}</td></tr>); })}</tbody>
           </table>
-        </div>
+        </ScrollRegion>
       </section>
       <section className={s.split} aria-labelledby="limits">
         <h2 id="limits">What could mislead us</h2>

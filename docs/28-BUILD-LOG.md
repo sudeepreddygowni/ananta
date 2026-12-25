@@ -6,6 +6,7 @@ Newest first. Record facts only: what was done, the evidence, and what failed.
 
 | Date | Run | Estimated | Actual (dashboard) | Approved by |
 | --- | --- | --- | --- | --- |
+| 25 Dec 2026 | Phase 07, the private review and everything free for the study | 0 | Nothing sent | Not needed. 30 more clips, up to 7.036 credits, are approved once the owner has finished the review |
 | 25 Dec 2026 | **Dashboard read at about 20:44 IST** | n/a | **80.34 spent, 1,019.66 left** | n/a |
 | 25 Dec 2026 | Phase 06B, 24 requests: Mayura, Document AI, Dictate, planning, Prism and a comparison of two planners | At most 7.239 | 6.46 | Owner, 24 requests, up to 7.239 credits |
 | 25 Dec 2026 | Study pilot, 8 clips in two voices | At most 2.388 | 1.20 | Owner, 8 requests, up to 2.388 credits |
@@ -43,6 +44,38 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 | @electric-sql/pglite | Development only: runs the real spending SQL in tests, and counts spending in a local file |
 | pg, with its types | Talks to a shared PostgreSQL. Plain, widely used, and works with Neon without tying the app to it |
 
+## 25 December 2026: Phase 07, ready for the owner's review and for listeners
+
+Nothing was sent and no credit was used. No clip was made. **Nobody has listened, chosen or read a script yet.**
+
+**Private review.** `/lab/review`, on the owner's machine only: eight pilot clips in four blind pairs, three blind pairs of question lists, and the Hindi, mixed and Telugu lines. Answers go to `private/review/owner.json`. The page, its code and its network answers never say which model is which. A deployed site has no such page.
+
+**The other 30 clips are locked** until both blind parts are handed in and every Hindi and mixed line is approved, as it is written, by someone fluent. The program holds the approved limits of 30 requests and 7.036 credits.
+
+**The listening study** now has a required agreement, a sound check, the same level and speed for everyone, a sheet to hand out, and a sentence in every report that the two sides are different speakers ([32](32-LISTENING-STUDY.md)).
+
+**Found and fixed**
+
+| Defect | Test |
+| --- | --- |
+| In the pilot's list the same model always came first, because there is one line in each language. The review draws its own order. The full set was not affected | `review.test.ts` |
+| A pilot clip would have been taken over even if its line had been reworded, so the listener would read one thing and hear another | `review.test.ts` |
+| The volume or speed chosen elsewhere in the app could carry into the study | E43 |
+| Long, awkward text slowed three patterns: eight times the text took 63 times as long | `patterns.test.ts` |
+| A browser test could open the review before the last feedback was saved | P1 |
+
+**SonarCloud on `main` was a real failure, not an old one.** Its newest analysis was of the current commit, with 27 open findings on security and reliability. The pull request passed because only its own changes are judged there. What was done:
+
+| Finding | Done |
+| --- | --- |
+| Patterns that can become slow (4) | Rewritten. One was measured first |
+| `npx` in CI could fetch another version (2) | CI runs the copy the lockfile installed |
+| Programs looked up by name in local scripts (4) | Fixed paths |
+| `Math.random` for the listening order | The browser's cryptographic generator |
+| Tab stops on regions that scroll (5) | One component. It takes a Tab stop only while something is out of view, which is also better for keyboard users |
+| `aria-hidden` on a canvas (4) | `role="presentation"`, which says the same. A canvas can't take focus, so nobody was affected |
+| Small faults (7): a style given twice, sums without a start value, unhandled promises, an old number function, a rejection without an error | Fixed |
+
 ## 25 December 2026: Phase 06, the pilot, the first real product tests and the release
 
 Approved by the owner: the pilot, the product tests and a release in sample mode.
@@ -66,7 +99,7 @@ Approved by the owner: the pilot, the product tests and a release in sample mode
 
 **Token Factory.** Nothing added. The rule needs a person's blind choice, which is open.
 
-**Release.** `bfabc5a`, published on 25 December 2026, about 21:04 IST, in sample mode. On that exact commit all CI jobs passed, with the spending race on a real PostgreSQL, and SonarCloud passed. The first CI run had failed in two places, both fixed above.
+**Release.** `bfabc5a`, published on 25 December 2026, about 21:04 IST, in sample mode. On that exact commit all CI jobs passed, with the spending race on a real PostgreSQL, and SonarCloud passed on the pull request. It failed on `main`, where it judges the whole project: see Phase 07. The first CI run had failed in two places, both fixed above.
 
 **Public site, checked after the release:** nine pages at seven sizes from 360 to 1,920 pixels, with no page wider than the screen and no error. 13 whole workflows ran there in Chromium: 11 passed at once, and two passed on a second run after a connection timed out. The server logged no error. A live request is refused, no experimental clip can be reached, and the 25 files the site serves hold no private detail. Vercel has no Sarvam key.
 

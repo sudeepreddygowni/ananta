@@ -9,6 +9,8 @@ import { flag, root } from "./ts-loader.mjs";
 
 const { everythingSpoken } = await import("../src/providers/mock/spoken.ts"), { clipId } = await import("../src/lib/recordings.ts"), { parseWav, peaks } = await import("../src/lib/wav.ts");
 const { speakCost } = await import("../src/server/prices.ts"), { createSarvamProviders } = await import("../src/providers/sarvam/index.ts");
+// Fixed places, so another program called lame is never picked up by accident.
+const lame = ["/opt/homebrew/bin/lame", "/usr/local/bin/lame", "/usr/bin/lame"].find((f) => existsSync(f)) ?? "/usr/bin/lame";
 const index = resolve(root, "src/lib/recordings.json"), voice = resolve(root, "public/voice"), masters = resolve(root, "private/recordings"), log = resolve(masters, "spent.jsonl");
 const made = JSON.parse(readFileSync(index, "utf8")), lines = everythingSpoken(), missing = lines.filter((x) => !(clipId(x) in made.clips)), max = Number(flag("max-credits")) * 1000;
 const cost = (x) => speakCost(x.text.length, "stable", null);
@@ -37,7 +39,7 @@ async function worker() {
       }
       const bytes = readFileSync(wavFile), wav = parseWav(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
       if (Math.max(...peaks(wav.samples, 50)) < 0.05) throw new Error("silent");
-      if (spawnSync("lame", ["--silent", "-m", "m", "-b", "48", wavFile, resolve(voice, `${id}.mp3`)]).status !== 0) throw new Error("mp3");
+      if (spawnSync(lame, ["--silent", "-m", "m", "-b", "48", wavFile, resolve(voice, `${id}.mp3`)]).status !== 0) throw new Error("mp3");
       made.clips[id] = Math.round(wav.durationSec * 100) / 100;
     } catch (e) { failed++; if (e.limit || ["no_credits", "forbidden", "unauthorised"].includes(e.code)) stop = true; console.error(`failed: ${id} ${e.code ?? e.message}`); }
   }

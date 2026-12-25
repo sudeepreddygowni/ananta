@@ -1,4 +1,5 @@
 "use client";
+import { ScrollRegion } from "@/components/ScrollRegion";
 import { useEffect, useState } from "react";
 import { SourceLabel, TextButton } from "@/components/ui";
 import { languageName } from "@/features/languages/registry";
@@ -19,7 +20,7 @@ export function Rated({ voices }: { voices: Voices | null }) {
     <section className={s.rated} aria-labelledby="rated">
       <h2 id="rated">Rated with the voices in view</h2>
       <p>These are not blind, so they are kept apart from the test results.</p>
-      <div tabIndex={0} role="region" aria-labelledby="rated" className={s.scroll}>
+      <ScrollRegion aria-labelledby="rated" className={s.scroll}>
         <table>
           <thead><tr><th scope="col">Script</th><th scope="col">Language</th><th scope="col">Side</th><th scope="col">Voice</th>{RATINGS.map((r) => <th key={r.id} scope="col">{r.label}</th>)}<th scope="col">Length</th><th scope="col">Wait</th><th scope="col">Source</th></tr></thead>
           <tbody>{list.flatMap((x) => (["a", "b"] as const).map((k) => (
@@ -30,7 +31,7 @@ export function Rated({ voices }: { voices: Voices | null }) {
               <td>{x[k].audioSec.toFixed(2)} s</td><td>{x[k].source === "live" ? `${(x[k].latencyMs / 1000).toFixed(2)} s` : <span className="quiet">Not live</span>}</td><td><SourceLabel source={x[k].source} /></td>
             </tr>)))}</tbody>
         </table>
-      </div>
+      </ScrollRegion>
       <div className={s.actions}>
         <TextButton onClick={() => download("ananta-comparisons.json", JSON.stringify(comparisonExport(list), null, 2))}>Export rated pairs as JSON</TextButton>
         <TextButton onClick={() => download("ananta-comparisons.csv", comparisonCsv(list), "text/csv")}>Export rated pairs as CSV</TextButton>

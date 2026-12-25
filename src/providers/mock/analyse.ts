@@ -18,8 +18,8 @@ const TIME = /\b(?:tomorrow|days?|think about|think it over|deadline|by friday|t
 const HOSTILE = /\b(?:ridiculous|stupid|insult(?:ing)?|joke|useless|pathetic)\b|बकवास|बेकार|చెత్త|పనికిరాని|తెలివితక్కువ/i;
 const UNCLEAR = /\b(?:repeat (?:that|the question)|say (?:that|it) again|(?:didn't|don't) (?:quite )?(?:understand|follow|get) (?:that|the question|what you)|what do you mean|rephrase|clarify (?:that|the question))\b|(?:दोबारा|फिर से) (?:बताइए|कहिए|पूछिए)|(?:सवाल|मतलब|question) (?:clear )?(?:समझ )?नहीं|क्या मतलब|మళ్లీ (?:చెప్పండి|అడగండి|చెప్పగలరా)|అర్థం కాలేదు|అంటే ఏమిటి/i;
 const UNIT = "%|percent|per cent|lakhs?|LPA|crores?|hours?|minutes?|days?|weeks?|months?|users?|people|orders?|students?|times|x\\b|लाख|घंटे|मिनट|दिन|हफ़्ते|लोग|प्रतिशत|छात्र|లక్షల?|గంట|నిమిష|రోజు|వార|నెల|మంది|శాతం|విద్యార్థ";
-const NUMBER = new RegExp(`(?:₹\\s?)?\\d[\\d,]*(?:\\.\\d+)?\\s?(?:${UNIT})`, "i");
-const MONEY = /(?:₹\s?)?\d[\d,]*(?:\.\d+)?\s?(?:lakhs?|LPA|crores?|लाख|లక్షల?)|₹\s?\d[\d,.]*\d/i;
+const NUMBER = new RegExp(`(?:₹\\s?)?\\d[\\d,]{0,20}(?:\\.\\d{1,9})?\\s?(?:${UNIT})`, "i");
+const MONEY = /(?:₹\s?)?\d[\d,]{0,20}(?:\.\d{1,9})?\s?(?:lakhs?|LPA|crores?|लाख|లక్షల?)|₹\s?\d[\d,.]{0,20}\d/i;
 
 const REASONS: [Reason, RegExp][] = [
   ["competing-offer", /\b(?:another|other|second|competing)\s+(?:written\s+)?offer|\boffer from\b|दूसरा offer|दूसरा प्रस्ताव|दूसरी कंपनी|दूसरी company|మరో ఆఫర్|ఇంకో ఆఫర్|వేరే ఆఫర్|మరో కంపెనీ/i],

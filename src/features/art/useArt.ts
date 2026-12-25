@@ -58,7 +58,7 @@ export function useArt<K extends keyof Contexts>(ref: RefObject<HTMLCanvasElemen
     const shown = new IntersectionObserver(([e]) => { seen = e!.isIntersecting; if (seen) start(); });
     sized.observe(canvas); shown.observe(canvas);
     document.addEventListener("visibilitychange", start);
-    document.fonts.ready.then(() => { if (!dead) { resize(); start(); } });
+    document.fonts.ready.then(() => { if (!dead) { resize(); start(); } }, () => {});
     const off = motion.subscribe(start);
     return () => {
       dead = true; cancelAnimationFrame(frame); off(); sized.disconnect(); shown.disconnect(); document.removeEventListener("visibilitychange", start);

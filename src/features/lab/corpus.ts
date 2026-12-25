@@ -1,7 +1,7 @@
-import { hash, rng, shuffle } from "@/lib/rng";
+import { hash, randomSeed, rng, shuffle } from "@/lib/rng";
 import type { Condition, DeliveryIntent, Language } from "@/schemas";
 import { BlindCorpus, CorpusKey, type Stimulus, type StudyAnswer, type StudyRun } from "@/schemas/study";
-import { checkFor, QUESTIONNAIRE, resultOf, WORDS_CHECK } from "./questionnaire";
+import { AGREEMENT, checkFor, QUESTIONNAIRE, resultOf, WORDS_CHECK } from "./questionnaire";
 import { DELIVERY_SCRIPTS, scriptById, SCRIPTS } from "./scripts";
 
 /** Same content, same text, whatever order the fields were written in. */
@@ -40,8 +40,12 @@ export function clipsOf(spec: Spec): Wanted[] {
   return [...new Map(all.map((x) => [x.id, x])).values()];
 }
 
-/** Clips of an earlier set that say the same line in the same way. They are taken over, so nobody pays for them twice. */
-export const sameClips = (spec: Spec, earlier: Spec) => clipsOf(spec).flatMap(({ id, scriptId, condition }) => {
+/**
+ * Clips of an earlier set that say the same line in the same way. They are taken over, so nobody pays for them twice.
+ * `said` is that set's own list. A line reworded since then is left out, because its recording says the old words.
+ */
+export const sameClips = (spec: Spec, earlier: Spec, said: BlindCorpus) => clipsOf(spec).flatMap(({ id, scriptId, condition }) => {
+  if (said.stimuli.find((s) => s.scriptId === scriptId)?.text !== scriptById(scriptId)!.text) return [];
   const from = clipsOf(earlier).find((w) => w.scriptId === scriptId && canonical(w.condition) === canonical(condition));
   return from ? [{ id, scriptId, from: from.id }] : [];
 });
@@ -120,10 +124,11 @@ export function answerItem(run: StudyRun, items: Item[], itemId: string, reply: 
   return { ...run, answers, finishedAt: answers.length === items.length ? now : null };
 }
 
-export function newRun(blind: BlindCorpus, about: StudyRun["about"], o: { synthetic: boolean; repeat: boolean; seed?: number }): StudyRun {
+export function newRun(blind: BlindCorpus, about: StudyRun["about"], o: { synthetic: boolean; repeat: boolean; seed?: number; /** The person agreed, and heard the sound check to its end. */ agreed?: boolean }): StudyRun {
   const code = crypto.randomUUID().replaceAll("-", "");
-  return { schema: "ananta.study-run", id: `r-${code}`, listenerId: `L-${code.slice(0, 6)}`, createdAt: new Date().toISOString(), finishedAt: null, questionnaire: QUESTIONNAIRE, corpus: { id: blind.id, checksum: blind.checksum, kind: blind.kind },
-    seed: o.seed ?? Math.floor(Math.random() * 2 ** 31), synthetic: o.synthetic || blind.kind === "rehearsal", repeat: o.repeat, about, answers: [] };
+  const at = new Date().toISOString();
+  return { schema: "ananta.study-run", id: `r-${code}`, listenerId: `L-${code.slice(0, 6)}`, createdAt: at, finishedAt: null, questionnaire: QUESTIONNAIRE, corpus: { id: blind.id, checksum: blind.checksum, kind: blind.kind },
+    seed: o.seed ?? randomSeed(), synthetic: o.synthetic || blind.kind === "rehearsal", repeat: o.repeat, ...(o.agreed && { agreement: { version: AGREEMENT.version, adult: true, soundCheck: true, at } }), about, answers: [] };
 }
 
 export async function exportRun(run: StudyRun) {

@@ -1,4 +1,5 @@
 "use client";
+import { ScrollRegion } from "@/components/ScrollRegion";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -60,10 +61,10 @@ export function Results({ voices }: { voices: Voices | null }) {
       ))}
 
       <details className={s.table}><summary>Every answer</summary>
-        <div tabIndex={0} role="region" aria-label="Every answer"><table>
+        <ScrollRegion aria-label="Every answer"><table>
           <thead><tr><th scope="col">Line</th><th scope="col">Script</th><th scope="col">Played first</th><th scope="col">Preferred</th>{["Clarity", "Natural", "Words", "Expressive", "Heard as"].flatMap((x) => ["A", "B"].map((k) => <th key={x + k} scope="col">{x} {k}</th>))}<th scope="col">Comment</th><th scope="col">Replays</th></tr></thead>
           <tbody>{test.answers.map((x) => { const c = ratingsOf(x), p = preferredOf(x); return <tr key={x.trial}><th scope="row">{x.trial + 1}</th><td>{x.scriptId}</td><td>{x.firstIs.toUpperCase()}</td><td>{p === "none" ? "No difference" : p.toUpperCase()}</td>{(["clarity", "natural", "words", "expressive", "heard"] as const).flatMap((m) => (["a", "b"] as const).map((k) => <td key={m + k}>{c[k][m] ?? "Not given"}</td>))}<td>{x.comment ?? ""}</td><td>{x.replays}</td></tr>; })}</tbody>
-        </table></div>
+        </table></ScrollRegion>
       </details>
       <div className={s.actions}>
         <TextButton onClick={() => download(`ananta-listening-${test.listenerId}.json`, JSON.stringify(testExport(test), null, 2))}>Export JSON</TextButton>

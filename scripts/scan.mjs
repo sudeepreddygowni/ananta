@@ -57,7 +57,7 @@ function privateTerms() {
   return out.map((t) => t.trim()).filter((t) => t.length > 5);
 }
 
-const git = (...args) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 1 << 29 });
+const git = (...args) => execFileSync("/usr/bin/git", args, { encoding: "utf8", maxBuffer: 1 << 29 });
 const walk = (dir) => readdirSync(dir).flatMap((n) => { const p = join(dir, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
 
 function main() {

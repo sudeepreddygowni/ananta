@@ -4,9 +4,10 @@ import { expect, test } from "./app";
 
 async function begin(page: Page) {
   await page.goto("/lab?tab=listen"); await page.getByRole("link", { name: "listening study" }).click();
-  await expect(page.getByRole("button", { name: "I agree, start" })).toBeDisabled();
+  const start = page.getByRole("button", { name: "Start", exact: true }); await expect(start).toBeDisabled();
   await page.getByRole("checkbox", { name: "English", exact: true }).check(); await page.getByRole("radio", { name: "Headphones or earphones" }).check(); await page.getByRole("radio", { name: "I'm only trying it out" }).check();
-  await page.getByRole("button", { name: "I agree, start" }).click(); await expect(page.getByText("Question 1 of 8")).toBeVisible();
+  await page.getByRole("button", { name: "Play the sound check" }).click(); await expect(page.getByText("Heard to the end.")).toBeVisible({ timeout: 20_000 }); await expect(start).toBeDisabled();
+  await page.getByRole("checkbox", { name: /18 or older/ }).check(); await start.click(); await expect(page.getByText("Question 1 of 8")).toBeVisible();
 }
 /** Answers whatever is on the screen. */
 async function answer(page: Page, n: number) {
@@ -25,7 +26,7 @@ test("E22 the listening study runs to the end, survives a refresh, and exports a
   for (let n = 3; n <= 8; n++) await answer(page, n);
   await expect(page.getByRole("heading", { name: "That was the last question. Thank you." })).toBeVisible();
   const [d] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save my answers" }).click()]), file = JSON.parse(await readFile(await d.path(), "utf8"));
-  expect(file).toMatchObject({ format: "ananta.study", version: 1, notice: expect.stringContaining("SYNTHETIC"), run: { synthetic: true, questionnaire: 2, corpus: { id: "sample-1", kind: "sample" } } }); expect(file.run.answers).toHaveLength(8);
+  expect(file).toMatchObject({ format: "ananta.study", version: 1, notice: expect.stringContaining("SYNTHETIC"), run: { synthetic: true, questionnaire: 2, agreement: { version: 1, adult: true, soundCheck: true }, corpus: { id: "sample-1", kind: "sample" } } }); expect(file.run.answers).toHaveLength(8);
   expect(file.run.answers.filter((a: { kind: string }) => a.kind === "check").map((a: { result: string }) => a.result)).toEqual(["passed", "passed"]);
   expect(asked.filter((u) => /\/api\/(tts|chat|stt)/.test(u))).toEqual([]);
 });
@@ -42,3 +43,8 @@ test("E24 the page a listener loads never holds the answer key", async ({ page }
 });
 
 test("E25 a study that isn't here explains itself", async ({ page }) => { await page.goto("/lab/study?run=r-none"); await expect(page.getByRole("heading", { name: "There is no study here" })).toBeVisible(); await page.getByRole("link", { name: "Start from the beginning" }).click(); await expect(page.getByRole("heading", { level: 1 })).toHaveText("Listening study"); });
+
+test("E43 everybody hears the clips at full level and normal speed, whatever was set in the app", async ({ page }) => {
+  await page.addInitScript(() => { const play = HTMLMediaElement.prototype.play, heard: [number, number][] = []; Object.assign(window, { heard }); HTMLMediaElement.prototype.play = function () { heard.push([this.volume, this.playbackRate]); return play.call(this); }; localStorage.setItem("ananta.volume", "0.2"); });
+  await begin(page); await page.getByRole("button", { name: "Play the clip" }).click(); await expect.poll(() => page.evaluate(() => (window as unknown as { heard: unknown[] }).heard)).toEqual([[1, 1], [1, 1]]);
+});

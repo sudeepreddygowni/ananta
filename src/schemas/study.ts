@@ -39,6 +39,7 @@ export const StudyRun = z.strictObject({
   corpus: z.strictObject({ id: z.string(), checksum: Sha, kind: CorpusKind }), seed: z.number().int().min(0),
   /** True for a rehearsal, or whenever a program filled it in. It can never become a result. */ synthetic: z.boolean(),
   /** The person said they had taken part before. */ repeat: z.boolean(),
+  /** What the person confirmed before the first question. Missing when nobody was asked, and then the run is never counted. */ agreement: z.strictObject({ version: z.number().int().positive(), adult: z.literal(true), soundCheck: z.literal(true), at: z.iso.datetime() }).optional(),
   about: z.strictObject({ device: Device, languages: z.array(Language).min(1), practise: Language.nullable() }), answers: z.array(StudyAnswer),
 });
 export const StudyExport = z.strictObject({ format: z.literal("ananta.study"), version: z.literal(1), exportedAt: z.iso.datetime(), notice: z.string(), run: StudyRun, checksum: Sha });

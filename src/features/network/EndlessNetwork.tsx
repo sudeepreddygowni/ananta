@@ -128,7 +128,7 @@ export function EndlessNetwork({ tags, className, tagClassName, frame, start }: 
 
   return (
     <div className={className}>
-      <canvas ref={canvas} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", touchAction: "pan-y" }} />
+      <canvas ref={canvas} role="presentation" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", touchAction: "pan-y" }} />
       {tags.map((t, i) => (
         <button key={t.text} type="button" ref={(el) => { tagRefs.current[i] = el; }} className={tagClassName} style={{ position: "absolute", left: 0, top: 0, visibility: "hidden" }} onClick={() => go(s.current.tags[i]!)}>{t.text}</button>
       ))}

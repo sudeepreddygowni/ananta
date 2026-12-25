@@ -43,7 +43,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npx playwright install --with-deps chromium
+      # The copy that npm ci installed from the lockfile. npx could fetch another one.
+      - run: node node_modules/@playwright/test/cli.js install --with-deps chromium
       - run: npm run build
       - run: npm run test:e2e -- --project=chromium
   database:

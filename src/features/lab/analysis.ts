@@ -68,6 +68,7 @@ async function read(file: unknown, corpora: Corpus[]): Promise<{ run: StudyRun; 
     return x.kind !== "single" || i.kind !== "single" || x.clip === i.clip;
   });
   if (!fits) return { why: "Its answers don't match the questions this listener was given, or one is missing." };
+  if (!run.agreement) return { why: "There is no record that the person agreed to take part." };
   if (run.repeat) return { why: "The person had taken part before." };
   return { run, corpus };
 }
@@ -126,6 +127,7 @@ export function reportStudy(r: Results): string {
   const n = r.everyone.listeners, passed = r.passedBoth.listeners;
   return [
     `**Rated by people.** ${many(n, "listener")}. Clips: ${r.corpus!.id}. Questionnaire version ${r.questionnaire}.`, `- A: ${side(r.sides.a)}\n- B: ${side(r.sides.b)}`,
+    ...(r.sides.a.voice !== r.sides.b.voice ? ["**The two sides are different speakers as well as different models.** No speaker is available in both, so a preference is for a model together with its voice, never the model alone."] : []),
     `This is a convenience sample. The answers are not independent, because the same people and lines repeat. They describe these listeners and nobody else.${n < 5 ? " There are fewer than five listeners, which is below the minimum set in the protocol." : ""}`,
     `## Everyone who finished`, ...part(r.everyone),
     `## Listeners who passed both attention checks`, ...(passed === n ? [`All ${n} passed both, so the counts are the same.`] : passed ? [`${passed} of ${n}.`, ...part(r.passedBoth)] : ["None did."]),

@@ -1,0 +1,48 @@
+/**
+ * Notes for the person who reads the Hindi, Telugu and mixed lines before anything is recorded.
+ * An AI model wrote them. They point at what to check, and are not a check themselves.
+ */
+export type ScriptNote = { means: string; listenFor: { word: string; why: string }[]; /** Wording that may be wrong or stiff, and another way to say it. */ doubts: { what: string; instead?: string }[] };
+
+export const SCRIPT_NOTES: Record<string, ScriptNote> = {
+  "HI-1": { means: "You said the team finished the work on time. I'd like to know what your own part in it was.",
+    listenFor: [{ word: "भूमिका", why: "bh is breathed, and the first u is long" }, { word: "चाहती हूँ", why: "the nasal in हूँ" }, { word: "टीम", why: "an English word in Hindi letters" }],
+    doubts: [{ what: "चाहती is feminine, so the line only suits a woman's voice." }, { what: "भूमिका is a little formal. Many people would say रोल at work.", instead: "आपने कहा कि टीम ने काम समय पर पूरा किया। मैं जानना चाहती हूँ कि उसमें आपका अपना रोल क्या था?" }] },
+  "HI-2": { means: "Our offer is ₹9,40,000 a year. A joining bonus of ₹50,000 comes on top of that.",
+    listenFor: [{ word: "नौ लाख चालीस हज़ार", why: "the whole amount, in the right order" }, { word: "पचास हज़ार", why: "not पचपन or पचासी" }, { word: "जॉइनिंग बोनस", why: "English words in Hindi letters" }],
+    doubts: [{ what: "इसमें means “in this”, but अलग से means “separately”. The bonus could sound included and extra at once.", instead: "हमारा प्रस्ताव सालाना नौ लाख चालीस हज़ार रुपये का है। इसके अलावा पचास हज़ार रुपये का जॉइनिंग बोनस है।" }] },
+  "HI-3": { means: "Your point of view is clear, but before I decide I need one solid example from your past experience.",
+    listenFor: [{ word: "दृष्टिकोण", why: "three joined sounds: दृ, ष्टि, ण" }, { word: "स्पष्ट", why: "no extra vowel before it, as in “ispasht”" }, { word: "निर्णय", why: "र् and ण together" }, { word: "ठोस", why: "ठ is breathed" }],
+    doubts: [{ what: "The words are formal on purpose, to test joined letters. Would an interviewer say this aloud, or only write it?" }] },
+  "HI-4": { means: "Don't be nervous. Take your time and tell me. There is no such thing as a wrong answer, I just want to understand how you think.",
+    listenFor: [{ word: "घबराइए", why: "घ is breathed" }, { word: "सोचकर", why: "one word, not two" }, { word: "समझना", why: "झ is not ज" }],
+    doubts: [{ what: "“गलत जवाब जैसा कुछ नहीं है” follows the English “no such thing as a wrong answer” word for word.", instead: "घबराइए मत, आराम से सोचकर बताइए। यहाँ कोई जवाब गलत नहीं है, मैं बस आपकी सोच समझना चाहती हूँ।" }, { what: "गलत has no dot here, while ज़ and फ़ have one in other lines. Should it be ग़लत?" }, { what: "चाहती is feminine, so this line only suits a woman's voice too." }] },
+  "MX-1": { means: "Your résumé is good, but tell me in a little more detail what exactly you did in this project.",
+    listenFor: [{ word: "resume", why: "the document, “rez-yoo-may”, not the verb “re-zoom”" }, { word: "exactly", why: "said as English inside a Hindi sentence" }, { word: "detail में", why: "the join between the two languages" }],
+    doubts: [{ what: "“resume” is spelt like the verb. Writing “résumé” or “CV” would make the sound certain." }] },
+  "MX-2": { means: "Look, the budget for this role is fixed. There isn't much room on salary, but we can talk about a joining bonus.",
+    listenFor: [{ word: "budget fixed है", why: "two English words, then Hindi" }, { word: "flexibility", why: "a long English word" }, { word: "ज़्यादा", why: "ज़ as in “zoo”" }],
+    doubts: [{ what: "पर is used twice, first as “but” and then as “about”. That can trip a listener.", instead: "देखिए, इस role के लिए budget fixed है। Salary में ज़्यादा flexibility नहीं है, लेकिन joining bonus पर बात हो सकती है।" }] },
+  "MX-3": { means: "When a bug showed up in production, did you roll back or deploy a hotfix? And who told the customer?",
+    listenFor: [{ word: "rollback", why: "one word" }, { word: "hotfix deploy", why: "two technical words together" }, { word: "inform किया", why: "English, then a Hindi verb" }],
+    doubts: [{ what: "The second question starts with a small “और” after a question mark. Is it clear that it is a new question?" }] },
+  "MX-4": { means: "That's a fair point, but I'll have to get approval from the finance team, so give me one day.",
+    listenFor: [{ word: "लेकिन मुझे", why: "the first move, from English to Hindi" }, { word: "approval लेना पड़ेगा", why: "English inside a Hindi verb" }, { word: "so give me one day", why: "the move back to English" }],
+    doubts: [{ what: "Some people treat approval as feminine and say लेनी पड़ेगी. Which is natural to you?" }] },
+  "TE-1": { means: "You said the team finished the work on time. I want to know what your own part in it was.",
+    listenFor: [{ word: "తెలుసుకోవాలనుకుంటున్నాను", why: "one very long word" }, { word: "పాత్ర", why: "త్ర joined" }, { word: "పూర్తి", why: "ర్త joined" }],
+    doubts: [{ what: "“మీ సొంత పాత్ర” follows the English “your own role”. It may sound translated.", instead: "టీమ్ పనిని సమయానికి పూర్తి చేసిందని చెప్పారు. అందులో మీరు ప్రత్యేకంగా ఏం చేశారో తెలుసుకోవాలనుకుంటున్నాను." }] },
+  "TE-2": { means: "Our offer is ₹9,40,000 a year. A joining bonus of fifty thousand is separate.",
+    listenFor: [{ word: "తొమ్మిది లక్షల నలభై వేల", why: "the whole amount, in the right order" }, { word: "యాభై వేలు", why: "fifty thousand" }, { word: "జాయినింగ్ బోనస్", why: "English words in Telugu letters" }],
+    doubts: [{ what: "The amount sits between the bonus and its verb: “జాయినింగ్ బోనస్ యాభై వేలు వేరుగా ఉంటుంది”. The order may feel broken.", instead: "మా ఆఫర్ ఏడాదికి తొమ్మిది లక్షల నలభై వేల రూపాయలు. యాభై వేల జాయినింగ్ బోనస్ వేరుగా ఉంటుంది." }] },
+  "TE-3": { means: "Your point of view is clear. Before I decide, I need one definite example from your experience.",
+    listenFor: [{ word: "దృక్పథం", why: "దృ, క్ప and థ close together" }, { word: "స్పష్టంగా", why: "స్ప and ష్ట joined" }, { word: "నిర్ణయం", why: "ర్ణ joined" }],
+    doubts: [{ what: "దృక్పథం is formal, and nearer to “outlook” than to what someone just said." }, { what: "కచ్చితమైన can mean “exact” or “certain”. For a concrete example, నిర్దిష్టమైన may be closer." }] },
+  "TE-4": { means: "Don't worry, think it over slowly and tell me. There is no wrong answer.",
+    listenFor: [{ word: "కంగారు", why: "the nasal before గ" }, { word: "నిదానంగా", why: "a long దా" }, { word: "సమాధానం", why: "ధ is breathed" }],
+    doubts: [{ what: "“తప్పు సమాధానం అంటూ ఏదీ లేదు” follows the English “no such thing as a wrong answer”. Does it sound natural?" }] },
+  "D-3": { means: "All right, go on.", listenFor: [{ word: "ठीक", why: "ठ is breathed" }, { word: "आगे बताइए", why: "said with no feeling added by the words" }],
+    doubts: [{ what: "It can also mean “tell me what comes next”. Does it suit a neutral, a warm and a firm voice equally?" }] },
+  "D-4": { means: "By when can you make this decision?", listenFor: [{ word: "फ़ैसला", why: "फ़ as in “fan”, not फ" }, { word: "कब तक", why: "two short words" }],
+    doubts: [{ what: "The question may sound pressing in any voice, because of its words. Does it suit a warm voice too?" }] },
+};

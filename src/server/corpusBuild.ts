@@ -21,6 +21,18 @@ export function planBuild(spec: Spec, have: ReadonlySet<string>, latest: LatestT
 export const setupOf = (latest: LatestTtsConfig) => sha256(canonical({ ...latest, creditsPer1000Chars: null, priceConfirmed: false }));
 
 export type Entry = { id: string; at: string; outcome: "sent" | "made" | "failed"; milli?: number; reason?: string; generationMs?: number };
+/** The owner's approvals, one for each set. A set that is not listed can't be made, and neither can one request more than its line says. */
+export const BATCHES: Partial<Record<string, { requests: number; milli: number }>> = { /** Approved on 25 December 2026, on condition of the private review. */ "exp-1": { requests: 30, milli: 7036 } };
+
+/** Why the next run would go past the approved batch, or null. Every request ever sent for the set counts, whether it worked or not. */
+export function outsideBatch(plan: { requests: number; credits: number | null }, journal: readonly Entry[], batch: { requests: number; milli: number } | undefined): string | null {
+  if (!batch) return "The owner has not approved this set.";
+  if (plan.credits === null) return "A price is not known.";
+  const sent = journal.filter((e) => e.outcome === "sent"), requests = sent.length + plan.requests, milli = sent.reduce((n, e) => n + (e.milli ?? 0), 0) + Math.round(plan.credits * 1000);
+  if (requests > batch.requests) return `That would be ${requests} requests, and ${batch.requests} are approved.`;
+  return milli > batch.milli ? `That could cost ${milli / 1000} credits, and ${batch.milli / 1000} are approved.` : null;
+}
+
 type Options = {
   spec: Spec; synth: SpeechSynth; latest: LatestTtsConfig | null; maxCredits: number; /** The owner's own words of approval, kept with the record. */ approved: string;
   /** Clips already made, and requests already sent, from earlier runs. */ have: ReadonlySet<string>; journal: readonly Entry[]; /** Ask again for clips whose request failed. Each may be paid for twice, so the owner says so. */ again?: boolean; /** Permission from the shared counter, asked for before each request. */ spend?: Spend;

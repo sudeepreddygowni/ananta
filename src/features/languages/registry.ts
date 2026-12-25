@@ -112,6 +112,6 @@ const SCRIPT: Record<Language, RegExp> = {
 };
 /** Whether most letters are in the language's own script. Borrowed English words and [gaps] are normal, so it asks only for half. */
 export function writtenIn(text: string, language: Language): boolean {
-  const letters = text.replace(/\[[^\]]*\]/g, "").match(/[\p{L}\p{M}]/gu) ?? [];
+  const letters = text.replace(/\[[^\][]*\]/g, "").match(/[\p{L}\p{M}]/gu) ?? [];
   return !letters.length || letters.filter((c) => SCRIPT[language].test(c)).length * 2 >= letters.length;
 }

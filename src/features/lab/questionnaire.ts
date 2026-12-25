@@ -43,9 +43,23 @@ export const resultOf = (check: Check, chose: string) => (chose === check.right 
 
 export const DEVICES: readonly (readonly [Device, string])[] = [["headphones", "Headphones or earphones"], ["computer", "Computer speaker"], ["phone", "Phone speaker"]];
 
+/** What a person agrees to before the first question. The page shows exactly these words, and docs/32 repeats them. New words mean a new version. */
+export const AGREEMENT = {
+  version: 1,
+  terms: [
+    "You will hear short lines spoken by AI voices, and say how they sounded to you. There are no right answers about taste.",
+    "We save your answers, the kind of device you listened on, the languages you chose, and a random code. No name, email, or recording of you.",
+    "You can stop at any time, without a reason. Unfinished answers are not counted.",
+    "Your answers stay in this browser until you save them as a file and hand it over. After that nobody can tell which file is yours, so ask for it to be deleted before you leave.",
+    "Counts, and comments without any name, may be published in a report about these voices.",
+  ],
+  adult: "I am 18 or older, I have read this, and I agree to take part",
+} as const;
+
 /** Fixed before anybody took part. docs/17 says the same, and the analysis applies exactly these. */
 export const INCLUSION = [
   "A file is counted when it is complete, unchanged since it was saved, and made with this questionnaire and the same clips as the others.",
+  "A file is counted only if the person confirmed that they are 18 or older, agreed to take part, and set the volume first.",
   "A rehearsal, or a run filled in by a program, is never counted.",
   "A second run by the same person is not counted. Its file is kept.",
   "Nobody is removed for failing an attention check. Results are given for everyone, and again for people who passed both checks.",

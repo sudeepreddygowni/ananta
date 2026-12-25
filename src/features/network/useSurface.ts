@@ -33,7 +33,7 @@ export function useSurface(ref: RefObject<HTMLCanvasElement | null>, paint: Pain
     const seen = new IntersectionObserver(([e]) => { visible = e!.isIntersecting; wake(); });
     resize.observe(canvas); seen.observe(canvas);
     document.addEventListener("visibilitychange", wake);
-    document.fonts.ready.then(() => { sized = surface.resize(); wake(); });
+    document.fonts.ready.then(() => { sized = surface.resize(); wake(); }, () => {});
     return () => { cancelAnimationFrame(frame); resize.disconnect(); seen.disconnect(); document.removeEventListener("visibilitychange", wake); start.current = () => {}; };
   }, [ref, cw, ch]);
 

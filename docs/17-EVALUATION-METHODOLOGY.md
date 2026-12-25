@@ -6,7 +6,7 @@ Two evaluations, kept separate: **speech** (studies in [16](16-TTS-EXPERIMENT-PR
 
 - Target 8 to 12, minimum 5. Adults known to the owner, fluent in English and Hindi. Each person chooses the languages they understand well, and hears only those.
 - This is a convenience sample. It describes these listeners and nobody else.
-- Before starting they see: what they will do, how long it takes, that no name or voice is collected, and that they may stop at any time.
+- Before starting they read what they agree to, confirm that they are 18 or older, and set the volume with a sound check. The words are in [32](32-LISTENING-STUDY.md).
 - Ask: usual listening device, languages spoken comfortably, and which language they would choose for interview practice (tests assumption A1).
 
 ## The questionnaire, version 2
@@ -48,10 +48,11 @@ Two questions with one right answer, neither about taste.
 Fixed on 25 December 2026, before anybody took part. The code applies exactly these.
 
 1. A file is counted when it is complete, unchanged since it was saved, and made with this questionnaire and the same clips as the others.
-2. A rehearsal, or a run filled in by a program, is never counted. The page marks a run as synthetic when the person says they are only trying it, or when the browser is driven by a program.
-3. A second run by the same person is not counted. Its file is kept. We rely on their word: without accounts, we can't detect it.
-4. **Nobody is removed for failing a check.** Results are given for everyone, and again for people who passed both.
-5. Every file left out is listed with the reason.
+2. A file is counted only if the person confirmed that they are 18 or older, agreed to take part, and set the volume first.
+3. A rehearsal, or a run filled in by a program, is never counted. The page marks a run as synthetic when the person says they are only trying it, or when the browser is driven by a program.
+4. A second run by the same person is not counted. Its file is kept. We rely on their word: without accounts, we can't detect it.
+5. **Nobody is removed for failing a check.** Results are given for everyone, and again for people who passed both.
+6. Every file left out is listed with the reason.
 
 The checksum in a file shows accidental damage or a careless edit. Someone determined could compute a new one.
 
@@ -59,7 +60,7 @@ The checksum in a file shows accidental damage or a careless edit. Someone deter
 
 | Study | Report | Do not report |
 | --- | --- | --- |
-| S1 | Counts for A, B and no difference, overall and per language; per-listener split | p-values, "significantly better" |
+| S1 | Counts for A, B and no difference, overall and per language; per-listener split; that the sides are different speakers | p-values, "significantly better", or a claim about the model alone |
 | S2 | Confusion table of intended against perceived; how often the intended one was heard, next to the one in five that guessing among five deliveries gives. Asked by control and suggested by wording are kept apart | An "emotion accuracy score" |
 | S3 | Every individual rating as a dot, plus the median | Means to two decimals |
 | Objective | Median, minimum and maximum latency; failures as "1 of 24" | Percentages when there are fewer than 20 cases |

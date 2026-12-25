@@ -72,7 +72,7 @@ export function Fork() {
   return (
     <section ref={root} className={s.story} aria-labelledby="fork">
       <div className={s.stage}>
-        <canvas ref={canvas} aria-hidden="true" />
+        <canvas ref={canvas} role="presentation" />
         <h2 id="fork">Answer it twice.</h2>
         <div className={s.open}>
           <p className={s.who}>Kavya, HR partner</p>

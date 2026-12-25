@@ -84,7 +84,7 @@ export function characterPrompt({ settings, state }: Pick<RespondInput, "setting
 const figures = (line: string) => (line.replace(/\p{Nd}/gu, (d) => { const c = d.codePointAt(0)!; return String(c < 128 ? c - 48 : (c - 0x966) % 0x80 % 10); }).match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
 
 /** Salaries in a line, in lakh. A joining bonus or days of leave are not the offer, so only figures above it matter to the caller. */
-const lakhs = (line: string) => figures((line.match(/[\p{Nd}.]+\s*(?:lakhs?|lpa|लाख|లక్ష)/giu) ?? []).join(" "));
+const lakhs = (line: string) => figures((line.match(/[\p{Nd}.]{1,12}\s{0,3}(?:lakhs?|lpa|लाख|లక్ష)/giu) ?? []).join(" "));
 const same = (a: string, b: string) => { const plain = (t: string) => t.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim(); return plain(a) === plain(b); };
 
 export const sarvamCharacter = (client: Client): CharacterModel => ({

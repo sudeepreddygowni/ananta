@@ -15,12 +15,12 @@ const db = (what) => node("--experimental-transform-types", "--disable-warning=E
 
 if (has("--code")) {
   const code = process.env.ANANTA_DEMO_CODE;
-  if (!code || spawnSync("pbcopy", { input: code }).status !== 0) { console.error("The code could not be copied. It is ANANTA_DEMO_CODE in .env.local."); process.exit(1); }
+  if (!code || spawnSync("/usr/bin/pbcopy", { input: code }).status !== 0) { console.error("The code could not be copied. It is ANANTA_DEMO_CODE in .env.local."); process.exit(1); }
   console.log("The access code is on your clipboard. Paste it into Live access code. It is worth credits, so don't share it.");
   process.exit(0);
 }
 /** The copy already running, checked by name, because an old number may belong to another program by now. */
-const running = () => { try { const pid = Number(readFileSync(pidFile, "utf8")); return pid > 0 && spawnSync("ps", ["-p", String(pid), "-o", "command="]).stdout.toString().includes("scripts/live.mjs") ? pid : null; } catch { return null; } };
+const running = () => { try { const pid = Number(readFileSync(pidFile, "utf8")); return pid > 0 && spawnSync("/bin/ps", ["-p", String(pid), "-o", "command="]).stdout.toString().includes("scripts/live.mjs") ? pid : null; } catch { return null; } };
 if (has("--stop")) {
   const pid = running(); if (!pid) { console.log("Live mode is not running."); process.exit(db("off") ? 0 : 1); }
   process.kill(pid, "SIGTERM"); while (running()) await new Promise((r) => setTimeout(r, 200));

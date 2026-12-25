@@ -1,6 +1,6 @@
 # 31. Completion matrix
 
-25 December 2026, end of Phase 06. **Verified** means a named automatic test or a recorded check passed on this version. **Implemented** means it is built, but the check that matters most needs a person, a device or a price. Test names starting with E and V are browser tests.
+25 December 2026, Phase 07. **Verified** means a named automatic test or a recorded check passed on this version. **Implemented** means it is built, but the check that matters most needs a person, a device or a price. Test names starting with E and V are browser tests.
 
 ## Conversation
 
@@ -35,6 +35,8 @@
 | --- | --- | --- |
 | Compare two voices, rate, export | Verified | E7, E19, V tests |
 | Listening study: shared clips, blind list, checks, resume, export | Verified with scripted runs | E22 to E25, `corpus.test.ts`, `corpusFiles.test.ts`. **No person has taken part** |
+| Agreement, sound check, same level and speed for everyone | Verified with scripted runs | E22, E43, `corpus.test.ts`. A file without the agreement is not counted |
+| The owner's private review, blind | Verified with invented answers | E40 to E42, `review.test.ts`, `review-page.test.ts`. **The owner has not done it yet** |
 | Analysis | Verified with made-up files | `corpus.test.ts`: versions, duplicates, damage, rehearsals and missing answers |
 | Test of delivery | Implemented | Screen and analysis work. Its own clips are not made |
 | S3, value inside a simulation | Missing | Put aside. See [16](16-TTS-EXPERIMENT-PROTOCOL.md) |
@@ -50,7 +52,8 @@
 | Only research sessions can reach it | Verified | `gateway.test.ts`, `access-route.test.ts` |
 | First real request | Verified | One request on 25 December 2026: clean sound. This account has access |
 | Pilot, 8 clips | Verified by code | All made, whole and playable ([16](16-TTS-EXPERIMENT-PROTOCOL.md)). Private |
-| The other 30 clips of the study | Blocked | The owner's yes |
+| The other 30 clips of the study | Blocked | Approved on condition: the owner's review, and a fluent reader's approval of each line. `corpusBuild.test.ts`, `review.test.ts` |
+| Checking every clip by code | Verified on the pilot | `clipCheck.test.ts`. The 8 pilot clips have no fault and play to the end in Chromium |
 | How it sounds | Missing | No person has judged it |
 
 ## Live mode and security

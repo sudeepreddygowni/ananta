@@ -43,7 +43,7 @@ function picker(i: RespondInput) {
 /** The first of these lines that has not been said yet. Once all have been, the one said longest ago, so nobody hears a line twice running. */
 function unsaid(i: RespondInput, lines: string[]): string {
   const last = (line: string) => i.history.findLastIndex((h) => h.character.endsWith(line));
-  return lines.reduce((best, line) => (last(line) < last(best) ? line : best));
+  return lines.reduce((best, line) => (last(line) < last(best) ? line : best), lines[0]!);
 }
 
 const none: ModelTurn["proposal"] = { patienceDelta: 0, trustDelta: 0, topicsCovered: [], newFacts: [], offerLpa: null, reasonGiven: null, userDecision: "none", wantsToEnd: false };

@@ -123,7 +123,7 @@ Nothing was sent. `npm run smoke` and `npm run smoke:tts` print these figures.
 
 The entries are in `db/history/2026-12-25.json`. An earlier version of this page said about 74.5, which was about 1.9 too high.
 
-The study's own clips are not included. English, Hindi and mixed need 36 clips and 2,806 characters: 12 clips from Bulbul (about 2.45 credits) and 24 from the latest model (1,580 characters before any delivery directions, at a price that isn't confirmed). `npm run corpus` prints the plan, and prints no total until the price is known.
+Phase 07 has used nothing so far. The study's other clips are not included. English, Hindi and mixed need 36 clips and 2,806 characters: 12 clips from Bulbul (about 2.45 credits) and 24 from the latest model (1,580 characters before any delivery directions, at a price that isn't confirmed). `npm run corpus` prints the plan, and prints no total until the price is known.
 
 ## What this cannot promise
 

@@ -34,7 +34,7 @@ Expectations stated in advance: B is preferred more often than A; firm and neutr
 
 ## Known confounds
 
-- **Voice identity.** The two systems may not share a speaker. S1 then compares *system plus voice*, never "the model" alone. Choose voices matched for apparent gender and age before listening to the test scripts, and record the reason.
+- **Voice identity. The two systems do not share a speaker.** Confirmed on 25 December 2026. S1 compares *system plus voice*, never "the model" alone, and no result may be worded otherwise. The study report prints this by itself whenever the two sides differ in model.
 - **Delivery control.** S2 depends on what the latest checkpoint of Sarvam's TTS model really offers. A delivery asked for through the model's documented controls is marked `control` in the answer key. One suggested only by the words is marked `wording`, and the two are never added together. We do not call either an emotion setting. Because the API ignores unknown fields silently, first prove that a control changes the audio: same text, extreme values, compare duration and waveform.
 - **Repeat variation.** Synthesis is not guaranteed to be identical between calls. We make each clip once, so we can't say how much one take differs from the next. That is a limit of every result.
 
@@ -98,9 +98,9 @@ Steps 1 to 3 are done (25 December 2026). Step 5 needs the owner's yes in chat.
 
 1. **Price.** The organiser gave an indication, not an exact figure. With the owner's approval, a planning price is set: `npm run latest -- --planning=N --source="..."`. It marks costs as estimates. The dashboard shows the real one.
 2. **One request. Done, 25 December 2026, 14:00 UTC.** Line D-1, 33 characters, neutral, with nothing added. It worked. It is not repeated.
-3. **Pilot clips. Done, 25 December 2026, 15:08 UTC.** Four lines in English, Hindi, mixed and Telugu, in both voices: 8 requests, 796 characters, none failed, 1.20 credits. The clips are private. They show that both sides work. They cannot answer the study's question, and the two sides do not share a speaker. Checks are below. **Still to do:** the owner listens to them.
-4. **Freeze.** A fluent reader checks the Hindi and mixed lines. Check that the delivery controls change the sound.
-5. **Make the clips.** `npm run corpus` shows the cost of all 36. The owner approves that figure.
+3. **Pilot clips. Done, 25 December 2026, 15:08 UTC.** Four lines in English, Hindi, mixed and Telugu, in both voices: 8 requests, 796 characters, none failed, 1.20 credits. The clips are private. They show that both sides work. They cannot answer the study's question. Checks are below. **Still to do:** the owner's private review at `/lab/review`, which exists only on this machine.
+4. **Freeze.** A fluent reader approves the Hindi and mixed lines, word for word, on the review page. The notes for that reader are in [18](18-EXPERIMENT-DATASET-PLAN.md#for-the-fluent-reader). Check that the delivery controls change the sound.
+5. **Make the clips.** Approved on 25 December 2026, on condition of steps 3 and 4: 30 requests and 7.036 credits at most. The program holds both limits, counts every request ever sent for the set, and refuses until the review is handed in and the lines are approved as they stand.
 6. **Trial,** with one person who chooses "I'm only trying it out".
 7. **Listeners.** One person at a time on this machine, with headphones, in Chrome at `http://localhost:3200/lab/study?corpus=exp-1`. Each saves a file. Put it in `experiments/listeners/`, which Git ignores.
 8. **Count.** `npm run study -- --out=NAME` writes a JSON file and a Markdown summary into `experiments/runs/`, which Git also ignores. Publishing them is a separate decision.
@@ -125,10 +125,12 @@ All eight were made at the first request, in the same format, and played to the 
 
 ## Checks for the other 30 clips
 
-Six of the 36 clips come from the pilot unchanged. The other 30 need 30 requests and 2,190 characters, at most 7.036 credits, and a separate yes. For each clip: made once, never retried by itself; a stop when one request in five fails; format, level, clipping, silence at the ends, pauses and speaking rate; played to the end in a browser; one SHA-256 in the blind list. For the set: every line has both voices, the private settings are the same as in the pilot, no name or address in the list points at a voice, and the order is balanced. Then a fluent reader listens for wrong words before any listener starts.
+Six of the 36 clips come from the pilot unchanged. The other 30 need 30 requests and 2,190 characters, at most 7.036 credits. `npm run corpus -- --inspect --play=http://localhost:3200` does the checks and keeps the figures privately. For each clip: made once, never retried by itself; a stop when one request in five fails; format, level, clipping, silence at the ends, pauses and speaking rate; played to the end in a browser; one SHA-256 in the blind list. For the set: every line has both voices, the private settings are the same as in the pilot, no name or address in the list points at a voice, and the order is balanced. Then a fluent reader listens for wrong words before any listener starts.
 
 ## Change log
 
+- **25 December 2026, before any listener.** A person now confirms that they are 18 or older and agree, and plays a sound check, before the first question. A file without that is not counted. The questions did not change, so the questionnaire is still version 2. Clips always play at full level and normal speed.
+- **25 December 2026, before the other 30 clips.** They wait for the owner's review and a fluent reader. A pilot clip is taken over only if its line still has the same words. If HI-2 or MX-4 is reworded, two more requests are needed for each, which is outside the approval.
 - **25 December 2026, before any audio for the study.** Added 8 pilot clips before the full set. Three of its four lines are also in the full set. Those six clips are taken over, not made again, so the first good take is still the one used. If the private settings change in between, they are made again under a new name.
 - **25 December 2026, before any audio for the study.** Added a runbook and `npm run study`, so the way of counting is fixed before there are answers.
 - **25 December 2026, version 2, still before any listener.** One shared set of clips instead of new clips for each listener. One take of each line instead of two, to halve the cost. One preference question instead of two, because the page asked only one. S2 has a screen, two attention checks are built, and S3 is put aside: it needs its own screen and more listeners than we can expect.

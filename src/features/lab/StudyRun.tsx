@@ -2,16 +2,20 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button, ButtonLink, Message, Notice, PlayIcon, SourceLabel, TextButton } from "@/components/ui";
+import { Button, ButtonLink, Message, Notice, SourceLabel, TextButton } from "@/components/ui";
 import { htmlLang, languageName } from "@/features/languages/registry";
 import { download } from "@/lib/download";
+import { openingLine } from "@/features/scenarios/openings";
 import { player, usePlayer } from "@/lib/player";
+import { playRecording } from "@/lib/recordings";
 import { getStore } from "@/lib/storage";
+import { matchLoudness } from "@/lib/wav";
 import type { Language } from "@/schemas";
-import type { BlindCorpus, Device, HeardAs, PairMarks, Stimulus, StudyRun } from "@/schemas/study";
+import type { BlindCorpus, Device, HeardAs, PairMarks, StudyRun } from "@/schemas/study";
+import { ClipButtons, Choice, PLACES, Scale, useClips } from "./Clips";
 import { answerItem, exportRun, itemsOf, newRun, type Item, type StudyReply } from "./corpus";
-import { checkFor, DEVICES, HEARD, PAIR_SCALES, PREFER, SINGLE_SCALES } from "./questionnaire";
-import { loadClips, loadCorpus } from "./stimuli";
+import { AGREEMENT, checkFor, DEVICES, HEARD, PAIR_SCALES, PREFER, SINGLE_SCALES } from "./questionnaire";
+import { loadCorpus } from "./stimuli";
 import s from "./Listen.module.css";
 
 /** The formal listening study. Everyone hears the same clips. This page never loads the answer key. */
@@ -40,12 +44,12 @@ export function Study() {
 function Welcome({ blind, open }: { blind: BlindCorpus; open: StudyRun[] }) {
   const router = useRouter(), offered = blind.checks.map((c) => c.language);
   const [languages, setLanguages] = useState<Language[]>([]), [device, setDevice] = useState<Device | null>(null), [practise, setPractise] = useState<Language | "">("");
-  const [purpose, setPurpose] = useState<"study" | "rehearsal" | null>(null), [before, setBefore] = useState<boolean | null>(null), [failed, setFailed] = useState(false);
-  const count = languages.length ? itemsOf(blind, languages, 1).length : 0, ready = count > 0 && device && purpose && (purpose === "rehearsal" || before !== null);
+  const [purpose, setPurpose] = useState<"study" | "rehearsal" | null>(null), [before, setBefore] = useState<boolean | null>(null), [failed, setFailed] = useState(false), [agreed, setAgreed] = useState(false), [level, setLevel] = useState(false);
+  const count = languages.length ? itemsOf(blind, languages, 1).length : 0, ready = count > 0 && agreed && level && device && purpose && (purpose === "rehearsal" || before !== null);
   const start = async () => {
     if (!ready) return;
     // A browser driven by a program can never produce a real listener's answers.
-    const run = newRun(blind, { device: device!, languages: offered.filter((l) => languages.includes(l)), practise: practise || null }, { synthetic: purpose === "rehearsal" || navigator.webdriver, repeat: before === true });
+    const run = newRun(blind, { device: device!, languages: offered.filter((l) => languages.includes(l)), practise: practise || null }, { synthetic: purpose === "rehearsal" || navigator.webdriver, repeat: before === true, agreed });
     try { await (await getStore()).saveRun(run); router.push(`/lab/study?run=${run.id}`); } catch { setFailed(true); }
   };
   const pick = <T,>(name: string, legend: string, options: readonly (readonly [T, string])[], value: T | null, set: (v: T) => void) => (
@@ -54,10 +58,8 @@ function Welcome({ blind, open }: { blind: BlindCorpus; open: StudyRun[] }) {
   return (
     <main id="main" tabIndex={-1} className={s.page}>
       <h1 className={s.title}>Listening study</h1>
-      <p className={s.intro}>You will hear short lines spoken by AI voices, and say how they sounded to you. First one clip at a time, then in pairs. You won&apos;t be told which voice is which. Two short questions check that you can hear the clips and are reading the questions.</p>
-      <ul className={s.terms}>
-        <li>Your answers stay in this browser until you save them as a file and hand it over.</li><li>No name, email or recording of you is collected.</li><li>You can stop at any time. If you close the page, you can carry on later.</li>
-      </ul>
+      <p className={s.intro}>Use a quiet room, and headphones if you can. First you hear one clip at a time, then pairs. You won&apos;t be told which voice is which. Two short questions check that you can hear the clips and are reading the questions. If you close the page, you can carry on later.</p>
+      <ul className={s.terms}>{AGREEMENT.terms.map((x) => <li key={x}>{x}</li>)}</ul>
       <p><SourceLabel source={blind.kind === "sample" ? "recorded" : "live"}>{blind.kind === "sample" ? "Prerecorded AI voices" : "AI voices"}</SourceLabel> Clip set {blind.id}. Everyone hears the same clips.</p>
       {open.map((r) => <Notice key={r.id} action={<ButtonLink kind="secondary" href={`/lab/study?run=${r.id}`}>Carry on</ButtonLink>}>An unfinished study is saved here{r.synthetic ? ", as a rehearsal" : ""}, with {r.answers.length} answered.</Notice>)}
       <fieldset className={s.choose}><legend>Which of these do you understand well?</legend>
@@ -68,11 +70,28 @@ function Welcome({ blind, open }: { blind: BlindCorpus; open: StudyRun[] }) {
         <select value={practise} onChange={(e) => setPractise(e.target.value as Language | "")}><option value="">Choose one</option>{offered.map((l) => <option key={l} value={l}>{languageName(l)}</option>)}</select></label>
       {pick("purpose", "Why are you here?", [["study", "I'm taking part in the study"], ["rehearsal", "I'm only trying it out"]] as const, purpose, setPurpose)}
       {purpose === "study" && pick("before", "Have you taken part before?", [[false, "No, this is my first time"], [true, "Yes"]] as const, before, setBefore)}
+      {languages.length > 0 && <SoundCheck language={languages.includes("en-IN") ? "en-IN" : languages[0]!} done={level} onDone={() => setLevel(true)} />}
+      <label className={s.agree}><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} /><span>{AGREEMENT.adult}</span></label>
       {purpose === "rehearsal" && <p className="quiet">Your answers will be marked as a rehearsal and never counted.</p>}
       {failed && <Notice tone="error">This browser won&apos;t store answers, so the study can&apos;t start. Leave private browsing and try again.</Notice>}
-      <div className={s.next}><Button onClick={() => void start()} disabled={!ready}>I agree, start</Button><p className="quiet" aria-live="polite">{count ? `${count} questions, about ${Math.max(5, Math.round(count * 0.8))} minutes.` : "Choose at least one language."}</p></div>
+      <div className={s.next}><Button onClick={() => void start()} disabled={!ready}>Start</Button><p className="quiet" aria-live="polite">{count ? `${count} questions, about ${Math.max(5, Math.round(count * 0.8))} minutes.` : "Choose at least one language."}{count > 0 && !level ? " Play the sound check to the end first." : count > 0 && !agreed ? " Tick the box to agree." : ""}</p></div>
       <p><Link href="/lab">Back to the Voice Lab</Link></p>
     </main>
+  );
+}
+
+/** One sentence by a speaker who is not part of the comparison, so everybody sets the volume before the first question and by the same sound. */
+function SoundCheck({ language, done, onDone }: { language: Language; done: boolean; onDone: () => void }) {
+  const id = "sound-check", [failed, setFailed] = useState(false);
+  useEffect(() => { player.setRate(1); player.setVolume(1); }, []);
+  const load = async () => { const wav = await playRecording({ text: openingLine({ characterId: "arvind", language }), language, speaker: "two" }); return matchLoudness(wav, wav)[0]; };
+  const now = usePlayer(), on = now.key === id && (now.status === "playing" || now.status === "loading");
+  return (
+    <section className={s.choose} aria-label="Sound check">
+      <h2 className={s.sub}>Set the volume</h2>
+      <p>Play this sentence and set your device to a comfortable level. Then leave it there until the last question.</p>
+      <div className={s.next}><Button kind="secondary" onClick={() => (on ? player.pause() : void player.play(id, load, { onEnd: onDone }).then(() => setFailed(false), () => setFailed(true)))}>{on ? "Pause" : "Play the sound check"}</Button><p className="quiet" aria-live="polite">{failed ? "It didn't load. Try again." : done ? "Heard to the end." : "Not heard yet."}</p></div>
+    </section>
   );
 }
 
@@ -97,25 +116,15 @@ function Running({ blind, run, onRun }: { blind: BlindCorpus; run: StudyRun; onR
 
 function Question({ blind, item, last, onDone, problem }: { blind: BlindCorpus; item: Item; last: boolean; onDone: (r: StudyReply) => Promise<void>; problem: string | null }) {
   const clips = useMemo(() => (item.kind === "pair" ? [item.first, item.second] : item.clip ? [item.clip] : []).map((id) => blind.stimuli.find((x) => x.id === id)!), [blind, item]);
-  const [plays, setPlays] = useState<number[]>(() => clips.map(() => 0));
   const [picked, setPicked] = useState<string | null>(null);
   const [marks, setMarks] = useState<Record<string, number>>({});
   const [comment, setComment] = useState("");
-  const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const loaded = useRef<ReturnType<typeof loadClips> | null>(null), loadMs = useRef<number | null>(null), top = useRef<HTMLHeadingElement>(null);
-  const now = usePlayer(), heard = plays.every((n) => n > 0);
-  useEffect(() => { top.current?.focus(); return () => player.stop(); }, []);
+  const top = useRef<HTMLHeadingElement>(null), set = useClips(item.id, clips), { plays, heard, loadMs } = set;
+  useEffect(() => { top.current?.focus(); }, []);
 
-  const names = item.kind === "pair" ? (["first", "second"] as const) : ([null] as const), key = (n: number) => `${item.id}:${n}`;
+  const names = item.kind === "pair" ? PLACES : ([null] as const);
   const scales = (item.kind === "pair" ? PAIR_SCALES.filter((x) => !x.mixed || clips[0]!.language === "hi-en") : item.kind === "single" ? SINGLE_SCALES : []);
-  const play = (n: number) => {
-    if (now.key === key(n) && now.status === "playing") { player.pause(); return; }
-    setError(null);
-    loaded.current ??= loadClips(clips as Stimulus[]).then((x) => { loadMs.current = x.loadMs; return x; }).catch((e) => { loaded.current = null; throw e; });
-    void player.play(key(n), async () => (await loaded.current!).clips[n]!, { onEnd: () => setPlays((x) => x.map((v, i) => (i === n ? v + 1 : v))) })
-      .catch((e: Error) => setError(e.message === "changed" ? "This clip is not the one that belongs here, so it was not played. Please tell the person running the study." : "The clip didn't load. Press play to try again."));
-  };
   const ready = heard && picked !== null && scales.every((x) => names.every((w) => marks[`${x.id}:${w}`]));
   const done = async () => {
     if (!ready || saving) return;
@@ -131,29 +140,10 @@ function Question({ blind, item, last, onDone, problem }: { blind: BlindCorpus; 
   return (
     <>
       <h1 ref={top} tabIndex={-1} className={s.line} lang={item.kind === "pair" ? htmlLang(clips[0]!.language) : undefined}>{title}</h1>
-      {clips.length > 0 && <div className={s.pair} data-one={clips.length === 1 || undefined}>
-        {clips.map((_, n) => {
-          const on = now.key === key(n) && (now.status === "playing" || now.status === "loading"), at = now.key === key(n) && now.duration ? now.time / now.duration : 0, name = names[n];
-          return (
-            <button key={n} type="button" className={s.clip} data-on={on || undefined} onClick={() => play(n)} aria-label={`${on ? "Pause" : "Play"} ${name ? `${name} clip` : "the clip"}`}>
-              <PlayIcon on={on} /><span>{name === "first" ? "First" : name === "second" ? "Second" : "Clip"}</span><small>{plays[n] ? "Heard" : "Not heard yet"}</small><i style={{ transform: `scaleX(${at})` }} />
-            </button>
-          );
-        })}
-      </div>}
-      {error && <Notice tone="error">{error}</Notice>}
-      <fieldset className={s.ask} disabled={!heard}>
-        <legend>{ask.ask}</legend>
-        <div className={s.prefer} data-many={ask.options.length > 3 || undefined}>{ask.options.map(([v, label]) => <label key={v}><input type="radio" name="answer" checked={picked === v} onChange={() => setPicked(v)} /><span>{label}</span></label>)}</div>
-      </fieldset>
+      {clips.length > 0 && <ClipButtons set={set} />}
+      <Choice name="answer" ask={ask.ask} options={ask.options as readonly (readonly [string, string])[]} value={picked} disabled={!heard} onPick={setPicked} />
       {scales.length > 0 && <div className={s.clarity}>
-        {scales.flatMap((x) => names.map((w) => { const k = `${x.id}:${w}`; return (
-          <fieldset key={k} className={s.ask} disabled={!heard}>
-            <legend>{x.ask(w)}</legend>
-            <div className={s.scale}>{[1, 2, 3, 4, 5].map((n) => <label key={n}><input type="radio" name={k} checked={marks[k] === n} onChange={() => setMarks((m) => ({ ...m, [k]: n }))} aria-label={`${n} of 5${n === 1 ? `, ${x.low.toLowerCase()}` : n === 5 ? `, ${x.high.toLowerCase()}` : ""}`} /><span>{n}</span></label>)}</div>
-            <p className={s.ends}><span>{x.low}</span><span>{x.high}</span></p>
-          </fieldset>
-        ); }))}
+        {scales.flatMap((x) => names.map((w) => { const k = `${x.id}:${w}`; return <Scale key={k} name={k} ask={x.ask(w)} low={x.low} high={x.high} value={marks[k]} disabled={!heard} onPick={(n) => setMarks((m) => ({ ...m, [k]: n }))} />; }))}
         <label className={s.comment}><span>Anything else you noticed? Optional</span><textarea rows={2} maxLength={500} disabled={!heard} value={comment} onChange={(e) => setComment(e.target.value)} /></label>
       </div>}
       {problem && <Notice tone="error">{problem}</Notice>}
