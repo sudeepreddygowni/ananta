@@ -1,5 +1,5 @@
-import type { TranslateRequest } from "@/schemas/profile";
-import type { AssessRequest, AssistRequest, AssistResponse, Capabilities, Judgement, Language, ModelTurn, ScenarioState, SessionSettings, SpeechRequest } from "@/schemas";
+import type { DescribeResponse, Found, PlanRequest, TranslateRequest } from "@/schemas/profile";
+import type { AssessRequest, InterviewPlan, AssistRequest, AssistResponse, Capabilities, Judgement, Language, ModelTurn, ScenarioState, SessionSettings, SpeechRequest } from "@/schemas";
 
 /** What the gateway gives a provider call, and what it must hear back so credits are counted correctly. */
 export type CallContext = {
@@ -27,5 +27,15 @@ export interface SpeechSynth { capabilities(): Capabilities["voices"]; synthesiz
 export interface AnswerAssistant { suggest(i: AssistRequest, ctx?: CallContext): Promise<Omit<AssistResponse, "source">> }
 /** Puts one line into another language. The caller keeps the original beside it. */
 export interface Translator { translate(i: TranslateRequest, ctx?: CallContext): Promise<string> }
+export type ReadResult = { status: "done"; details: Found[]; partial: boolean } | { status: "waiting"; job: string };
+/** Reads a document that was checked and counted beforehand. `collect` comes back for one that took too long, and sends nothing new. */
+export interface DocumentReader {
+  read(i: { bytes: ArrayBuffer; type: "application/pdf" | "image/png" | "image/jpeg"; pages: number; language: Language }, ctx?: CallContext): Promise<ReadResult>;
+  collect(job: string, ctx?: CallContext): Promise<ReadResult>;
+}
+/** Turns one recording about the person's work into details they can check. */
+export interface Describer { describe(i: { wav: ArrayBuffer; durationSec: number; language: Language }, ctx?: CallContext): Promise<Omit<DescribeResponse, "source">> }
+/** Writes the questions for one person's interview, from what they confirmed and nothing else. */
+export interface InterviewPlanner { plan(i: PlanRequest, ctx?: CallContext): Promise<InterviewPlan> }
 
-export type Providers = { source: "live" | "fixture"; recognizer: SpeechRecognizer; character: CharacterModel; judge: Judge; synth: SpeechSynth; assistant: AnswerAssistant; translator: Translator };
+export type Providers = { source: "live" | "fixture"; recognizer: SpeechRecognizer; character: CharacterModel; judge: Judge; synth: SpeechSynth; assistant: AnswerAssistant; translator: Translator; reader: DocumentReader; describer: Describer; planner: InterviewPlanner };

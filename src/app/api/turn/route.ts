@@ -14,7 +14,7 @@ export const POST = route({
     if ((settings.scenarioId === "offer") !== (state.offer !== null)) throw badInput();
     return input;
   },
-  estimate: ({ history, reply, state }) => { const tokens = guessTokens([history, reply, state]); return { milli: chatCost(tokens, MAX_REPLY_TOKENS), units: tokens + MAX_REPLY_TOKENS }; },
+  estimate: ({ settings, history, reply, state }) => { const tokens = guessTokens([history, reply, state, settings.plan]); return { milli: chatCost(tokens, MAX_REPLY_TOKENS), units: tokens + MAX_REPLY_TOKENS }; },
   run: async ({ settings, history, state, reply, nodeId }, { providers, ctx }) => {
     if (!plan(settings, providers.source).ok) throw new ProviderError("unsupported_language");
     const proposed = ModelTurn.safeParse(await providers.character.respond({ settings, history, state, reply }, ctx));

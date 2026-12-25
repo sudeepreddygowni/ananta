@@ -58,6 +58,8 @@ function interview(i: RespondInput, L: InterviewLines, a: Analysis): ModelTurn {
     ownership: a.owns, action: a.words >= (a.owns ? 8 : 12), result: a.result, reflection: a.reflects || a.words >= 10,
   }[topic];
 
+  /** In an interview about their own work, the question written for this topic that has not been asked yet. */
+  const prepared = (t: Topic) => settings.plan?.questions.find((q) => q.topic === t && !i.history.some((h) => h.character.includes(q.text)))?.text;
   const loss = a.unclear ? 0 : settings.difficulty === "steady" ? -1 : settings.difficulty === "firm" ? (a.vague ? -2 : -1) : -2;
   const patienceDelta = answered ? 1 : loss;
   const proposal = {
@@ -72,7 +74,7 @@ function interview(i: RespondInput, L: InterviewLines, a: Analysis): ModelTurn {
   // Asking what a question means is a fair thing to do, so it costs nothing.
   if (a.unclear && !answered) return { dialogue: L.clarify[topic], delivery: "warm", followUpIntent: "clarify", proposal: none };
   if (answered) {
-    return { dialogue: `${pick(L.ack[topic])} ${hard ? pick(L.hard[left[1]!]) : pick(L.ask[left[1]!])}`, delivery: a.number ? "curious" : "warm", followUpIntent: "probe", proposal };
+    return { dialogue: `${pick(L.ack[topic])} ${prepared(left[1]!) ?? (hard ? pick(L.hard[left[1]!]) : pick(L.ask[left[1]!]))}`, delivery: a.number ? "curious" : "warm", followUpIntent: "probe", proposal };
   }
   return { dialogue: pick(L.push[topic], L.stall, L.ask[topic], ...TOPICS.interview.map((t) => L.push[t as Topic])), delivery: a.vague ? "firm" : "curious", followUpIntent: "challenge", proposal };
 }

@@ -1,7 +1,7 @@
 import { openDB, type DBSchema } from "idb";
 import type { z } from "zod";
 import { ConversationNode, Experiment, ListeningTest, Session } from "@/schemas";
-import { Translation } from "@/schemas/profile";
+import { Profile, Translation } from "@/schemas/profile";
 import { StudyRun } from "@/schemas/study";
 import type { AnantaStore } from "./types";
 
@@ -10,8 +10,8 @@ interface Db extends DBSchema {
   nodes: { key: string; value: ConversationNode; indexes: { session: string } };
   audio: { key: string; value: { key: string; owner: string; bytes: ArrayBuffer }; indexes: { owner: string } };
   experiments: { key: string; value: Experiment };
-  /** Quick tests, study runs and translations. They share a store so that the database version stays 1, and an earlier release can still open it after a rollback. */
-  tests: { key: string; value: ListeningTest | StudyRun | Translation };
+  /** Quick tests, study runs, translations and the details for a personal interview. They share a store so that the database version stays 1, and an earlier release can still open it after a rollback. */
+  tests: { key: string; value: ListeningTest | StudyRun | Translation | Profile };
 }
 
 /** Records written by an older build, or damaged, are skipped rather than trusted. */
@@ -86,6 +86,15 @@ export async function openStore(name = "ananta"): Promise<AnantaStore> {
     },
     getTranslation: async (id) => valid(Translation, [await db.get("tests", id)])[0] ?? null,
     async saveTranslation(t) { if (!gone.has(t.owner)) await db.put("tests", t); },
+
+    getProfile: async () => valid(Profile, [await db.get("tests", "profile")])[0] ?? null,
+    async saveProfile(p) { await db.put("tests", p); },
+    async deleteProfile() {
+      const tx = db.transaction(["sessions", "tests"], "readwrite"), sessions = tx.objectStore("sessions");
+      await tx.objectStore("tests").delete("profile");
+      for (const { plan, ...rest } of await sessions.getAll()) if (plan) await sessions.put(rest);
+      await tx.done;
+    },
 
     async putAudio(key, owner, bytes) { if (!gone.has(owner)) await db.put("audio", { key, owner, bytes }); },
     getAudio: async (key) => (await db.get("audio", key))?.bytes ?? null,

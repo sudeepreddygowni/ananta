@@ -12,7 +12,8 @@ const Verdict = z.object({ answers: z.record(z.string(), z.object({ type: z.lite
 /** Returns probabilities, not text, so nothing can be invented. It names no sentence, so the evidence is the whole reply. */
 export const sarvamJudge = (client: Client): Judge => ({
   assess: async ({ settings, nodeId, previousLine, reply }, ctx) => {
-    const { questions } = SCENARIOS[settings.scenarioId];
+    // One more for each thing the job asks for. It asks what the reply shows, never whether it is so.
+    const questions = [...SCENARIOS[settings.scenarioId].questions, ...(settings.plan?.requirements ?? []).map((r) => ({ id: r.id, test: `Does the reply describe something the speaker did or knows that shows this, which a job asks for: “${r.text}”?` }))];
     const { answers, usage } = await client.post("/v2/systemone", {
       model: "sarvam-prism", state: { asked: previousLine, reply }, questions: Object.fromEntries(questions.map((q) => [q.id, { type: "noul", instructions: q.test }])),
     }, Verdict, ctx);

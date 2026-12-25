@@ -41,6 +41,10 @@ export const mockJudge: Judge = {
           make("direct", direct, reply),
           clear(),
         ];
+    for (const { id, text } of settings.plan?.requirements ?? []) {
+      const asked = long(text), need = asked.size > 2 ? 2 : 1, hit = sentences(reply).find((s) => [...long(s)].filter((w) => asked.has(w)).length >= need);
+      list.push(make(id, hit ? 0.86 : 0.12, hit ?? reply));
+    }
     return list.filter((j): j is Judgement => j !== null);
   },
 };

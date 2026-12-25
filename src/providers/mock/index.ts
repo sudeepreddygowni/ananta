@@ -4,6 +4,7 @@ import { mockAssistant } from "./assist";
 import { mockCharacter } from "./character";
 import { mockJudge } from "./judge";
 import { mockTranslator } from "./translate";
+import { mockDescriber, mockPlanner, mockReader } from "./profile";
 import { sampleReply } from "@/features/scenarios/samples";
 
 /** A short wait keeps loading states honest in development and demos. Tests run without it. */
@@ -19,6 +20,9 @@ export const mockProviders: Providers = {
   judge: mockJudge,
   assistant: { suggest: async (i) => { await pause(); return mockAssistant.suggest(i); } },
   translator: { translate: async (i) => { await pause(); return mockTranslator.translate(i); } },
+  reader: { ...mockReader, read: async (i) => { await pause(); return mockReader.read(i); } },
+  describer: { describe: async (i) => { await pause(); return mockDescriber.describe(i); } },
+  planner: { plan: async (i) => { await pause(); return mockPlanner.plan(i); } },
   synth: {
     capabilities: () => [
       { key: "stable", label: "Bulbul", note: "Sarvam's released speech model. These lines were recorded with it earlier.", controls: [] },

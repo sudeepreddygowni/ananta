@@ -1,7 +1,7 @@
 import { LatestTtsConfig } from "@/providers/sarvam/latestConfig";
 import type { AccessKind, Limits } from "./usage/types";
 
-export type LiveConfig = { apiKey: string; sessionSecret: string; demoCode: string; generation: number; limits: Limits; research: { code: string; budgetMilli: number } | null; latestTts: LatestTtsConfig | null };
+export type LiveConfig = { apiKey: string; sessionSecret: string; demoCode: string; generation: number; limits: Limits; research: { code: string; budgetMilli: number } | null; latestTts: LatestTtsConfig | null; /** Real documents may be sent to be read. Off until the owner has settled training and retention with the provider. */ documents: boolean };
 export type LiveStatus = { ready: true; config: LiveConfig } | { ready: false; missing: string[] };
 type Env = Record<string, string | undefined>;
 
@@ -45,6 +45,7 @@ export function liveConfig(env: Env = process.env): LiveStatus {
     },
     research: null,
     latestTts: null,
+    documents: env.ANANTA_DOCUMENTS_ALLOWED === "true",
   };
   if (env.ANANTA_RESEARCH_CODE?.trim()) {
     const code = env.ANANTA_RESEARCH_CODE, budget = credits(env.ANANTA_RESEARCH_BUDGET_CREDITS);

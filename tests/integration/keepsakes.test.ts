@@ -1,6 +1,7 @@
 import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { buildExport, newSession } from "@/features/simulation/session";
+import { shownFor } from "@/features/profile/coverage";
+import { buildExport, newSession, settingsOf } from "@/features/simulation/session";
 import { translateLine, translationId } from "@/features/languages/translate";
 import { openStore } from "@/lib/storage/indexeddb";
 import type { AnantaStore } from "@/lib/storage/types";
@@ -36,5 +37,33 @@ describe("translations kept in this browser", () => {
     expect(await store.getTranslation(await translationId(line, session.id, "fixture"))).toBeNull();
     await translateLine(store, ask, line, session.id, { source: "fixture" }); // still on screen in another tab
     expect(await store.getTranslation(await translationId(line, session.id, "fixture"))).toBeNull();
+  });
+});
+
+const plan = { language: "en-IN" as const, opening: "Which part of the Chandpur report was yours?", details: [{ kind: "role" as const, text: "Support engineer, Chandpur Telecom" }], requirements: [{ id: "job-1", text: "write SQL queries" }], questions: (["ownership", "action", "result"] as const).map((topic) => ({ topic, text: `Tell me about ${topic}.`, about: 0, requirement: null })) };
+const profile = { format: "ananta.profile" as const, id: "profile" as const, createdAt: "2026-12-25T10:00:00.000Z", details: plan.details, job: "You will write SQL queries." };
+const personal = async () => { const made = newSession({ scenarioId: "interview", language: "en-IN", characterId: "meera", difficulty: "firm", voice: "stable", plan }); await store.createSession(made.session, made.root); return made; };
+
+describe("details about the person", () => {
+  it("are kept once, replaced when changed, and not taken for a test", async () => {
+    expect(await store.getProfile()).toBeNull(); await store.saveProfile(profile); await store.saveProfile({ ...profile, job: "Another job" });
+    expect((await store.getProfile())!.job).toBe("Another job"); expect([await store.listTests(), await store.listRuns()]).toEqual([[], []]);
+  });
+  it("start the interview with the prepared question, and reach the server with each turn", async () => {
+    const { session, root } = await personal(); expect(root.character.text).toBe(plan.opening); expect(settingsOf((await store.getSession(session.id))!.session).plan).toEqual(plan);
+  });
+  it("are left out of an export", async () => { const { session, root } = await personal(), out = buildExport(session, [root]); expect(out.session).not.toHaveProperty("plan"); expect(JSON.stringify(out)).not.toContain("Support engineer"); expect(session.plan).toEqual(plan); });
+  it("go from every conversation when they are deleted, and the words said stay", async () => {
+    const { session } = await personal(), other = await make(); await store.saveProfile(profile); await store.deleteProfile();
+    expect(await store.getProfile()).toBeNull(); const kept = (await store.getSession(session.id))!; expect(kept.session.plan).toBeUndefined(); expect(kept.nodes[0]!.character.text).toBe(plan.opening); expect(await store.getSession(other.session.id)).not.toBeNull();
+  });
+  it("go with everything else", async () => { await store.saveProfile(profile); await store.deleteEverything(); expect(await store.getProfile()).toBeNull(); });
+});
+
+describe("which reply showed what a job asked for", () => {
+  const j = (questionId: string, answer: "yes" | "no", status: "confident" | "unclear" = "confident") => ({ questionId, probability: 0.9, answer, status, evidence: [{ nodeId: "x", quote: "I wrote it" }], source: "fixture" as const });
+  it("names the first clear one, and says when there is none", () => {
+    const nodes = [node("n1", "r", { judgements: [j("job-1", "no"), j("job-2", "yes", "unclear")] as never }), node("n2", "n1", { judgements: [j("job-1", "yes")] as never }), node("n3", "n2", { judgements: [j("job-1", "yes")] as never })];
+    expect(shownFor([{ id: "job-1", text: "a" }, { id: "job-2", text: "b" }], nodes)).toEqual([{ id: "job-1", text: "a", shown: { nodeId: "n2", quote: "I wrote it" } }, { id: "job-2", text: "b", shown: null }]);
   });
 });

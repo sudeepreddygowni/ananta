@@ -33,7 +33,7 @@ export function ReadIn({ text, from, owner, via, style, usual, name, disabled }:
   const toggle = () => { if (open) { run.current++; setOpen(false); setBusy(false); } else { setOpen(true); if (!got) void ask(to, latin); } };
   return (
     <div className={s.translate}>
-      <TextButton className={s.ask} onClick={toggle} disabled={disabled} aria-expanded={open} aria-controls={open ? id : undefined} aria-label={open ? `Hide the translation of ${name}` : `Translate ${name}`}>{open ? "Hide translation" : "Translate"}</TextButton>
+      <TextButton className={s.ask} onClick={toggle} disabled={disabled} aria-expanded={open} aria-controls={open ? id : undefined} aria-label={open ? `Hide translation of ${name}` : `Translate ${name}`}>{open ? "Hide translation" : "Translate"}</TextButton>
       {open && (
         <div id={id} className={s.panel}>
           <div className={s.choose}>

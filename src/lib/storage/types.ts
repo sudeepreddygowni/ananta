@@ -1,5 +1,5 @@
 import type { ConversationNode, Experiment, Judgement, ListeningTest, Session, SpeechVariant } from "@/schemas";
-import type { Translation } from "@/schemas/profile";
+import type { Profile, Translation } from "@/schemas/profile";
 import type { StudyRun } from "@/schemas/study";
 
 /**
@@ -19,6 +19,11 @@ export interface AnantaStore {
   /** Kept apart from the conversation, and deleted with it. */
   getTranslation(id: string): Promise<Translation | null>;
   saveTranslation(t: Translation): Promise<void>;
+
+  /** What the person confirmed about themselves. Deleting it also takes it out of every conversation. */
+  getProfile(): Promise<Profile | null>;
+  saveProfile(p: Profile): Promise<void>;
+  deleteProfile(): Promise<void>;
 
   putAudio(key: string, owner: string, bytes: ArrayBuffer): Promise<void>;
   getAudio(key: string): Promise<ArrayBuffer | null>;

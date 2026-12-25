@@ -10,6 +10,7 @@ import { characterOf, DIMENSIONS, SCENARIOS } from "@/features/scenarios/data";
 import { explainQuestion } from "@/features/scenarios/explanations";
 import { hiddenLimits } from "@/features/simulation/engine/reducer";
 import { branchName, byId, childrenOf, endFrom, leaves, pathTo, turnName } from "@/features/simulation/engine/tree";
+import { shownFor } from "@/features/profile/coverage";
 import { buildExport } from "@/features/simulation/session";
 import { hears, useSession, viaOf, type Loaded } from "@/features/simulation/useSession";
 import { download } from "@/lib/download";
@@ -55,12 +56,13 @@ function Loaded({ session, nodes, goTo, audioFor, assess, explainIn }: Loaded & 
   const limits = hiddenLimits(session.scenarioId, session.seed);
   const branches = leaves(nodes), live = session.source === "live";
   const open = end.state.outcome === "open" ? TOPICS[session.scenarioId].flatMap((t, i) => (end.state.topicsCovered.includes(t) ? [] : [scenario.topics[i]!])) : [];
+  const wanted = shownFor(session.plan?.requirements ?? [], said);
   const sum = summarisePath(said, scenario.questions, session.difficulty, open.length);
   // Challenge keeps its promise: no help until the conversation is over.
   const helpOpen = session.mode !== "challenge" || end.state.outcome !== "open";
 
-  // The sample has other languages for two scenarios.
-  const readable = helpOpen && (live || sampledIn(session.scenarioId).length > 1);
+  // The sample has other languages for two scenarios, and none for questions made from the person's own words.
+  const readable = helpOpen && (live || (sampledIn(session.scenarioId).length > 1 && !session.plan));
   const line = (n: ConversationNode, place: string) => <ReadIn key={`${place}-${n.id}`} text={n.character.text} from={session.language} owner={session.id} via={viaOf(session)} style="everyday" usual={spoken.explanation} name={`${first}'s line at ${turnName(nodes, n.id)}`} />;
 
   useEffect(() => () => { run.current++; player.stop(); }, []);
@@ -83,7 +85,7 @@ function Loaded({ session, nodes, goTo, audioFor, assess, explainIn }: Loaded & 
   const back = (e: MouseEvent) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); void carryOn(); };
   const remove = async () => { stop(); await (await getStore()).deleteSession(session.id); router.push("/scenarios"); };
   const lines = (title: string, points: Point[], missing = false) => (points.length ? [title, ...points.map((p) => `- ${explainQuestion(p.question, "en-IN").label} ${counted(p)} You said: “${p.quote}”${missing ? ` ${explainQuestion(p.question, "en-IN").tip}` : ""}`), ""] : []);
-  const saveText = () => download(`ananta-${session.scenarioId}.txt`, [`${scenario.title} with ${who.name}. Simulated conversation, ${live ? "written by Sarvam models" : "fixture data"}.`, "", ...path.flatMap((n) => [...(n.user ? [`You: ${n.user.text}`] : []), `${first}: ${n.character.text}`, ""]), outcomeSentence(session.scenarioId, end.state), "", ...lines("What worked", sum.strengths), ...lines("Work on next", sum.improve, true)].join("\n"), "text/plain");
+  const saveText = () => download(`ananta-${session.scenarioId}.txt`, [`${scenario.title} with ${who.name}. Simulated conversation, ${live ? "written by Sarvam models" : "fixture data"}.`, "", ...path.flatMap((n) => [...(n.user ? [`You: ${n.user.text}`] : []), `${first}: ${n.character.text}`, ""]), outcomeSentence(session.scenarioId, end.state), "", ...lines("What worked", sum.strengths), ...lines("Work on next", sum.improve, true), ...(wanted.length ? ["What the job asked for", ...wanted.map((r) => `- ${r.text}: ${r.shown ? `shown at ${turnName(nodes, r.shown.nodeId)}, “${r.shown.quote}”` : "not shown yet"}`)] : [])].join("\n"), "text/plain");
 
   return (
     <main id="main" tabIndex={-1} className={s.page}>
@@ -119,6 +121,19 @@ function Loaded({ session, nodes, goTo, audioFor, assess, explainIn }: Loaded & 
             : <p>Come back when there is feedback to build on.</p>}
         </div>
       </section>
+
+      {wanted.length > 0 && (
+        <section className={s.wanted} aria-labelledby="wanted">
+          <h2 id="wanted">What the job asked for</h2>
+          <p className={s.note}><SourceLabel source={session.source}>{live ? "Judged by a model" : "Fixture feedback"}</SourceLabel> {live ? "It only looks at what you said here. It can be wrong." : "Matched by words you share with the job description. No model read your answers."}</p>
+          <dl>{wanted.map((r) => (
+            <div key={r.id} data-shown={!!r.shown}>
+              <dt>{r.text}</dt>
+              <dd>{r.shown ? <>You showed this at <button type="button" onClick={() => { stop(); choose(r.shown!.nodeId); setQuote(r.shown!.quote); }}>{turnName(nodes, r.shown.nodeId)}</button>: <q lang={mine}>{r.shown.quote}</q></> : said.some((n) => !n.judgements.length) ? "Feedback is still arriving." : "Not in your answers yet. If you've done this, find a place to say so."}</dd>
+            </div>))}
+          </dl>
+        </section>
+      )}
 
       <div className={s.body}>
         <div className={s.map}>
@@ -173,7 +188,7 @@ function Loaded({ session, nodes, goTo, audioFor, assess, explainIn }: Loaded & 
 
           <section className={s.glance} aria-labelledby="glance">
             <h2 id="glance">This path, turn by turn</h2>
-            <div className={s.scroll} tabIndex={0} role="region" aria-labelledby="glance">
+            <div className={s.scroll} tabIndex={0} role="group" aria-label="Table of turns">
               <table>
                 <thead><tr><th scope="col">Turn</th>{scenario.questions.map((q) => <th key={q.id} scope="col" lang={explained}>{explainQuestion(q, learnIn).label}</th>)}{session.scenarioId === "offer" && <th scope="col">Offer after</th>}</tr></thead>
                 <tbody>

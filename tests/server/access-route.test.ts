@@ -40,7 +40,7 @@ describe("demo access", () => {
   it("knows who is in, and forgets them when they leave or time runs out", async () => {
     const t = setup(), cookie = await enter(t);
     const status = async () => (await t.h.GET(t.req("GET", { cookie }))).json();
-    expect(await status()).toEqual({ available: true, active: true, expiresAt: new Date(T0 + ACCESS_SECONDS * 1000).toISOString(), kind: "demo", creditsLeft: 5 });
+    expect(await status()).toEqual({ available: true, active: true, expiresAt: new Date(T0 + ACCESS_SECONDS * 1000).toISOString(), kind: "demo", creditsLeft: 5, documents: true });
     t.later(ACCESS_SECONDS * 1000); expect(await status()).toMatchObject({ active: false });
     const again = setup(), c2 = await enter(again);
     expect((await again.h.DELETE(again.req("DELETE", { cookie: c2 }))).headers.get("set-cookie")).toMatch(/Max-Age=0/);

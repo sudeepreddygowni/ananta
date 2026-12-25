@@ -12,7 +12,7 @@ const WINDOW = 15 * 60, PER_VISITOR = 5, TOGETHER = 60;
 const OUT = { available: false, active: false, expiresAt: null, kind: null, creditsLeft: null };
 /** What the visitor may know: how long they have, and how much. Never the codes or the shared total. */
 const status = async ({ config, store }: Live, a: { id: string; kind: AccessKind; expiresAt: number }) =>
-  ({ available: true, active: true, expiresAt: new Date(a.expiresAt).toISOString(), kind: a.kind, creditsLeft: Math.max(0, limitsFor(config, a.kind).accessMilli - (await store.spent(a.id))) / 1000 });
+  ({ available: true, active: true, expiresAt: new Date(a.expiresAt).toISOString(), kind: a.kind, creditsLeft: Math.max(0, limitsFor(config, a.kind).accessMilli - (await store.spent(a.id))) / 1000, documents: config.documents });
 
 /** Entering, checking and leaving live access. While live mode is off, no code is even looked at. */
 export const accessHandlers = (deps: Deps) => ({

@@ -11,6 +11,7 @@ import { describeVoice } from "@/features/languages/voices";
 import { LiveAccess } from "@/features/live/LiveAccess";
 import { useAccess } from "@/features/live/useAccess";
 import { useLatest } from "@/features/live/useLatest";
+import { About, type Written } from "@/features/profile/About";
 import { MicCheck } from "@/features/simulation/MicCheck";
 import { newSession } from "@/features/simulation/session";
 import { player } from "@/lib/player";
@@ -48,27 +49,30 @@ export function Setup({ scenarioId }: { scenarioId: ScenarioId }) {
   const router = useRouter(), scenario = SCENARIOS[scenarioId], access = useAccess(), live = access.active, latest = useLatest(live);
   const usual = Language.safeParse(usePref("ananta.explain"));
   const [language, setLanguage] = useState<Language>("en-IN"), [answerIn, setAnswerIn] = useState<Language | null>(null), [explainIn, setExplainIn] = useState<Language | null>(null);
-  const [who, setWho] = useState(scenario.characters[0]!.id), [kind, setKind] = useState<InterviewKind>("general"), [mode, setMode] = useState<Mode>("practice");
+  const [who, setWho] = useState(scenario.characters[0]!.id), [kind, setKind] = useState<InterviewKind | "mine">("general"), [mode, setMode] = useState<Mode>("practice");
   const [chosenDifficulty, setDifficulty] = useState<Difficulty | null>(null), [voice, setVoice] = useState<VoiceKey>("stable");
-  const [agreed, setAgreed] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
+  const [written, setWritten] = useState<(Written & { fits: string }) | null>(null), [agreed, setAgreed] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
   const difficulty = chosenDifficulty ?? MODES.find((m) => m.id === mode)!.difficulty, person = scenario.characters.find((c) => c.id === who)!;
 
   // When live access ends, go back to choices the sample can play.
   const samples = sampledIn(scenarioId) as readonly Language[], open = (l: Language) => live || samples.includes(l), asked = explainIn ?? (usual.success ? usual.data : "en-IN");
   const spoken = open(language) ? language : "en-IN", answers = answerIn && open(answerIn) ? answerIn : spoken, explains = live || (explainedInSample(scenarioId) as readonly Language[]).includes(asked) ? asked : "en-IN";
   const can = plan({ scenarioId, language: spoken, inputLanguage: answers, explanationLanguage: explains }, live ? "live" : "fixture", voice, latest.languages), shut = voice === "latest" && latest.closed;
+  // Questions written for one interviewer, language or patience do not fit another.
+  const mine = scenarioId === "interview" && kind === "mine", fits = [spoken, who, difficulty, live].join(), ready = written?.fits === fits ? written : null;
   const stopFirst = <T,>(set: (v: T) => void) => (v: T) => { player.stop(); set(v); };
 
   const begin = async () => {
     setBusy(true); setError(null); player.stop();
     try {
-      const { session, root } = newSession({ scenarioId, language: spoken, difficulty, characterId: who, voice, mode, ...(scenarioId === "interview" && { kind }), inputLanguage: answers, explanationLanguage: explains, source: live ? "live" : "fixture" });
+      const { session, root } = newSession({ scenarioId, language: spoken, difficulty, characterId: who, voice, mode, ...(scenarioId === "interview" && { kind: kind === "mine" ? "general" : kind }), ...(mine && ready && { plan: ready.plan }), inputLanguage: answers, explanationLanguage: explains, source: live ? "live" : "fixture" });
       await (await getStore()).createSession(session, root);
       router.push(`/simulation/${session.id}`);
     } catch { setBusy(false); setError("The conversation couldn't be saved in this browser. Free some space or leave private browsing, then try again."); }
   };
   const heard = (id: string, speaker: "one" | "two") => {
-    const line = { text: openingLine({ characterId: id, language: spoken, ...(scenarioId === "interview" && { kind }) }), language: spoken, speaker };
+    if (mine) return null; // their first line is written for this person, so nothing was recorded
+    const line = { text: openingLine({ characterId: id, language: spoken, ...(scenarioId === "interview" && kind !== "mine" && { kind }) }), language: spoken, speaker };
     return recordingOf(line) && line;
   };
 
@@ -88,7 +92,8 @@ export function Setup({ scenarioId }: { scenarioId: ScenarioId }) {
                 {line ? <SourceLabel source="recorded" /> : <span className={s.silent}>{live ? "Speaks live" : "No recording here. You read their lines."}</span>}
               </div>) };
           })} />
-          {scenarioId === "interview" && <Choice name="kind" legend="What kind of interview" value={kind} onChange={stopFirst(setKind)} options={INTERVIEW_KINDS} />}
+          {scenarioId === "interview" && <Choice name="kind" legend="What kind of interview" value={kind} onChange={stopFirst(setKind)} wide={3} options={[...INTERVIEW_KINDS, { id: "mine" as const, label: "About your own work", note: "Questions from your CV and the job you want" }]} />}
+          {mine && <About live={live} documents={!!access.documents} language={spoken} speaks={answers} characterId={who} difficulty={difficulty} written={ready} onWritten={(w) => setWritten(w && { ...w, fits })} />}
           <Choice name="language" legend="Language" value={spoken} onChange={stopFirst(setLanguage)} wide={4} options={LANGUAGE_CODES.filter(open).map((id) => ({ id, label: nativeName(id), lang: htmlLang(id), note: id === "en-IN" ? "Indian English" : id === "hi-en" ? "Mixed, as people speak" : languageName(id) }))}>
             {live ? <p className={s.hint}>{whatWasTried(spoken)}</p> : <p className={s.hint}>With a live model, also in {LANGUAGE_CODES.filter((l) => !open(l)).map((l, i) => <span key={l}>{i > 0 && ", "}<span lang={htmlLang(l)}>{nativeName(l)}</span></span>)}.</p>}
           </Choice>
@@ -121,15 +126,15 @@ export function Setup({ scenarioId }: { scenarioId: ScenarioId }) {
               <label className={s.agree}><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} /><span>I agree to send my replies to Sarvam AI</span></label>
             </>
           ) : (
-            <div className={s.consent}><SourceLabel>Fixture</SourceLabel><p>A sample conversation that follows fixed rules. The voices are real speech, recorded earlier with Sarvam&apos;s Bulbul. Nothing goes to an AI provider.</p>
+            <div className={s.consent}><SourceLabel>Fixture</SourceLabel><p>A sample conversation that follows fixed rules. {mine ? "Its lines are made from your own words, so they have no recorded voice." : "The voices are real speech, recorded earlier with Sarvam's Bulbul."} Nothing goes to an AI provider.</p>
               <details><summary>If you speak your replies</summary><p>Your browser asks before it turns the microphone on. In the sample, the recording is checked and dropped, not transcribed. You can always type instead. Your conversation is saved only in this browser.</p></details></div>
           )}
           <MicCheck />
           {shut ? <p className={s.why}>Expressive simulation isn&apos;t open yet. Choose Fast conversation.</p> : !can.ok ? <p className={s.why}>{can.reason}</p> : can.note && <p className={s.why}>{can.note}</p>}
           {error && <Notice tone="error">{error}</Notice>}
           <div className={s.start}>
-            <Button aria-describedby={live && !agreed ? "begin-why" : undefined} onClick={begin} disabled={busy || !can.ok || !!shut || (live && !agreed)} className={s.begin}>{busy ? "Opening" : "Begin conversation"}{!busy && <Icon name="arrow" />}</Button>
-            {live && !agreed && can.ok && !shut && <p id="begin-why" className={s.why}>Tick the box above to begin.</p>}
+            <Button aria-describedby={(mine && !ready) || (live && !agreed) ? "begin-why" : undefined} onClick={begin} disabled={busy || !can.ok || !!shut || (live && !agreed) || (mine && !ready)} className={s.begin}>{busy ? "Opening" : "Begin conversation"}{!busy && <Icon name="arrow" />}</Button>
+            {can.ok && !shut && (mine && !ready ? <p id="begin-why" className={s.why}>Write your questions to begin.</p> : live && !agreed && <p id="begin-why" className={s.why}>Tick the box above to begin.</p>)}
           </div>
         </aside>
       </div>

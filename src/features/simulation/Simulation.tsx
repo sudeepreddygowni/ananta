@@ -57,7 +57,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
   const path = pathTo(nodes, place.id);
   const last = path.at(-1)!;
   // Challenge keeps its promise: no help until the conversation is over. The sample has other languages for two scenarios.
-  const usual = resolveLanguages(session).explanation, readable = (modeOf(session) !== "challenge" || place.state.outcome !== "open") && (live || sampledIn(session.scenarioId).length > 1);
+  const usual = resolveLanguages(session).explanation, readable = (modeOf(session) !== "challenge" || place.state.outcome !== "open") && (live || (sampledIn(session.scenarioId).length > 1 && !session.plan));
   const hasNext = childrenOf(nodes, place.id).length > 0;
   const canReply = place.state.outcome === "open" && (retry !== null || !hasNext);
   const clip = useClip(last.id), waitingForPress = clip?.status === "blocked";
@@ -193,7 +193,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
         <div className={s.map}>{map}<details className={s.list}><summary>Turns as a list</summary><GraphOutline nodes={nodes} focusId={place.id} onSelect={select} /></details></div>
         <div className={s.session}>
           {controls("side")}
-          <p className="quiet">{languageName(session.language)}, {DIFFICULTIES.find((d) => d.id === session.difficulty)!.label.toLowerCase()}. {MODES.find((m) => m.id === modeOf(session))!.label} mode. {live ? `Voices are made by AI.${access.creditsLeft === null ? "" : ` ${access.creditsLeft} credits left.`}` : "Fixed rules choose the words. The voice was recorded earlier with Sarvam's Bulbul."}</p>
+          <p className="quiet">{languageName(session.language)}, {DIFFICULTIES.find((d) => d.id === session.difficulty)!.label.toLowerCase()}. {MODES.find((m) => m.id === modeOf(session))!.label} mode. {live ? `Voices are made by AI.${access.creditsLeft === null ? "" : ` ${access.creditsLeft} credits left.`}` : session.plan ? "Fixed rules choose the words. The questions about your own work have no recorded voice, so you read them." : "Fixed rules choose the words. The voice was recorded earlier with Sarvam's Bulbul."}</p>
           <div>
             <TextButton onClick={toggleSound} aria-pressed={sound}>{sound ? "Turn sound off" : "Turn sound on"}</TextButton>
             {nodes.length > 1 && <ButtonLink kind="secondary" href={`/review/${session.id}`}>Review</ButtonLink>}
