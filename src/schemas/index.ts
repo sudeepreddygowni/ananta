@@ -139,7 +139,7 @@ export const AssistResponse = z.object({ hint: z.string().min(1).max(400), why: 
 export const Control = z.object({ id, label: z.string(), min: z.number(), max: z.number(), step: z.number(), default: z.number(), note: z.string() });
 export const Capabilities = z.object({
   source: Source,
-  voices: z.array(z.object({ key: VoiceKey, label: z.string(), note: z.string(), controls: z.array(Control), /** Absent when the provider does not say. */ languages: z.array(Language).optional(), /** Where this model reads with the same person's voice as the released one. */ sameSpeaker: z.array(z.object({ language: Language, speaker: Speaker })).optional() })),
+  voices: z.array(z.object({ key: VoiceKey, label: z.string(), note: z.string(), controls: z.array(Control), /** Why nobody can use this voice yet. */ closed: z.string().optional(), /** Absent when the provider does not say. */ languages: z.array(Language).optional(), /** Where this model reads with the same person's voice as the released one. */ sameSpeaker: z.array(z.object({ language: Language, speaker: Speaker })).optional() })),
 });
 
 /** What the server tells a visitor about live access. Never the code, and never what others have used. */

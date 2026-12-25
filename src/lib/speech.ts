@@ -8,10 +8,14 @@ type Line = { text: string; language: Language; voice: VoiceKey; speaker?: Speak
 /** Audio belongs to one owner (a session, an experiment or a test), so deleting the owner deletes its audio. */
 export const audioKey = (owner: string, l: Line) => `${owner}:${hash(JSON.stringify([l.text, l.language, l.voice, l.delivery, l.settings, ...(l.speaker === "two" ? ["two"] : [])])).toString(36)}`;
 
+/** The server makes one voice at a time for each person, so live lines wait here for the one before. */
+let queue: Promise<unknown> = Promise.resolve();
+const inTurn = <T,>(work: () => Promise<T>): Promise<T> => { const mine = queue.then(work, work); queue = mine.catch(() => {}); return mine; };
+
 /** Fetches a line's audio once and keeps it for replay. */
 export async function speak(owner: string, line: Line, via: Via): Promise<Omit<SpeechVariant, "id"> & { bytes: ArrayBuffer; costMilli: number }> {
   const key = audioKey(owner, line);
-  const made = await askSpeech(line, via);
+  const made = await (via.source === "live" ? inTurn(() => askSpeech(line, via)) : askSpeech(line, via));
   const wav = parseWav(made.bytes);
   if (!wav) throw new Error("bad audio");
   await (await getStore()).putAudio(key, owner, made.bytes);

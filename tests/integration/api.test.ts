@@ -72,10 +72,11 @@ describe("live mode cannot start (I4)", () => {
   const everySwitch = () => {
     for (const [k, v] of Object.entries(LIVE_ENV)) vi.stubEnv(k, v);
   };
-  it("is not approved in code, and has no shared store", async () => {
+  it("is refused on a deployed site even with every setting filled in, and anywhere without a database", async () => {
     everySwitch();
     const status = liveConfig(); expect(status.ready).toBe(true);
-    expect(LIVE_SCOPE).toBe("none");
+    expect(LIVE_SCOPE).not.toBe("all"); expect(await defaultDeps.live()).toBeNull(); // no database is named
+    vi.stubEnv("VERCEL", "1"); vi.stubEnv("ANANTA_DATABASE_URL", "local");
     if (status.ready) expect(liveProviders(status.config)).toBeNull();
     expect(await defaultDeps.live()).toBeNull();
     expect(fixtureProviders().source).toBe("fixture");

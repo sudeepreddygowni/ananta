@@ -38,7 +38,7 @@ describe("independent preferences", () => {
 
 describe("what is claimed about each language", () => {
   it("keeps documented, built, tried and judged apart, and claims no trial that has no record", () => {
-    for (const code of LANGUAGE_CODES) expect(languageStatus(code)).toMatchObject({ documented: true, smokeTested: [], humanEvaluated: null });
+    for (const code of LANGUAGE_CODES) expect(languageStatus(code)).toMatchObject({ documented: true, smokeTested: ["speech to text", "conversation", "released voice"], humanEvaluated: null });
     expect(LANGUAGE_CODES).toHaveLength(12); expect(new Set(LANGUAGE_CODES).size).toBe(12);
     expect([languageStatus("te-IN").implemented, languageStatus("ta-IN").implemented]).toEqual(["without a model", "live only"]);
   });

@@ -6,6 +6,8 @@ Newest first. Record facts only: what was done, the evidence, and what failed.
 
 | Date | Run | Estimated | Actual (dashboard) | Approved by |
 | --- | --- | --- | --- | --- |
+| 25 Dec 2026 | Integration checks, tuning and four whole journeys, released models only | 10.5 | Read the dashboard again | Owner, up to 100 credits |
+| 25 Dec 2026 | First four requests: speech, speech to text, a reply, feedback | 0.250 | 0.24, if the balance was 1,100 before | Owner, up to 5 credits |
 | 25 Dec 2026 | Phase 00 | 0 | 0 by design; dashboard not checked | n/a |
 | 25 Dec 2026 | Phases 01, 02, 02.5 and 02.6 | 0 | 0 by design: no adapter exists and no key was used; dashboard not checked | n/a |
 | 25 Dec 2026 | Phase 03C and the full product sprint, dry runs only | 0 | 0 by design: no request was sent; dashboard not checked | n/a |
@@ -27,6 +29,25 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 | @playwright/test, @axe-core/playwright | Browser and accessibility tests |
 | @electric-sql/pglite | Development only: runs the real spending SQL in tests, and counts spending in a local file |
 | pg, with its types | Talks to a shared PostgreSQL. Plain, widely used, and works with Neon without tying the app to it |
+
+## 25 December 2026: real models, and a shared database
+
+Evidence: [integration checks](../experiments/integration/2026-12-25.md).
+
+**Done**
+
+- Real voice conversations in the local app, with coaching, feedback, branches and the Voice Lab. All 12 languages went through speech to text, a reply and both released voices.
+- **Largest defect found:** strict schemas made half of the chat answers unusable. Changing how the shape is asked for fixed it and halved the wait.
+- Six more faults in real answers fixed, each with a test that failed first. They are listed in the evidence.
+- Live voice lines now wait for each other, because the server makes one at a time for each person.
+- The latest voice is shown as not open yet, because it has no confirmed price. The server refuses it as well.
+- One free Neon project, migrated. The 8 tests for parallel spending and 6 new ones for the whole access path passed against it. The kill switch was also checked in the running app: a valid visitor was refused and nothing was spent.
+
+**Not done**
+
+- Real microphone, real phones and judgement by a fluent person.
+- The latest TTS model. Neither a price nor a free allowance was found in public pages or in the private document.
+- Live mode on the public site.
 
 ## 25 December 2026: complete product sprint, without a Sarvam call
 

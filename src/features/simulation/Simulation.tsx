@@ -7,6 +7,7 @@ import { lakh, outcomeSentence } from "@/features/review/outcome";
 import { htmlLang, languageName, resolveLanguages } from "@/features/languages/registry";
 import { LiveAccess } from "@/features/live/LiveAccess";
 import { useAccess } from "@/features/live/useAccess";
+import { useLatest } from "@/features/live/useLatest";
 import { characterOf, DIFFICULTIES, modeOf, MODES, SCENARIOS, VOICE_MODES } from "@/features/scenarios/data";
 import { CallError } from "@/lib/api";
 import { player, useClip } from "@/lib/player";
@@ -40,7 +41,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
   const [voiceError, setVoiceError] = useState(false);
   const [sound, setSound] = useState(true);
   const [volume, setVolume] = useState(1);
-  const live = session.source === "live", access = useAccess(live), locked = live && !access.active && (error?.code === "unauthorised" || error?.code === "live_off");
+  const live = session.source === "live", access = useAccess(live), latest = useLatest(live && access.active), locked = live && !access.active && (error?.code === "unauthorised" || error?.code === "live_off");
   const [said, setSaid] = useState("");
   const map = useRef<HTMLDialogElement>(null);
   const leaveRetry = () => { setRetry(null); if (location.search) history.replaceState(null, "", location.pathname); };
@@ -109,7 +110,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
   const controls = (at: string) => (
     <>
       <p><SourceLabel source={session.source} /></p>
-      <label className={s.setting}><span>Voice</span><select value={session.voice} onChange={(e) => { player.stop(); void speakWith(e.target.value as VoiceKey); }}>{VOICE_MODES.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}</select></label>
+      <label className={s.setting}><span>Voice</span><select value={session.voice} onChange={(e) => { player.stop(); void speakWith(e.target.value as VoiceKey); }}>{VOICE_MODES.map((v) => <option key={v.id} value={v.id} disabled={v.id === "latest" && !!latest.closed}>{v.label}{v.id === "latest" && latest.closed ? ", not open yet" : ""}</option>)}</select></label>
       <label className={s.setting}><span>Volume</span><input id={`volume-${at}`} type="range" min={0} max={1} step={0.05} value={volume} disabled={!sound} aria-valuetext={`${Math.round(volume * 100)}%`} onChange={(e) => { const v = Number(e.target.value); setVolume(v); saveVolume(v); }} /></label>
     </>
   );

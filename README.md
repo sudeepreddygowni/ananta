@@ -4,7 +4,7 @@
 
 Ananta is a multilingual conversation simulator with a speech experiment lab. You practise a hard conversation with a character who has their own goals. When a moment goes badly, you go back to that turn, say something else, and see where it leads. Both versions stay on the map, so you can compare them.
 
-> **Status, 25 December 2026.** The whole interface works, on **mock providers**. Fixed rules play the characters, generated tones stand in for voices, and recordings are checked and dropped rather than transcribed. Adapters for Sarvam's APIs are written but switched off and untested, no credits have been used and no research result exists yet. Fixture content carries a "Fixture" label in the app.
+> **Status, 25 December 2026.** The public site runs on **mock providers**: fixed rules play the characters and generated tones stand in for voices. On the development machine the same interface holds real conversations with Sarvam's released models, tried in 12 languages ([record](experiments/integration/2026-12-25.md)). Sarvam's latest TTS model has not been called. No research result exists yet.
 
 **Live, in mock mode:** [ananta-two.vercel.app](https://ananta-two.vercel.app) · [![CI](https://github.com/sudeepreddygowni/ananta/actions/workflows/ci.yml/badge.svg)](https://github.com/sudeepreddygowni/ananta/actions/workflows/ci.yml)
 

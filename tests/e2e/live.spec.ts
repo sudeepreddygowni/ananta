@@ -64,6 +64,16 @@ test("L2 when access ends, the reply is kept, nothing turns into a fixture, and 
   await page.getByRole("button", { name: "Send" }).click(); await expect(lines(page)).toHaveCount(2);
 });
 
+test("L5 a voice without a confirmed price is shown as closed, and cannot be chosen", async ({ page }) => {
+  const { seen, state } = await pretend(page); state.access = open;
+  await page.route("**/api/capabilities*", (r) => r.fulfill({ json: { source: "live", voices: [{ key: "stable", label: "Bulbul", note: "n", controls: [] }, { key: "latest", label: "Sarvam's latest TTS model", note: "n", closed: "Its price is not confirmed, so it is not open yet.", controls: [], languages: ["en-IN"] }] } }));
+  await page.goto("/scenarios"); await page.getByText("More choices").click(); await page.getByRole("checkbox", { name: /I agree/ }).check();
+  await page.getByRole("radio", { name: /Expressive/ }).check(); await expect(page.getByText(/isn't open yet/)).toBeVisible(); await expect(page.getByRole("button", { name: "Begin conversation" })).toBeDisabled();
+  await page.getByRole("radio", { name: /Fast conversation/ }).check(); await page.getByRole("button", { name: "Begin conversation" }).click();
+  await expect(page.getByRole("option", { name: /Expressive/ }).first()).toBeDisabled();
+  await page.goto("/lab"); await expect(page.getByRole("button", { name: "Make both clips" })).toBeDisabled(); expect(seen.filter((c) => c.path === "speech" && c.body!.includes("latest"))).toEqual([]);
+});
+
 test("L3 the voice can be changed mid-conversation, and a replay costs nothing", async ({ page }) => {
   const { seen, state } = await pretend(page); state.access = open;
   await page.goto("/scenarios"); await page.getByRole("checkbox", { name: /I agree/ }).check(); await page.getByRole("button", { name: "Begin conversation" }).click();

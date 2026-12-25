@@ -69,7 +69,8 @@ export function Bench({ source, voices, a, b, setA, setB }: Props) {
   const remove = async () => { if (!removing) return; player.stop(); await (await getStore()).deleteExperiment(removing.id); setHistory((h) => h?.filter((x) => x.id !== removing.id) ?? null); if (shown?.id === removing.id) setShown(null); setRemoving(null); };
 
   const latestIn = voices.find((v) => v.key === "latest")?.languages ?? [];
-  const unsaid = live ? [...new Set([a, b].filter((c) => !supports(language, c.voice, latestIn)).map((c) => voices.find((v) => v.key === c.voice)!.label))] : [];
+  const closed = live ? [a, b].map((c) => voices.find((v) => v.key === c.voice)).find((v) => v?.closed) : undefined;
+  const unsaid = live && !closed ? [...new Set([a, b].filter((c) => !supports(language, c.voice, latestIn)).map((c) => voices.find((v) => v.key === c.voice)!.label))] : [];
   const sharedSpeaker = a.speaker === b.speaker && voices.some((v) => v.sameSpeaker?.some((x) => x.language === language && x.speaker === (a.speaker ?? "one")));
   const prices = [a, b].map((c) => estimateSpeechCredits(line.length, c.voice)), estimate = prices.every((p) => p !== null) ? `${prices.reduce<number>((n, p) => n + p!, 0).toFixed(2)} credits for both clips` : `${prices.reduce<number>((n, p) => n + (p ?? 0), 0).toFixed(2)} credits, plus the latest model, whose price is not published`;
 
@@ -132,10 +133,11 @@ export function Bench({ source, voices, a, b, setA, setB }: Props) {
 
       <div className={s.sides}>{side("a", a, setA)}{side("b", b, setB)}</div>
       <div className={s.make}>
-        <Button onClick={make} disabled={busy || !line || !!fresh || unsaid.length > 0}>{busy ? "Making clips" : "Make both clips"}</Button>
+        <Button onClick={make} disabled={busy || !line || !!fresh || unsaid.length > 0 || !!closed}>{busy ? "Making clips" : "Make both clips"}</Button>
         {active && <Button kind="secondary" onClick={swap}>Switch to {other.toUpperCase()} at this point</Button>}
         {same && <p className="quiet">A and B are the same. Change one thing to compare.</p>}
-        {live && <p className="quiet">About {estimate}.</p>}
+        {live && !closed && <p className="quiet">About {estimate}.</p>}
+        {closed && <p className="quiet">{closed.label}: {closed.closed}</p>}
         {unsaid.length > 0 && <p className="quiet">{unsaid.join(" and ")} can&apos;t speak {languageName(language)}. No other language or voice will be used instead.</p>}
         {a.voice !== b.voice && live && <p className="quiet">{sharedSpeaker ? "Both models use the same person's voice here." : "These are two different speakers, so you are comparing the speaker as well as the model."}</p>}
       </div>

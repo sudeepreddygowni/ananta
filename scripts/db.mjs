@@ -25,6 +25,9 @@ try {
   else if (what === "status") {
     const [{ live_enabled }] = (await db.query("select live_enabled from ananta_control")).rows, s = await store.summary();
     console.log(JSON.stringify({ applied: (await db.query("select name from ananta_migration order by name")).rows.map((r) => r.name), liveCalls: live_enabled ? "on" : "off", spentCredits: s.usedMilli / 1000, byKind: s.byKind, byService: s.byService }, null, 2));
+    // Requests sent by hand through scripts/smoke*.mjs are recorded in private/smoke, not here.
+    const passed = [25, 50, 75, 90, 100].filter((n) => s.usedMilli / 1000 >= n).at(-1);
+    if (passed) console.log(`NOTICE: spending has passed ${passed} credits. Tell the owner.`);
   } else { console.error("Unknown command."); process.exitCode = 1; }
 } catch (e) { console.error(`Failed: ${String(e.message).replace(/postgres(?:ql)?:\/\/\S+/g, "[address hidden]")}`); process.exitCode = 1; }
 finally { await close(); }

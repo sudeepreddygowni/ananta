@@ -11,7 +11,7 @@ import type { Providers } from "./types";
  * Change it only after approval in chat (CLAUDE.md, rule 1), in a commit that says so.
  */
 export type LiveScope = "none" | "local" | "all";
-export const LIVE_SCOPE: LiveScope = "none";
+export const LIVE_SCOPE: LiveScope = "local"; // Approved by the owner on 25 December 2026, for this machine only.
 export const liveAllowed = (scope: LiveScope, env: Record<string, string | undefined>): boolean => scope === "all" || (scope === "local" && !env.VERCEL && !env.CI);
 
 export const fixtureProviders = (): Providers => mockProviders;

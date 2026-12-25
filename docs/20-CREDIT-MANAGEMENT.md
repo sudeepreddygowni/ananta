@@ -1,6 +1,8 @@
 # 20. Credit management
 
-**Spend so far: 0 credits.** No authenticated call has been made. Prices read 25 December 2026 from [Sarvam pricing](https://docs.sarvam.ai/api/getting-started/pricing), pay-as-you-go plan, excluding GST.
+**Spend so far: about 10.7 credits,** worked out from the price list on 25 December 2026. The owner read 1,099.76 on the dashboard after the first four requests. Prices read 25 December 2026 from [Sarvam pricing](https://docs.sarvam.ai/api/getting-started/pricing), pay-as-you-go plan, excluding GST.
+
+**The owner's allocation:** 100 credits for development and integration, 100 more for TTS research (needs a separate yes), 600 for the product and demonstrations, 300 kept in reserve. Tell the owner at 25, 50, 75 and 90. Stop at 100. The local budget is set to 99 and `npm run db -- status` prints the notice.
 
 ## Is one credit one rupee?
 
@@ -37,7 +39,7 @@ A typical 10-turn session costs about ₹7. A 12-turn session at every ceiling c
 
 Written and tested. Not active, because live mode is off.
 
-**Hard ceiling in code: 800 credits.** `ANANTA_GLOBAL_BUDGET_CREDITS` above that is refused, which keeps 300 of the reported 1,100 in reserve. The balance has not been checked on the dashboard. Research access has its own code and its own pool inside the ceiling.
+**Hard ceiling in code: 800 credits.** `ANANTA_GLOBAL_BUDGET_CREDITS` above that is refused, which keeps 300 of the reported 1,100 in reserve. Research access has its own code and its own pool inside the ceiling.
 
 | Limit | Default |
 | --- | --- |
@@ -72,7 +74,7 @@ If the server dies between steps 2 and 4, the reservation stays counted.
 
 - Neon PostgreSQL fits: one small table set, real transactions, no change to the app's design. The SQL is in `db/migrations/0001_usage.sql`.
 - The code refuses live mode with a store that is not durable, and there is a test for that.
-- **It has not been created.** It needs the owner's approval. The driver (`pg`) is installed and the address goes in `ANANTA_DATABASE_URL`.
+- **It exists since 25 December 2026:** one free project, no payment method, migrated, with live calls switched off. The address is in `ANANTA_DATABASE_URL` on the owner's machine only. Fourteen tests passed on a throwaway branch of it: parallel reservations, repeated requests, wrong codes, expiry, leaving, limits and the kill switch.
 - **The free plan is enough.** Read 25 December 2026 from [Neon's plans](https://neon.com/docs/introduction/plans): no monthly cost, 100 compute hours a month for each project, 1 GB of storage and 5 GB of outgoing traffic. It sleeps after 5 idle minutes, so the first live request after a pause is slower. Our tables hold counters, not conversations.
 - If the free allowance runs out, the database stops answering and live requests are refused. That fails safe.
 - Use the pooled address. Each reservation is a single statement, so it works with their transaction pooling.

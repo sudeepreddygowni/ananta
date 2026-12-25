@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { SCENARIOS } from "@/features/scenarios/data";
-import { initialState } from "@/features/simulation/engine/reducer";
+import { hiddenLimits, initialState } from "@/features/simulation/engine/reducer";
 import { ProviderError } from "@/lib/http";
 import { encodeWav } from "@/lib/wav";
 import { createSarvamProviders } from "@/providers/sarvam";
-import { characterPrompt } from "@/providers/sarvam/chat";
+import { characterPrompt, helpPrompt } from "@/providers/sarvam/chat";
 import { LatestTtsConfig } from "@/providers/sarvam/latestConfig";
 import type { CallContext } from "@/providers/types";
 import { turn } from "../helpers";
@@ -46,10 +46,10 @@ describe("speech to text", () => {
 });
 
 describe("character", () => {
-  it("asks for a strict structure, caps the answer, and names the language", async () => {
+  it("asks for JSON, caps the answer, and names the language", async () => {
     const t = setup(CHAT(JSON.stringify(turn()))); expect(await t.p.character.respond(respond, t.ctx)).toEqual(turn());
-    const body = t.sent[0]!.body as { model: string; max_tokens: number; stream?: boolean; messages: { role: string; content: string }[]; response_format: { type: string; json_schema: { strict: boolean; schema: { additionalProperties: boolean } } } };
-    expect(body).toMatchObject({ model: "sarvam-105b-conversations", max_tokens: 600, response_format: { type: "json_schema", json_schema: { strict: true, schema: { additionalProperties: false } } } });
+    const body = t.sent[0]!.body as { model: string; max_tokens: number; stream?: boolean; messages: { role: string; content: string }[]; response_format: { type: string } };
+    expect(body).toMatchObject({ model: "sarvam-105b-conversations", max_tokens: 600, response_format: { type: "json_object" } });
     expect(body.messages[0]!.content).toMatch(/Telugu/); expect(t.sent[0]!.headers.get("api-subscription-key")).toBe("test-only"); expect(t.seen.milli).toBe(35);
   });
   it("keeps the person's words out of the instructions", async () => {
@@ -59,6 +59,13 @@ describe("character", () => {
   });
   it.each([["not JSON", "sorry"], ["the wrong shape", "{}"], ["nothing", ""]])("rejects %s, and still counts it", async (_, content) => {
     const t = setup(CHAT(content)); await expect(t.p.character.respond(respond, t.ctx)).rejects.toMatchObject({ code: "model_invalid" }); expect(t.seen.milli).toBe(35);
+  });
+  it("refuses a line that only gives the person's own words back", async () => {
+    // Seen for real on 25 December 2026: valid JSON, in the right language, and not a reply.
+    const reply = "గత ప్రాజెక్ట్‌లో నేను రిపోర్ట్ మళ్లీ రాశాను. ఇప్పుడు 6 గంటల బదులు 20 నిమిషాలే పడుతుంది.";
+    for (const dialogue of [reply, reply.replace("మళ్లీ", "మళ్ళీ")]) { const t = setup(CHAT(JSON.stringify(turn({ dialogue })))); await expect(t.p.character.respond({ ...respond, reply }, t.ctx)).rejects.toMatchObject({ code: "model_invalid" }); }
+    const fair = "రిపోర్ట్ మళ్లీ రాశారు, బాగుంది. మీరు మొదట ఏం మార్చారు?", t = setup(CHAT(JSON.stringify(turn({ dialogue: fair })))); expect((await t.p.character.respond({ ...respond, reply }, t.ctx)).dialogue).toBe(fair);
+    const short = setup(CHAT(JSON.stringify(turn({ dialogue: "Yes?" })))); expect((await short.p.character.respond({ ...respond, reply: "Yes." }, short.ctx)).dialogue).toBe("Yes?");
   });
   it("reports a filtered answer as refused", async () => { const t = setup(CHAT("", "content_filter")); await expect(t.p.character.respond(respond, t.ctx)).rejects.toMatchObject({ code: "refused" }); });
 });
@@ -86,6 +93,8 @@ describe("text to speech", () => {
   it("rejects an answer that is not sound", async () => { const t = setup({ request_id: "r", audios: ["aGk="] }); await expect(t.p.synth.synthesize(speech, t.ctx)).rejects.toMatchObject({ code: "model_invalid" }); });
   it("does not offer the latest model without its private settings", async () => {
     const t = setup({}); expect(t.p.synth.capabilities().map((v) => v.key)).toEqual(["stable"]);
+    const offered = (creditsPer1000Chars: number | null) => createSarvamProviders({ apiKey: "test-only", fetch, latest: { ...latest, creditsPer1000Chars } }).synth.capabilities()[1]!.closed;
+    expect(offered(null)).toMatch(/price is not confirmed/); expect(offered(5)).toBeUndefined();
     await expect(t.p.synth.synthesize({ ...speech, voice: "latest" }, t.ctx)).rejects.toMatchObject({ code: "live_off" }); expect(t.sent).toHaveLength(0);
   });
   it("uses the private settings, and shows none of them", async () => {
@@ -109,19 +118,37 @@ describe("provider failures", () => {
 
 describe("answer help", () => {
   const ask = { settings: { ...settings, language: "en-IN" as const }, state: initialState("interview"), previousLine: "What changed?", draft: "I cut errors by 40%", explainIn: "te-IN" as const };
-  const good = { hint: "h", why: "w", suggestions: [{ id: "a", approach: "Direct", text: "I cut errors by 40%, which meant [who it helped].", why: "w", needs: [] }], steps: ["Say what changed"], phrases: [{ phrase: "As a result", meaning: "m" }], rewrites: [{ kind: "simpler", text: "Errors fell by 40%." }] };
+  const good = { hint: "h", why: "w", suggestions: [{ approach: "Direct", reply_in_english: "I cut errors by 40%, which meant [who it helped].", why: "w" }], steps: ["Say what changed"], phrases: [{ phrase: "As a result", meaning: "m" }], rewrites: [{ kind: "simpler", reply_in_english: "Errors fell by 40%." }] };
   it("keeps figures the person gave and lists what is missing", async () => {
     const t = setup(CHAT(JSON.stringify(good))); expect(await t.p.assistant.suggest(ask, t.ctx)).toMatchObject({ explainedIn: "te-IN", suggestions: [{ needs: ["who it helped"] }] });
     expect((t.sent[0]!.body as { messages: { content: string }[] }).messages[0]!.content).toMatch(/Telugu/);
   });
   it("rewords only what the person wrote, and never adds a figure to it", async () => {
     const t = setup(CHAT(JSON.stringify(good))); expect((await t.p.assistant.suggest({ ...ask, draft: "" }, t.ctx).catch(() => ({ rewrites: null }))).rewrites).toBeNull(); // the 40% came from nowhere
-    const calm = { ...good, suggestions: [{ ...good.suggestions[0], text: "I [what you did]." }], rewrites: [{ kind: "simpler", text: "Errors fell." }] };
+    const calm = { ...good, suggestions: [{ ...good.suggestions[0], reply_in_english: "I [what you did]." }], rewrites: [{ kind: "simpler", reply_in_english: "Errors fell." }] };
     const u = setup(CHAT(JSON.stringify(calm))); expect((await u.p.assistant.suggest({ ...ask, draft: "" }, u.ctx)).rewrites).toEqual([]);
-    const v = setup(CHAT(JSON.stringify({ ...good, rewrites: [{ kind: "professional", text: "I reduced errors by 45%." }] }))); await expect(v.p.assistant.suggest(ask, v.ctx)).rejects.toMatchObject({ code: "model_invalid" });
+    const v = setup(CHAT(JSON.stringify({ ...good, rewrites: [{ kind: "professional", reply_in_english: "I reduced errors by 45%." }] }))); expect((await v.p.assistant.suggest(ask, v.ctx)).rewrites).toEqual([]); // only the invented one goes
+  });
+  it("asks for words the person can say, speaks to them as you, and passes on what they have already said", async () => {
+    const p = helpPrompt({ settings, explainIn: "en-IN" }); expect(p).toMatch(/first person/); expect(p).toMatch(/never advice/i); expect(p).toMatch(/as "you"/);
+    const t = setup(CHAT(JSON.stringify(good))); await t.p.assistant.suggest({ ...ask, state: { ...ask.state, facts: [{ claim: "c", quote: "It took 40% less time", nodeId: "n" }] } }, t.ctx);
+    expect((t.sent[0]!.body as { messages: { content: string }[] }).messages[1]!.content).toContain("40% less time");
+  });
+  it("writes each field's language and rule into the shape it asks for", async () => {
+    const t = setup(CHAT(JSON.stringify(good))); await t.p.assistant.suggest(ask, t.ctx);
+    const asked = (t.sent[0]!.body as { messages: { content: string }[] }).messages[0]!.content; expect(asked).toMatch(/"hint":\{[^}]*Telugu/); expect(asked).toMatch(/"reply_in_english":\{[^}]*English/); expect(asked).not.toContain('"needs"');
+  });
+  it("drops a suggestion written in the wrong language, so nobody is handed words they did not ask for", async () => {
+    const s = (text: string) => ({ ...good.suggestions[0]!, reply_in_english: text }), t = setup(CHAT(JSON.stringify({ ...good, suggestions: [s("నేనే రాశాను."), s("I wrote it.")], rewrites: [{ kind: "simpler", reply_in_english: "నేనే రాశాను." }] })));
+    const got = await t.p.assistant.suggest(ask, t.ctx); expect(got.suggestions.map((x) => x.text)).toEqual(["I wrote it."]); expect(got.rewrites).toEqual([]);
+    const te = (reply_in_telugu: string) => ({ approach: "a", reply_in_telugu, why: "w" }), u = setup(CHAT(JSON.stringify({ ...good, rewrites: [], suggestions: [te("I wrote it."), te("నేనే report రాశాను.")] }))); expect((await u.p.assistant.suggest({ ...ask, settings: { ...ask.settings, language: "te-IN" } }, u.ctx)).suggestions).toHaveLength(1);
+  });
+  it("keeps the good suggestions when one invents a figure or there are too many", async () => {
+    const s = (text: string) => ({ ...good.suggestions[0]!, reply_in_english: text }), t = setup(CHAT(JSON.stringify({ ...good, suggestions: [s("I saved 99% of it."), s("I saved [how much]."), s("I led it."), s("I wrote it."), s("I ran it.")], phrases: Array.from({ length: 9 }, () => ({ phrase: "p", meaning: "m" })) })));
+    const got = await t.p.assistant.suggest(ask, t.ctx); expect(got.suggestions.map((x) => x.text)).toEqual(["I saved [how much].", "I led it.", "I wrote it."]); expect(got.phrases).toHaveLength(6);
   });
   it("throws away a suggestion with a figure the person never gave", async () => {
-    const t = setup(CHAT(JSON.stringify({ ...good, suggestions: [{ ...good.suggestions[0], text: "I saved ₹12 lakh and cut errors by 40%." }] })));
+    const t = setup(CHAT(JSON.stringify({ ...good, suggestions: [{ ...good.suggestions[0], reply_in_english: "I saved ₹12 lakh and cut errors by 40%." }] })));
     await expect(t.p.assistant.suggest(ask, t.ctx)).rejects.toMatchObject({ code: "model_invalid" });
   });
 });
@@ -131,12 +158,33 @@ describe("what the character is told", () => {
   it("changes with the kind of interview", () => {
     expect(at({ kind: "first-job" })).toMatch(/first job/); expect(at({ kind: "internship" })).toMatch(/internship/); expect(at()).not.toMatch(/first job|internship/);
   });
+  it("says what each topic means", () => { expect(at()).toMatch(/ownership \(.*themselves.*\)/); });
+  it("puts the shape in the instructions and asks for plain JSON, because strict schemas made the real model print blank lines until it ran out", async () => {
+    const t = setup(CHAT(JSON.stringify(turn()))); await t.p.character.respond(respond, t.ctx);
+    const body = t.sent[0]!.body as { response_format: unknown; messages: { content: string }[] };
+    expect(body.response_format).toEqual({ type: "json_object" }); expect(body.messages[0]!.content).toMatch(/JSON Schema: \{.*"topicsCovered".*"userDecision"/);
+  });
+  it("keeps a good line when the model lists too many facts or an overlong one", async () => {
+    const fact = (n: number, claim = `c${n}`) => ({ claim, quote: "q" }), base = turn(), many = { ...base, proposal: { ...base.proposal, topicsCovered: ["ownership", "action", "result", "reflection", "extra"], newFacts: [fact(0, "x".repeat(400)), fact(1), fact(2), fact(3), fact(4)] } };
+    const t = setup(CHAT(JSON.stringify(many))), got = await t.p.character.respond(respond, t.ctx);
+    expect(got.proposal.newFacts.map((f) => f.claim)).toEqual(["c1", "c2", "c3"]); expect(got.proposal.topicsCovered).toHaveLength(4);
+  });
+  it("counts a raise only when the character says the figure out loud", async () => {
+    const offer = { ...respond, settings: { ...settings, scenarioId: "offer" as const, characterId: SCENARIOS.offer.characters[0]!.id }, state: initialState("offer") };
+    const made = async (dialogue: string) => { const base = turn(), t = setup(CHAT(JSON.stringify({ ...base, dialogue, proposal: { ...base.proposal, offerLpa: 9.45, reasonGiven: "market" } }))); return (await t.p.character.respond(offer, t.ctx)).proposal.offerLpa; };
+    expect(await made("మీ ప్రస్తుత ఆఫర్ ₹9 లక్షలు. ఎందుకు ఎక్కువ కావాలి?")).toBeNull(); expect(await made("ఆఫర్‌ను ₹9.45 లక్షలకు పెంచగలను. సరేనా?")).toBe(9.45); expect(await made("मैं इसे ₹९.४५ लाख कर सकती हूँ।")).toBe(9.45);
+  });
+  it("gives the exact most it may offer now, inside the step and the ceiling", () => {
+    const say = (currentLpa: number, movesUsed: number) => characterPrompt({ settings: { ...settings, scenarioId: "offer", characterId: SCENARIOS.offer.characters[0]!.id }, state: { ...initialState("offer"), offer: { currentLpa, movesUsed } } });
+    expect(say(9, 0)).toContain("at most ₹9.45 lakh"); const top = hiddenLimits("offer", settings.seed)!.ceilingLpa; expect(say(top - 0.01, 1)).toContain(`at most ₹${top} lakh`);
+    expect(say(9.9, 3)).toMatch(/cannot move again/); expect(say(top, 1)).toMatch(/cannot move again/);
+  });
   it("changes with the difficulty and the mode", () => {
     const all = (["steady", "firm", "tough"] as const).map((difficulty) => at({ difficulty })); expect(new Set(all).size).toBe(3);
     expect(at({ mode: "challenge" })).toMatch(/harder follow-up/); expect(at({ mode: "guided" })).not.toMatch(/harder follow-up/);
   });
   it("carries what the person already said, and how to handle a request to repeat", () => {
     expect(at({}, { facts: [{ claim: "Led a migration", quote: "I led the billing migration", nodeId: "n1" }] })).toMatch(/They have told you: “I led the billing migration”/);
-    expect(at()).toMatch(/repeat or explain the question/); expect(at()).not.toMatch(/They have told you/);
+    expect(at()).toMatch(/repeat or explain the question/); expect(at()).toMatch(/`dialogue` is what Meera says next/); expect(at()).not.toMatch(/They have told you/);
   });
 });

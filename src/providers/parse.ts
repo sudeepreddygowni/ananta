@@ -12,10 +12,28 @@ export function parseModelTurn(raw: string): { ok: true; turn: ModelTurn } | { o
   try { data = JSON.parse(raw.slice(from, to + 1)); } catch { return { ok: false, reason: "invalid JSON" }; }
   if (data && typeof data === "object" && "dialogue" in data && typeof data.dialogue === "string") {
     const said = withoutDirections(data.dialogue);
-    data = { ...data, dialogue: said.length > LIMIT ? cutAtSentence(said) : said };
+    data = { ...data, dialogue: said.length > LIMIT ? cutAtSentence(said) : said, ...("proposal" in data && { proposal: shortLists(data.proposal) }) };
   }
   const parsed = ModelTurn.safeParse(data);
   return parsed.success ? { ok: true, turn: parsed.data } : { ok: false, reason: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") };
+}
+
+/** Real models list more than they are asked for. Extra notes are dropped here, so they never cost the person a good reply. */
+function shortLists(p: unknown): unknown {
+  if (!p || typeof p !== "object") return p;
+  const { topicsCovered: topics, newFacts: facts } = p as Record<string, unknown>, fact = ModelTurn.shape.proposal.shape.newFacts.element;
+  return { ...p, ...(Array.isArray(topics) && { topicsCovered: topics.slice(0, 4) }), ...(Array.isArray(facts) && { newFacts: facts.filter((f) => fact.safeParse(f).success).slice(0, 3) }) };
+}
+
+/** True when a line is nearly all the person's own words. Compares letter pairs, so spelling variants of one word don't hide it. */
+export function echoes(line: string, reply: string): boolean {
+  const pairs = (t: string) => { const x = t.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ""); return Array.from({ length: Math.max(0, x.length - 1) }, (_, i) => x.slice(i, i + 2)); };
+  const a = pairs(line), b = pairs(reply);
+  if (a.length < 12) return false; // "Yes?" after "Yes." is a fair answer
+  const left = new Map<string, number>();
+  for (const p of b) left.set(p, (left.get(p) ?? 0) + 1);
+  const shared = a.filter((p) => { const n = left.get(p) ?? 0; if (n) left.set(p, n - 1); return n > 0; }).length;
+  return (2 * shared) / (a.length + b.length) > 0.8;
 }
 
 /** Last sentence end within the limit, including the Devanagari danda. Returns the text unchanged when there is none. */

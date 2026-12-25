@@ -62,7 +62,7 @@ State management is `useReducer` plus context. No state library, animation libra
 
 A plain request always runs on fixtures. A request is live only when it asks for it, with the header `x-ananta-mode: live`, and passes every condition below. The page sends it only in a conversation or Voice Lab run started with live access.
 
-1. `LIVE_SCOPE` in `src/providers/registry.ts` allows this place: `"none"`, `"local"` (this machine only, refused on Vercel and in CI) or `"all"`. **It is `"none"`**, so nothing below is reached.
+1. `LIVE_SCOPE` in `src/providers/registry.ts` allows this place: `"none"`, `"local"` (this machine only, refused on Vercel and in CI) or `"all"`. **It is `"local"`**, approved by the owner on 25 December 2026, so a deployed site cannot reach anything below.
 2. Every setting in `.env.example` is present and well formed.
 3. A durable usage store is connected: PostgreSQL shared by every server, or a file on this machine for local work. **No shared database exists.**
 4. Same origin, a valid signed cookie, a new request ID, a known price and room in every budget.

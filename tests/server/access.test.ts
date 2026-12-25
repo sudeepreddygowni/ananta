@@ -36,7 +36,7 @@ describe("where live calls are allowed", () => {
     expect([liveAllowed("local", {}), liveAllowed("local", { VERCEL: "1" }), liveAllowed("local", { CI: "true" })]).toEqual([true, false, false]);
     expect(liveAllowed("all", { VERCEL: "1" })).toBe(true);
   });
-  it("is nowhere in this release", () => expect(LIVE_SCOPE).toBe("none"));
+  it("never includes the public site in this release", () => { expect(LIVE_SCOPE).not.toBe("all"); expect(liveAllowed(LIVE_SCOPE, { VERCEL: "1" })).toBe(false); });
 });
 
 describe("demo access tokens", () => {

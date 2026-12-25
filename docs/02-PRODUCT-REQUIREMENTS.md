@@ -12,10 +12,10 @@ Everything below was tested **on mock providers**. Verified means the criterion 
 | P0-2 | Verified, with generated tones | E2 |
 | P0-3 | Verified with a simulated microphone | E3, E4, E4b, E4c. A real microphone is untested |
 | P0-4 | Verified, with example transcripts | E4 |
-| P0-5 | Implemented | U1, U2 and E2 pass for the engine. Consistency of a real model is untested |
+| P0-5 | Implemented | U1, U2 and E2 pass for the engine. Real models held to the rules in the [integration checks](../experiments/integration/2026-12-25.md), a small sample |
 | P0-6 | Verified | U3, U4, E5 |
 | P0-7 | Verified | E5b |
-| P0-8 | Implemented | U7 and E6 pass. Fixed rules write the feedback, so its quality is untested |
+| P0-8 | Implemented | U7 and E6 pass. Real feedback ran live, but nobody has judged its quality |
 | P0-9 | Implemented | E7 passes. Controls cannot match a real API until one is connected |
 | P0-10 | Verified, with generated tones | U12 checks in `lab.test.ts`, E7 |
 | P0-11 | Verified | E9. Needs our own server, but no outside service |

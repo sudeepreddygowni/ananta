@@ -58,7 +58,7 @@ export const isPlayable = (l: Language): l is PlayableLanguage => (PLAYABLE as r
 export const isExplained = (l: Language): l is ExplainedLanguage => (EXPLAINED_IN as readonly Language[]).includes(l);
 
 /** Languages where one real request succeeded, per step. Add one only with its record named in docs/28-BUILD-LOG.md. */
-export const SMOKE_TESTED: Partial<Record<Language, ("speech to text" | "conversation" | "released voice" | "latest voice")[]>> = {};
+export const SMOKE_TESTED: Partial<Record<Language, ("speech to text" | "conversation" | "released voice" | "latest voice")[]>> = Object.fromEntries(LANGUAGE_CODES.map((l) => [l, ["speech to text", "conversation", "released voice"]])); // experiments/integration/2026-12-25.md
 /** Languages where a fluent person has judged the text or the voices. Add one only with evidence in experiments/. */
 export const HUMAN_EVALUATED: Partial<Record<Language, string>> = {};
 /** Documented by the provider, built here, tried once for real, judged by a person: four different claims. */
@@ -88,4 +88,14 @@ export function plan(s: Preferences, source: Source, voice: VoiceKey = "stable",
   for (const code of [l.character, l.input, l.explanation]) if (entryOf(code)?.dialogue !== "documented") return no(code, `Sarvam does not document conversation in ${languageName(code)}.`);
   const speaks = supports(l.character, voice, latest);
   return { ok: true, voiceInput: entryOf(l.input)!.speechToText === "documented", voiceOutput: speaks, ...(!speaks && { note: `You can read the replies. This voice is not confirmed for ${languageName(l.character)}.` }) };
+}
+
+const SCRIPT: Record<Language, RegExp> = {
+  "en-IN": /\p{Script=Latin}/u, "hi-IN": /\p{Script=Devanagari}/u, "hi-en": /[\p{Script=Devanagari}\p{Script=Latin}]/u, "te-IN": /\p{Script=Telugu}/u, "ta-IN": /\p{Script=Tamil}/u, "kn-IN": /\p{Script=Kannada}/u,
+  "ml-IN": /\p{Script=Malayalam}/u, "bn-IN": /\p{Script=Bengali}/u, "mr-IN": /\p{Script=Devanagari}/u, "gu-IN": /\p{Script=Gujarati}/u, "pa-IN": /\p{Script=Gurmukhi}/u, "od-IN": /\p{Script=Oriya}/u,
+};
+/** Whether most letters are in the language's own script. Borrowed English words and [gaps] are normal, so it asks only for half. */
+export function writtenIn(text: string, language: Language): boolean {
+  const letters = text.replace(/\[[^\]]*\]/g, "").match(/[\p{L}\p{M}]/gu) ?? [];
+  return !letters.length || letters.filter((c) => SCRIPT[language].test(c)).length * 2 >= letters.length;
 }

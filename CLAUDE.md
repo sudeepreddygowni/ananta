@@ -6,7 +6,7 @@ ANANTA is a voice simulator for rehearsing important conversations, plus a Voice
 
 ## Hard rules
 
-1. **No live Sarvam call without the owner's explicit approval in chat.** Default is `ANANTA_PROVIDER_MODE=mock`. State the calls and estimated credits when asking. Log actual spend in `docs/28-BUILD-LOG.md`.
+1. **No live Sarvam call without the owner's explicit approval in chat.** Default is `ANANTA_PROVIDER_MODE=mock`. Approved on 25 December 2026: development and integration requests to released models, up to 100 credits in total. Tell the owner at 25, 50, 75 and 90, and stop at 100. The latest TTS model stays unsent until its price is verified. Log actual spend in `docs/28-BUILD-LOG.md`.
 2. **Latest TTS model.** Never write its identifier, documentation URL, parameter names or endpoint in code, docs, commits, logs, fixtures, screenshots or posts. Publicly it is "Sarvam's latest TTS model". It is configured only through `SARVAM_LATEST_TTS_CONFIG`. Notes about it go in `private/` (ignored by Git).
 3. **Fixtures are labelled.** Mock output always shows the "Fixture" label in the UI and `source: "fixture"` in data. Never present it as model output.
 4. **No fabricated results.** Findings come only from files in `experiments/`. Untested means "untested".
@@ -37,7 +37,7 @@ Do not symlink libraries, run `brew upgrade`, or edit shell profiles.
 - The model proposes, the engine decides. State changes go through the pure reducer in `src/features/simulation/engine/`, never straight from model output.
 - Every provider sits behind an interface in `src/providers/types.ts` and has a mock. UI code never imports from `src/providers/` or `src/server/`.
 - Every provider route is built with `route()` from `src/server/gateway.ts`. Never call a provider around it, and never add an automatic retry: it can spend credits twice.
-- `LIVE_SCOPE` in `src/providers/registry.ts` stays `"none"` until the owner approves live calls in chat.
+- `LIVE_SCOPE` in `src/providers/registry.ts` is `"local"`: the owner approved live calls on this machine only. `"all"` needs a separate yes.
 - What a language can do is stated only in `src/features/languages/registry.ts`. Never swap an unsupported language for another.
 - Speech markup is added only in `src/providers/sarvam/delivery.ts`, from the private configuration. Text from people or models never carries it, and no voice replaces another.
 - Suggested answers never invent facts. Missing facts are written as `[gaps]`, and nothing is sent for the person.
@@ -55,6 +55,7 @@ Do not symlink libraries, run `brew upgrade`, or edit shell profiles.
 - Text to speech **ignores unknown fields without an error**. Never infer that a control works because the call succeeded.
 - Write Indic words in native script for TTS. Romanised input lowers quality.
 - Refuse a call whose price is unknown.
+- **Never use strict `json_schema` with Sarvam 105B.** Half the answers ended in blank lines. Use `json_object` with the schema in the instructions, then validate (`experiments/integration/`).
 - `sarvam-105b` reasons by default and can use up `max_tokens` before replying. Always set `max_tokens`.
 - `bulbul:v3` and `bulbul:v4-flash` do not share speaker names. Always send `model` and `speaker`.
 
