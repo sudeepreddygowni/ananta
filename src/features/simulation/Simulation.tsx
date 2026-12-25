@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, ButtonLink, ClipPlayer, Message, Notice, PlayButton, SourceLabel, TextButton } from "@/components/ui";
 import { ConversationGraph, GraphOutline } from "@/features/graph/ConversationGraph";
 import { lakh, outcomeSentence } from "@/features/review/outcome";
-import { characterOf, DIFFICULTIES, htmlLang, LANGUAGES, SCENARIOS } from "@/features/scenarios/data";
+import { htmlLang, languageName, resolveLanguages } from "@/features/languages/registry";
+import { characterOf, DIFFICULTIES, modeOf, MODES, SCENARIOS } from "@/features/scenarios/data";
 import { CallError } from "@/lib/api";
 import { player } from "@/lib/player";
 import type { ConversationNode, UserReply } from "@/schemas";
@@ -28,7 +29,7 @@ const readSound = () => { try { return localStorage.getItem(SOUND) !== "off"; } 
 
 type Pending = { text: string; since: number };
 
-function Workspace({ session, nodes, goTo, reply, audioFor }: Loaded & Omit<ReturnType<typeof useSession>, "view">) {
+function Workspace({ session, nodes, goTo, reply, audioFor, explainIn }: Loaded & Omit<ReturnType<typeof useSession>, "view">) {
   const scenario = SCENARIOS[session.scenarioId], who = characterOf(session.scenarioId, session.characterId), first = who.name.split(" ")[0]!;
   // Review links here with ?retry=<turn> to answer that turn again.
   const wanted = useSearchParams().get("retry");
@@ -42,7 +43,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor }: Loaded & Omit<Retu
   const map = useRef<HTMLDialogElement>(null);
   const leaveRetry = () => { setRetry(null); if (location.search) history.replaceState(null, "", location.pathname); };
   const script = useRef<HTMLDivElement>(null);
-  const lang = htmlLang(session.language);
+  const lang = htmlLang(session.language), mine = htmlLang(resolveLanguages(session).input);
 
   const current = byId(nodes, session.currentNodeId);
   const place = retry ? byId(nodes, forkFrom(nodes, retry).parentId) : current;
@@ -59,6 +60,18 @@ function Workspace({ session, nodes, goTo, reply, audioFor }: Loaded & Omit<Retu
   const opened = useRef(false);
   useEffect(() => { if (!opened.current && nodes.length === 1 && readSound()) { opened.current = true; play(session.rootNodeId); } }, [nodes.length, play, session.rootNodeId]);
   useEffect(() => { script.current?.scrollTo({ top: script.current.scrollHeight, behavior: "instant" }); }, [last.id, pending]);
+  // Opening help or typing a long reply makes the transcript shorter. If the last line was in view, keep it there.
+  useEffect(() => {
+    const el = script.current;
+    if (!el) return;
+    let height = el.clientHeight;
+    const watch = new ResizeObserver(() => {
+      if (el.scrollTop + height >= el.scrollHeight - 4) el.scrollTo({ top: el.scrollHeight, behavior: "instant" });
+      height = el.clientHeight;
+    });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
   useEffect(() => {
     if (!pending) return;
     const t = setInterval(() => setWaited(Math.floor((performance.now() - pending.since) / 1000)), 500);
@@ -107,7 +120,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor }: Loaded & Omit<Retu
               <li key={n.id} data-now={n === last && !pending ? true : undefined}>
                 {n.user && (
                   <div className={s.you}>
-                    <p lang={lang}>{n.user.text}</p>
+                    <p lang={mine}>{n.user.text}</p>
                     <TextButton onClick={() => startRetry(n.id)} aria-label={`Answer differently, turn ${turnName(nodes, n.id)}`} disabled={!!pending}>Answer differently</TextButton>
                   </div>
                 )}
@@ -119,7 +132,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor }: Loaded & Omit<Retu
             ))}
             {pending && (
               <li data-now>
-                <div className={s.you}><p lang={lang}>{pending.text}</p></div>
+                <div className={s.you}><p lang={mine}>{pending.text}</p></div>
                 <p className={s.thinking}>{first} is thinking{waited >= 4 ? `, ${waited} seconds so far` : ""}</p>
               </li>
             )}
@@ -131,7 +144,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor }: Loaded & Omit<Retu
           {voiceError && <Notice tone="error" action={<Button kind="secondary" onClick={() => play(last.id)}>Retry audio</Button>}>The voice didn&apos;t load. The words above are complete, so you can carry on.</Notice>}
           {error && <Notice tone="error">{error.message}{error.retryable ? " Press Send to try again." : ""}</Notice>}
           {retry && <Notice action={<TextButton onClick={leaveRetry}>Keep the first answer</TextButton>}>You&apos;re back at turn {turnName(nodes, retry)}. Answer it another way. Your first answer stays in branch {branchName(nodes, retry)}.</Notice>}
-          {canReply ? <Composer key={place.id} session={session} state={place.state} busy={!!pending} onSend={send} autoFocus={retry !== null} />
+          {canReply ? <Composer key={place.id} session={session} state={place.state} previousLine={place.character.text} onExplain={(l) => void explainIn(l)} busy={!!pending} onSend={send} autoFocus={retry !== null} />
             : hasNext ? (
               <div className={s.choices}>
                 <p>You&apos;re looking back at {turnName(nodes, place.id)}.</p>
@@ -154,7 +167,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor }: Loaded & Omit<Retu
         {graph}
         <div className={s.session}>
           <p><SourceLabel>Fixture</SourceLabel></p>
-          <p className="quiet">{LANGUAGES.find((l) => l.id === session.language)!.label}, {DIFFICULTIES.find((d) => d.id === session.difficulty)!.label.toLowerCase()}. Rules and tones, not Sarvam output.</p>
+          <p className="quiet">{languageName(session.language)}, {DIFFICULTIES.find((d) => d.id === session.difficulty)!.label.toLowerCase()}. {MODES.find((m) => m.id === modeOf(session))!.label} mode. Rules and tones, not Sarvam output.</p>
           <div>
             <TextButton onClick={toggleSound} aria-pressed={sound}>{sound ? "Turn sound off" : "Turn sound on"}</TextButton>
             {nodes.length > 1 && <ButtonLink kind="secondary" href={`/review/${session.id}`}>Review</ButtonLink>}

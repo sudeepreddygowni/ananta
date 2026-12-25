@@ -3,14 +3,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { askJudgements, askTurn, CallError } from "@/lib/api";
 import { lineAudio } from "@/lib/speech";
 import { getStore } from "@/lib/storage";
-import type { ConversationNode, Session, SessionSettings, UserReply } from "@/schemas";
+import type { ConversationNode, Language, Session, UserReply } from "@/schemas";
 import { byId, forkFrom, pathTo } from "./engine/tree";
-import { newId } from "./session";
+import { newId, settingsOf } from "./session";
+import { resolveLanguages } from "@/features/languages/registry";
+import { modeOf } from "@/features/scenarios/data";
 
 export type Loaded = { session: Session; nodes: ConversationNode[] };
 type View = { status: "loading" } | { status: "missing" } | { status: "broken"; message: string } | ({ status: "ready" } & Loaded);
-
-export const settingsOf = (s: Session): SessionSettings => ({ scenarioId: s.scenarioId, language: s.language, characterId: s.characterId, difficulty: s.difficulty, seed: s.seed });
 
 /** Loads one session and offers the only ways to change it. Screens never write to storage themselves. */
 export function useSession(id: string) {
@@ -38,6 +38,12 @@ export function useSession(id: string) {
     await (await getStore()).updateSession(id, { currentNodeId: nodeId, updatedAt });
   }, [id, update]);
 
+  /** Changes the language of hints and feedback, and nothing else. */
+  const explainIn = useCallback(async (explanationLanguage: Language) => {
+    update((l) => ({ ...l, session: { ...l.session, explanationLanguage } }));
+    await (await getStore()).updateSession(id, { explanationLanguage }).catch(() => {}); // still applies on this page
+  }, [id, update]);
+
   const replaceNode = useCallback((node: ConversationNode) => update((l) => ({ ...l, nodes: l.nodes.map((n) => (n.id === node.id ? node : n)) })), [update]);
 
   /** Sends a reply. `retry` is the turn being answered again; the new turn becomes its sibling. */
@@ -50,7 +56,7 @@ export function useSession(id: string) {
       settings: settingsOf(session), nodeId, state: parent.state, reply: user.text,
       history: pathTo(nodes, parent.id).map((n) => ({ user: n.user?.text ?? null, character: n.character.text })),
     });
-    const node: ConversationNode = { id: nodeId, sessionId: session.id, createdAt: new Date().toISOString(), ...place, user, character: answer.character, state: answer.state, speech: [], judgements: [], source: answer.source };
+    const node: ConversationNode = { id: nodeId, sessionId: session.id, createdAt: new Date().toISOString(), ...place, user, character: answer.character, state: answer.state, speech: [], judgements: [], source: answer.source, context: { mode: modeOf(session), languages: resolveLanguages(session) } };
     const store = await getStore();
     try { await store.addNode(node); }
     catch { throw new CallError("bad_input", "This browser is out of storage space. Export or delete an older conversation, then send again.", true); }
@@ -75,5 +81,5 @@ export function useSession(id: string) {
     replaceNode(await (await getStore()).attach(nodeId, { judgements }));
   }, [replaceNode]);
 
-  return { view, goTo, reply, audioFor, assess };
+  return { view, goTo, reply, audioFor, assess, explainIn };
 }

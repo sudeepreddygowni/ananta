@@ -29,6 +29,12 @@
 .quote { min-height: 44px; padding: 8px 0; font-size: 16px; line-height: 1.4; color: var(--ink-2); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 .quote:hover, .quote[aria-pressed="true"] { color: var(--cobalt); }
 .tip { font-size: 17px; line-height: 1.4; }
+.judged { border-top: var(--hair); padding-top: var(--s2); font-size: 15px; line-height: 1.45; }
+.judged summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 520; }
+.judged dl { display: grid; gap: var(--s2); margin-top: var(--s3); }
+.judged div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: var(--s3); }
+.judged dt { color: var(--ink-2); }
+.judged dd { margin: 0; }
 .scroll { overflow-x: auto; }
 .glance table { font-size: 15px; line-height: 1.35; min-width: 480px; }
 .glance th, .glance td { text-align: left; vertical-align: bottom; padding: 6px var(--s4) 6px 0; border-bottom: var(--hair); font-weight: 400; }

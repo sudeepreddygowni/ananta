@@ -36,6 +36,9 @@ export const nativeName = (code: Language) => entryOf(code)!.native;
 /** The tag browsers and screen readers need. Sarvam writes Odia as od-IN, the web writes or-IN. */
 export const htmlLang = (code: Language) => entryOf(code)!.html;
 
+/** Whether a voice is documented for a language. Documented is not the same as heard. */
+export const supports = (code: Language, voice: VoiceKey) => entryOf(code)![voice === "latest" ? "latestVoice" : "stableVoice"] === "documented";
+
 export function supportLevel(code: string): "voice" | "text" | "transcription-only" | "none" {
   const l = entryOf(code);
   if (!l) return "none";
@@ -69,6 +72,6 @@ export function plan(s: Preferences, source: Source, voice: VoiceKey = "stable")
     return { ok: true, voiceInput: true, voiceOutput: true };
   }
   for (const code of [l.character, l.input, l.explanation]) if (entryOf(code)?.dialogue !== "documented") return no(code, `Sarvam does not document conversation in ${languageName(code)}.`);
-  const speaks = entryOf(l.character)![voice === "latest" ? "latestVoice" : "stableVoice"] === "documented";
+  const speaks = supports(l.character, voice);
   return { ok: true, voiceInput: entryOf(l.input)!.speechToText === "documented", voiceOutput: speaks, ...(!speaks && { note: `You can read the replies. This voice is not confirmed for ${languageName(l.character)}.` }) };
 }

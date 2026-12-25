@@ -4,15 +4,23 @@ import { Button, Notice, SourceLabel, TextButton } from "@/components/ui";
 import { askTranscript, CallError } from "@/lib/api";
 import { player } from "@/lib/player";
 import { MAX_SECONDS, PROBLEMS, RecorderError, startRecording, type Recording } from "@/lib/recorder";
-import { htmlLang } from "@/features/scenarios/data";
+import { Help } from "@/features/assist/Help";
+import { placeholders } from "@/features/assist/placeholders";
+import { htmlLang, resolveLanguages } from "@/features/languages/registry";
+import { modeOf } from "@/features/scenarios/data";
 import { sampleReply } from "@/features/scenarios/samples";
-import type { ScenarioState, Session, UserReply } from "@/schemas";
+import type { Language, ScenarioState, Session, UserReply } from "@/schemas";
 import s from "./Composer.module.css";
 
 type Voice = { status: "idle" | "asking" | "recording" | "reading" } ;
-type Props = { session: Session; state: ScenarioState; busy: boolean; onSend: (r: UserReply) => Promise<boolean>; autoFocus: boolean };
+type Props = { session: Session; state: ScenarioState; previousLine: string; busy: boolean; onSend: (r: UserReply) => Promise<boolean>; onExplain: (l: Language) => void; autoFocus: boolean };
 
-export function Composer({ session, state, busy, onSend, autoFocus }: Props) {
+export function Composer({ session, state, previousLine, busy, onSend, onExplain, autoFocus }: Props) {
+  const mode = modeOf(session), { input } = resolveLanguages(session);
+  const [helping, setHelping] = useState(mode === "guided");
+  // Set when the reply began as a suggestion. `gaps` are the facts it left for the person to fill in.
+  const [from, setFrom] = useState<{ gaps: string[] } | null>(null);
+  const [unfilled, setUnfilled] = useState(false);
   const [text, setText] = useState("");
   const [voice, setVoice] = useState<Voice>({ status: "idle" });
   const [heard, setHeard] = useState<UserReply["transcript"] | null>(null);
@@ -31,13 +39,13 @@ export function Composer({ session, state, busy, onSend, autoFocus }: Props) {
   const read = useCallback(async (wav: ArrayBuffer) => {
     setVoice({ status: "reading" }); setProblem(null); setRetry(null);
     try {
-      const t = await askTranscript(wav, { scenarioId: session.scenarioId, language: session.language, topics: state.topicsCovered, turn: state.turn });
-      setText(t.text);
+      const t = await askTranscript(wav, { scenarioId: session.scenarioId, language: input, topics: state.topicsCovered, turn: state.turn });
+      setText(t.text); setFrom(null);
       setHeard({ raw: t.text, edited: false, languageCode: t.languageCode, durationSec: t.durationSec, source: t.source });
       requestAnimationFrame(() => field.current?.focus());
     } catch (e) { setRetry(wav); setProblem(e instanceof CallError ? e.message : PROBLEMS.failed); }
     setVoice({ status: "idle" });
-  }, [session.language, session.scenarioId, state.topicsCovered, state.turn]);
+  }, [input, session.scenarioId, state.topicsCovered, state.turn]);
 
   const stop = useCallback(async () => {
     const r = recording.current;
@@ -95,14 +103,18 @@ export function Composer({ session, state, busy, onSend, autoFocus }: Props) {
   const send = async () => {
     const value = text.trim();
     if (!value || busy) return;
-    const ok = await onSend({ text: value, input: heard ? "voice" : "text", ...(heard && { transcript: { ...heard, edited: heard.raw.trim() !== value } }) });
+    if (from && placeholders(value).some((p) => from.gaps.includes(p))) { setUnfilled(true); field.current?.focus(); return; }
+    const ok = await onSend({ text: value, input: heard ? "voice" : "text", ...(heard && { transcript: { ...heard, edited: heard.raw.trim() !== value } }), ...(from && { helped: true }) });
     if (ok) { setText(""); setHeard(null); }
   };
+  const startFrom = (value: string, gaps: string[]) => { setText(value); setHeard(null); setFrom({ gaps }); setUnfilled(false); field.current?.focus(); };
   const left = Math.ceil(MAX_SECONDS - seconds);
 
   return (
     <div className={s.composer}>
       {problem && <Notice tone="error" action={retry ? <Button kind="secondary" onClick={() => void read(retry)}>Try again</Button> : undefined}>{problem}</Notice>}
+      {unfilled && <Notice tone="error">Fill in the parts in [brackets] first. Only you know them.</Notice>}
+      {helping && voice.status !== "recording" && <Help session={session} state={state} previousLine={previousLine} draft={text} onUse={startFrom} onExplain={onExplain} onExample={() => startFrom(sampleReply({ scenarioId: session.scenarioId, language: input }, state), [])} />}
       {voice.status === "recording" ? (
         <div className={s.recording}>
           <button type="button" className={s.record} data-on onClick={() => void stop()} aria-label="Stop recording"><i /></button>
@@ -117,16 +129,17 @@ export function Composer({ session, state, busy, onSend, autoFocus }: Props) {
           </button>
           <div className={s.field}>
             <label htmlFor="reply" className="sr">Your reply</label>
-            <textarea id="reply" ref={field} rows={2} maxLength={1200} value={text} lang={htmlLang(session.language)} disabled={voice.status !== "idle"}
+            <textarea id="reply" ref={field} rows={2} maxLength={1200} value={text} lang={htmlLang(input)} disabled={voice.status !== "idle"}
               placeholder={voice.status === "asking" ? "Waiting for permission to use the microphone" : voice.status === "reading" ? "Reading your recording" : "Speak, or type your reply"}
-              onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } }} />
+              onChange={(e) => { setText(e.target.value); setUnfilled(false); if (!e.target.value.trim()) setFrom(null); }} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } }} />
           </div>
           <Button type="submit" className={s.send} disabled={busy || !text.trim()}>Send</Button>
         </form>
       )}
       <div className={s.help}>
         {heard ? <p><SourceLabel>Fixture transcript</SourceLabel> This is an example, not what you said. Edit it before you send.</p>
-          : <TextButton disabled={busy || voice.status !== "idle"} onClick={() => { setText(sampleReply(session, state)); field.current?.focus(); }}>Show me an example answer</TextButton>}
+          : mode === "challenge" ? <p>No help in Challenge. Your review comes after.</p>
+          : <TextButton aria-expanded={helping} disabled={busy || voice.status !== "idle"} onClick={() => setHelping(!helping)}>{helping ? "Hide help" : "Help me answer"}</TextButton>}
         {!heard && <SourceLabel />}
       </div>
     </div>

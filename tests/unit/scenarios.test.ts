@@ -55,7 +55,7 @@ describe("saved conversations", () => {
   it("keep the four languages and the mode, and older ones still open", () => {
     const { session } = newSession({ scenarioId: "offer", language: "en-IN", characterId: "kavya", difficulty: "firm", voice: "stable", mode: "guided", explanationLanguage: "te-IN" }, 1);
     expect(Session.parse(session)).toMatchObject({ mode: "guided", explanationLanguage: "te-IN", language: "en-IN" });
-    const { mode: _, explanationLanguage: __, ...old } = session; expect(Session.safeParse(old).success).toBe(true);
+    expect(Session.safeParse({ ...session, mode: undefined, explanationLanguage: undefined }).success).toBe(true);
   });
   it("cannot be started in a language without lines", () => expect(() => newSession({ scenarioId: "offer", language: "te-IN", characterId: "kavya", difficulty: "firm", voice: "stable" }, 1)).toThrow());
 });

@@ -30,7 +30,8 @@ function unload() {
   audio?.pause();
   // Let go of the clip before its address is released: WebKit reports an error if it is still reading.
   if (audio && url) { audio.removeAttribute("src"); audio.load(); }
-  if (url) URL.revokeObjectURL(url);
+  // Letting go is not instant there, so the address outlives the clip by a moment.
+  if (url) { const old = url; setTimeout(() => URL.revokeObjectURL(old), 3000); }
   url = null; levels = null; ended = null;
 }
 

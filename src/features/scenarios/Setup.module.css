@@ -20,6 +20,13 @@
 .name:lang(hi) { letter-spacing: -0.01em; line-height: 1.25; }
 .option:hover .name { color: var(--cobalt); }
 .note { display: block; margin-top: 6px; font-size: 15px; line-height: 1.4; color: var(--ink-2); }
+.more { border-top: var(--hair); }
+.more > summary { display: flex; align-items: center; min-height: 60px; font-size: 17px; font-weight: 520; cursor: pointer; }
+.more > summary:hover { color: var(--cobalt); }
+.languages { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s6); padding: 14px 0 20px; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.languages p { flex-basis: 100%; max-width: 44em; }
+.languages > label:first-child { display: inline-flex; align-items: center; gap: var(--s2); }
+.languages select { min-height: 44px; border: 0; border-bottom: var(--rule); border-radius: 0; background: none; color: var(--ink); font-weight: 520; }
 .start { display: grid; grid-template-columns: minmax(0, 8fr) auto; gap: var(--s5) var(--s7); align-items: end; border-top: var(--rule); padding: var(--s5) 0; }
 .setting { font-size: clamp(19px, 1.5vw, 23px); line-height: 1.35; letter-spacing: -0.012em; max-width: 36em; }
 .consent { margin-top: var(--s3); font-size: 15px; line-height: 1.45; color: var(--ink-2); max-width: 44em; }

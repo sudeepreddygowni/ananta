@@ -4,11 +4,16 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button, Confirm, Notice, SourceLabel, TextButton } from "@/components/ui";
 import { outcomeSentence } from "@/features/review/outcome";
+import { ExplainIn } from "@/features/languages/ExplainIn";
+import { INDIAN_LANGUAGES, isPlayable, supportLevel } from "@/features/languages/registry";
 import { newSession } from "@/features/simulation/session";
 import { getStore } from "@/lib/storage";
-import type { Difficulty, Language, ScenarioId, Session } from "@/schemas";
-import { characterOf, DIFFICULTIES, LANGUAGES, SCENARIOS } from "./data";
+import type { Difficulty, Language, Mode, ScenarioId, Session } from "@/schemas";
+import { characterOf, DIFFICULTIES, LANGUAGES, MODES, SCENARIOS } from "./data";
 import s from "./Setup.module.css";
+
+/** Documented for voice, but with no written lines yet. */
+const LATER = INDIAN_LANGUAGES.filter((l) => supportLevel(l.code) === "voice" && !isPlayable(l.code as Language)).map((l) => l.name);
 
 type Row = { session: Session; line: string; open: boolean };
 
@@ -33,13 +38,17 @@ export function Setup({ initial }: { initial: ScenarioId }) {
   const router = useRouter();
   const [scenarioId, setScenario] = useState<ScenarioId>(initial);
   const [language, setLanguage] = useState<Language>("en-IN");
-  const [difficulty, setDifficulty] = useState<Difficulty>("firm");
+  const [mode, setMode] = useState<Mode>("practice");
+  const [chosenDifficulty, setDifficulty] = useState<Difficulty | null>(null);
+  const [answerIn, setAnswerIn] = useState<Language | null>(null);
+  const [explainIn, setExplainIn] = useState<Language>("en-IN");
   const [chosen, setChosen] = useState<Record<ScenarioId, string>>({ interview: "meera", offer: "kavya" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [earlier, setEarlier] = useState<Row[] | null>(null);
   const [removing, setRemoving] = useState<Row | null>(null);
-  const scenario = SCENARIOS[scenarioId];
+  const scenario = SCENARIOS[scenarioId], who = characterOf(scenarioId, chosen[scenarioId]);
+  const difficulty = chosenDifficulty ?? MODES.find((m) => m.id === mode)!.difficulty;
 
   useEffect(() => {
     let live = true;
@@ -58,7 +67,7 @@ export function Setup({ initial }: { initial: ScenarioId }) {
   const begin = async () => {
     setBusy(true); setError(null);
     try {
-      const { session, root } = newSession({ scenarioId, language, difficulty, characterId: chosen[scenarioId], voice: "stable" });
+      const { session, root } = newSession({ scenarioId, language, difficulty, characterId: chosen[scenarioId], voice: "stable", mode, inputLanguage: answerIn ?? language, explanationLanguage: explainIn });
       await (await getStore()).createSession(session, root);
       router.push(`/simulation/${session.id}`);
     } catch { setBusy(false); setError("The conversation couldn't be saved in this browser. Free some space or leave private browsing, then try again."); }
@@ -85,14 +94,28 @@ export function Setup({ initial }: { initial: ScenarioId }) {
       </fieldset>
 
       <div className={s.setup}>
-        <Choice name="character" legend="With" value={chosen[scenarioId]} onChange={(id) => setChosen((c) => ({ ...c, [scenarioId]: id }))}
-          options={scenario.characters.map((c) => ({ id: c.id, label: c.name, note: `${c.role}. ${c.manner}` }))} />
         <Choice name="language" legend="In" value={language} onChange={setLanguage} options={LANGUAGES.map((l) => ({ id: l.id, label: l.native, note: l.note, lang: l.id === "en-IN" ? undefined : "hi" }))} />
-        <Choice name="difficulty" legend="They are" value={difficulty} onChange={setDifficulty} options={DIFFICULTIES} />
+        <Choice name="mode" legend="Help" value={mode} onChange={setMode} options={MODES} />
+        <details className={s.more}>
+          <summary>More choices</summary>
+          <Choice name="character" legend="With" value={chosen[scenarioId]} onChange={(id) => setChosen((c) => ({ ...c, [scenarioId]: id }))}
+            options={scenario.characters.map((c) => ({ id: c.id, label: c.name, note: `${c.role}. ${c.manner}` }))} />
+          <Choice name="difficulty" legend="They are" value={difficulty} onChange={setDifficulty} options={DIFFICULTIES} />
+          <div className={s.row}>
+            <p className={s.legend}>You</p>
+            <div className={s.languages}>
+              <label><span>You answer in</span>
+                <select value={answerIn ?? language} onChange={(e) => setAnswerIn(e.target.value as Language)}>{LANGUAGES.map((l) => <option key={l.id} value={l.id}>{l.native}</option>)}</select>
+              </label>
+              <ExplainIn value={explainIn} onChange={setExplainIn} />
+              <p>Hints and feedback can be in a different language from the conversation. {LATER.slice(0, -1).join(", ")} and {LATER.at(-1)} conversations need a live model, so they are not open yet.</p>
+            </div>
+          </div>
+        </details>
         <div className={s.start}>
           <div>
-            <p className={s.setting}>{scenario.setting} {scenario.goal}</p>
-            <p className={s.consent}><SourceLabel>Fixture</SourceLabel> This version runs on fixed rules, with tones in place of voices. If you record, the audio is checked and dropped, not transcribed. Your conversation is saved only in this browser.</p>
+            <p className={s.setting}>{scenario.setting} You&apos;ll talk to {who.name}, {who.role.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())}. {scenario.goal}</p>
+            <p className={s.consent}><SourceLabel>Fixture</SourceLabel> This version runs on fixed rules, with tones in place of voices. You can type every reply. If you choose to speak, your browser asks before it turns the microphone on, and the recording is checked and dropped, not transcribed. Nothing goes to an AI provider. Your conversation is saved only in this browser.</p>
           </div>
           <Button onClick={begin} disabled={busy} className={s.begin}>{busy ? "Opening" : "Begin conversation"}</Button>
         </div>

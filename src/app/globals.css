@@ -32,7 +32,9 @@ legend { padding: 0; }
 table { border-collapse: collapse; width: 100%; }
 :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
 ::selection { background: var(--cobalt); color: var(--paper); }
-:lang(hi) { font-family: var(--indic); letter-spacing: 0; line-height: 1.55; }
+:lang(hi), :lang(mr) { font-family: var(--indic); letter-spacing: 0; line-height: 1.55; }
+/* Other Indian scripts use the reader's own system fonts, so no page downloads them. Taller lines leave room for marks above and below. */
+:lang(te), :lang(ta), :lang(kn), :lang(ml), :lang(bn), :lang(gu), :lang(pa), :lang(or) { font-family: Rupee, var(--font-sans), "Kohinoor Telugu", "Tamil Sangam MN", "Kannada Sangam MN", "Malayalam Sangam MN", "Kohinoor Bangla", "Kohinoor Gujarati", "Gurmukhi MN", "Oriya Sangam MN", "Nirmala UI", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Bengali", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Oriya", system-ui, sans-serif; letter-spacing: 0; line-height: 1.6; }
 .data { font: 400 13px/1.45 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .label { font-size: 14px; font-weight: 520; line-height: 1.35; }
 .quiet { color: var(--ink-2); }

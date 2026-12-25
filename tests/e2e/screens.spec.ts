@@ -25,6 +25,11 @@ for (const [width, height] of SIZES) {
     await expect(page.getByRole("button", { name: "Speak your reply" })).toBeInViewport({ ratio: 1 });
     await fits(page, "simulation with a branch");
     await page.screenshot({ path: `test-results/screens/sim-${width}.png` });
+    await page.getByRole("button", { name: "Help me answer" }).click(); await expect(page.getByRole("region", { name: "Help with your answer" })).toContainText("Use and edit"); await fits(page, "simulation with help");
+    await expect(page.getByRole("textbox", { name: "Your reply" })).toBeInViewport({ ratio: 1 }); await expect(page.getByRole("button", { name: "Send" })).toBeInViewport({ ratio: 1 });
+    // Opening help must not push the question out of sight: the transcript stays at its last line.
+    await expect.poll(() => page.getByRole("region", { name: "Transcript" }).evaluate((x) => Math.round(x.scrollHeight - x.clientHeight - x.scrollTop))).toBeLessThanOrEqual(2);
+    await page.screenshot({ path: `test-results/screens/help-${width}.png` });
     await page.goto(page.url().replace("simulation", "review")); await expect(page.getByText("What your answer did")).toBeVisible(); await fits(page, "review");
   });
 }
@@ -35,8 +40,10 @@ for (const [name, size] of [["wide", { width: 1440, height: 900 }], ["phone", { 
     await page.setViewportSize(size);
     await page.emulateMedia({ reducedMotion: "reduce" });
     for (const path of PAGES) { await page.goto(path); await expect(page.getByRole("heading").first()).toBeVisible(); await axe(page, path); }
+    await page.goto("/scenarios"); await page.getByText("More choices").click(); await axe(page, "more choices"); await fits(page, "more choices"); await page.screenshot({ path: `test-results/screens/setup-${name}.png`, fullPage: true });
     await begin(page); await say(page, "I was hoping for more."); await page.getByRole("button", { name: "Answer differently, turn A1" }).click();
     await say(page, "Similar roles in Pune are closer to ₹10.5 lakh. Could we look at that?"); await axe(page, "simulation");
+    await page.getByRole("button", { name: "Help me answer" }).click(); await expect(page.getByRole("region", { name: "Help with your answer" })).toContainText("Use and edit"); await axe(page, "help");
     await page.goto(page.url().replace("simulation", "review")); await expect(page.getByText("What your answer did")).toBeVisible(); await axe(page, "review");
   });
 }

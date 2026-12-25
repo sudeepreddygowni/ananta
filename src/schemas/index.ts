@@ -69,7 +69,7 @@ export const UserReply = z.object({
     raw: z.string(), edited: z.boolean(), languageCode: z.string().nullable(), durationSec: z.number(),
     source: Source,
   }).optional(),
-  /** The person opened a suggestion before sending this. */
+  /** The reply began as a suggestion or an example, which the person then edited and sent. */
   helped: z.boolean().optional(),
 });
 

@@ -3,6 +3,11 @@ import { SessionExport, type ConversationNode, type Session, type SessionSetting
 import { initialState } from "./engine/reducer";
 
 export type Setup = Omit<SessionSettings, "seed"> & { voice: VoiceKey };
+/** The part of a session the server needs. */
+export const settingsOf = (s: Session): SessionSettings => ({
+  scenarioId: s.scenarioId, language: s.language, characterId: s.characterId, difficulty: s.difficulty, seed: s.seed,
+  mode: s.mode, inputLanguage: s.inputLanguage, explanationLanguage: s.explanationLanguage, interfaceLanguage: s.interfaceLanguage,
+});
 export const newId = () => crypto.randomUUID();
 const now = () => new Date().toISOString();
 

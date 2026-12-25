@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
-import { characterOf, htmlLang, SCENARIOS } from "@/features/scenarios/data";
+import { htmlLang, resolveLanguages } from "@/features/languages/registry";
+import { characterOf, SCENARIOS } from "@/features/scenarios/data";
 import { TOPICS } from "@/features/simulation/engine/reducer";
 import { branchName, compareNodes, diffWords, leaves, turnName, type DiffPart } from "@/features/simulation/engine/tree";
 import type { ConversationNode, Session } from "@/schemas";
@@ -16,7 +17,7 @@ export function Compare({ session, nodes }: { session: Session; nodes: Conversat
   const [leftId, setLeft] = useState(tips[0]!.node.id);
   const [rightId, setRight] = useState(tips.at(-1)!.node.id);
   const { shared, left, right } = useMemo(() => compareNodes(nodes, leftId, rightId), [nodes, leftId, rightId]);
-  const who = characterOf(session.scenarioId, session.characterId).name.split(" ")[0]!, lang = htmlLang(session.language), scenario = SCENARIOS[session.scenarioId];
+  const who = characterOf(session.scenarioId, session.characterId).name.split(" ")[0]!, lang = htmlLang(session.language), mine = htmlLang(resolveLanguages(session).input), scenario = SCENARIOS[session.scenarioId];
   const same = !left.length || !right.length;
   const diff = same ? null : diffWords(left[0]!.user!.text, right[0]!.user!.text);
   const ends = [left.at(-1), right.at(-1)];
@@ -37,7 +38,7 @@ export function Compare({ session, nodes }: { session: Session; nodes: Conversat
     <ol className={s.path}>
       {path.map((n, i) => (
         <li key={n.id}>
-          <p className={s.said} lang={lang}>{i === 0 ? <Diff parts={parts} /> : n.user!.text}</p>
+          <p className={s.said} lang={mine}>{i === 0 ? <Diff parts={parts} /> : n.user!.text}</p>
           <blockquote lang={lang}>{n.character.text}</blockquote>
         </li>
       ))}

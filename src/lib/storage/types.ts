@@ -8,7 +8,7 @@ export interface AnantaStore {
   listSessions(): Promise<Session[]>;
   getSession(id: string): Promise<{ session: Session; nodes: ConversationNode[] } | null>;
   createSession(session: Session, root: ConversationNode): Promise<void>;
-  updateSession(id: string, change: Pick<Session, "currentNodeId" | "updatedAt">): Promise<void>;
+  updateSession(id: string, change: Partial<Pick<Session, "currentNodeId" | "updatedAt" | "explanationLanguage">>): Promise<void>;
   deleteSession(id: string): Promise<void>;
   /** Rejects if the node already exists. */
   addNode(node: ConversationNode): Promise<void>;

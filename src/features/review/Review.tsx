@@ -3,7 +3,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Button, ButtonLink, Confirm, Message, Notice, SourceLabel, TextButton } from "@/components/ui";
 import { ConversationGraph, GraphOutline } from "@/features/graph/ConversationGraph";
-import { characterOf, htmlLang, SCENARIOS } from "@/features/scenarios/data";
+import { ExplainIn } from "@/features/languages/ExplainIn";
+import { htmlLang, isExplained, resolveLanguages } from "@/features/languages/registry";
+import { characterOf, DIMENSIONS, SCENARIOS } from "@/features/scenarios/data";
+import { explainQuestion } from "@/features/scenarios/explanations";
 import { hiddenLimits } from "@/features/simulation/engine/reducer";
 import { byId, childrenOf, leaves, pathTo, turnName } from "@/features/simulation/engine/tree";
 import { buildExport } from "@/features/simulation/session";
@@ -29,9 +32,10 @@ export function Review({ id }: { id: string }) {
 export const verdict = (j: Judgement) => (j.status === "unclear" ? "Unclear" : j.answer === "yes" ? "Yes" : "No");
 const tip = (nodes: ConversationNode[], from: ConversationNode): ConversationNode => { const kids = childrenOf(nodes, from.id); return kids.length ? tip(nodes, kids[0]!) : from; };
 
-function Loaded({ session, nodes, audioFor, assess }: Loaded & Omit<ReturnType<typeof useSession>, "view">) {
+function Loaded({ session, nodes, audioFor, assess, explainIn }: Loaded & Omit<ReturnType<typeof useSession>, "view">) {
   const router = useRouter();
   const scenario = SCENARIOS[session.scenarioId], who = characterOf(session.scenarioId, session.characterId), first = who.name.split(" ")[0]!, lang = htmlLang(session.language);
+  const spoken = resolveLanguages(session), mine = htmlLang(spoken.input), learnIn = isExplained(spoken.explanation) ? spoken.explanation : "en-IN", explained = htmlLang(learnIn);
   const [selected, setSelected] = useState(() => { const at = byId(nodes, session.currentNodeId); return at.parentId ? at.id : childrenOf(nodes, at.id)[0]!.id; });
   const [quote, setQuote] = useState<string | null>(null);
   const [replaying, setReplaying] = useState(false);
@@ -87,9 +91,10 @@ function Loaded({ session, nodes, audioFor, assess }: Loaded & Omit<ReturnType<t
         <div className={s.detail}>
           <section aria-label={`Turn ${turnName(nodes, node.id)}`} className={s.turn}>
             {node.parentId && <blockquote className={s.asked} lang={lang}>{byId(nodes, node.parentId).character.text}</blockquote>}
-            {node.user && <p className={s.reply} lang={lang}><Marked text={node.user.text} quote={quote} /></p>}
+            {node.user && <p className={s.reply} lang={mine}><Marked text={node.user.text} quote={quote} /></p>}
             <blockquote className={s.answered} lang={lang}>{node.character.text}</blockquote>
             {node.user?.transcript && <p className="quiet">Spoken, {node.user.transcript.durationSec} s. {node.user.transcript.source === "fixture" ? "The words came from an example transcript" : "Transcribed"}{node.user.transcript.edited ? ", then edited by you." : "."}</p>}
+            {node.user?.helped && <p className="quiet">Started from a suggestion.</p>}
             {node.user && <ButtonLink href={`/simulation/${session.id}?retry=${node.id}`}>Try {turnName(nodes, node.id)} again</ButtonLink>}
           </section>
 
@@ -97,6 +102,7 @@ function Loaded({ session, nodes, audioFor, assess }: Loaded & Omit<ReturnType<t
             <section className={s.feedback} aria-labelledby="fb">
               <h2 id="fb">What your answer did</h2>
               <p className={s.note}><SourceLabel source={node.source}>Fixture feedback</SourceLabel> Pattern rules wrote this, with fixed percentages. No model read your answer.</p>
+              <ExplainIn value={learnIn} onChange={(l) => void explainIn(l)} />
               {node.judgements.length === 0 ? <Notice action={<Button kind="secondary" onClick={() => void assess(node.id).catch(() => setProblem("Feedback didn't load. Try again in a moment."))}>Get feedback</Button>}>Feedback for this turn hasn&apos;t arrived.</Notice> : (
                 <ul>
                   {node.judgements.map((j) => {
@@ -105,15 +111,20 @@ function Loaded({ session, nodes, audioFor, assess }: Loaded & Omit<ReturnType<t
                       <li key={j.questionId} data-status={j.status} data-answer={j.answer}>
                         <div className={s.verdict}><b>{verdict(j)}</b><span className="data">{Math.round(j.probability * 100)}%</span></div>
                         <div>
-                          <h3>{q.label}</h3>
-                          <button type="button" className={s.quote} lang={lang} aria-pressed={quote === e.quote} onClick={() => setQuote(quote === e.quote ? null : e.quote)}>{whole ? <span lang="en">Based on your whole reply</span> : `“${e.quote}”`}</button>
-                          {(j.answer === "no" || j.status === "unclear") && <p className={s.tip}>{q.tip}</p>}
+                          <h3 lang={explained}>{explainQuestion(q, learnIn).label}</h3>
+                          <button type="button" className={s.quote} lang={mine} aria-pressed={quote === e.quote} onClick={() => setQuote(quote === e.quote ? null : e.quote)}>{whole ? <span lang="en">Based on your whole reply</span> : `“${e.quote}”`}</button>
+                          {(j.answer === "no" || j.status === "unclear") && <p className={s.tip} lang={explained}>{explainQuestion(q, learnIn).tip}</p>}
                         </div>
                       </li>
                     );
                   })}
                 </ul>
               )}
+              <details className={s.judged}>
+                <summary>How this is judged</summary>
+                <p>Each reply gets the same yes or no questions. There is no overall score. Nothing is judged from your voice, and nothing here describes your confidence, feelings or personality.</p>
+                <dl>{scenario.questions.map((q) => <div key={q.id}><dt>{DIMENSIONS[q.dimension]}</dt><dd>{q.test}</dd></div>)}</dl>
+              </details>
             </section>
           )}
 
@@ -121,7 +132,7 @@ function Loaded({ session, nodes, audioFor, assess }: Loaded & Omit<ReturnType<t
             <h2 id="glance">This path, turn by turn</h2>
             <div className={s.scroll} tabIndex={0} role="region" aria-labelledby="glance">
               <table>
-                <thead><tr><th scope="col">Turn</th>{scenario.questions.map((q) => <th key={q.id} scope="col">{q.label}</th>)}{session.scenarioId === "offer" && <th scope="col">Offer after</th>}</tr></thead>
+                <thead><tr><th scope="col">Turn</th>{scenario.questions.map((q) => <th key={q.id} scope="col" lang={explained}>{explainQuestion(q, learnIn).label}</th>)}{session.scenarioId === "offer" && <th scope="col">Offer after</th>}</tr></thead>
                 <tbody>
                   {said.map((n) => (
                     <tr key={n.id} data-now={n.id === selected || undefined}>

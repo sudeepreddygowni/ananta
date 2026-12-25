@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import type { Page } from "@playwright/test";
 import { begin, expect, lines, saved, say, test, type SavedNode } from "./app";
 
 const MARKET = "Similar roles in Pune are closer to ₹10.5 lakh. Could we look at that?";
@@ -8,10 +9,12 @@ test("E1 set up and start with the keyboard only", async ({ page }) => {
   const press = async (key: string, n = 1) => { for (let i = 0; i < n; i++) await page.keyboard.press(key); };
   await page.getByRole("radio", { name: /Job interview/ }).focus();
   await press("ArrowDown"); await expect(page.getByRole("radio", { name: /Salary offer/ })).toBeChecked();
-  await press("Tab"); await press("ArrowRight"); await expect(page.getByRole("radio", { name: /Rohan/ })).toBeChecked();
   await press("Tab"); await press("ArrowRight", 2);
+  await press("Tab"); await expect(page.getByRole("radio", { name: /^Practice/ })).toBeChecked();
+  await press("Tab"); await press("Enter"); // opens the optional choices
+  await press("Tab"); await press("ArrowRight"); await expect(page.getByRole("radio", { name: /Rohan/ })).toBeChecked();
   await press("Tab"); await press("ArrowRight"); await expect(page.getByRole("radio", { name: /Tough/ })).toBeChecked();
-  await press("Tab"); await press("Enter");
+  await press("Tab", 3); await press("Enter");
   await expect(page).toHaveURL(/\/simulation\//);
   await expect(page.getByText(/Rohan/).first()).toBeVisible();
   await expect(page.getByText(/Hindi and English, tough/i)).toBeVisible();
@@ -199,6 +202,67 @@ test.describe("failures", () => {
   test("E12 unknown pages and sessions explain themselves", async ({ page }) => {
     await page.goto("/simulation/nothing-here"); await expect(page.getByRole("heading", { name: "That conversation isn't in this browser" })).toBeVisible();
     await page.goto("/no-such-page"); await expect(page.getByRole("heading", { name: "This page doesn't exist" })).toBeVisible();
+  });
+});
+
+test.describe("help and modes", () => {
+  const help = (page: Page) => page.getByRole("region", { name: "Help with your answer" });
+  const reply = (page: Page) => page.getByRole("textbox", { name: "Your reply" });
+
+  test("E14 a first try: guided, explained in Telugu, and nothing is sent until the person sends it @phone", async ({ page }) => {
+    await page.goto("/scenarios");
+    await page.getByRole("radio", { name: /^Job interview/ }).check(); await page.getByRole("radio", { name: /^Guided/ }).check();
+    await page.getByText("More choices").click();
+    await page.getByRole("combobox", { name: "Explain things in" }).selectOption({ label: "తెలుగు" });
+    await page.getByRole("button", { name: "Begin conversation" }).click();
+    await expect(help(page).locator("[lang=te-IN]").first()).toHaveText(/[\u0C00-\u0C7F]/); // open already, because this is Guided
+    await help(page).getByRole("button", { name: /^Use and edit/ }).first().click();
+    await expect(reply(page)).toHaveValue(/^I was responsible for \[your part\]/); await expect(reply(page)).toBeFocused();
+    await page.getByRole("button", { name: "Send" }).click();
+    await expect(page.getByText(/Fill in the parts in \[brackets\]/)).toBeVisible();
+    expect((await saved(page)).nodes).toHaveLength(1);
+    await say(page, "I was responsible for the billing report. I rewrote the import step myself.");
+    const node = (await saved(page)).nodes.find((n) => n.user)!;
+    expect(node.user!.helped).toBe(true);
+    expect(node.context).toEqual({ mode: "guided", languages: { interface: "en-IN", input: "en-IN", character: "en-IN", explanation: "te-IN" } });
+    await page.getByRole("link", { name: "Review", exact: true }).or(page.getByRole("button", { name: "Map" })).first().waitFor();
+    await page.goto(page.url().replace("simulation", "review"));
+    await expect(page.getByRole("heading", { name: "మీరు స్వయంగా ఏం చేశారో చెప్పారా?" })).toBeVisible();
+    await expect(page.getByText("Started from a suggestion.")).toBeVisible();
+    await page.getByRole("combobox", { name: "Explain things in" }).selectOption({ label: "English" });
+    await expect(page.getByRole("heading", { name: "Did you say what you did yourself?" })).toBeVisible();
+  });
+
+  test("E15 practice helps only when asked, and follows the branch the person is on", async ({ page }) => {
+    await begin(page); await expect(help(page)).toHaveCount(0);
+    await say(page, MARKET);
+    await page.getByRole("button", { name: "Help me answer" }).click();
+    await expect(help(page)).toContainText("Bring a new reason");
+    await page.getByRole("button", { name: "Answer differently, turn A1" }).click();
+    await page.getByRole("button", { name: "Help me answer" }).click();
+    await expect(help(page)).toContainText("Say the figure you want");
+  });
+
+  test("E16 challenge gives no help, asks something harder, and still branches and reviews", async ({ page }) => {
+    await page.goto("/scenarios");
+    await page.getByRole("radio", { name: /^Job interview/ }).check(); await page.getByRole("radio", { name: /^Challenge/ }).check();
+    await page.getByRole("button", { name: "Begin conversation" }).click();
+    await expect(reply(page)).toBeVisible(); await expect(page.getByRole("button", { name: "Help me answer" })).toHaveCount(0);
+    await say(page, "I rewrote the part that collected the data myself.");
+    await expect(lines(page).last()).toContainText("What option did you reject there");
+    await page.getByRole("button", { name: "Answer differently, turn A1" }).click(); await say(page, "I led the billing migration myself.");
+    await page.getByRole("link", { name: "Review", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Same moment, two answers" })).toBeVisible();
+    await expect(page.getByText("What your answer did")).toBeVisible();
+  });
+
+  test("E17 the character and the person can speak different languages", async ({ page }) => {
+    await page.goto("/scenarios"); await page.getByText("More choices").click();
+    await page.getByRole("combobox", { name: "You answer in" }).selectOption({ label: "हिन्दी + English" });
+    await page.getByRole("button", { name: "Begin conversation" }).click();
+    await expect(lines(page).first().locator("blockquote")).toHaveAttribute("lang", "en-IN"); await expect(reply(page)).toHaveAttribute("lang", "hi-IN");
+    await page.getByRole("button", { name: "Help me answer" }).click();
+    await expect(help(page).locator("[lang=hi-IN]").first()).toHaveText(/[\u0900-\u097F]/);
   });
 });
 

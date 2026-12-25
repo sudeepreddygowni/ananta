@@ -31,7 +31,7 @@ export async function say(page: Page, text: string) {
   await expect(lines(page).last().locator("blockquote")).toBeVisible();
 }
 
-export type SavedNode = { id: string; parentId: string | null; speech: unknown[]; judgements: unknown[]; user: { text: string; transcript?: { raw: string; edited: boolean } } | null };
+export type SavedNode = { id: string; parentId: string | null; speech: unknown[]; judgements: unknown[]; user: { text: string; transcript?: { raw: string; edited: boolean }; helped?: boolean } | null; context?: unknown };
 export const saved = (page: Page) => page.evaluate(async () => {
   const name = (await indexedDB.databases())[0]?.name;
   const db = await new Promise<IDBDatabase>((ok, no) => { const r = indexedDB.open(name!); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });

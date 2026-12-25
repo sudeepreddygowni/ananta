@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { ApiError, AssessResponse, Capabilities, TranscribeResponse, TurnResponse, type AssessRequest, type ErrorCode, type SpeechRequest, type TurnRequest } from "@/schemas";
+import { ApiError, AssessResponse, AssistResponse, Capabilities, TranscribeResponse, TurnResponse, type AssessRequest, type AssistRequest, type ErrorCode, type SpeechRequest, type TurnRequest } from "@/schemas";
 
 /** The only network code in the browser. It talks to our own server and nothing else. */
 export class CallError extends Error {
@@ -26,6 +26,7 @@ async function read<T extends z.ZodType>(res: Response, schema: T): Promise<z.ou
 
 export const askTurn = async (body: TurnRequest) => read(await call("/api/turn", json(body)), TurnResponse);
 export const askJudgements = async (body: AssessRequest) => read(await call("/api/assess", json(body)), AssessResponse);
+export const askHelp = async (body: AssistRequest) => read(await call("/api/assist", json(body)), AssistResponse);
 export const askCapabilities = async () => read(await call("/api/capabilities", {}), Capabilities);
 export const askSpeech = async (body: SpeechRequest) => {
   const started = performance.now();

@@ -1,0 +1,13 @@
+.help { max-height: min(34svh, 340px); overflow-y: auto; overscroll-behavior: contain; border-top: 3px solid var(--cobalt); border-bottom: var(--hair); padding: var(--s2) 0 var(--s3); }
+.help:focus-visible { outline-offset: -2px; }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s4); }
+.top h2 { font-size: 17px; letter-spacing: -0.015em; }
+.top > :last-child { margin-left: auto; }
+.hint { font-size: 19px; line-height: 1.4; max-width: 36em; }
+.why { font-size: 15px; line-height: 1.45; color: var(--ink-2); max-width: 44em; }
+.help ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 0 var(--s5); margin-top: var(--s3); }
+.help li { border-top: var(--hair); padding-top: var(--s2); }
+.help h3 { font-size: 15px; font-weight: 540; letter-spacing: 0; line-height: 1.35; }
+.text { margin: var(--s1) 0; font-size: 17px; line-height: 1.4; }
+.help :lang(te), .help :lang(hi) { line-height: 1.6; }
+@media (max-height: 640px) { .help { max-height: 24svh; } }
