@@ -1,4 +1,4 @@
-# Ananta
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="public/brand/ananta-logo-white.svg"><img src="public/brand/ananta-logo-black.svg" alt="Ananta" width="320"></picture></h1>
 
 **Experience the conversation before it happens.**
 

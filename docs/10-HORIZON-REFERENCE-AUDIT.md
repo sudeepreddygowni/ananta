@@ -66,6 +66,8 @@ On 25 December the organiser told the owner to include the interface in the comm
 | `public/art/*.webp` | Pictures of our own drawings, made on 25 December 2026 | Yes |
 | Fonts | Google Fonts, SIL Open Font License | Latin loaded by `next/font` at build time. Devanagari and ₹ are cut-down copies in `src/app/fonts`, with their sources listed there |
 
+The logo is also called Horizon, but it is separate work. It was drawn on 25 December 2026 from its own equations and contains no code or artwork from the reference file.
+
 ## Second comparison, Phase 02.6
 
 The first landing page kept Horizon's idea but lost its quality: the network was too large, pale and cropped. We looked at both references again at 1440 × 900 and 390 × 844.

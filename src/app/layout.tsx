@@ -7,8 +7,11 @@ const sans = Inter_Tight({ subsets: ["latin"], variable: "--font-sans", display:
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://ananta-two.vercel.app"),
   title: { default: "Ananta: experience the conversation before it happens", template: "%s · Ananta" },
   description: "Practise a hard conversation in English or Hindi, go back to any turn, answer differently, and compare what happens.",
+  openGraph: { siteName: "Ananta", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 export const viewport: Viewport = { themeColor: "#f2f1eb" };
 

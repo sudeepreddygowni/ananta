@@ -24,6 +24,21 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 | vitest, fake-indexeddb | Unit and storage tests |
 | @playwright/test, @axe-core/playwright | Browser and accessibility tests |
 
+## 25 December 2026: Phase 02.7, brand identity
+
+**Done**
+
+- The owner chose the Horizon mark. Its geometry is used unchanged.
+- Added the symbol, wordmark and logo in three colours, an adaptive favicon, ICO and PNG fallbacks, an Apple icon, an avatar and a social image. `tests/unit/brand.test.ts` checks geometry, colour and sizes.
+- Put the mark in the header and in the empty corner of the home page. The hero, motion and layout are unchanged.
+- Added a site address to the metadata so that shared links find the social image.
+- No dependency was added and no credit was spent.
+
+**Not done**
+
+- Trademark search. Lookalikes were checked by eye and by silhouette only.
+- The favicon was not checked by eye in every browser.
+
 ## 25 December 2026: Phase 02.6, landing artwork
 
 **Done**

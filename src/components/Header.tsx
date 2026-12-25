@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { HorizonMark } from "./Logo";
 import s from "./Header.module.css";
 
 const LINKS = [["/scenarios", "Practise"], ["/lab", "Voice Lab"], ["/research", "Research"]] as const;
@@ -11,7 +12,7 @@ export function Header() {
   const home = path === "/";
   return (
     <header className={s.header} data-home={home || undefined}>
-      {home ? <span /> : <Link href="/" className={s.mark}>Ananta</Link>}
+      {home ? <HorizonMark className={s.corner} /> : <Link href="/" className={s.mark}><HorizonMark />Ananta</Link>}
       <nav aria-label="Main">
         <ul>
           {LINKS.map(([href, label]) => (

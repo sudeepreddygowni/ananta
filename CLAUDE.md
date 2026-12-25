@@ -13,6 +13,7 @@ ANANTA is a voice simulator for rehearsing important conversations, plus a Voice
 5. **Approval.** Pushing to `sudeepreddygowni/ananta` and deploying its one Vercel project in mock mode were approved on 25 December 2026. Anything else that publishes, creates accounts, provisions services or costs money needs explicit approval.
 6. **Git identity is local to this repository.** Never edit global Git config; the global identity belongs to someone else. Check `git config user.email` and `gh auth status` before the first commit and before each push.
 7. **Horizon stays outside this repository, unchanged.** Its look is approved as the direction and its principles are reused; its code is not. Keep `docs/10-HORIZON-REFERENCE-AUDIT.md#provenance` true, and never give an older asset a hackathon date.
+8. **The brand is frozen.** The Horizon mark, its colours and the hero wordmark change only if the owner asks. See `docs/12-DESIGN-SYSTEM.md`.
 
 Live site, mock mode: https://ananta-two.vercel.app. Vercel project `ananta`; how to deploy is in `docs/22-DEPLOYMENT-PLAN.md`.
 

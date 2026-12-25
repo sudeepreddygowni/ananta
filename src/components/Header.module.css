@@ -1,7 +1,9 @@
 .header { height: var(--header); padding: 0 var(--side); display: flex; align-items: center; justify-content: space-between; border-bottom: var(--rule); background: var(--paper); flex: none; }
 .header[data-home] { position: absolute; inset: 0 0 auto; z-index: 5; border: 0; background: none; pointer-events: none; }
 .header[data-home] nav { pointer-events: auto; background: var(--paper); padding: 0 14px; margin-right: -14px; }
-.mark { font-size: 26px; font-weight: 600; letter-spacing: -0.055em; text-decoration: none; padding: 8px 0; }
+.mark { font-size: 26px; font-weight: 600; letter-spacing: -0.055em; text-decoration: none; padding: 8px 0; display: inline-flex; align-items: baseline; gap: 0.25em; }
+.mark svg { width: 0.73em; height: 0.73em; }
+.corner { width: 32px; height: 32px; }
 .header ul { display: flex; gap: clamp(14px, 2vw, 30px); }
 .header li a { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 520; text-decoration: none; white-space: nowrap; }
 .header li a:hover { text-decoration: underline; }

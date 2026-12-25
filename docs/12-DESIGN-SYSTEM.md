@@ -2,6 +2,17 @@
 
 Values are proposals to implement as custom properties in `src/app/tokens.css`. Contrast ratios were calculated, not estimated.
 
+## Logo (frozen 25 December 2026)
+
+The logo is the **Horizon mark**, chosen by the owner. Do not redraw it, add versions or change its proportions without the owner's approval.
+
+- **Idea.** One point on the rim of a disc, and the paths that leave it. Each cut edge is a geodesic of the Poincaré disc, the same geometry as the network on the home page.
+- **Two drawings.** The standard one, and one with wider cuts for 32 pixels and below. Both are in `src/components/Logo.tsx`.
+- **Files.** `public/brand/` holds the symbol, wordmark and full logo in black, white and cobalt, plus the avatar and PNG icons. `src/app/` holds the adaptive favicon, the ICO fallback, the Apple icon and the social image.
+- **Colour.** One flat colour at a time: `#111111`, `#f2f1eb` or `#1535ff`.
+- **In the app.** The mark sits beside the name in the header. On the home page it sits alone in the corner, and the large name is unchanged.
+- **Not checked.** The search for similar logos was visual only. It is not trademark clearance for the mark or the name.
+
 ## Colour
 
 | Token | Value | Use | Contrast on paper |
