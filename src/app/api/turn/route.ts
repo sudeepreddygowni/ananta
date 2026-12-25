@@ -20,7 +20,7 @@ export const POST = route({
     const proposed = ModelTurn.safeParse(await providers.character.respond({ settings, history, state, reply }, ctx));
     if (!proposed.success) throw new ProviderError("model_invalid");
     const result = applyTurn(state, proposed.data, { scenarioId: settings.scenarioId, seed: settings.seed, nodeId, userText: reply });
-    if (!result.ok) throw new ProviderError("model_invalid");
+    if (!result.ok) { ctx.note?.({ answer: "against the rules" }); throw new ProviderError("model_invalid"); }
     return Response.json({ character: { text: proposed.data.dialogue, delivery: proposed.data.delivery }, state: result.state, source: providers.source });
   },
 });

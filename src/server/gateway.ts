@@ -104,7 +104,7 @@ async function runLive<I>(spec: RouteSpec<I>, deps: Deps, req: Request, input: I
   let sent = false, actualMilli: number | undefined;
   try {
     const res = await within(req, limitOf(spec, input), (signal) => spec.run(input, { providers, ctx: {
-      signal, sending() { sent = true; }, report(u) { actualMilli = u.milli; }, note({ providerRequestId, warnings }) { note({ providerRequestId, warnings: warnings.length }); },
+      signal, sending() { sent = true; }, report(u) { actualMilli = u.milli; }, note({ providerRequestId, warnings, answer }) { note({ ...(providerRequestId && { providerRequestId }), ...(warnings && { warnings: warnings.length }), ...(answer && { answer }) }); },
     } }));
     await settle(live, id, { status: "charged", actualMilli }, note);
     res.headers.set("x-ananta-cost", String(actualMilli ?? cost.milli)); // thousandths of a credit, worked out from list prices

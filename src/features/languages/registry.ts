@@ -90,6 +90,13 @@ export function plan(s: Preferences, source: Source, voice: VoiceKey = "stable",
   return { ok: true, voiceInput: entryOf(l.input)!.speechToText === "documented", voiceOutput: speaks, ...(!speaks && { note: `You can read the replies. This voice is not confirmed for ${languageName(l.character)}.` }) };
 }
 
+/** One plain sentence for the person choosing a language. It says only what the two lists above say. */
+export function whatWasTried(code: Language): string {
+  const { smokeTested: done, humanEvaluated } = languageStatus(code), parts = done.map((x) => (x.endsWith("voice") ? `the ${x}` : x));
+  if (!parts.length) return `${languageName(code)}: documented by Sarvam, not tried here yet.`;
+  return `${languageName(code)}: ${parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)} have each` : `${parts[0]} has`} worked with real models. ${humanEvaluated ?? "No fluent speaker has checked it yet."}`;
+}
+
 const SCRIPT: Record<Language, RegExp> = {
   "en-IN": /\p{Script=Latin}/u, "hi-IN": /\p{Script=Devanagari}/u, "hi-en": /[\p{Script=Devanagari}\p{Script=Latin}]/u, "te-IN": /\p{Script=Telugu}/u, "ta-IN": /\p{Script=Tamil}/u, "kn-IN": /\p{Script=Kannada}/u,
   "ml-IN": /\p{Script=Malayalam}/u, "bn-IN": /\p{Script=Bengali}/u, "mr-IN": /\p{Script=Devanagari}/u, "gu-IN": /\p{Script=Gujarati}/u, "pa-IN": /\p{Script=Gurmukhi}/u, "od-IN": /\p{Script=Oriya}/u,

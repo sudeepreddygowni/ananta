@@ -72,3 +72,5 @@
   .make button { width: 100%; }
   .history li { flex-direction: column; align-items: flex-start; }
 }
+
+.access { margin-block: var(--s4) var(--s5); }

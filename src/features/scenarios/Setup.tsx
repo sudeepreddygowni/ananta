@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Button, Confirm, Notice, SourceLabel, TextButton } from "@/components/ui";
 import { outcomeSentence } from "@/features/review/outcome";
 import { ExplainIn } from "@/features/languages/ExplainIn";
-import { EXPLAINED_IN, INDIAN_LANGUAGES, htmlLang, isPlayable, LANGUAGE_CODES, languageName, nativeName, plan, supportLevel } from "@/features/languages/registry";
+import { EXPLAINED_IN, INDIAN_LANGUAGES, htmlLang, isPlayable, LANGUAGE_CODES, languageName, nativeName, plan, supportLevel, whatWasTried } from "@/features/languages/registry";
 import { LiveAccess } from "@/features/live/LiveAccess";
 import { useAccess } from "@/features/live/useAccess";
 import { useLatest } from "@/features/live/useLatest";
@@ -108,10 +108,12 @@ export function Setup({ initial }: { initial: ScenarioId }) {
       </fieldset>
 
       <div className={s.setup}>
+        {access.available && <div className={s.access}><LiveAccess access={access} /></div>}
         {scenarioId === "interview" && <Choice name="kind" legend="What kind" value={kind} onChange={setKind} options={INTERVIEW_KINDS} />}
-        <Choice name="language" legend="In" value={spoken} onChange={setLanguage} options={languages.map((l) => ({ id: l.id as Language, label: l.native, note: l.note, lang: htmlLang(l.id) }))} />
+        <Choice name="language" legend="Language" value={spoken} onChange={setLanguage} options={languages.map((l) => ({ id: l.id as Language, label: l.native, note: l.note, lang: htmlLang(l.id) }))} />
+        {live && <p className={s.tried}>{whatWasTried(spoken)}</p>}
         <div className={s.row}>
-          <p className={s.legend}>Feedback in</p>
+          <p className={s.legend}>Feedback</p>
           <div className={s.languages}><ExplainIn value={explains} onChange={setExplainIn} live={live} label="Hints and feedback in" /><p>It can be a different language from the conversation.</p></div>
         </div>
         <Choice name="mode" legend="Help" value={mode} onChange={setMode} options={MODES} />
@@ -141,10 +143,10 @@ export function Setup({ initial }: { initial: ScenarioId }) {
               </>
             ) : <p className={s.consent}><SourceLabel>Fixture</SourceLabel> This version runs on fixed rules, with tones in place of voices. You can type every reply. If you choose to speak, your browser asks before it turns the microphone on, and the recording is checked and dropped, not transcribed. Nothing goes to an AI provider. Your conversation is saved only in this browser.</p>}
             <MicCheck />
-            <LiveAccess access={access} />
             {shut ? <p className={s.consent}>Expressive simulation isn&apos;t open yet. Choose Fast conversation.</p> : !can.ok ? <p className={s.consent}>{can.reason}</p> : can.note && <p className={s.consent}>{can.note}</p>}
           </div>
-          <Button onClick={begin} disabled={busy || !can.ok || !!shut || (live && !agreed)} className={s.begin}>{busy ? "Opening" : "Begin conversation"}</Button>
+          <Button aria-describedby={live && !agreed ? "begin-why" : undefined} onClick={begin} disabled={busy || !can.ok || !!shut || (live && !agreed)} className={s.begin}>{busy ? "Opening" : "Begin conversation"}</Button>
+          {live && !agreed && can.ok && !shut && <p id="begin-why" className={s.why}>Tick the box above to begin.</p>}
         </div>
         {error && <Notice tone="error">{error}</Notice>}
       </div>

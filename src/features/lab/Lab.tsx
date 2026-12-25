@@ -43,7 +43,7 @@ export function Lab() {
       </nav>
       {source === "live" ? <p className={s.fixture}><SourceLabel source="live">Live voices</SourceLabel> Each clip is made by a Sarvam model and uses credits. Playing it again is free.</p>
         : <p className={s.fixture}><SourceLabel>Fixture tones</SourceLabel> You are hearing generated tones, not Sarvam&apos;s voices. They let you try every step. Nothing here says how a real voice sounds.</p>}
-      <LiveAccess access={access} />
+      <div className={s.access}><LiveAccess access={access} /></div>
       {error && <Notice tone="error" action={<Button kind="secondary" onClick={() => setAttempt((n) => n + 1)}>Try again</Button>}>{error}</Notice>}
       {tab === "results" ? <Results voices={voices} /> : !voices ? !error && <p className="quiet" aria-busy="true">Loading voices</p>
         : tab === "compare" ? <Bench key={source} source={source} voices={voices} a={a} b={b} setA={setA} setB={setB} />

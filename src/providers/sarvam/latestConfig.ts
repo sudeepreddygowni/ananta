@@ -23,8 +23,8 @@ const Shape = z.strictObject({
   reserved: z.string().max(20).default(""),
   /** The limit for one request, with markup counted. */
   maxChars: z.number().int().positive(),
-  /** Without a price, no call can be budgeted, so none is made. */
-  creditsPer1000Chars: z.number().positive().nullable(),
+  /** Null means unknown: no call can be budgeted, so none is made. Zero means the provider confirmed that it is free. */
+  creditsPer1000Chars: z.number().nonnegative().nullable(),
 }).refine((c) => Object.values(c.delivery).every((d) => Object.entries(d.controls).every(([id, v]) => c.controls.some((k) => k.id === id && v >= k.min && v <= k.max))), "A delivery uses a control that is not listed, or a value out of its range.");
 export type LatestTtsConfig = z.infer<typeof Shape>;
 export const LatestTtsConfig = {

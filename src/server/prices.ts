@@ -6,13 +6,13 @@ import type { LatestTtsConfig } from "@/providers/sarvam/latestConfig";
  * Prices can change and exclude tax, so these are estimates. The Sarvam dashboard is the only real figure.
  */
 const PER_TOKEN_IN = 10 / 1000, PER_TOKEN_OUT = 25 / 1000, PER_JUDGE_TOKEN = 4 / 1000, PER_SECOND = 490 / 60, PER_CHARACTER = 2;
-const up = (n: number) => Math.ceil(n - 1e-9);
+const up = (n: number) => Math.max(0, Math.ceil(n - 1e-9));
 
 export const chatCost = (tokensIn: number, tokensOut: number) => up(tokensIn * PER_TOKEN_IN + tokensOut * PER_TOKEN_OUT);
 export const judgeCost = (tokensIn: number) => up(tokensIn * PER_JUDGE_TOKEN);
 export const listenCost = (seconds: number) => up(Math.ceil(seconds) * PER_SECOND);
 export const speakCost = (chars: number, voice: VoiceKey, latest: LatestTtsConfig | null): number | null =>
-  voice === "stable" ? up(chars * PER_CHARACTER) : latest?.creditsPer1000Chars ? up(chars * latest.creditsPer1000Chars) : null;
+  voice === "stable" ? up(chars * PER_CHARACTER) : latest && latest.creditsPer1000Chars !== null ? up(chars * latest.creditsPer1000Chars) : null;
 
 /** A high guess: half a token per UTF-8 byte, plus our own instructions. Indian scripts use three bytes a letter. */
 export const guessTokens = (value: unknown, instructions = 2500) => Math.ceil(new TextEncoder().encode(typeof value === "string" ? value : JSON.stringify(value)).length / 2) + instructions;

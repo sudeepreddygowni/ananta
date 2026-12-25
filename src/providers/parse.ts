@@ -25,6 +25,24 @@ function shortLists(p: unknown): unknown {
   return { ...p, ...(Array.isArray(topics) && { topicsCovered: topics.slice(0, 4) }), ...(Array.isArray(facts) && { newFacts: facts.filter((f) => fact.safeParse(f).success).slice(0, 3) }) };
 }
 
+/** What a turn does when the model did not say: nothing. */
+const QUIET: ModelTurn["proposal"] = { patienceDelta: 0, trustDelta: 0, topicsCovered: [], newFacts: [], offerLpa: null, reasonGiven: null, userDecision: "none", wantsToEnd: false };
+
+/**
+ * A broken answer often still holds a whole spoken line, and it has been paid for. This keeps the line and every part that is right,
+ * and lets the rest change nothing. Null when there is no complete line. Never asks the model again.
+ */
+export function rescueTurn(raw: string): ModelTurn | null {
+  let data: Record<string, unknown> = {};
+  try { const whole: unknown = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)); if (whole && typeof whole === "object") data = whole as Record<string, unknown>; }
+  catch { const line = /"dialogue"\s*:\s*("(?:[^"\\]|\\.)*")/.exec(raw); if (line) try { data = { dialogue: JSON.parse(line[1]!) }; } catch { return null; } }
+  const proposal = shortLists(data.proposal && typeof data.proposal === "object" ? data.proposal : {}) as Record<string, unknown>, shape = ModelTurn.shape;
+  const right = Object.fromEntries(Object.entries(shape.proposal.shape).flatMap(([key, rule]) => { const r = rule.safeParse(proposal[key]); return r.success ? [[key, r.data]] : []; }));
+  const delivery = shape.delivery.safeParse(data.delivery), intent = shape.followUpIntent.safeParse(data.followUpIntent);
+  const parsed = parseModelTurn(JSON.stringify({ dialogue: data.dialogue, delivery: delivery.data ?? "neutral", followUpIntent: intent.data ?? "probe", proposal: { ...QUIET, ...right } }));
+  return parsed.ok ? parsed.turn : null;
+}
+
 /** True when a line is nearly all the person's own words. Compares letter pairs, so spelling variants of one word don't hide it. */
 export function echoes(line: string, reply: string): boolean {
   const pairs = (t: string) => { const x = t.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ""); return Array.from({ length: Math.max(0, x.length - 1) }, (_, i) => x.slice(i, i + 2)); };

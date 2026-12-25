@@ -6,6 +6,7 @@ Newest first. Record facts only: what was done, the evidence, and what failed.
 
 | Date | Run | Estimated | Actual (dashboard) | Approved by |
 | --- | --- | --- | --- | --- |
+| 25 Dec 2026 | 57 replies looking for broken answers (0.91), and three spoken conversations in Chrome (2.05) | 3.0 | Read the dashboard again | Owner, up to 100 credits |
 | 25 Dec 2026 | Integration checks, tuning and four whole journeys, released models only | 10.5 | Read the dashboard again | Owner, up to 100 credits |
 | 25 Dec 2026 | First four requests: speech, speech to text, a reply, feedback | 0.250 | 0.24, if the balance was 1,100 before | Owner, up to 5 credits |
 | 25 Dec 2026 | Phase 00 | 0 | 0 by design; dashboard not checked | n/a |
@@ -29,6 +30,14 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 | @playwright/test, @axe-core/playwright | Browser and accessibility tests |
 | @electric-sql/pglite | Development only: runs the real spending SQL in tests, and counts spending in a local file |
 | pg, with its types | Talks to a shared PostgreSQL. Plain, widely used, and works with Neon without tying the app to it |
+
+## 25 December 2026: ready for the owner to test live
+
+- **Broken answers.** 57 of 57 replies were usable in a fresh run, so the fault could not be reproduced. When an answer arrives cut off or with a bad side-note, the spoken line is now kept and the rest changes nothing. A line that names a new salary without its record is still refused. Nothing is asked twice. The log records the kind of fault, never the words. Tests: `saving a good line from a broken answer`, `uses the line from a cut-off answer`. The rescue has not yet been seen on a real broken answer.
+- **Microphone and sound, in Chrome with a simulated microphone:** allowed, level, playback, blocked, question closed, blocked by macOS, no microphone, in use, voice starting after Begin, and a request to press Play after a reload.
+- **Spoken conversations in Chrome:** English, Hindi and Telugu, each heard, answered twice, spoken and reviewed. Saved recordings made by a model were used, not a person's voice.
+- **First-time review.** The live access code moved above the choices it changes. The page says why Begin is not ready. Each language says what has been tried, and that no fluent speaker has checked it.
+- **Commands.** `npm run live`, `npm run latest` and `npm run production`. A price of zero now means confirmed free, and no price still means closed.
 
 ## 25 December 2026: real models, and a shared database
 

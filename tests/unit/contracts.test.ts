@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseModelTurn } from "@/providers/parse";
+import { parseModelTurn, rescueTurn } from "@/providers/parse";
 import { locateQuote, toJudgement } from "@/features/review/evidence";
 import { turn } from "../helpers";
 
@@ -28,6 +28,19 @@ describe("model output parsing (U6)", () => {
     expect(long.ok && long.turn.dialogue).toBe("A full sentence.");
     expect(parseModelTurn(JSON.stringify({ ...good, dialogue: "word ".repeat(100) })).ok).toBe(false);
   });
+});
+
+describe("saving a good line from a broken answer", () => {
+  const good = turn({}, { trustDelta: 1 }), quiet = { patienceDelta: 0, trustDelta: 0, topicsCovered: [], newFacts: [], offerLpa: null, reasonGiven: null, userDecision: "none", wantsToEnd: false };
+  it("keeps the spoken line of an answer that was cut off, and changes nothing else", () => {
+    const cut = `{"dialogue": "So \\"twenty\\" minutes. What changed?", "delivery": "warm", "proposal": {"patienceDelta": 0,\n\n\n`;
+    expect(rescueTurn(cut)).toMatchObject({ dialogue: 'So "twenty" minutes. What changed?', delivery: "neutral", proposal: quiet });
+  });
+  it("keeps every part that is right and replaces only the parts that are wrong", () => {
+    const r = rescueTurn(JSON.stringify({ ...good, delivery: "sarcastic", thoughts: "secret", proposal: { ...good.proposal, patienceDelta: 9 } }))!;
+    expect(r).toMatchObject({ dialogue: good.dialogue, delivery: "neutral", proposal: { trustDelta: 1, patienceDelta: 0 } }); expect(JSON.stringify(r)).not.toContain("secret");
+  });
+  it.each([["empty", "{}"], ["blank", ""], ["plain text", "hello"], ["half a line", '{"dialogue": "So you'], ["no words", '{"dialogue": "  "}']])("has nothing to save when the answer is %s", (_, raw) => expect(rescueTurn(raw)).toBeNull());
 });
 
 describe("evidence (U7)", () => {

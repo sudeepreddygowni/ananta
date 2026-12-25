@@ -58,6 +58,22 @@ Sources: [functions](https://vercel.com/docs/functions/limitations), [duration](
 
 First production deployment: **25 December**, a day early.
 
+## Live access on the public site: prepared, not active
+
+Nothing below is on Vercel. `private/production.env` (ignored by Git) holds separate secrets, a separate database user and small limits: 120 credits in total, counting what development already used, 6 for each access, 4 for each conversation, 1 for each request. The database user can count and stop spending. It cannot delete records, change tables or create anything.
+
+`npm run production -- check` lists what is ready and what blocks it. Two things block it on purpose: a separate Sarvam key, and `LIVE_SCOPE`.
+
+**To activate, after the owner's yes:**
+
+1. The owner creates a separate Sarvam key and adds it to `private/production.env`.
+2. Set `LIVE_SCOPE` to `"all"`, run every check, and push.
+3. The owner adds the values in Vercel, Production only, each marked sensitive. Preview stays in mock mode.
+4. `npm run production -- check` shows no blocked line. Then `npm run db -- on`, and deploy.
+5. Hold one short conversation, then compare `npm run db -- status` with the Sarvam dashboard.
+
+**To stop:** `npm run db -- off` stops every live call at once, on the site and on this machine, without a deployment. Then revoke the Sarvam key, or set `LIVE_SCOPE` back and deploy. While the site is live, don't use `npm run live`: closing it switches the site off too.
+
 ## Rollback
 
 Use Instant Rollback to the last good deployment (`vercel rollback <deployment address> --scope sudeepreddygowni`), then smoke test. Tag each good release `good-YYYYMMDD-HHMM`. For a credit or confidentiality incident: `npm run db -- off`, then revoke the Sarvam key, then roll back.

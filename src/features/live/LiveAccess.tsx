@@ -31,6 +31,7 @@ export function LiveAccess({ access }: { access: AccessStatus }) {
       <label htmlFor={id}>Live access code</label>
       <input id={id} type="password" autoComplete="off" maxLength={200} value={code} onChange={(e) => setCode(e.target.value)} />
       <Button type="submit" kind="secondary" disabled={busy || !code.trim()}>{busy ? "Checking" : "Go live"}</Button>
+      {!problem && <p className="quiet">With a code, real Sarvam models hear, answer and speak. Without one, you get the sample version.</p>}
       {problem && <Notice tone="error">{problem}</Notice>}
     </form>
   );

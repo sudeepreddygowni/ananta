@@ -39,7 +39,7 @@ export async function smoke({ apiKey, latest, fetch, maxCredits, send }: Options
   }) as typeof globalThis.fetch;
   const started = performance.now(), took = () => Math.round(performance.now() - started);
   try {
-    const audio = await createSarvamProviders({ apiKey, latest, fetch: once }).synth.synthesize(input, { signal: AbortSignal.timeout(110_000), sending() {}, report() {}, note: (n) => { noted = n; } });
+    const audio = await createSarvamProviders({ apiKey, latest, fetch: once }).synth.synthesize(input, { signal: AbortSignal.timeout(110_000), sending() {}, report() {}, note: (n) => { noted = { providerRequestId: n.providerRequestId, warnings: n.warnings ?? [] }; } });
     return { outcome: "ok", ...facts, ...noted, status, latencyMs: took(), audioSec: parseWav(audio)!.durationSec, audio };
   } catch (e) {
     return { outcome: "failed", ...facts, ...noted, status, latencyMs: took(), reason: e instanceof ProviderError ? e.code : "unexpected", ...(raw && { raw }) };

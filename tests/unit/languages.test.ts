@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EXPLAINED_IN, htmlLang, INDIAN_LANGUAGES, LANGUAGE_CODES, languageStatus, plan, PLAYABLE, resolveLanguages, supportLevel } from "@/features/languages/registry";
+import { EXPLAINED_IN, htmlLang, INDIAN_LANGUAGES, LANGUAGE_CODES, languageStatus, whatWasTried, plan, PLAYABLE, resolveLanguages, supportLevel } from "@/features/languages/registry";
 import { Language } from "@/schemas";
 
 const TARGET = ["en-IN", "hi-IN", "te-IN", "ta-IN", "kn-IN", "ml-IN", "bn-IN", "mr-IN", "gu-IN", "pa-IN", "od-IN"] as const;
@@ -63,5 +63,8 @@ describe("planning a conversation", () => {
   it("offers only what works", () => {
     expect(PLAYABLE).toEqual(["en-IN", "hi-IN", "hi-en", "te-IN"]);
     expect(EXPLAINED_IN).toEqual(["en-IN", "hi-IN", "te-IN"]);
+  });
+  it("tells people what has really been tried in a language, and never claims a person checked it", () => {
+    expect(whatWasTried("ta-IN")).toBe("Tamil: speech to text, conversation and the released voice have each worked with real models. No fluent speaker has checked it yet.");
   });
 });

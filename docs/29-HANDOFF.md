@@ -1,6 +1,6 @@
 # 29. Handoff
 
-**Updated:** 25 December 2026. **Phase:** the whole product works with real models on the development machine and on fixtures in public. The brand is frozen. **Credits used:** about 10.7 of the 100 approved for development.
+**Updated:** 25 December 2026. **Phase:** the whole product works with real models on the development machine and on fixtures in public. The brand is frozen. **Credits used:** about 13.7 of the 100 approved for development.
 
 ## State
 
@@ -19,13 +19,13 @@ Requirement status is in [02](02-PRODUCT-REQUIREMENTS.md), evidence is in the [b
 
 - JavaScript on `/` is 12 KB over budget ([13](13-FRONTEND-ARCHITECTURE.md)). Fonts and paint time are within it.
 - A few live page loads stalled during heavy testing, cause unknown ([13](13-FRONTEND-ARCHITECTURE.md)). Test the live site gently: many quick requests trigger Vercel's bot check.
-- About 1 real reply in 30 comes back unusable, usually empty (4 of roughly 134). The person sees an error and can try again.
+- A few real replies in 200 came back unusable, usually empty. None of the latest 57 did. A broken answer that still holds a whole line is now saved. An empty one shows an error, and the person can send again.
 - The `__Host-` cookie needs a secure page. Chromium accepts it on localhost. Safari may not.
 - Written feedback questions exist in English, Hindi and Telugu. In other languages the review says so and shows English.
 - Short conversations leave a large empty area above the first line on tall screens.
 - If a browser blocks storage, conversations cannot be saved, and the planned in-memory fallback is not built.
 - Hindi, mixed and Telugu text has not been checked by a fluent speaker.
-- Untested: real microphone, real phones, Safari, Firefox, VoiceOver, Lighthouse.
+- Untested: a person speaking into a real microphone, real phones, Safari, Firefox, VoiceOver, Lighthouse.
 
 ## Decisions needed from the owner
 
@@ -60,20 +60,22 @@ Expected: `v24.24.0`. Then read `CLAUDE.md` and this file.
 The key, the access code and the limits are in `.env.local`. Live calls are switched off in the database between sessions:
 
 ```bash
-npm run db -- on
+npm run live
 ```
+
+It builds, allows live calls and serves `http://localhost:3200/scenarios` to this machine only. In another terminal, this copies the access code without showing it:
 
 ```bash
-npm run build && npx next start --port 3200
+npm run live -- --code
 ```
 
-Open `http://localhost:3200/scenarios` and enter `ANANTA_DEMO_CODE` from `.env.local`. Afterwards run `npm run db -- status`, then `npm run db -- off`. The tests always use fixtures, whatever `.env.local` says.
+Use Chrome. Press Ctrl+C in the first terminal to stop, which also switches live calls off. The tests always use fixtures, whatever `.env.local` says.
 
 ## Next task
 
 1. Use a real microphone, and a real phone.
-2. When the latest model's price is known, put it in the private configuration. `npm run smoke:tts` then prints the dry run and the flag that sends it.
-3. After the owner's yes: the production settings, a very small budget on a preview, then `LIVE_SCOPE = "all"`.
+2. When the latest model's price is known, record it: `npm run latest -- --price=N --source="..."`, or `--free`. `npm run smoke:tts` then prints the dry run and the flag that sends it.
+3. After the owner's yes: the steps in [22](22-DEPLOYMENT-PLAN.md).
 
 ## Read only what you need
 

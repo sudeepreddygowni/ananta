@@ -31,7 +31,7 @@ export async function call(path: string, init: RequestInit, via: Via = FIXTURE, 
 
 export const json = (body: unknown): RequestInit => ({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
-const broken = () => new CallError("model_invalid", "The answer came back broken. Try again.", true);
+const broken = () => new CallError("model_invalid", "That answer came back unreadable, so it was dropped. Nothing you wrote is lost.", true);
 export async function read<T extends z.ZodType>(res: Response, schema: T): Promise<z.output<T>> {
   const parsed = schema.safeParse(await res.json().catch(() => null));
   if (!parsed.success) throw broken();

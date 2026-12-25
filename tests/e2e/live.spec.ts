@@ -38,7 +38,8 @@ test("L1 a live conversation: a code, consent, a language only a model can speak
   await page.getByLabel("Live access code").fill("the-right-code"); await page.getByRole("button", { name: "Go live" }).click();
   await page.getByRole("radio", { name: /தமிழ்/ }).check();
   const go = page.getByRole("button", { name: "Begin conversation" });
-  await expect(go).toBeDisabled(); await page.getByRole("checkbox", { name: /I agree to send my replies/ }).check(); await go.click();
+  await expect(go).toBeDisabled(); await expect(page.getByText("Tick the box above to begin.")).toBeVisible(); await expect(page.getByText(/Tamil: speech to text, conversation and the released voice/)).toBeVisible();
+  await page.getByRole("checkbox", { name: /I agree to send my replies/ }).check(); await expect(page.getByText("Tick the box above to begin.")).toHaveCount(0); await go.click();
   await expect(lines(page).first().locator("blockquote")).toHaveAttribute("lang", "ta-IN");
   await page.getByRole("textbox", { name: "Your reply" }).fill("நான் அதை மீண்டும் எழுதினேன்."); await page.getByRole("button", { name: "Send" }).click();
   await expect(lines(page).last()).toContainText("நீங்கள் என்ன செய்தீர்கள்");

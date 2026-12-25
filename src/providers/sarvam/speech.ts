@@ -41,7 +41,7 @@ export const sarvamSynth = (client: Client, latest: LatestTtsConfig | null): Spe
     { key: "stable", label: "Bulbul", note: "Sarvam's released speech model.", languages: Language.options, controls: [{ id: "pace", label: "Pace", min: 0.5, max: 2, step: 0.05, default: 1, note: "Documented control. Speaks faster or slower." }] },
     ...(latest ? [{ key: "latest" as const, label: "Sarvam's latest TTS model", note: "Controls have neutral names on purpose.",
       // Without a price no budget can protect it, so the server would refuse every call.
-      ...(!latest.creditsPer1000Chars && { closed: "Its price is not confirmed, so it is not open yet." }), languages: Language.options.filter((l) => latest.voices[l]),
+      ...(latest.creditsPer1000Chars === null && { closed: "Its price is not confirmed, so it is not open yet." }), languages: Language.options.filter((l) => latest.voices[l]),
       sameSpeaker: Language.options.flatMap((language) => Speaker.options.filter((s) => latest.voices[language]?.[nth(s)] === VOICES[language][nth(s)]).map((speaker) => ({ language, speaker }))), controls: latest.controls.map(({ id, label, min, max, step, default: d }) => ({ id, label, min, max, step, default: d, note: "Not yet checked by listening." })) }] : []),
   ];
   return {

@@ -103,6 +103,7 @@ describe("speech limits", () => {
     expect(speechEstimate(ask({ voice: "stable" }), c)).toEqual({ milli: 26, units: 13 });
     expect(speechEstimate(ask(), config())).toBeNull();
     expect(speechEstimate(ask(), config({ latestTts: { ...latest, creditsPer1000Chars: null } }))).toBeNull();
+    expect(speechEstimate(ask(), config({ latestTts: { ...latest, creditsPer1000Chars: 0 } }))).toMatchObject({ milli: 0 }); // confirmed free, still counted as a call
   });
   it("waits longer for the expressive voice", () => expect([speechTimeout(ask({ voice: "stable" })), speechTimeout(ask())]).toEqual([30_000, 90_000]));
 });

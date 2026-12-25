@@ -8,7 +8,7 @@ import { hiddenLimits } from "@/features/simulation/engine/reducer";
 import { ProviderError } from "@/lib/http";
 import { ModelTurn, type AssistRequest, type Language } from "@/schemas";
 import { chatCost, MAX_ASSIST_TOKENS, MAX_REPLY_TOKENS } from "@/server/prices";
-import { echoes, parseModelTurn } from "../parse";
+import { echoes, parseModelTurn, rescueTurn } from "../parse";
 import type { AnswerAssistant, CallContext, CharacterModel, RespondInput } from "../types";
 import type { Client } from "./client";
 
@@ -75,11 +75,15 @@ export const sarvamCharacter = (client: Client): CharacterModel => ({
     const messages: Message[] = [{ role: "system", content: characterPrompt(i) },
       ...i.history.flatMap((h): Message[] => [...(h.user ? [{ role: "user" as const, content: h.user }] : []), { role: "assistant", content: h.character }]),
       { role: "user", content: i.reply }];
-    const parsed = parseModelTurn(await ask(client, messages, ModelTurn, MAX_REPLY_TOKENS, ctx));
-    if (!parsed.ok || echoes(parsed.turn.dialogue, i.reply)) throw new ProviderError("model_invalid");
-    const { proposal } = parsed.turn, to = proposal.offerLpa;
+    const raw = await ask(client, messages, ModelTurn, MAX_REPLY_TOKENS, ctx), parsed = parseModelTurn(raw), turn = parsed.ok ? parsed.turn : rescueTurn(raw);
+    const refuse = (answer: "empty" | "cut-off" | "unreadable" | "echo"): never => { ctx?.note?.({ answer }); throw new ProviderError("model_invalid"); };
+    if (!turn) return refuse(raw.replace(/[\s{}]/g, "") ? (raw.trimEnd().endsWith("}") ? "unreadable" : "cut-off") : "empty");
+    if (echoes(turn.dialogue, i.reply)) return refuse("echo");
+    const { proposal } = turn, to = proposal.offerLpa;
+    // A line that names a figure is no use without its record, or the offer on screen would be wrong.
+    if (!parsed.ok) { if (i.state.offer && to === null && figures(turn.dialogue).some((n) => n !== i.state.offer!.currentLpa)) return refuse("unreadable"); ctx?.note?.({ answer: "rescued" }); }
     // A raise nobody heard is not a raise. The model sometimes records a new figure while still saying the old one.
-    return to === null || figures(parsed.turn.dialogue).includes(to) ? parsed.turn : { ...parsed.turn, proposal: { ...proposal, offerLpa: null } };
+    return to === null || figures(turn.dialogue).includes(to) ? turn : { ...turn, proposal: { ...proposal, offerLpa: null } };
   },
 });
 

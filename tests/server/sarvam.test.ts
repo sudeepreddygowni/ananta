@@ -94,7 +94,7 @@ describe("text to speech", () => {
   it("does not offer the latest model without its private settings", async () => {
     const t = setup({}); expect(t.p.synth.capabilities().map((v) => v.key)).toEqual(["stable"]);
     const offered = (creditsPer1000Chars: number | null) => createSarvamProviders({ apiKey: "test-only", fetch, latest: { ...latest, creditsPer1000Chars } }).synth.capabilities()[1]!.closed;
-    expect(offered(null)).toMatch(/price is not confirmed/); expect(offered(5)).toBeUndefined();
+    expect(offered(null)).toMatch(/price is not confirmed/); expect(offered(5)).toBeUndefined(); expect(offered(0)).toBeUndefined(); // a confirmed free allowance
     await expect(t.p.synth.synthesize({ ...speech, voice: "latest" }, t.ctx)).rejects.toMatchObject({ code: "live_off" }); expect(t.sent).toHaveLength(0);
   });
   it("uses the private settings, and shows none of them", async () => {
@@ -173,6 +173,12 @@ describe("what the character is told", () => {
     const offer = { ...respond, settings: { ...settings, scenarioId: "offer" as const, characterId: SCENARIOS.offer.characters[0]!.id }, state: initialState("offer") };
     const made = async (dialogue: string) => { const base = turn(), t = setup(CHAT(JSON.stringify({ ...base, dialogue, proposal: { ...base.proposal, offerLpa: 9.45, reasonGiven: "market" } }))); return (await t.p.character.respond(offer, t.ctx)).proposal.offerLpa; };
     expect(await made("మీ ప్రస్తుత ఆఫర్ ₹9 లక్షలు. ఎందుకు ఎక్కువ కావాలి?")).toBeNull(); expect(await made("ఆఫర్‌ను ₹9.45 లక్షలకు పెంచగలను. సరేనా?")).toBe(9.45); expect(await made("मैं इसे ₹९.४५ लाख कर सकती हूँ।")).toBe(9.45);
+  });
+  it("uses the line from a cut-off answer, except when it names a figure the offer would then miss", async () => {
+    const t = setup(CHAT('{"dialogue": "That is a clear drop. What changed next?", "delivery": "neutral", "proposal": {', "length")); expect((await t.p.character.respond(respond, t.ctx)).dialogue).toBe("That is a clear drop. What changed next?");
+    const offer = { ...respond, settings: { ...settings, scenarioId: "offer" as const, characterId: SCENARIOS.offer.characters[0]!.id }, state: initialState("offer") };
+    const u = setup(CHAT('{"dialogue": "I can move to ₹9.45 lakh. Is that all right?", "delivery": "neutral", "proposal": {', "length")); await expect(u.p.character.respond(offer, u.ctx)).rejects.toMatchObject({ code: "model_invalid" });
+    expect(t.sent).toHaveLength(1);
   });
   it("gives the exact most it may offer now, inside the step and the ceiling", () => {
     const say = (currentLpa: number, movesUsed: number) => characterPrompt({ settings: { ...settings, scenarioId: "offer", characterId: SCENARIOS.offer.characters[0]!.id }, state: { ...initialState("offer"), offer: { currentLpa, movesUsed } } });

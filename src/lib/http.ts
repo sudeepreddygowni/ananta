@@ -7,7 +7,7 @@ const ERRORS: Record<ErrorCode, { status: number; message: string; retryable: bo
   live_off: { status: 503, message: "Live voices are switched off. Use the sample version.", retryable: false },
   rate_limited: { status: 429, message: "Too many requests. Wait a few seconds and try again.", retryable: true },
   timeout: { status: 504, message: "That took too long. Your reply is still here.", retryable: true },
-  model_invalid: { status: 502, message: "The character's answer came back broken. Try again.", retryable: true },
+  model_invalid: { status: 502, message: "That answer came back unreadable, so it was dropped. Nothing you wrote is lost.", retryable: true },
   refused: { status: 422, message: "The character can't respond to that. Try another reply.", retryable: false },
   provider_down: { status: 502, message: "The voice service is not answering. Try again in a moment.", retryable: true },
   no_credits: { status: 503, message: "Live voices are not available right now. Use the sample version.", retryable: false },

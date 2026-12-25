@@ -3,11 +3,13 @@ import { encodeWav } from "./wav";
 
 export const MAX_SECONDS = 28;
 export const MIN_SECONDS = 0.6;
-export type RecorderProblem = "denied" | "no-device" | "in-use" | "unsupported" | "too-short" | "silent" | "failed";
+export type RecorderProblem = "denied" | "dismissed" | "system" | "no-device" | "in-use" | "unsupported" | "too-short" | "silent" | "failed";
 export class RecorderError extends Error { constructor(readonly problem: RecorderProblem) { super(problem); } }
 
 export const PROBLEMS: Record<RecorderProblem, string> = {
   denied: "The microphone is blocked. Allow it in your browser's site settings, or type your reply.",
+  dismissed: "The question about your microphone was closed. Press Speak again and choose Allow, or type your reply.",
+  system: "Your computer is blocking this browser's microphone. On a Mac, turn it on in System Settings, Privacy & Security, Microphone, then restart the browser. You can also type your reply.",
   "no-device": "No microphone was found. Connect one, or type your reply.",
   "in-use": "Another app is using the microphone. Close it and try again, or type your reply.",
   unsupported: "This browser can't record here. Type your reply.",
@@ -18,8 +20,11 @@ export const PROBLEMS: Record<RecorderProblem, string> = {
 
 export type Recording = { /** Called when the microphone goes away by itself: unplugged, or blocked in the browser. */ onLost?: () => void; level: () => number; stop: () => Promise<ArrayBuffer>; cancel: () => void };
 
-const problemOf = (e: unknown): RecorderProblem => {
-  const name = e instanceof DOMException ? e.name : "";
+/** Browsers use one error name for three cases, and only the message tells them apart. An unknown message counts as blocked. */
+export const problemOf = (e: unknown): RecorderProblem => {
+  const name = e instanceof DOMException ? e.name : "", message = e instanceof DOMException ? e.message : "";
+  if (name === "NotAllowedError" && /dismissed/i.test(message)) return "dismissed";
+  if (name === "NotAllowedError" && /by system/i.test(message)) return "system";
   return name === "NotAllowedError" || name === "SecurityError" ? "denied" : name === "NotFoundError" ? "no-device" : name === "NotReadableError" ? "in-use" : "failed";
 };
 

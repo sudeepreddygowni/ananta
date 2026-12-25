@@ -81,6 +81,7 @@ Then open http://localhost:3000.
 | Command | Does |
 | --- | --- |
 | `npm run check` | Types, lint, unit and integration tests, publication scan |
+| `npm run live` | The app with real models, on this machine only. Needs private settings |
 | `npm run build` then `npm start` | Production build |
 | `npx playwright install chromium webkit` | Browsers for the next command, once |
 | `npm run test:e2e` | Journeys, eight screen sizes and accessibility checks, on the production build |
