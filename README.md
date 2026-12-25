@@ -14,9 +14,9 @@ Ananta is a multilingual conversation simulator with a speech experiment lab. Yo
 
 | One moment, answered twice | The workspace |
 | --- | --- |
-| ![Two answers to the same offer lead to two different figures](docs/images/fork.png) | ![A salary conversation beside its map of branches](docs/images/simulation.png) |
+| ![Two answers to the same offer lead to two different figures](docs/images/fork.png) | ![A client call beside the dial that maps its branches](docs/images/simulation.png) |
 | **Comparing two branches** | **The Voice Lab** |
-| ![Two branches side by side with a table of differences](docs/images/compare.png) | ![Two voices set up for the same line](docs/images/lab.png) |
+| ![Two branches side by side with a table of differences](docs/images/compare.png) | ![Two recorded voices on the same line, with their waveforms](docs/images/lab.png) |
 
 ## The problem
 
@@ -26,14 +26,15 @@ People prepare for interviews and pay talks by reading advice or rehearsing in t
 
 | Area | What you can do |
 | --- | --- |
-| Scenarios | Job interview (general, first job, internship or behavioural) or salary offer, in English, Hindi, Telugu or Hindi and English mixed, with two characters each and three levels of difficulty |
+| Scenarios | Eleven conversations in six groups: career, negotiation, education, business, everyday and public speaking. Two characters each and three levels of difficulty. The job interview and the salary offer have samples in English, Hindi, Telugu and Hindi and English mixed. The other nine have an English sample, and need a live model for other languages |
+| Voices | Real Bulbul speakers, one female and one male, named on the page. The sample has a male voice for three conversations. The rest say that they have no recording |
 | Modes | Guided gives a hint at every turn, Practice helps when you ask, Challenge asks harder questions and gives no help |
 | Help | A hint, the reason behind it, steps, useful phrases and two ways to answer, with gaps for facts only you know. Nothing is sent for you |
 | Languages | Practise in one language and read hints and feedback in another: English, Hindi or Telugu. [What each language can do](docs/30-LANGUAGE-CAPABILITIES.md) |
 | Conversation | Check your microphone, type or record a reply, hear your recording, edit the transcript, replay any line, recover from errors without losing your words |
-| Map | Every turn is a point. Return to any of them, answer again, and move around by mouse, touch, keyboard or a plain text list |
+| Map | A dial drawn from your own conversation: rings are turns, and each new answer leaves as a branch. Return to any of them, answer again, and move around by mouse, touch, keyboard or a plain text list |
 | Review | What worked, what to work on and one next exercise; feedback that quotes your own words, other ways to say an answer, turn-by-turn replay, two branches compared, JSON and text export, deletion |
-| Voice Lab | Two voices on one line, measurements, a blind listening test for preference, clarity, naturalness and pronunciation, with loudness matching and seeded order, results, JSON and CSV export |
+| Voice Lab | Two voices on one line, drawn from their real samples on one time scale. Switch between them at the same point, rate both, or take a blind test of preference, naturalness, clarity, pronunciation and expressiveness, with loudness matching and seeded order. Results export as JSON and CSV |
 | Research | The questions, method and limits, with every result marked pending |
 
 Conversations stay in your browser. There are no accounts, no analytics and no database.
@@ -91,6 +92,7 @@ Then open http://localhost:3000.
 
 ```
 src/app/                  pages and API routes
+src/features/scenarios/   the catalogue: characters, topics, rules, sample lines
 src/features/simulation/  engine (pure functions), session, workspace
 src/features/graph/       the conversation map
 src/features/landing/     hero, threads and map on the first page
@@ -122,7 +124,7 @@ Ananta is for practice. It does not predict what a real person will do, assess y
 
 ## Next
 
-1. Test the Sarvam adapters with a few real calls, then open live mode behind a code and a shared spending limit.
+1. Open live mode to judges behind a code and a shared spending limit. It works on the development machine today.
 2. Add Sarvam's latest TTS model to the Voice Lab.
 3. Run the listening study and publish what it shows, whichever way it goes.
 

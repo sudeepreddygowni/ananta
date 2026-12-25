@@ -2,8 +2,9 @@ import { RULES, type ScenarioRules } from "@/features/scenarios/rules";
 import { rng } from "@/lib/rng";
 import type { ModelTurn, ScenarioId, ScenarioState } from "@/schemas";
 
-export const TOPICS: Record<ScenarioId, readonly string[]> = { interview: RULES.interview.topics, offer: RULES.offer.topics };
+export const TOPICS = Object.fromEntries(Object.entries(RULES).map(([id, r]) => [id, r.topics])) as Record<ScenarioId, readonly string[]>;
 export const MAX_TURNS = RULES.interview.maxTurns;
+export const maxTurnsOf = (id: ScenarioId) => RULES[id].maxTurns;
 export const { openingLpa: OPENING_LPA, maxMoves: MAX_MOVES, maxStep: MAX_STEP } = RULES.offer.bargain!;
 
 export type Violation = "ended" | "no-reason" | "step" | "lowered" | "moves" | "ceiling";

@@ -1,12 +1,13 @@
 import { hash } from "@/lib/rng";
-import { hiddenLimits, MAX_MOVES, MAX_TURNS, OPENING_LPA, TOPICS } from "@/features/simulation/engine/reducer";
+import { hiddenLimits, MAX_MOVES, MAX_TURNS, maxTurnsOf, OPENING_LPA, TOPICS } from "@/features/simulation/engine/reducer";
 import { modeOf } from "@/features/scenarios/data";
 import type { ModelTurn, Reason } from "@/schemas";
 import type { CharacterModel, RespondInput } from "../types";
-import { isPlayable } from "@/features/languages/registry";
+import { isPlayable, sampledIn } from "@/features/languages/registry";
 import { ProviderError } from "@/lib/http";
 import { analyse, type Analysis } from "./analyse";
 import { INTERVIEW, OFFER, type InterviewLines, type OfferLines } from "./lines";
+import { COMMON, heardIn, isTalk, TALKS, type TalkId } from "./talks";
 
 type Topic = keyof InterviewLines["ask"];
 const nextOffer = (from: number) => Math.floor(from * 1.035 * 100) / 100;
@@ -19,7 +20,9 @@ export const sampleOffers = (): number[] => { const out: number[] = []; for (let
 export const mockCharacter: CharacterModel = {
   respond: async (i) => {
     const { language } = i.settings;
-    if (!isPlayable(language)) throw new ProviderError("unsupported_language");
+    const { scenarioId } = i.settings;
+    if (!isPlayable(language) || !sampledIn(scenarioId).includes(language)) throw new ProviderError("unsupported_language");
+    if (isTalk(scenarioId)) return talk(i, scenarioId, analyse(i.reply));
     return i.settings.scenarioId === "interview" ? interview(i, INTERVIEW[language], analyse(i.reply)) : offer(i, OFFER[language], analyse(i.reply));
   },
 };
@@ -66,6 +69,22 @@ function interview(i: RespondInput, L: InterviewLines, a: Analysis): ModelTurn {
     return { dialogue: `${pick(L.ack[topic])} ${hard ? pick(L.hard[left[1]!]) : pick(L.ask[left[1]!])}`, delivery: a.number ? "curious" : "warm", followUpIntent: "probe", proposal };
   }
   return { dialogue: pick(L.push[topic], L.stall, L.ask[topic], ...TOPICS.interview.map((t) => L.push[t as Topic])), delivery: a.vague ? "firm" : "curious", followUpIntent: "challenge", proposal };
+}
+
+/** Every scenario after the first two. The lines are data (talks.ts); these rules are the same for all of them. */
+function talk(i: RespondInput, id: TalkId, a: Analysis): ModelTurn {
+  const pick = picker(i), { state, settings } = i, T = TALKS[id], all = TOPICS[id], of = (t: string) => T.topics[all.indexOf(t)]!;
+  const open = all.filter((t) => !state.topicsCovered.includes(t)), covered = a.unclear || a.hostile ? [] : heardIn(id, i.reply, open, all, modeOf(settings) === "challenge" ? 12 : 3), left = open.filter((t) => !covered.includes(t));
+  const patienceDelta = covered.length ? 1 : a.unclear ? 0 : a.hostile || settings.difficulty === "tough" ? -2 : settings.difficulty === "firm" && a.vague ? -2 : -1;
+  const proposal = { ...none, patienceDelta, trustDelta: covered.length ? 1 : a.hostile ? -2 : a.vague ? -1 : 0, topicsCovered: covered, newFacts: covered.length && a.number ? [{ claim: `Gave a figure: ${a.number}`, quote: a.number }] : [] };
+  const close = (dialogue: string, delivery: ModelTurn["delivery"]): ModelTurn => ({ dialogue, delivery, followUpIntent: "close", proposal: { ...proposal, wantsToEnd: true } });
+  if (!left.length) return close(T.done, "warm");
+  if (state.patience + patienceDelta <= 0) return close(COMMON.early, "firm");
+  if (state.turn + 1 >= maxTurnsOf(id)) return close(COMMON.limit, "neutral");
+  const { ask, push } = of(left[0]!), next = ask && !i.history.some((h) => h.character.endsWith(ask)) ? ask : push;
+  if (covered.length) return { dialogue: T.acks ? `${pick(COMMON.ack)} ${next}` : next, delivery: a.number ? "curious" : "warm", followUpIntent: "probe", proposal };
+  if (a.unclear) return { dialogue: `${COMMON.clarify} ${push}`, delivery: "warm", followUpIntent: "clarify", proposal: none };
+  return { dialogue: pick([push], [COMMON.stall], ask ? [ask] : [push]), delivery: a.vague ? "firm" : "curious", followUpIntent: "challenge", proposal };
 }
 
 function offer(i: RespondInput, L: OfferLines, a: Analysis): ModelTurn {

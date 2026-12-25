@@ -20,6 +20,8 @@ export function TestSetup({ source, voices, a, b }: { source: Source; voices: Vo
   const [error, setError] = useState(false);
   const chosen = SCRIPTS.filter((x) => langs.includes(x.language)), same = JSON.stringify(a) === JSON.stringify(b);
   useEffect(() => { let live = true; getStore().then((st) => st.listTests()).then((t) => { if (live) setOpen(t.filter((x) => !x.completedAt && x.source !== "fixture")); }).catch(() => { if (live) setError(true); }); return () => { live = false; }; }, []);
+  /** Speakers differ from language to language, so names fit only when there is one. */
+  const only = langs.length === 1 ? langs[0] : undefined;
   const run = planRun(chosen, a, b, null, voices.find((v) => v.key === "latest")?.languages);
   const closed = [a, b].some((c) => voices.find((v) => v.key === c.voice)?.closed);
   const start = async () => {
@@ -29,12 +31,12 @@ export function TestSetup({ source, voices, a, b }: { source: Source; voices: Vo
   return (
     <div className={s.test}>
       <div>
-        <h2>You won&apos;t know which voice is which.</h2>
+        <h2>You won&apos;t know which voice is which</h2>
         <p>Each line plays twice, once per voice, in a shuffled order. Pick the one you prefer. The answer key appears only after the last line.</p>
         <p>Both clips are set to the same loudness, because people tend to prefer the louder one.</p>
       </div>
       <div className={s.testForm}>
-        <dl><div><dt>A</dt><dd>{describe(a, voices)}</dd></div><div><dt>B</dt><dd>{describe(b, voices)}</dd></div></dl>
+        <dl><div><dt>A</dt><dd>{describe(a, voices, only)}</dd></div><div><dt>B</dt><dd>{describe(b, voices, only)}</dd></div></dl>
         <Link href="/lab">Change the voices in Compare</Link>
         <fieldset className={s.checks}><legend>Lines to include</legend>
           {LANGUAGES.map((l) => <label key={l.id}><input type="checkbox" checked={langs.includes(l.id)} onChange={(e) => setLangs((x) => (e.target.checked ? [...x, l.id] : x.filter((y) => y !== l.id)))} /><span>{l.label}, {SCRIPTS.filter((x) => x.language === l.id).length} lines</span></label>)}

@@ -1,0 +1,6 @@
+.outline { border-top: var(--line); }
+.outline li { border-bottom: var(--line); }
+.outline button { width: 100%; min-height: 44px; display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: var(--s2); padding: 8px 0; }
+.outline button:hover { color: var(--cobalt); }
+.outline button[aria-current] { color: var(--cobalt); font-weight: 520; }
+.said { font-size: 15px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

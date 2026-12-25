@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
-import { Setup } from "@/features/scenarios/Setup";
+import { redirect } from "next/navigation";
+import { Discover } from "@/features/scenarios/Discover";
+import { ScenarioId } from "@/schemas";
 
 export const metadata: Metadata = { title: "Practise" };
 export default async function Page({ searchParams }: { searchParams: Promise<{ scenario?: string | string[] }> }) {
-  return <Setup initial={(await searchParams).scenario === "offer" ? "offer" : "interview"} />;
+  const asked = ScenarioId.safeParse((await searchParams).scenario); // older links carried the scenario in the query
+  if (asked.success) redirect(`/scenarios/${asked.data}`);
+  return <Discover />;
 }

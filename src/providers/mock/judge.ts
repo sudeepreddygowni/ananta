@@ -1,7 +1,10 @@
 import { toJudgement } from "@/features/review/evidence";
 import type { Judgement } from "@/schemas";
 import type { Judge } from "../types";
+import { SCENARIOS } from "@/features/scenarios/data";
+import { TOPICS } from "@/features/simulation/engine/reducer";
 import { analyse, quoteFor, sentences } from "./analyse";
+import { heardIn, isTalk } from "./talks";
 
 /** Rule-based stand-in for the judge. Probabilities are fixed constants, not model confidence. */
 export const mockJudge: Judge = {
@@ -10,6 +13,19 @@ export const mockJudge: Judge = {
     const direct = a.vague ? 0.14 : overlaps(previousLine, reply) || (settings.scenarioId === "offer" && (a.money || a.reasons.length || a.terms || a.time || a.decision !== "none")) ? 0.86 : 0.67;
     const make = (questionId: string, pYes: number, quote: string) => toJudgement({ questionId, pYes, nodeId, reply, quote });
     const clear = () => make("clear", count(longest) > 28 ? 0.12 : count(longest) > 22 ? 0.45 : 0.88, count(longest) > 22 ? longest : reply);
+    if (isTalk(settings.scenarioId)) {
+      const about = heardIn(settings.scenarioId, reply, TOPICS[settings.scenarioId], TOPICS[settings.scenarioId], 1).length > 0, find = (r: RegExp) => sentences(reply).find((s) => r.test(s));
+      const by = (id: string, r: RegExp) => { const s = find(r); return make(id, s ? 0.88 : a.words >= 14 ? 0.3 : 0.1, s ?? reply); };
+      const answers: Record<string, () => Judgement | null> = {
+        direct: () => make("direct", about ? 0.84 : a.vague ? 0.14 : 0.5, reply), clear, polite: () => make("polite", a.hostile ? 0.06 : 0.9, reply),
+        example: () => by("example", /\d|\b(?:for example|for instance|such as|one (?:day|evening|time)|when (?:i|we|our|my)|i (?:built|made|tested|read|visited|teach|cook)|first year|second year)\b/i),
+        why: () => by("why", /\b(?:because|since|so that|the reason|which is why|as a result|so i|so we)\b/i),
+        heard: () => by("heard", /\b(?:you (?:want|waited|said|need|mentioned|sent)|i understand|i see|sorry|sounds|makes sense|that must|you're right|thank)\b/i),
+        ask: () => by("ask", /\?/),
+        terms: () => by("terms", /\d|₹|\b(?:weeks?|months?|days?|hours?|lakh|cost|price|if (?:we|you))\b/i),
+      };
+      return SCENARIOS[settings.scenarioId].questions.map((q) => answers[q.id]!()).filter((j): j is Judgement => j !== null);
+    }
     const list = settings.scenarioId === "interview"
       ? [
           make("own", a.owns ? 0.93 : a.team ? 0.1 : 0.58, a.owns ? quoteFor(reply, "own") : a.team ? quoteFor(reply, "team") : reply),

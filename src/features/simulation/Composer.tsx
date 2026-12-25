@@ -7,6 +7,7 @@ import { MAX_SECONDS, PROBLEMS, RecorderError, startRecording, type Recording } 
 import { Help } from "@/features/assist/Help";
 import { placeholders } from "@/features/assist/placeholders";
 import { htmlLang, isPlayable, resolveLanguages } from "@/features/languages/registry";
+import { Icon } from "@/components/icons";
 import { modeOf } from "@/features/scenarios/data";
 import { sampleReply } from "@/features/scenarios/samples";
 import type { Language, ScenarioState, Session, UserReply } from "@/schemas";
@@ -14,9 +15,9 @@ import { viaOf } from "./useSession";
 import s from "./Composer.module.css";
 
 type Voice = { status: "idle" | "asking" | "recording" | "reading" } ;
-type Props = { session: Session; state: ScenarioState; previousLine: string; busy: boolean; onSend: (r: UserReply) => Promise<boolean>; onExplain: (l: Language) => void; autoFocus: boolean };
+type Props = { session: Session; state: ScenarioState; previousLine: string; busy: boolean; onSend: (r: UserReply) => Promise<boolean>; onExplain: (l: Language) => void; /** Tells the page what the microphone is doing. */ onVoice?: (v: Voice["status"]) => void; autoFocus: boolean };
 
-export function Composer({ session, state, previousLine, busy, onSend, onExplain, autoFocus }: Props) {
+export function Composer({ session, state, previousLine, busy, onSend, onExplain, onVoice, autoFocus }: Props) {
   const mode = modeOf(session), { input } = resolveLanguages(session);
   const [helping, setHelping] = useState(mode === "guided");
   // Set when the reply began as a suggestion. `gaps` are the facts it left for the person to fill in.
@@ -35,6 +36,7 @@ export function Composer({ session, state, previousLine, busy, onSend, onExplain
   const field = useRef<HTMLTextAreaElement>(null);
   const meter = useRef<HTMLCanvasElement>(null);
   const canvasLevels = useRef<number[]>([]);
+  useEffect(() => { onVoice?.(voice.status); return () => onVoice?.("idle"); }, [voice.status, onVoice]);
 
   useEffect(() => { if (autoFocus) field.current?.focus({ preventScroll: true }); }, [autoFocus]);
   const here = useRef(true);
@@ -125,32 +127,34 @@ export function Composer({ session, state, previousLine, busy, onSend, onExplain
       {problem && <Notice tone="error" action={retry ? <Button kind="secondary" onClick={() => void read(retry)}>Try again</Button> : undefined}>{problem}</Notice>}
       {unfilled && <Notice tone="error">Fill in the parts in [brackets] first. Only you know them.</Notice>}
       {helping && voice.status !== "recording" && <Help session={session} state={state} previousLine={previousLine} draft={text} onUse={startFrom} onExplain={onExplain} onExample={isPlayable(input) ? () => startFrom(sampleReply({ scenarioId: session.scenarioId, language: input }, state), []) : undefined} />}
-      {voice.status === "recording" ? (
-        <div className={s.recording}>
-          <button type="button" className={s.record} data-on onClick={() => void stop()} aria-label="Stop recording"><i /></button>
-          <canvas ref={meter} className={s.meter} aria-hidden="true" />
-          <span className="data" role="timer" aria-live={left <= 8 ? "polite" : "off"}>{left <= 8 ? `${left} s left` : `${Math.floor(seconds)} s`}</span>
-          <TextButton onClick={cancel}>Cancel</TextButton>
-        </div>
-      ) : (
-        <form className={s.form} onSubmit={(e) => { e.preventDefault(); void send(); }}>
-          <button type="button" className={s.record} onClick={() => void start()} disabled={busy || voice.status !== "idle"} aria-label={heard ? "Record again" : "Speak your reply"}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM6 11v1a6 6 0 0 0 12 0v-1M12 18v3" /></svg>
-          </button>
-          <div className={s.field}>
+      <form className={s.surface} data-voice={voice.status} onSubmit={(e) => { e.preventDefault(); void send(); }}>
+        {voice.status === "recording" ? (
+          <div className={s.recording}>
+            <canvas ref={meter} className={s.meter} aria-hidden="true" />
+            <div className={s.row}>
+              <button type="button" className={s.record} data-on onClick={() => void stop()} aria-label="Stop recording"><Icon name="stop" /><span>Stop</span></button>
+              <span className="data" role="timer" aria-live={left <= 8 ? "polite" : "off"}>{left <= 8 ? `${left} s left` : `${Math.floor(seconds)} s`}</span>
+              <TextButton className={s.last} onClick={cancel}>Cancel</TextButton>
+            </div>
+          </div>
+        ) : (
+          <>
             <label htmlFor="reply" className="sr">Your reply</label>
             <textarea id="reply" ref={field} rows={2} maxLength={1200} value={text} lang={htmlLang(input)} disabled={voice.status !== "idle"}
               placeholder={voice.status === "asking" ? "Waiting for permission to use the microphone" : voice.status === "reading" ? "Reading your recording" : "Speak, or type your reply"}
               onChange={(e) => { setText(e.target.value); setUnfilled(false); if (!e.target.value.trim()) setFrom(null); }} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } }} />
-          </div>
-          <Button type="submit" className={s.send} disabled={busy || !text.trim()}>Send</Button>
-        </form>
-      )}
-      <div className={s.help}>
+            <div className={s.row}>
+              <button type="button" className={s.record} onClick={() => void start()} disabled={busy || voice.status !== "idle"} aria-label={heard ? "Record again" : "Speak your reply"}><Icon name="mic" /><span>{heard ? "Again" : "Speak"}</span></button>
+              {mode === "challenge" ? !heard && <span className={s.none}>No help in Challenge. Your review comes after.</span>
+                : <button type="button" className={s.hint} aria-expanded={helping} disabled={busy || voice.status !== "idle"} onClick={() => setHelping(!helping)} aria-label={helping ? "Hide help" : "Help me answer"}><Icon name="hint" /><span>{helping ? "Hide help" : <>Help<i> me answer</i></>}</span></button>}
+              <Button type="submit" className={s.send} disabled={busy || !text.trim()}>Send<Icon name="up" /></Button>
+            </div>
+          </>
+        )}
+      </form>
+      <div className={s.foot}>
         {heard ? <p><SourceLabel source={heard.source}>{live ? "Written down by a model" : "Fixture transcript"}</SourceLabel> {live ? "Check the words before you send." : "This is an example, not what you said. Edit it before you send."}{mine && <><PlayButton small id={mine.id} load={async () => mine.bytes} label="your recording" /> Hear yourself</>}</p>
-          : mode === "challenge" ? <p>No help in Challenge. Your review comes after.</p>
-          : <TextButton aria-expanded={helping} disabled={busy || voice.status !== "idle"} onClick={() => setHelping(!helping)}>{helping ? "Hide help" : "Help me answer"}</TextButton>}
-        {!heard && <SourceLabel source={session.source} />}
+          : <SourceLabel source={session.source} />}
       </div>
     </div>
   );

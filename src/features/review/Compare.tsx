@@ -22,7 +22,7 @@ export function Compare({ session, nodes }: { session: Session; nodes: Conversat
   const diff = same ? null : diffWords(left[0]!.user!.text, right[0]!.user!.text);
   const ends = [left.at(-1), right.at(-1)];
   const rows = same ? [] : [
-    ...(session.scenarioId === "offer" ? [["Offer", ...ends.map((n) => lakh(n!.state.offer!.currentLpa))]] : [["Topics covered", ...ends.map((n) => `${n!.state.topicsCovered.length} of ${TOPICS.interview.length}`)]]),
+    ...(session.scenarioId === "offer" ? [["Offer", ...ends.map((n) => lakh(n!.state.offer!.currentLpa))]] : [["Topics covered", ...ends.map((n) => `${n!.state.topicsCovered.length} of ${TOPICS[session.scenarioId].length}`)]]),
     ["Turns", ...ends.map((n) => String(n!.state.turn))],
     [`${who}'s patience`, ...ends.map((n) => `${n!.state.patience} of 10`)],
     [`${who}'s trust`, ...ends.map((n) => `${n!.state.trust} of 10`)],

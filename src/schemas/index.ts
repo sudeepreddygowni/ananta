@@ -6,7 +6,7 @@ const id = z.string().min(1).max(80);
 /** Languages a conversation may name. What each one can really do is in src/features/languages/registry.ts. */
 export const Language = z.enum(["en-IN", "hi-IN", "hi-en", "te-IN", "ta-IN", "kn-IN", "ml-IN", "bn-IN", "mr-IN", "gu-IN", "pa-IN", "od-IN"]);
 export const Mode = z.enum(["guided", "practice", "challenge"]);
-export const ScenarioId = z.enum(["interview", "offer"]);
+export const ScenarioId = z.enum(["interview", "offer", "technical", "scope", "viva", "admission", "pitch", "discovery", "introduction", "misunderstanding", "audience"]);
 export const InterviewKind = z.enum(["general", "first-job", "internship", "behavioural"]);
 export const Difficulty = z.enum(["steady", "firm", "tough"]);
 export const VoiceKey = z.enum(["stable", "latest"]);
@@ -156,17 +156,20 @@ export const Clip = z.object({
   id, condition: Condition, audioKey: id, chars: z.number().int(), latencyMs: z.number(), audioSec: z.number(),
   bytes: z.number().int(), creditsEstimated: z.number(), source: AudioSource,
 });
-export const Experiment = z.object({
-  id, createdAt: z.iso.datetime(), scriptId: id, text: z.string().min(1).max(400), language: Language, a: Clip, b: Clip,
-});
 const Rating = z.number().int().min(1).max(5).optional();
+const Ratings = z.object({ natural: Rating, clarity: Rating, words: Rating, expressive: Rating });
+/** What one listener thought while they could see which voice was which. Kept apart from blind tests for that reason. */
+export const Evaluation = z.object({ a: Ratings, b: Ratings, preferred: z.enum(["a", "b", "none"]).optional(), note: z.string().max(500).optional(), at: z.iso.datetime() });
+export const Experiment = z.object({
+  id, createdAt: z.iso.datetime(), scriptId: id, text: z.string().min(1).max(400), language: Language, a: Clip, b: Clip, evaluation: Evaluation.optional(),
+});
 /** The delivery the listener says they heard, without being told which was meant. */
 const Heard = z.enum([...DeliveryIntent.options, "unsure"]).optional();
 export const TrialAnswer = z.object({
   trial: z.number().int(), scriptId: id, firstIs: z.enum(["a", "b"]),
   preferred: z.enum(["first", "second", "none"]), clarityFirst: z.number().int().min(1).max(5), claritySecond: z.number().int().min(1).max(5),
   /** Added later, so older answers may lack them. */
-  naturalFirst: Rating, naturalSecond: Rating, wordsFirst: Rating, wordsSecond: Rating, heardFirst: Heard, heardSecond: Heard, comment: z.string().max(500).optional(),
+  naturalFirst: Rating, naturalSecond: Rating, wordsFirst: Rating, wordsSecond: Rating, expressiveFirst: Rating, expressiveSecond: Rating, heardFirst: Heard, heardSecond: Heard, comment: z.string().max(500).optional(),
   replays: z.number().int(), answeredAt: z.iso.datetime(),
 });
 export const ListeningTest = z.object({
@@ -209,5 +212,6 @@ export type Settings = z.infer<typeof Settings>;
 export type Condition = z.infer<typeof Condition>;
 export type Clip = z.infer<typeof Clip>;
 export type Experiment = z.infer<typeof Experiment>;
+export type Evaluation = z.infer<typeof Evaluation>;
 export type TrialAnswer = z.infer<typeof TrialAnswer>;
 export type ListeningTest = z.infer<typeof ListeningTest>;

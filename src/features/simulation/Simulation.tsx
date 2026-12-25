@@ -2,7 +2,8 @@
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, ButtonLink, ClipPlayer, Message, Notice, PlayButton, SourceLabel, TextButton } from "@/components/ui";
-import { ConversationGraph, GraphOutline } from "@/features/graph/ConversationGraph";
+import { Icon } from "@/components/icons";
+import { GraphOutline, Observatory } from "@/features/graph/Observatory";
 import { lakh, outcomeSentence } from "@/features/review/outcome";
 import { htmlLang, languageName, resolveLanguages } from "@/features/languages/registry";
 import { LiveAccess } from "@/features/live/LiveAccess";
@@ -14,7 +15,7 @@ import { player, useClip } from "@/lib/player";
 import { clipOf } from "@/lib/speech";
 import type { ConversationNode, UserReply, VoiceKey } from "@/schemas";
 import { Composer } from "./Composer";
-import { MAX_TURNS, TOPICS } from "./engine/reducer";
+import { maxTurnsOf } from "./engine/reducer";
 import { branchName, byId, childrenOf, forkFrom, pathTo, turnName } from "./engine/tree";
 import { readSound, readVolume, saveSound, saveVolume } from "./sound";
 import { hears, silence, useSession, type Loaded } from "./useSession";
@@ -43,8 +44,8 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
   const [sound, setSound] = useState(true);
   const [volume, setVolume] = useState(1);
   const live = session.source === "live", access = useAccess(live), latest = useLatest(live && access.active), locked = live && !access.active && (error?.code === "unauthorised" || error?.code === "live_off");
-  const [said, setSaid] = useState("");
-  const map = useRef<HTMLDialogElement>(null);
+  const [said, setSaid] = useState(""), [mic, setMic] = useState<"idle" | "asking" | "recording" | "reading">("idle");
+  const sheet = useRef<HTMLDialogElement>(null);
   const leaveRetry = () => { setRetry(null); if (location.search) history.replaceState(null, "", location.pathname); };
   const script = useRef<HTMLDivElement>(null);
   const lang = htmlLang(session.language), mine = htmlLang(resolveLanguages(session).input);
@@ -55,7 +56,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
   const last = path.at(-1)!;
   const hasNext = childrenOf(nodes, place.id).length > 0;
   const canReply = place.state.outcome === "open" && (retry !== null || !hasNext);
-  const waitingForPress = useClip(last.id)?.status === "blocked";
+  const clip = useClip(last.id), waitingForPress = clip?.status === "blocked";
   const speechKey = clipOf(last, session.voice)?.audioKey ?? null, heard = hears(session, last);
 
   const play = useCallback((nodeId: string) => { setVoiceError(false); void player.play(nodeId, audioFor(nodeId)).catch(() => setVoiceError(true)); }, [audioFor]);
@@ -97,14 +98,14 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
     } finally { setPending(null); }
   };
   const select = (nodeId: string) => { player.pause(); leaveRetry(); setError(null); void goTo(nodeId); };
-  const startRetry = (nodeId: string) => { player.pause(); setError(null); setRetry(nodeId); map.current?.close(); };
+  const startRetry = (nodeId: string) => { player.pause(); setError(null); setRetry(nodeId); sheet.current?.close(); };
   const toggleSound = () => { const next = !sound; setSound(next); saveSound(next); if (!next) player.pause(); };
   const end = (n: ConversationNode): ConversationNode => { const kids = childrenOf(nodes, n.id); return kids.length ? end(kids.at(-1)!) : n; };
 
   const facts = (
     <dl className={s.facts}>
-      <div><dt>Turn</dt><dd>{place.state.turn} of {MAX_TURNS}</dd></div>
-      {place.state.offer ? <div><dt>Offer</dt><dd>{lakh(place.state.offer.currentLpa)}</dd></div> : <div><dt>Topics</dt><dd>{place.state.topicsCovered.length} of {TOPICS.interview.length}</dd></div>}
+      <div><dt>Turn</dt><dd>{place.state.turn} of {maxTurnsOf(session.scenarioId)}</dd></div>
+      {place.state.offer && <div><dt>Offer</dt><dd>{lakh(place.state.offer.currentLpa)}</dd></div>}
       <div><dt>Branch</dt><dd>{retry ? "New" : branchName(nodes, place.id)}</dd></div>
     </dl>
   );
@@ -115,18 +116,23 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
       <label className={s.setting}><span>Volume</span><input id={`volume-${at}`} type="range" min={0} max={1} step={0.05} value={volume} disabled={!sound} aria-valuetext={`${Math.round(volume * 100)}%`} onChange={(e) => { const v = Number(e.target.value); setVolume(v); saveVolume(v); }} /></label>
     </>
   );
-  const graph = <ConversationGraph nodes={nodes} focusId={place.id} onSelect={select} label="Conversation map" level={player.level} className={s.graph} />;
+  // One line that always says whose move it is.
+  const doing = pending ? "thinking" : mic === "recording" ? "recording" : mic === "reading" ? "transcribing" : mic === "asking" ? "asking" : error ? "problem" : retry ? "branching" : hasNext ? "earlier" : place.state.outcome !== "open" ? "finished" : clip?.status === "playing" ? "speaking" : "waiting";
+  const status = { thinking: `${first} is thinking`, recording: "Recording you", transcribing: live ? "Writing down what you said" : "Reading your recording", asking: "Waiting for the microphone", problem: "Something needs another try", branching: `A new answer to ${retry ? turnName(nodes, retry) : ""}`, earlier: `Looking back at ${turnName(nodes, place.id)}`, finished: "Finished", speaking: `${first} is speaking`, waiting: "Your turn" }[doing];
+  const map = <Observatory session={session} nodes={nodes} focusId={place.id} onSelect={select} onAgain={pending ? undefined : startRetry} />;
 
   return (
     <main id="main" tabIndex={-1} className={s.page}>
       <h1 className="sr">{scenario.title} with {who.name}</h1>
       <section className={s.stage} aria-label="Conversation">
         <div className={s.bar}>
-          <p><b>{who.name}</b> <span className="quiet">{who.role}</span></p>
-          <div className={s.compact}>{facts}<Button kind="secondary" className={s.mapButton} onClick={() => map.current?.showModal()}>Map</Button></div>
+          <p><b>{who.name}</b> <span>{who.role}</span></p>
+          <p className={s.status} data-doing={doing}><i />{status}</p>
+          <div className={s.compact}>{facts}<Button kind="secondary" className={s.mapButton} onClick={() => sheet.current?.showModal()}>Map</Button></div>
         </div>
 
         <div className={s.script} ref={script} tabIndex={0} role="region" aria-label="Transcript">
+          {nodes.length === 1 && !pending && <div className={s.scene}><p>{scenario.setting}</p><p><b>Your goal</b> {scenario.goal}</p></div>}
           <ol>
             {path.map((n) => (
               <li key={n.id} data-now={n === last && !pending ? true : undefined}>
@@ -151,7 +157,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
           </ol>
         </div>
 
-        <div className={s.dock}>
+        <div className={s.dock}><div>
           {!pending && <ClipPlayer id={last.id} audioKey={speechKey} load={audioFor(last.id)} disabled={!heard} label={`${first}'s line`} onError={() => setVoiceError(true)} />}
           {!live && !pending && <p className={s.voice}>{heard ? <SourceLabel source="recorded">Prerecorded voice</SourceLabel> : silence(session, first)}</p>}
           {voiceError && <Notice tone="error" action={<Button kind="secondary" onClick={() => play(last.id)}>Retry audio</Button>}>The voice didn&apos;t load. The words above are complete, so you can carry on.</Notice>}
@@ -159,7 +165,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
           {error && <Notice tone="error">{error.message}{error.retryable ? " Press Send to try again." : ""}{locked ? " This conversation is live, so it can't carry on without access. Your reply is still here." : ""}</Notice>}
           {locked && <LiveAccess access={access} />}
           {retry && <Notice action={<TextButton onClick={leaveRetry}>Keep the first answer</TextButton>}>You&apos;re back at turn {turnName(nodes, retry)}. Answer it another way. Your first answer stays in branch {branchName(nodes, retry)}.</Notice>}
-          {canReply ? <Composer key={place.id} session={session} state={place.state} previousLine={place.character.text} onExplain={(l) => void explainIn(l)} busy={!!pending} onSend={send} autoFocus={retry !== null} />
+          {canReply ? <Composer key={place.id} session={session} state={place.state} previousLine={place.character.text} onExplain={(l) => void explainIn(l)} busy={!!pending} onVoice={setMic} onSend={send} autoFocus={retry !== null} />
             : hasNext ? (
               <div className={s.choices}>
                 <p>You&apos;re looking back at {turnName(nodes, place.id)}.</p>
@@ -169,17 +175,17 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
             ) : (
               <div className={s.choices}>
                 <p>{outcomeSentence(session.scenarioId, place.state)}</p>
-                <ButtonLink href={`/review/${session.id}`}>Review this conversation</ButtonLink>
+                <ButtonLink href={`/review/${session.id}`}>Review this conversation<Icon name="arrow" /></ButtonLink>
                 <Button kind="secondary" onClick={() => startRetry(place.id)}>Answer the last turn differently</Button>
               </div>
             )}
-        </div>
+        </div></div>
         <p className="sr" aria-live="polite">{pending ? `${first} is thinking` : said}</p>
       </section>
 
       <aside className={s.side} aria-label="Map and session">
         {facts}
-        {graph}
+        <div className={s.map}>{map}<details className={s.list}><summary>Turns as a list</summary><GraphOutline nodes={nodes} focusId={place.id} onSelect={select} /></details></div>
         <div className={s.session}>
           {controls("side")}
           <p className="quiet">{languageName(session.language)}, {DIFFICULTIES.find((d) => d.id === session.difficulty)!.label.toLowerCase()}. {MODES.find((m) => m.id === modeOf(session))!.label} mode. {live ? `Voices are made by AI.${access.creditsLeft === null ? "" : ` ${access.creditsLeft} credits left.`}` : "Fixed rules choose the words. The voice was recorded earlier with Sarvam's Bulbul."}</p>
@@ -190,9 +196,9 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
         </div>
       </aside>
 
-      <dialog ref={map} className={s.sheet} aria-label="Conversation map">
-        <div className={s.sheetHead}><h2>Conversation map</h2><Button kind="secondary" onClick={() => map.current?.close()}>Close</Button></div>
-        <ConversationGraph nodes={nodes} focusId={place.id} onSelect={select} label="Conversation map" className={s.sheetGraph} />
+      <dialog ref={sheet} className={s.sheet} aria-label="Conversation map">
+        <div className={s.sheetHead}><h2>Conversation map</h2><Button kind="secondary" onClick={() => sheet.current?.close()}>Close</Button></div>
+        <div className={s.sheetMap}>{map}</div>
         <GraphOutline nodes={nodes} focusId={place.id} onSelect={select} />
         <div className={s.session}>
           {controls("sheet")}

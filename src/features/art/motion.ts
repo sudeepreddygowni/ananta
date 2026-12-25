@@ -1,19 +1,21 @@
 "use client";
 import { useSyncExternalStore } from "react";
 
-/** One switch for all artwork motion on the page, plus the reader's own system setting. */
-let paused = false;
+/** One switch for all artwork motion on the page, plus the reader's own system setting. The choice is kept in this browser. */
+let paused: boolean | null = null;
+const KEY = "ananta.motion";
+const now = () => (paused ??= (() => { try { return localStorage.getItem(KEY) === "off"; } catch { return false; } })());
 const listeners = new Set<() => void>();
 export const motion = {
-  paused: () => paused,
-  toggle: () => { paused = !paused; listeners.forEach((l) => l()); },
+  paused: now,
+  toggle: () => { paused = !now(); try { localStorage.setItem(KEY, paused ? "off" : "on"); } catch {} listeners.forEach((l) => l()); },
   subscribe: (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; },
 };
 export const usePaused = () => useSyncExternalStore(motion.subscribe, motion.paused, () => false);
 
 export const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** True when the artwork must hold still: draw the finished picture and stop. */
-export const still = () => paused || reducedMotion();
+export const still = () => now() || reducedMotion();
 
 export const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 /** Share of the way from a to b, eased at both ends. */

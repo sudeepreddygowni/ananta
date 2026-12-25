@@ -1,6 +1,6 @@
 # 29. Handoff
 
-**Updated:** 25 December 2026. **Phase:** the whole product works with real models on the development machine and on fixtures in public. The brand is frozen. **Credits used:** about 53.2 of the 100 approved for development.
+**Updated:** 25 December 2026. **Phase:** the whole product works with real models on the development machine and on fixtures in public. The brand is frozen. **Credits used:** about 74 of the 100 approved for development.
 
 ## State
 
@@ -22,11 +22,11 @@ Requirement status is in [02](02-PRODUCT-REQUIREMENTS.md), evidence is in the [b
 - A few real replies in 200 came back unusable, usually empty. None of the latest 57 did. A broken answer that still holds a whole line is now saved. An empty one shows an error, and the person can send again.
 - The `__Host-` cookie needs a secure page. Chromium accepts it on localhost. Safari may not.
 - Written feedback questions exist in English, Hindi and Telugu. In other languages the review says so and shows English.
-- Short conversations leave a large empty area above the first line on tall screens.
 - If a browser blocks storage, conversations cannot be saved, and the planned in-memory fallback is not built.
 - Hindi, mixed and Telugu text has not been checked by a fluent speaker.
-- In the sample version only the first character of each scenario has a voice. Arvind and Rohan can be read, not heard. Recording them costs about 8 credits a language.
-- 55 of the recordings and live lines were checked by sending them back through speech to text. No person has listened to all 254.
+- The sample has a male voice in English for the interview, the offer and the misunderstanding. Other second characters can be read, not heard. A set of lines for one character costs about 1 to 4 credits.
+- The nine newest scenarios have never run with a live model. Their openings in the other 11 languages are drafts that nobody has checked.
+- About 93 of the 399 recordings were checked by sending them back through speech to text. No person has listened to all of them.
 - Untested: a person speaking into a real microphone, real phones, Safari, Firefox, VoiceOver, Lighthouse.
 
 ## Decisions needed from the owner
@@ -89,5 +89,6 @@ Use Chrome. Press Ctrl+C in the first terminal to stop, or run `npm run live -- 
 | Sarvam adapters | 06, 20, then `src/providers/sarvam/` |
 | Gateway, access, spending | 05, 19, 20, then `src/server/gateway.ts` |
 | Languages, hints, feedback wording | 30 |
-| Voice Lab | 16, 18 |
+| Voice Lab | 16, 18, then `src/features/lab/Bench.tsx` |
+| A new scenario | `src/features/scenarios/more.ts` and `samplesMore.ts`, then `npm run record` |
 | Tests, release | 21, 22, 19 |

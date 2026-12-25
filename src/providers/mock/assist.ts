@@ -1,8 +1,10 @@
 import { placeholders } from "@/features/assist/placeholders";
 import { stageOf, type Stage } from "@/features/assist/stage";
-import { isExplained, isPlayable, resolveLanguages, type ExplainedLanguage, type PlayableLanguage } from "@/features/languages/registry";
+import { explainedInSample, isExplained, isPlayable, sampledIn, resolveLanguages, type ExplainedLanguage, type PlayableLanguage } from "@/features/languages/registry";
 import { ProviderError } from "@/lib/http";
+import { TOPICS } from "@/features/simulation/engine/reducer";
 import { phrasesFor, STEPS } from "./coaching";
+import { isTalk, TALKS } from "./talks";
 import type { AnswerAssistant } from "../types";
 
 /** Written by hand. Hindi, mixed and Telugu lines are drafts that a fluent reader has not checked. */
@@ -92,6 +94,14 @@ export const mockAssistant: AnswerAssistant = {
   suggest: async ({ settings, state, explainIn }) => {
     const { input } = resolveLanguages(settings);
     if (!isExplained(explainIn) || !isPlayable(input)) throw new ProviderError("unsupported_language");
+    if (isTalk(settings.scenarioId)) {
+      const id = settings.scenarioId, at = TOPICS[id].findIndex((t) => !state.topicsCovered.includes(t)), t = TALKS[id].topics.at(at)!;
+      if (!explainedInSample(id).includes(explainIn) || !sampledIn(id).includes(input)) throw new ProviderError("unsupported_language");
+      return {
+        hint: t.hint, why: t.why, explainedIn: explainIn, steps: t.steps, phrases: TALKS[id].phrases.map(([phrase, meaning]) => ({ phrase, meaning })), rewrites: [],
+        suggestions: t.ways.map((text, i) => ({ id: `${TOPICS[id].at(at)}-${i + 1}`, approach: APPROACH[explainIn][i]![0], text, why: APPROACH[explainIn][i]![1], needs: placeholders(text) })),
+      };
+    }
     const stage = stageOf(settings.scenarioId, state), [hint, why] = HINTS[explainIn][stage];
     return {
       hint, why, explainedIn: explainIn, steps: STEPS[explainIn][stage], phrases: phrasesFor(settings.scenarioId, input, explainIn),

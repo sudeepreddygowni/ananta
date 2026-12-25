@@ -1,4 +1,5 @@
 import type { PlayableLanguage } from "@/features/languages/registry";
+import { MORE } from "./more";
 import type { Difficulty, InterviewKind, Mode, ScenarioId, Speaker, VoiceKey } from "@/schemas";
 
 export { htmlLang } from "@/features/languages/registry";
@@ -10,8 +11,13 @@ export type Dimension = "clarity" | "relevance" | "specificity" | "professional"
 export const DIMENSIONS: Record<Dimension, string> = { clarity: "Clarity", relevance: "Relevance", specificity: "Specificity", professional: "Professional tone", reasoning: "Reasoning" };
 /** `test` is the exact yes-or-no question put to the judge, and is shown to the person. */
 export type Question = { id: string; dimension: Dimension; label: string; test: string; tip: string };
+export const CATEGORIES = [
+  { id: "career", label: "Career and interviews" }, { id: "negotiation", label: "Negotiation" }, { id: "education", label: "Education" },
+  { id: "business", label: "Business and freelancing" }, { id: "everyday", label: "Everyday conversation" }, { id: "speaking", label: "Public speaking" },
+] as const;
+export type Category = (typeof CATEGORIES)[number]["id"];
 export type Scenario = {
-  id: ScenarioId; version: number; title: string; summary: string; setting: string; goal: string;
+  id: ScenarioId; version: number; category: Category; /** A name for each topic in rules.ts, in the same order. Shown once the person has covered it, and in the review. */ topics: string[]; title: string; summary: string; setting: string; goal: string;
   characters: Character[]; questions: Question[];
   /** Shown in review, after the conversation. */
   hiddenGoals: string[];
@@ -19,7 +25,7 @@ export type Scenario = {
 
 export const SCENARIOS: Record<ScenarioId, Scenario> = {
   interview: {
-    id: "interview", version: 1, title: "Job interview",
+    id: "interview", version: 1, category: "career", topics: ["Your part", "One step in detail", "The result", "What you learned"], title: "Job interview",
     summary: "Talk about one project. They will keep asking until your own part in it is clear.",
     setting: "A first-round interview for a role you want.",
     goal: "Show what you did, what changed, and what you learned.",
@@ -37,7 +43,7 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
     hiddenGoals: ["Hear what you did yourself, apart from the team", "Hear one action in detail", "Hear a result that can be checked", "Hear what you would do differently"],
   },
   offer: {
-    id: "offer", version: 1, title: "Salary offer",
+    id: "offer", version: 1, category: "negotiation", topics: ["The figure", "Your reason", "Other terms", "Timing"], title: "Salary offer",
     summary: "You have an offer. It can move, but only if you give a reason.",
     setting: "A call about a written offer of ₹9 lakh a year.",
     goal: "Improve the offer without closing the conversation.",
@@ -54,7 +60,12 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
     ],
     hiddenGoals: ["Fill the role this month", "Stay under a fixed ceiling", "Move only for a reason, and never twice for the same one"],
   },
+  ...MORE,
 };
+/** Every scenario in the order people see it, grouped by category. */
+export const CATALOGUE = CATEGORIES.map((c) => ({ ...c, scenarios: Object.values(SCENARIOS).filter((s) => s.category === c.id) }));
+/** The word for what just ended. */
+export const nounOf = (id: ScenarioId) => (SCENARIOS[id].title.toLowerCase().includes("interview") ? "interview" : id === "offer" ? "call" : "conversation");
 
 export const LANGUAGES: { id: PlayableLanguage; label: string; native: string; note: string }[] = [
   { id: "en-IN", label: "English", native: "English", note: "Indian English" },

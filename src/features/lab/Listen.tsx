@@ -47,6 +47,7 @@ const SCALES = [
   { id: "clarity", name: "clear", ask: (w: Which) => `How clear was the ${w} one?`, low: "Unclear", high: "Clear" },
   { id: "natural", name: "natural", ask: (w: Which) => `How natural did the ${w} one sound?`, low: "Like a machine", high: "Like a person" },
   { id: "words", name: "words", ask: (w: Which) => `Were the words in the ${w} one said correctly?`, low: "Many wrong", high: "All correct" },
+  { id: "expressive", name: "expressive", ask: (w: Which) => `How expressive was the ${w} one?`, low: "Flat", high: "Expressive" },
 ] as const;
 const HEARD = [["neutral", "Neutral"], ["warm", "Warm"], ["firm", "Firm"], ["curious", "Curious"], ["hesitant", "Hesitant"], ["unsure", "Can't tell"]] as const;
 type Marks = Record<(typeof SCALES)[number]["id"], Record<Which, number | null>>;
@@ -55,7 +56,7 @@ function TrialView({ test, trial, onDone, failed }: { test: ListeningTest; trial
   const script = scriptById(trial.scriptId)!;
   const [heard, setHeard] = useState({ first: 0, second: 0 });
   const [preferred, setPreferred] = useState<Reply["preferred"] | null>(null);
-  const [marks, setMarks] = useState<Marks>({ clarity: { first: null, second: null }, natural: { first: null, second: null }, words: { first: null, second: null } });
+  const [marks, setMarks] = useState<Marks>({ clarity: { first: null, second: null }, natural: { first: null, second: null }, words: { first: null, second: null }, expressive: { first: null, second: null } });
   const [sounded, setSounded] = useState<Partial<Record<Which, Reply["heardFirst"]>>>({});
   const [comment, setComment] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -86,7 +87,7 @@ function TrialView({ test, trial, onDone, failed }: { test: ListeningTest; trial
     if (!ready || saving) return;
     setSaving(true);
     await onDone({
-      preferred, clarityFirst: marks.clarity.first!, claritySecond: marks.clarity.second!, naturalFirst: marks.natural.first!, naturalSecond: marks.natural.second!, wordsFirst: marks.words.first!, wordsSecond: marks.words.second!,
+      preferred, clarityFirst: marks.clarity.first!, claritySecond: marks.clarity.second!, naturalFirst: marks.natural.first!, naturalSecond: marks.natural.second!, wordsFirst: marks.words.first!, wordsSecond: marks.words.second!, expressiveFirst: marks.expressive.first!, expressiveSecond: marks.expressive.second!,
       heardFirst: sounded.first, heardSecond: sounded.second, ...(comment.trim() && { comment: comment.trim() }), replays: heard.first + heard.second - 2,
     });
     setSaving(false);

@@ -1,4 +1,4 @@
-import type { Language, Languages, SessionSettings, Source, VoiceKey } from "@/schemas";
+import type { Language, Languages, ScenarioId, SessionSettings, Source, VoiceKey } from "@/schemas";
 
 /**
  * One place that says what each language can do.
@@ -57,6 +57,11 @@ export const LANGUAGE_CODES: readonly Language[] = [...PLAYABLE, ...CONVERSATION
 export const isPlayable = (l: Language): l is PlayableLanguage => (PLAYABLE as readonly Language[]).includes(l);
 export const isExplained = (l: Language): l is ExplainedLanguage => (EXPLAINED_IN as readonly Language[]).includes(l);
 
+/** The first two scenarios have a sample conversation in four languages. The others have one in English, and need a live model for the rest. */
+const inFour = (id?: ScenarioId) => !id || id === "interview" || id === "offer";
+export const sampledIn = (id?: ScenarioId): readonly PlayableLanguage[] => (inFour(id) ? PLAYABLE : ["en-IN"]);
+export const explainedInSample = (id?: ScenarioId): readonly ExplainedLanguage[] => (inFour(id) ? EXPLAINED_IN : ["en-IN"]);
+
 /** Languages where one real request succeeded, per step. Add one only with its record named in docs/28-BUILD-LOG.md. */
 export const SMOKE_TESTED: Partial<Record<Language, ("speech to text" | "conversation" | "released voice" | "latest voice")[]>> = Object.fromEntries(LANGUAGE_CODES.map((l) => [l, ["speech to text", "conversation", "released voice"]])); // experiments/integration/2026-12-25.md
 /** Languages where a fluent person has judged the text or the voices. Add one only with evidence in experiments/. */
@@ -69,7 +74,7 @@ export const languageStatus = (code: Language) => ({
   humanEvaluated: HUMAN_EVALUATED[code] ?? null,
 });
 
-type Preferences = Pick<SessionSettings, "language" | "inputLanguage" | "explanationLanguage" | "interfaceLanguage">;
+type Preferences = Pick<SessionSettings, "language" | "inputLanguage" | "explanationLanguage" | "interfaceLanguage"> & { scenarioId?: ScenarioId };
 /** `language` is what the character speaks. The other three stand on their own. */
 export const resolveLanguages = (s: Preferences): Languages => ({
   interface: s.interfaceLanguage ?? "en-IN", input: s.inputLanguage ?? s.language, character: s.language, explanation: s.explanationLanguage ?? "en-IN",
@@ -82,7 +87,9 @@ export function plan(s: Preferences, source: Source, voice: VoiceKey = "stable",
   const no = (language: Language, reason: string): Plan => ({ ok: false, language, reason });
   if (source === "fixture") {
     for (const code of [l.character, l.input]) if (!isPlayable(code)) return no(code, `${languageName(code)} conversations need a live model, which this version does not use.`);
+    for (const code of [l.character, l.input]) if (!(sampledIn(s.scenarioId) as readonly Language[]).includes(code)) return no(code, `The sample of this scenario is in English only. ${languageName(code)} needs a live model.`);
     if (!isExplained(l.explanation)) return no(l.explanation, `Explanations are not written in ${languageName(l.explanation)} yet.`);
+    if (!explainedInSample(s.scenarioId).includes(l.explanation)) return no(l.explanation, `The sample of this scenario has its hints in English only. ${languageName(l.explanation)} needs a live model.`);
     return { ok: true, voiceInput: true, voiceOutput: true };
   }
   for (const code of [l.character, l.input, l.explanation]) if (entryOf(code)?.dialogue !== "documented") return no(code, `Sarvam does not document conversation in ${languageName(code)}.`);

@@ -31,6 +31,17 @@ Cobalt means "active" and nothing else. Colour never carries meaning alone: bran
 
 If the asset rule forbids reusing the palette, change the hex values here and recheck contrast. Nothing else depends on them.
 
+## Two environments (25 December 2026)
+
+| | Where | Look |
+| --- | --- | --- |
+| Brand | `/` | Unchanged: paper background, very large type, square bands, artwork |
+| Workspace | Everything else, inside `AppShell` | Calm: `--surface` `#FBFAF6`, white input surfaces, `--line` hairlines, page titles up to 48 px |
+
+Workspace tokens: `--surface`, `--wash` (hover, sidebar), `--tint` (your own words, selected), `--line`. Radii: `--r-s` 4, `--r` 6, `--r-l` 8, `--r-xl` 12 for the large input surfaces. Mono type is for measurements and labels of origin only. The sidebar is 236 px, 60 px when folded, folds by itself in a conversation, and is a drawer below 900 px.
+
+The conversation map is a dial (`src/features/graph/layout.ts`). Rings are turns and all touch where the conversation began, a branch leaves at an angle, and the arcs outside are the topics covered. It draws saved turns only and moves only when something changes.
+
 ## Type
 
 | Role | Family | Size | Line height | Tracking |
@@ -49,7 +60,7 @@ If the asset rule forbids reusing the palette, change the hex values here and re
 - Scale: 4, 8, 12, 16, 24, 32, 48, 72, 112 px. Side margin `clamp(18px, 2.8vw, 44px)`.
 - 12 columns above 900 px; 4 columns below.
 - Text measure 60 characters or fewer.
-- Structure comes from rules (1 px ink) and space. No shadows. Buttons have small corners: 4 px for compact controls (`--r-s`), 6 px for buttons (`--r`), 8 px for the one main action, recording and dialogs (`--r-l`). Panels, bands and fields stay square. No pills. Set by the owner on 25 December 2026.
+- Structure comes from rules (1 px ink) and space. No shadows. Buttons have small corners: 4 px for compact controls (`--r-s`), 6 px for buttons (`--r`), 8 px for the one main action, recording and dialogs (`--r-l`). On the landing page, panels and bands stay square. No pills. Set by the owner on 25 December 2026.
 
 ## Breakpoints
 
@@ -63,7 +74,8 @@ If the asset rule forbids reusing the palette, change the hex values here and re
 | Record control | idle, asking permission, recording with countdown, processing, denied, unavailable |
 | Audio player | empty, loading, ready, playing, ended, error |
 | Line (one speaker's words) | current, past, dimmed, quoted as evidence |
-| Graph node | current, on path, other branch, open fork, has error |
+| Map point | current, on path, other branch, open fork |
+| Status line | waiting, speaking, recording, transcribing, thinking, looking back, branching, problem, finished |
 | Judgement row | clear, unclear, dropped (not rendered) |
 | Source label | Fixture, Live, Latest voice |
 | Field, select, segmented control | rest, focus, error, disabled |

@@ -10,7 +10,7 @@
 .link:hover { color: var(--cobalt); }
 .link, .rate { border-radius: var(--r-s); }
 .link:disabled { color: var(--ink-2); text-decoration: none; }
-.notice { border-radius: var(--r-s); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); padding: var(--s3) var(--s4); border-left: 4px solid var(--ink); background: var(--stone); font-size: 16px; line-height: 1.4; }
+.notice { border-radius: var(--r-s); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); padding: var(--s3) var(--s4); border-left: 3px solid var(--ink); background: var(--wash); font-size: 16px; line-height: 1.4; }
 .notice[data-tone="error"] { border-color: var(--alert); }
 .notice p { flex: 1 1 16em; }
 .center { flex: 1; display: grid; align-content: center; justify-items: start; gap: var(--s5); padding: var(--s7) var(--side); max-width: 48rem; }

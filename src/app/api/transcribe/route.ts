@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isPlayable } from "@/features/languages/registry";
+import { sampledIn } from "@/features/languages/registry";
 import { badInput, ProviderError } from "@/lib/http";
 import { parseWav } from "@/lib/wav";
 import { Language, ScenarioId } from "@/schemas";
@@ -19,7 +19,7 @@ export const POST = route({
   },
   estimate: ({ durationSec }) => ({ milli: listenCost(durationSec), units: Math.ceil(durationSec * 10) }),
   run: async ({ scenarioId, language, topics, turn, bytes, durationSec }, { providers: { recognizer, source }, ctx }) => {
-    if (source === "fixture" && !isPlayable(language)) throw new ProviderError("unsupported_language");
+    if (source === "fixture" && !(sampledIn(scenarioId) as readonly Language[]).includes(language)) throw new ProviderError("unsupported_language");
     const result = await recognizer.transcribe({ wav: bytes, durationSec, settings: { scenarioId, language }, state: { turn, topicsCovered: topics.split(",").filter(Boolean) } }, ctx);
     return Response.json({ ...result, durationSec: Math.round(durationSec * 10) / 10, source });
   },

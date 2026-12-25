@@ -25,9 +25,9 @@ export const sarvamRecognizer = (client: Client): SpeechRecognizer => ({
   },
 });
 
-/** Documented v4 Flash voice names, two for each language, chosen for conversation. Nobody on this project has heard them yet. */
+/** Documented v4 Flash voice names, two for each language, chosen for conversation. The names and what Sarvam says about them are in features/languages/voices.ts. */
 export const VOICES: Record<Language, [one: string, two: string]> = {
-  "en-IN": ["roopa_en_conversational", "dev_en_conversational"], "hi-IN": ["kavya_hi_conversational", "mohit_hi_conversational"], "hi-en": ["ishita_enhi_companion", "shubh_enhi_companion"],
+  "en-IN": ["roopa_en_conversational", "shubh_en_recovery"], "hi-IN": ["kavya_hi_conversational", "mohit_hi_conversational"], "hi-en": ["ishita_enhi_companion", "shubh_enhi_companion"],
   "te-IN": ["kavitha_te_conversation", "tarun_te_narration"], "ta-IN": ["nila_ta_customer", "arun_ta_customer"], "kn-IN": ["chaitra_kn_conversation", "chetan_kn_conversation"],
   "ml-IN": ["anagha_ml_companion", "midhun_ml_companion"], "bn-IN": ["roopa_bn_conversational", "arnab_bn_conversation"], "mr-IN": ["ishita_mr_conversational", "nilesh_mr_conversation"],
   "gu-IN": ["pooja_gu_conversational", "bhavik_gu_conversation"], "pa-IN": ["harpreet_pa_narration", "anand_pa_conversation"], "od-IN": ["rashmita_or_companion", "niranjan_or_companion"],

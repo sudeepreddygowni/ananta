@@ -2,9 +2,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Button, ButtonLink, Confirm, Message, Notice, SourceLabel, TextButton } from "@/components/ui";
-import { ConversationGraph, GraphOutline } from "@/features/graph/ConversationGraph";
+import { GraphOutline, Observatory } from "@/features/graph/Observatory";
 import { ExplainIn } from "@/features/languages/ExplainIn";
-import { htmlLang, isExplained, languageName, resolveLanguages } from "@/features/languages/registry";
+import { explainedInSample, htmlLang, isExplained, languageName, resolveLanguages } from "@/features/languages/registry";
 import { characterOf, DIMENSIONS, SCENARIOS } from "@/features/scenarios/data";
 import { explainQuestion } from "@/features/scenarios/explanations";
 import { hiddenLimits } from "@/features/simulation/engine/reducer";
@@ -102,14 +102,14 @@ function Loaded({ session, nodes, audioFor, assess, explainIn }: Loaded & Omit<R
         <div>
           <h2>Try this</h2>
           {sum.next?.kind === "retry" ? <><p>Give your answer at {turnName(nodes, sum.next.nodeId)} again, and change one thing: <span lang={explained}>{explainQuestion(scenario.questions.find((q) => q.id === (sum.next as { questionId: string }).questionId)!, learnIn).tip}</span></p><ButtonLink kind="secondary" href={`/simulation/${session.id}?retry=${sum.next.nodeId}`}>Answer {turnName(nodes, sum.next.nodeId)} again</ButtonLink></>
-            : sum.next ? <><p>{sum.next.kind === "harder" ? "Hold the same conversation with someone less patient." : "Take these habits into a different conversation."}</p><ButtonLink kind="secondary" href={`/scenarios?scenario=${sum.next.kind === "harder" ? session.scenarioId : session.scenarioId === "offer" ? "interview" : "offer"}`}>Set it up</ButtonLink></>
+            : sum.next ? <><p>{sum.next.kind === "harder" ? "Hold the same conversation with someone less patient." : "Take these habits into a different conversation."}</p><ButtonLink kind="secondary" href={`${sum.next.kind === "harder" ? `/scenarios/${session.scenarioId}` : "/scenarios"}`}>Set it up</ButtonLink></>
             : <p>Come back when there is feedback to build on.</p>}
         </div>
       </section>
 
       <div className={s.body}>
         <div className={s.map}>
-          <ConversationGraph nodes={nodes} focusId={selected} onSelect={(id) => { stop(); choose(id); }} label="Conversation map" level={player.level} className={s.graph} />
+          <Observatory session={session} nodes={nodes} focusId={selected} onSelect={(id) => { stop(); choose(id); }} className={s.graph} />
           <details className={s.outline} open><summary>All turns as a list</summary><GraphOutline nodes={nodes} focusId={selected} onSelect={(id) => { stop(); choose(id); }} /></details>
         </div>
 
@@ -129,7 +129,7 @@ function Loaded({ session, nodes, audioFor, assess, explainIn }: Loaded & Omit<R
               <h2 id="fb">What your answer did</h2>
               <p className={s.note}><SourceLabel source={node.source}>{node.source === "live" ? "Judged by a model" : "Fixture feedback"}</SourceLabel> {node.source === "live" ? "A Sarvam model answered each question. The percentage is how sure it was, not a mark. It can be wrong." : "Pattern rules wrote this, with fixed percentages. No model read your answer."}</p>
               {learnIn !== spoken.explanation && <p className={s.note}>These questions are not written in {languageName(spoken.explanation)} yet, so they are in English.</p>}
-              <ExplainIn value={learnIn} onChange={(l) => void explainIn(l)} />
+              <ExplainIn value={learnIn} onChange={(l) => void explainIn(l)} live={live} choices={live ? undefined : explainedInSample(session.scenarioId)} />
               {node.judgements.length === 0 ? <Notice action={<Button kind="secondary" onClick={() => void assess(node.id).catch(() => setProblem(session.source === "live" ? "Feedback didn't load. Your live access may have ended." : "Feedback didn't load. Try again in a moment."))}>Get feedback</Button>}>Feedback for this turn hasn&apos;t arrived.</Notice> : (
                 <ul>
                   {node.judgements.map((j) => {
@@ -185,7 +185,7 @@ function Loaded({ session, nodes, audioFor, assess, explainIn }: Loaded & Omit<R
         <ul>{scenario.hiddenGoals.map((g) => <li key={g}>{g}</li>)}</ul>
         <div>
           {limits && <p>Their ceiling was <b>{lakh(limits.ceilingLpa)}</b> from the first word, and the same in every branch.</p>}
-          <p className="quiet">These limits make a playable simulation. They are not facts about real employers.</p>
+          <p className="quiet">These limits make a playable simulation. They are not facts about real people.</p>
         </div>
       </section>
 

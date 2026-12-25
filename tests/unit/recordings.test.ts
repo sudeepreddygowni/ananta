@@ -40,7 +40,10 @@ describe("sample voices are recordings of speech, never tones", () => {
 describe("finding a recording", () => {
   it("needs the same words, language and speaker", () => {
     expect(recordingOf(line)).toEqual([clipId(line)]);
-    for (const other of [{ ...line, text: "That's clear" }, { ...line, language: "hi-IN" as const }, { ...line, speaker: "two" as const }]) expect(recordingOf(other)).toBeNull();
+    for (const other of [{ ...line, text: "That's clear" }, { ...line, language: "hi-IN" as const }]) expect(recordingOf(other)).toBeNull();
+  });
+  it("never lends one speaker's recording to the other", () => {
+    const hindi = everythingSpoken().find((x) => x.language === "hi-IN" && x.speaker === "one")!; expect(recordingOf(hindi)).not.toBeNull(); expect(recordingOf({ ...hindi, speaker: "two" })).toBeNull();
   });
   it("never lends Bulbul's voice to the latest model, and never pretends a pace was applied", () => {
     expect(recordingOf({ ...line, voice: "latest" })).toBeNull(); expect(recordingOf({ ...line, settings: { pace: 1.2 } })).toBeNull();

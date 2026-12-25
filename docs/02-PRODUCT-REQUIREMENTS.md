@@ -4,12 +4,12 @@ IDs are referenced by the test plan (21) and implementation plan (24).
 
 ## Status, 25 December 2026
 
-Everything below was tested **on mock providers**. Verified means the criterion passed in the named test. No requirement has been tested with a real Sarvam model.
+The tests below run **on fixtures and recorded voices**. Verified means the criterion passed in the named test. What real models did is in the [integration checks](../experiments/integration/2026-12-25.md).
 
 | ID | Status | Evidence or gap |
 | --- | --- | --- |
 | P0-1 | Verified | E1 |
-| P0-2 | Verified, with generated tones | E2 |
+| P0-2 | Verified, with recorded voices | E2 |
 | P0-3 | Verified with a simulated microphone | E3, E4, E4b, E4c. A real microphone is untested |
 | P0-4 | Verified, with example transcripts | E4 |
 | P0-5 | Implemented | U1, U2 and E2 pass for the engine. Real models held to the rules in the [integration checks](../experiments/integration/2026-12-25.md), a small sample |
@@ -17,15 +17,18 @@ Everything below was tested **on mock providers**. Verified means the criterion 
 | P0-7 | Verified | E5b |
 | P0-8 | Implemented | U7 and E6 pass. Real feedback ran live, but nobody has judged its quality |
 | P0-9 | Implemented | E7 passes. Controls cannot match a real API until one is connected |
-| P0-10 | Verified, with generated tones | U12 checks in `lab.test.ts`, E7 |
+| P0-10 | Verified, with recorded voices | U12 checks in `lab.test.ts`, E7 |
 | P0-11 | Verified | E9. Needs our own server, but no outside service |
 | P0-12 | Verified | I5, E8 |
-| P0-13 | Implemented | Limits, reservations, access and the kill switch pass their tests on real SQL. CI repeats the race on PostgreSQL with separate connections. No shared database exists, so it has never run in production |
+| P0-13 | Implemented | Limits, reservations, access and the kill switch pass their tests on real SQL. CI repeats the race on PostgreSQL with separate connections. The shared database exists and has served live calls from the development machine. It has never run in production |
 | P0-14 | Verified on fixtures | E14, E15, E16 and `scenarios.test.ts`. Interviews also have four kinds: general, first job, internship, behavioural |
 | P0-15 | Verified on fixtures | E14, E17, E18 and `languages.test.ts`. Hindi and Telugu wording is unchecked |
 | P0-16 | Verified on fixtures | E14, E15, E16 and the answer help tests in `api.test.ts` |
 | P0-17 | Verified on fixtures | `summary.test.ts`, E14 |
-| P0-18 | Verified with written answers | L1 to L4. The server answers are written in the test. **No Sarvam model has answered yet** |
+| P0-18 | Verified with written answers | L1 to L4. The server answers are written in the test. Real models have answered on the development machine |
+| P0-19 Catalogue of scenarios | Verified on fixtures | `talks.test.ts`, E20. Nine new ones: English sample, other languages live only and not yet tried live |
+| P0-20 Workspace: sidebar, sessions, settings, help | Verified | E1, E21, `screens.spec.ts` at eight sizes |
+| P0-21 Ratings in the Voice Lab | Verified | `comparison.test.ts`, E7, E19 |
 | P1-1 | Verified | U5, E6 |
 | P1-2 | Not built | |
 | P1-3 | Implemented | U8 passes. Needs real probabilities |

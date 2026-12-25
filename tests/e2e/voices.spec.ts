@@ -24,14 +24,14 @@ const isSpeech = (h: { seconds: number; pitchSpread: number; noisy: number }) =>
 
 test("V1 a sample conversation plays recorded speech, says it is prerecorded, and asks no server for a voice", async ({ page }) => {
   await listen(page); const asked: string[] = []; page.on("request", (r) => { if (r.url().includes("/api/speech")) asked.push(r.url()); });
-  await begin(page, "Job interview"); await expect(page.getByText("Prerecorded voice", { exact: true })).toBeVisible();
+  await begin(page, "interview"); await expect(page.getByText("Prerecorded voice", { exact: true })).toBeVisible();
   await say(page, "I rewrote the importer myself and cut the weekly report from 6 hours to 20 minutes.");
   await expect.poll(async () => (await heard(page)).length).toBeGreaterThanOrEqual(2);
   (await heard(page)).forEach(isSpeech); expect(asked).toEqual([]);
 });
 
 test("V2 a character without recordings stays silent and says why", async ({ page }) => {
-  await listen(page); await page.goto("/scenarios"); await page.getByText("More choices").click();
+  await listen(page); await page.goto("/scenarios/interview"); await page.getByRole("radio", { name: /^हिन्दी Hindi/ }).check();
   await page.getByRole("radio", { name: /^Arvind/ }).check(); await page.getByRole("button", { name: "Begin conversation" }).click();
   await expect(page.getByText(/This line has no recorded voice/)).toBeVisible();
   await expect(page.getByRole("button", { name: /^Play Arvind's line/ })).toBeDisabled();
@@ -42,16 +42,15 @@ test("V2 a character without recordings stays silent and says why", async ({ pag
 
 test("V3 the Lab compares two recorded speakers in each language, and never plays the latest model", async ({ page }) => {
   await listen(page); await page.goto("/lab");
-  const load = page.getByRole("button", { name: "Load both recordings" });
   for (const language of ["English", "Hindi", "Hindi and English", "Telugu"]) {
-    await page.getByRole("combobox", { name: "Language" }).selectOption({ label: language }); await load.click();
+    await page.getByRole("combobox", { name: "Language" }).selectOption({ label: language });
     for (const side of ["A", "B"]) await page.getByRole("button", { name: `Play voice ${side}` }).click();
   }
   await expect.poll(async () => (await heard(page)).length).toBe(8);
   const all = await heard(page); all.forEach(isSpeech); for (let i = 0; i < 8; i += 2) expect(all[i]!.seconds).not.toBe(all[i + 1]!.seconds);
   await expect(page.getByRole("combobox", { name: "Voice B" }).getByRole("option", { name: /latest TTS model/ })).toBeDisabled();
   await page.getByRole("textbox", { name: "The line both voices say" }).fill("Words that nobody recorded.");
-  await expect(load).toBeDisabled(); await expect(page.getByText(/Only the lines in the list were recorded/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Play voice A" })).toBeDisabled(); await expect(page.getByText(/Only the lines in the list were recorded/)).toBeVisible();
 });
 
 test("V4 the landing page plays two recorded speakers and names them truthfully", async ({ page }) => {
@@ -64,7 +63,7 @@ test("V4 the landing page plays two recorded speakers and names them truthfully"
 test.describe("trouble", () => {
   test("V5 a damaged recording is never played, says so, and can be tried again", async ({ page }) => {
     await listen(page); await page.route("**/voice/*.mp3", (r) => r.fulfill({ status: 200, body: "not audio" }));
-    await begin(page, "Job interview"); await expect(page.getByText(/The voice didn't load/)).toBeVisible(); expect(await heard(page)).toEqual([]);
+    await begin(page, "interview"); await expect(page.getByText(/The voice didn't load/)).toBeVisible(); expect(await heard(page)).toEqual([]);
     await page.unroute("**/voice/*.mp3"); await page.getByRole("button", { name: "Retry audio" }).click();
     await expect.poll(async () => (await heard(page)).length).toBe(1);
   });

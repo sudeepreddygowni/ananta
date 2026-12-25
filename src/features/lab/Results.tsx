@@ -7,6 +7,7 @@ import { download } from "@/lib/download";
 import { getStore } from "@/lib/storage";
 import type { ListeningTest } from "@/schemas";
 import { describe } from "./Bench";
+import { Rated } from "./Rated";
 import { answersCsv, preferredOf, ratingsOf, summarise, testExport } from "./blind";
 import type { Voices } from "./Lab";
 import s from "./Results.module.css";
@@ -21,7 +22,7 @@ export function Results({ voices }: { voices: Voices | null }) {
   if (!tests) return <p className="quiet" aria-busy="true">Looking in this browser</p>;
   const done = tests.filter((t) => t.completedAt), test = done.find((t) => t.id === wanted) ?? done[0];
   if (!test) return (
-    <div className={s.empty}><h2>No finished tests yet</h2>{failed ? <Notice tone="error">This browser won&apos;t let the page read stored tests.</Notice> : <p>Finish a blind test and its answer key appears here.</p>}<ButtonLink href="/lab?tab=listen">Set up a blind test</ButtonLink></div>
+    <><div className={s.empty}><h2>No finished tests yet</h2>{failed ? <Notice tone="error">This browser won&apos;t let the page read stored tests.</Notice> : <p>Finish a blind test and its answer key appears here.</p>}<ButtonLink href="/lab?tab=listen">Set up a blind test</ButtonLink></div><Rated voices={voices} /></>
   );
   const r = summarise(test), n = test.answers.length, A = describe(test.a, voices), B = describe(test.b, voices);
   const top = Math.max(r.a, r.b, r.none), lead = r.a === r.b ? `You split evenly between A and B.` : `You preferred ${r.a > r.b ? "A" : "B"} on ${Math.max(r.a, r.b)} of ${n} lines.`;
@@ -45,7 +46,7 @@ export function Results({ voices }: { voices: Voices | null }) {
         </div>
       </figure>
 
-      {([["Clarity, from 1 (unclear) to 5 (clear)", r.clarityA, r.clarityB], ["Naturalness, from 1 (like a machine) to 5 (like a person)", r.naturalA, r.naturalB], ["Words said correctly, from 1 (many wrong) to 5 (all correct)", r.wordsA, r.wordsB]] as const).filter(([, x]) => x.some(Boolean)).map(([title, forA, forB]) => (
+      {([["Clarity, from 1 (unclear) to 5 (clear)", r.clarityA, r.clarityB], ["Naturalness, from 1 (like a machine) to 5 (like a person)", r.naturalA, r.naturalB], ["Words said correctly, from 1 (many wrong) to 5 (all correct)", r.wordsA, r.wordsB], ["Expressiveness, from 1 (flat) to 5 (expressive)", r.expressiveA, r.expressiveB]] as const).filter(([, x]) => x.some(Boolean)).map(([title, forA, forB]) => (
         <figure key={title} className={s.figure}>
           <figcaption>{title}, one block per line</figcaption>
           <div className={s.clarity}>
@@ -60,8 +61,8 @@ export function Results({ voices }: { voices: Voices | null }) {
 
       <details className={s.table}><summary>Every answer</summary>
         <div tabIndex={0} role="region" aria-label="Every answer"><table>
-          <thead><tr><th scope="col">Line</th><th scope="col">Script</th><th scope="col">Played first</th><th scope="col">Preferred</th>{["Clarity", "Natural", "Words", "Heard as"].flatMap((x) => ["A", "B"].map((k) => <th key={x + k} scope="col">{x} {k}</th>))}<th scope="col">Comment</th><th scope="col">Replays</th></tr></thead>
-          <tbody>{test.answers.map((x) => { const c = ratingsOf(x), p = preferredOf(x); return <tr key={x.trial}><th scope="row">{x.trial + 1}</th><td>{x.scriptId}</td><td>{x.firstIs.toUpperCase()}</td><td>{p === "none" ? "No difference" : p.toUpperCase()}</td>{(["clarity", "natural", "words", "heard"] as const).flatMap((m) => (["a", "b"] as const).map((k) => <td key={m + k}>{c[k][m] ?? "Not given"}</td>))}<td>{x.comment ?? ""}</td><td>{x.replays}</td></tr>; })}</tbody>
+          <thead><tr><th scope="col">Line</th><th scope="col">Script</th><th scope="col">Played first</th><th scope="col">Preferred</th>{["Clarity", "Natural", "Words", "Expressive", "Heard as"].flatMap((x) => ["A", "B"].map((k) => <th key={x + k} scope="col">{x} {k}</th>))}<th scope="col">Comment</th><th scope="col">Replays</th></tr></thead>
+          <tbody>{test.answers.map((x) => { const c = ratingsOf(x), p = preferredOf(x); return <tr key={x.trial}><th scope="row">{x.trial + 1}</th><td>{x.scriptId}</td><td>{x.firstIs.toUpperCase()}</td><td>{p === "none" ? "No difference" : p.toUpperCase()}</td>{(["clarity", "natural", "words", "expressive", "heard"] as const).flatMap((m) => (["a", "b"] as const).map((k) => <td key={m + k}>{c[k][m] ?? "Not given"}</td>))}<td>{x.comment ?? ""}</td><td>{x.replays}</td></tr>; })}</tbody>
         </table></div>
       </details>
       <div className={s.actions}>
@@ -69,6 +70,7 @@ export function Results({ voices }: { voices: Voices | null }) {
         <TextButton onClick={() => download(`ananta-listening-${test.listenerId}.csv`, answersCsv(test), "text/csv")}>Export CSV</TextButton>
         <TextButton onClick={() => setRemoving(true)}>Delete</TextButton>
       </div>
+      <Rated voices={voices} />
       <Confirm open={removing} title="Delete this test?" confirm="Delete test" onConfirm={remove} onClose={() => setRemoving(false)}><p>{n} answers and their clips will be removed from this browser.</p></Confirm>
     </div>
   );

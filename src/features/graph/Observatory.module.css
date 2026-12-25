@@ -1,0 +1,31 @@
+.observatory { display: flex; flex-direction: column; min-width: 0; }
+.dial { position: relative; width: 100%; max-width: 470px; aspect-ratio: 1; margin: 0 auto; }
+.dial svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.rim { fill: none; stroke: var(--ink); stroke-width: 1.1; vector-effect: non-scaling-stroke; }
+.ring { fill: none; stroke: #c4c2b8; stroke-width: 1; vector-effect: non-scaling-stroke; transition: stroke 0.25s; }
+.ring[data-ahead] { stroke-dasharray: 1 5; stroke: #a9a79c; }
+.ring[data-now] { stroke: var(--cobalt); stroke-width: 1.25; }
+.band { fill: none; stroke: #d5d3c9; stroke-width: 5; vector-effect: non-scaling-stroke; transition: stroke 0.3s; }
+.band[data-on] { stroke: var(--cobalt); }
+.line { fill: none; stroke: #a3a198; stroke-width: 1.75; vector-effect: non-scaling-stroke; animation: grow 0.4s var(--ease); }
+.line[data-on] { stroke: var(--cobalt); stroke-width: 3; }
+@keyframes grow { from { opacity: 0; } }
+.scale { font: 400 8px var(--mono); fill: var(--ink-3); text-anchor: middle; paint-order: stroke; stroke: var(--page, var(--paper)); stroke-width: 5px; }
+.dial button { position: absolute; width: 27px; height: 27px; transform: translate(-50%, -50%); display: grid; place-items: center; border-radius: 50%; font: 500 11px/1 var(--mono); letter-spacing: -0.04em; }
+.dial button span { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: var(--page, var(--paper)); border: 1.25px solid #a3a198; color: var(--ink-2); transition: background 0.15s, color 0.15s; }
+.dial button[data-on] span { border-color: var(--cobalt); color: var(--cobalt); }
+.dial button:hover span { border-color: var(--ink); color: var(--ink); }
+.dial button[aria-current] { z-index: 2; }
+.dial button[aria-current] span { background: var(--cobalt); border-color: var(--cobalt); color: #fff; box-shadow: 0 0 0 4px var(--page, var(--paper)), 0 0 0 5px var(--cobalt); }
+.dial button:focus-visible { outline-offset: 7px; z-index: 3; }
+.covered { display: flex; flex-wrap: wrap; gap: 2px 16px; align-items: baseline; padding: 11px 0; border-bottom: var(--line); font-size: 15px; }
+.covered div { display: flex; gap: 8px; align-items: baseline; }
+.covered dt { color: var(--ink-2); }
+.covered dd { margin: 0; font-weight: 540; font-variant-numeric: tabular-nums; }
+.topic dd { font-weight: 440; }
+.topic::before { content: ""; width: 14px; height: 4px; background: var(--cobalt); align-self: center; }
+.reading { padding-top: 11px; font-size: 15px; line-height: 1.42; }
+.key { color: var(--ink-2); }
+.turn { display: flex; flex-wrap: wrap; gap: 0 10px; color: var(--ink-2); }
+.turn b { color: var(--ink); font-weight: 560; }
+.words { margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

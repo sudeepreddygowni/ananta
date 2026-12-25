@@ -28,15 +28,15 @@ export function answerTrial(t: ListeningTest, trial: number, reply: Reply): List
 export const preferredOf = (x: TrialAnswer): "a" | "b" | "none" => (x.preferred === "none" ? "none" : (x.preferred === "first") === (x.firstIs === "a") ? "a" : "b");
 /** Every rating of one trial, turned back into A and B. */
 export function ratingsOf(x: TrialAnswer) {
-  const first = { clarity: x.clarityFirst, natural: x.naturalFirst, words: x.wordsFirst, heard: x.heardFirst }, second = { clarity: x.claritySecond, natural: x.naturalSecond, words: x.wordsSecond, heard: x.heardSecond };
+  const first = { clarity: x.clarityFirst, natural: x.naturalFirst, words: x.wordsFirst, expressive: x.expressiveFirst, heard: x.heardFirst }, second = { clarity: x.claritySecond, natural: x.naturalSecond, words: x.wordsSecond, expressive: x.expressiveSecond, heard: x.heardSecond };
   return x.firstIs === "a" ? { a: first, b: second } : { a: second, b: first };
 }
 export const clarityOf = (x: TrialAnswer) => (x.firstIs === "a" ? { a: x.clarityFirst, b: x.claritySecond } : { a: x.claritySecond, b: x.clarityFirst });
 
 export function summarise(t: ListeningTest) {
-  const none = () => [0, 0, 0, 0, 0], clarityA = none(), clarityB = none(), naturalA = none(), naturalB = none(), wordsA = none(), wordsB = none(), tally = { a: 0, b: 0, none: 0 };
-  for (const x of t.answers) { const c = clarityOf(x); tally[preferredOf(x)]++; clarityA[c.a - 1]!++; clarityB[c.b - 1]!++; const r = ratingsOf(x); for (const [n, into] of [[r.a.natural, naturalA], [r.b.natural, naturalB], [r.a.words, wordsA], [r.b.words, wordsB]] as const) if (n) into[n - 1]!++; }
-  return { ...tally, clarityA, clarityB, naturalA, naturalB, wordsA, wordsB };
+  const none = () => [0, 0, 0, 0, 0], clarityA = none(), clarityB = none(), naturalA = none(), naturalB = none(), wordsA = none(), wordsB = none(), expressiveA = none(), expressiveB = none(), tally = { a: 0, b: 0, none: 0 };
+  for (const x of t.answers) { const c = clarityOf(x); tally[preferredOf(x)]++; clarityA[c.a - 1]!++; clarityB[c.b - 1]!++; const r = ratingsOf(x); for (const [n, into] of [[r.a.natural, naturalA], [r.b.natural, naturalB], [r.a.expressive, expressiveA], [r.b.expressive, expressiveB], [r.a.words, wordsA], [r.b.words, wordsB]] as const) if (n) into[n - 1]!++; }
+  return { ...tally, clarityA, clarityB, naturalA, naturalB, wordsA, wordsB, expressiveA, expressiveB };
 }
 
 // A cell that starts with = + - @ can run as a formula when the file is opened in a spreadsheet.
@@ -44,8 +44,8 @@ const cell = (v: string | number) => { const s = String(v), safe = typeof v === 
 export const csv = (rows: (string | number)[][]) => rows.map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
 
 export const answersCsv = (t: ListeningTest) => csv([
-  ["test", "listener", "trial", "script", "first", "preferred", "clarity_a", "clarity_b", "natural_a", "natural_b", "words_a", "words_b", "heard_a", "heard_b", "comment", "replays", "answered_at", "source"],
-  ...t.answers.map((x) => { const { a, b } = ratingsOf(x); return [t.id, t.listenerId, x.trial + 1, x.scriptId, x.firstIs, preferredOf(x), a.clarity, b.clarity, a.natural ?? "", b.natural ?? "", a.words ?? "", b.words ?? "", a.heard ?? "", b.heard ?? "", x.comment ?? "", x.replays, x.answeredAt, t.source]; }),
+  ["test", "listener", "trial", "script", "first", "preferred", "clarity_a", "clarity_b", "natural_a", "natural_b", "words_a", "words_b", "expressive_a", "expressive_b", "heard_a", "heard_b", "comment", "replays", "answered_at", "source"],
+  ...t.answers.map((x) => { const { a, b } = ratingsOf(x); return [t.id, t.listenerId, x.trial + 1, x.scriptId, x.firstIs, preferredOf(x), a.clarity, b.clarity, a.natural ?? "", b.natural ?? "", a.words ?? "", b.words ?? "", a.expressive ?? "", b.expressive ?? "", a.heard ?? "", b.heard ?? "", x.comment ?? "", x.replays, x.answeredAt, t.source]; }),
 ]);
 
 export const testExport = (t: ListeningTest) => ({

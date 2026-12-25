@@ -40,7 +40,7 @@ describe("blind test (L1)", () => {
     const t = answerTrial(newTest(ids, a, b, 3), 0, reply);
     const rows = answersCsv(t).trim().split("\r\n");
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toBe("test,listener,trial,script,first,preferred,clarity_a,clarity_b,natural_a,natural_b,words_a,words_b,heard_a,heard_b,comment,replays,answered_at,source");
+    expect(rows[0]).toBe("test,listener,trial,script,first,preferred,clarity_a,clarity_b,natural_a,natural_b,words_a,words_b,expressive_a,expressive_b,heard_a,heard_b,comment,replays,answered_at,source");
     expect(rows[1]).toContain(",recorded");
     expect(answersCsv({ ...t, listenerId: "=1+1" })).toContain("'=1+1");
     expect(testExport(t)).toMatchObject({ format: "ananta.listening-test", version: 1, notice: expect.stringContaining("not a finding") });
@@ -78,8 +78,8 @@ describe("ratings and sources", () => {
   });
   it("exports them with a safe comment, and still reads an older answer without them", () => {
     const rows = answersCsv(answerTrial(run(), 0, reply)).trim().split("\r\n");
-    expect(rows[0]).toContain("natural_a,natural_b,words_a,words_b,heard_a,heard_b,comment"); expect(rows[1]).toContain("'=SUM(A1)");
-    expect(answersCsv(answerTrial(run(), 0, { preferred: "none", clarityFirst: 3, claritySecond: 3, replays: 0 }))).toContain(",,,,,,");
+    expect(rows[0]).toContain("natural_a,natural_b,words_a,words_b,expressive_a,expressive_b,heard_a,heard_b,comment"); expect(rows[1]).toContain("'=SUM(A1)");
+    expect(answersCsv(answerTrial(run(), 0, { preferred: "none", clarityFirst: 3, claritySecond: 3, replays: 0 }))).toContain(",,,,,,,,");
   });
   it("says in the export whether real voices were heard, and never calls one listener a finding", () => {
     expect(testExport(run()).notice).toMatch(/prerecorded AI voices/); expect(testExport(run("fixture")).notice).toMatch(/placeholder sounds, not voices/); expect(testExport(run("live"))).toMatchObject({ test: { source: "live" }, notice: expect.stringMatching(/not a finding/) });

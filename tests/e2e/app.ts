@@ -1,3 +1,4 @@
+import type { ScenarioId } from "../../src/schemas";
 import { expect, test as base, type Page } from "@playwright/test";
 
 /** Every test fails on a page error, a console error, or a request that leaves the app's own server. */
@@ -16,9 +17,8 @@ export { expect };
 
 export const lines = (page: Page) => page.getByRole("region", { name: "Transcript" }).getByRole("listitem");
 
-export async function begin(page: Page, scenario: "Job interview" | "Salary offer" = "Salary offer", language = "English") {
-  await page.goto("/scenarios");
-  await page.getByRole("radio", { name: scenario }).check();
+export async function begin(page: Page, scenario: ScenarioId = "offer", language = "English") {
+  await page.goto(`/scenarios/${scenario}`);
   await page.getByRole("radio", { name: new RegExp(`^${language}`) }).check();
   await page.getByRole("button", { name: "Begin conversation" }).click();
   await expect(page.getByRole("textbox", { name: "Your reply" })).toBeVisible();

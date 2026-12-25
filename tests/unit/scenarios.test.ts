@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { inventsFigures, placeholders } from "@/features/assist/placeholders";
 import { stageOf } from "@/features/assist/stage";
-import { EXPLAINED_IN, PLAYABLE } from "@/features/languages/registry";
+import { EXPLAINED_IN, PLAYABLE, sampledIn } from "@/features/languages/registry";
 import { BRIEFS } from "@/features/scenarios/briefs";
 import { DIMENSIONS, INTERVIEW_KINDS, MODES, modeOf, openingLine, SCENARIOS } from "@/features/scenarios/data";
 import { explainQuestion } from "@/features/scenarios/explanations";
@@ -82,7 +82,7 @@ describe("suggestions", () => {
     expect(inventsFigures("saved 41 hours", "cut it by 40%")).toBe(true); expect(inventsFigures("४१ घंटे", "40")).toBe(true);
   });
   it("contain no invented figures in any fixture", async () => {
-    for (const scenarioId of ids) for (const language of PLAYABLE) for (const topics of [[], ["ownership"], ["reason"], ["reason", "terms"]]) {
+    for (const scenarioId of ids) for (const language of sampledIn(scenarioId)) for (const topics of [[], ["ownership"], ["reason"], ["reason", "terms"]]) {
       const h = await mockProviders.assistant.suggest({ settings: { scenarioId, language, characterId: "x", difficulty: "firm", seed: 1 }, state: { ...initialState(scenarioId), topicsCovered: topics }, previousLine: "x", draft: "", explainIn: "en-IN" });
       for (const s of h.suggestions) { expect(inventsFigures(s.text, "")).toBe(false); expect(s.needs.length).toBeGreaterThan(0); }
     }

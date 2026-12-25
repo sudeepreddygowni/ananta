@@ -7,25 +7,26 @@ const MARKET = "Similar roles in Pune are closer to ₹10.5 lakh. Could we look 
 test("E1 set up and start with the keyboard only", async ({ page }) => {
   await page.goto("/scenarios");
   const press = async (key: string, n = 1) => { for (let i = 0; i < n; i++) await page.keyboard.press(key); };
-  await page.getByRole("radio", { name: /Job interview/ }).focus();
-  await press("ArrowDown"); await expect(page.getByRole("radio", { name: /Salary offer/ })).toBeChecked();
-  await press("Tab"); await press("ArrowRight", 2);
+  await page.getByRole("link", { name: /^Salary offer/ }).first().focus(); await press("Enter");
+  await expect(page).toHaveURL(/\/scenarios\/offer$/); await expect(page.getByRole("heading", { level: 1, name: "Salary offer" })).toBeVisible();
+  await page.getByRole("radio", { name: /Kavya/ }).focus(); await press("ArrowRight"); await expect(page.getByRole("radio", { name: /Rohan/ })).toBeChecked();
+  await page.getByRole("radio", { name: /^English/ }).focus(); await press("ArrowRight", 2);
   await press("Tab"); await expect(page.getByRole("combobox", { name: "Hints and feedback in" })).toBeFocused();
   await press("Tab"); await expect(page.getByRole("radio", { name: /^Practice/ })).toBeChecked();
   await press("Tab"); await press("Enter"); // opens the optional choices
-  await press("Tab"); await press("ArrowRight"); await expect(page.getByRole("radio", { name: /Rohan/ })).toBeChecked();
   await press("Tab"); await press("ArrowRight"); await expect(page.getByRole("radio", { name: /Tough/ })).toBeChecked();
   await press("Tab"); await press("ArrowRight"); await expect(page.getByRole("radio", { name: /Expressive/ })).toBeChecked();
-  await expect(page.getByRole("button", { name: "Begin conversation" })).toBeDisabled(); await expect(page.getByText(/isn't open yet\. Choose Fast conversation/)).toBeVisible(); await press("ArrowLeft");
-  await press("Tab", 2); await expect(page.getByRole("button", { name: "Check your microphone" })).toBeFocused();
-  await press("Tab"); await press("Enter");
+  const begin = page.getByRole("button", { name: "Begin conversation" });
+  await expect(begin).toBeDisabled(); await expect(page.getByText(/isn't open yet\. Choose Fast conversation/)).toBeVisible(); await press("ArrowLeft");
+  await expect(begin).toBeEnabled(); await begin.focus(); await press("Enter");
   await expect(page).toHaveURL(/\/simulation\//);
   await expect(page.getByText(/Rohan/).first()).toBeVisible();
-  await expect(page.getByText(/Hindi and English, tough/i)).toBeVisible();
+  const node = (await saved(page)).sessions[0] as { language: string; difficulty: string };
+  expect([node.language, node.difficulty]).toEqual(["hi-en", "tough"]);
 });
 
 test("E2 an interview runs to its end and can be reviewed @phone", async ({ page }) => {
-  await begin(page, "Job interview");
+  await begin(page, "interview");
   await say(page, "I led the billing migration and wrote the rollback plan myself.");
   await say(page, "I split the work into six steps and moved one customer group each week.");
   await say(page, "Failed payments fell by 38% in two months.");
@@ -64,7 +65,7 @@ test("E4 a recording becomes an editable transcript that is marked as a fixture"
 
 test("E4d the microphone can be checked before a conversation, and nothing is sent", async ({ page }) => {
   const sent: string[] = []; page.on("request", (r) => { if (r.method() === "POST") sent.push(r.url()); });
-  await page.goto("/scenarios"); await page.getByRole("button", { name: "Check your microphone" }).click();
+  await page.goto("/scenarios/interview"); await page.getByRole("button", { name: "Check your microphone" }).click();
   await expect(page.getByRole("meter", { name: "Microphone level" })).toBeVisible();
   await expect(page.getByText("We heard you")).toBeVisible(); await page.getByRole("button", { name: "Play your recording" }).click();
   expect(sent).toEqual([]);
@@ -151,26 +152,25 @@ test("E7 make a pair, finish a blind test, export both formats", async ({ page }
   test.setTimeout(60_000);
   await page.addInitScript(() => { const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { const p = play.call(this); this.playbackRate = 12; return p; }; });
   await page.goto("/lab");
-  await page.getByRole("button", { name: "Load both recordings" }).click();
-  await expect(page.getByRole("heading", { name: "Measured" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Play voice A" })).toBeEnabled(); await expect(page.getByText(/characters a second/)).toHaveCount(2);
   await expect(page.getByRole("region", { name: "Voice B" }).getByRole("slider", { name: /pace/i })).toHaveCount(0);
-  await page.getByRole("link", { name: "Listen blind" }).click();
+  await page.getByRole("link", { name: "Blind test", exact: true }).click();
   await page.getByRole("button", { name: "Start with 4 lines" }).click();
   await page.getByRole("button", { name: "I agree, start" }).click();
   for (let i = 1; i <= 4; i++) {
     await expect(page.getByText(`Line ${i} of 4`)).toBeVisible();
-    await expect(page.getByText(/Bulbul|latest TTS/)).toHaveCount(0);
+    await expect(page.getByText(/Bulbul|latest TTS|Roopa|Shubh/)).toHaveCount(0);
     await expect(page.getByRole("radio", { name: "First", exact: true })).toBeDisabled();
     for (const w of ["first", "second"]) { await page.getByRole("button", { name: `Play ${w} version` }).click(); await expect(page.getByRole("button", { name: `Play ${w} version` })).toContainText("Heard", { ignoreCase: false }); }
     await page.getByRole("radio", { name: i % 2 ? "First" : "Second", exact: true }).check();
-    for (const q of [/clear was the first/, /clear was the second/, /natural did the first/, /natural did the second/, /words in the first/, /words in the second/]) await page.getByRole("group", { name: q }).getByRole("radio", { name: "4 of 5" }).check();
+    for (const q of [/clear was the first/, /clear was the second/, /natural did the first/, /natural did the second/, /words in the first/, /words in the second/, /expressive was the first/, /expressive was the second/]) await page.getByRole("group", { name: q }).getByRole("radio", { name: "4 of 5" }).check();
     if (i === 1) { await page.getByRole("combobox", { name: /first one come across/ }).selectOption("Warm"); await page.getByRole("textbox", { name: /Anything else/ }).fill("The first one was slower."); }
     await page.getByRole("button", { name: /Next line|Finish/ }).click();
   }
   await page.getByRole("link", { name: "See the answer key" }).click();
   await expect(page.getByText("Prerecorded AI voices", { exact: true })).toBeVisible();
   const file = async (name: string) => { const [d] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name }).click()]); return readFile(await d.path(), "utf8"); };
-  const json = JSON.parse(await file("Export JSON")); expect(json.test.answers).toHaveLength(4); expect(json.test.answers[0]).toMatchObject({ heardFirst: "warm", comment: "The first one was slower.", naturalFirst: 4 }); expect(json.notice).toContain("not a finding");
+  const json = JSON.parse(await file("Export JSON")); expect(json.test.answers).toHaveLength(4); expect(json.test.answers[0]).toMatchObject({ heardFirst: "warm", comment: "The first one was slower.", naturalFirst: 4, expressiveSecond: 4 }); expect(json.notice).toContain("not a finding");
   expect((await file("Export CSV")).trim().split("\r\n")).toHaveLength(5);
 });
 
@@ -182,17 +182,50 @@ test("E8 export opens as JSON, and a deleted conversation is gone with its audio
   expect(JSON.parse(await readFile(await d.path(), "utf8"))).toMatchObject({ format: "ananta.session", nodes: [{}, {}] });
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await page.getByRole("button", { name: "Delete conversation" }).click();
-  await expect(page).toHaveURL(/\/scenarios/);
-  await page.reload();
-  await expect(page.getByText("Conversations you practise will appear here.")).toBeVisible();
+  await expect(page).toHaveURL(/\/(sessions|scenarios)/);
+  await page.goto("/sessions"); await expect(page.getByText(/practise will appear here/)).toBeVisible();
   expect(await saved(page)).toEqual({ sessions: [], nodes: [], audio: 0 });
 });
 
 test("E9 every screen that shows fixture content says so", async ({ page }) => {
-  await page.goto("/scenarios"); await expect(page.getByText("Fixture", { exact: true })).toBeVisible();
-  await begin(page, "Salary offer", "हिन्दी Dev"); await say(page, "पुणे में ऐसी भूमिका के लिए बाज़ार दर 10.5 लाख है।");
-  await expect(page.getByText("Fixture", { exact: true }).first()).toBeVisible();
+  await page.goto("/scenarios/offer"); await expect(page.getByText("Fixture", { exact: true })).toBeVisible();
+  await begin(page, "offer", "हिन्दी Hindi"); await say(page, "पुणे में ऐसी भूमिका के लिए बाज़ार दर 10.5 लाख है।");
+  await expect(page.getByText("Fixture", { exact: true }).filter({ visible: true }).first()).toBeVisible();
   await page.goto("/lab"); await expect(page.getByText("Prerecorded voices", { exact: true })).toBeVisible();
+});
+
+test("E19 a pair is rated, kept after a reload, shown in the results and exported @phone", async ({ page }) => {
+  await page.goto("/lab"); await expect(page.getByRole("button", { name: "Play voice B" })).toBeEnabled();
+  for (const [what, a, b] of [["Naturalness", 4, 3], ["Clarity", 5, 4], ["Pronunciation", 5, 5], ["Expressiveness", 3, 2]] as const) for (const [side, n] of [["A", a], ["B", b]] as const) await page.getByRole("radiogroup", { name: `${what}, voice ${side}` }).getByRole("radio").nth(n - 1).check({ force: true });
+  await page.getByRole("group", { name: "Which do you prefer?" }).getByRole("radio").first().check({ force: true });
+  await page.getByRole("textbox", { name: /Anything you noticed/ }).fill("B is quicker."); await page.getByRole("button", { name: "Save what you heard" }).click();
+  await expect(page.getByRole("region", { name: "Saved comparisons" })).toContainText("Rated.");
+  await page.reload(); await expect(page.getByRole("region", { name: "Saved comparisons" })).toContainText("Rated.");
+  await page.getByRole("link", { name: "Results", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Rated with the voices in view" })).toBeVisible(); await expect(page.getByText(/These are not blind/)).toBeVisible();
+  const file = async (name: string) => { const [d] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name }).click()]); return readFile(await d.path(), "utf8"); };
+  const json = JSON.parse(await file("Export rated pairs as JSON")); expect(json.experiments[0].evaluation).toMatchObject({ a: { natural: 4, clarity: 5 }, b: { natural: 3 }, preferred: "a", note: "B is quicker." });
+  const csv = await file("Export rated pairs as CSV"); expect(csv).toContain("Roopa"); expect(csv).toContain("Shubh"); expect(csv).toContain("recorded");
+});
+
+test("E20 the catalogue opens a new kind of conversation that runs, branches and is reviewed with its own topics @phone", async ({ page }) => {
+  await page.goto("/scenarios"); for (const name of ["Career and interviews", "Negotiation", "Education", "Public speaking"]) await expect(page.getByRole("heading", { name: new RegExp(name) }).first()).toBeAttached();
+  await page.getByRole("link", { name: /^Client discovery call/ }).first().click(); await expect(page).toHaveURL(/\/scenarios\/discovery$/);
+  await page.getByRole("button", { name: "Begin conversation" }).click();
+  await say(page, "What happens today when a patient books, and who has to touch it?"); await say(page, "How often does that go wrong, and what does it cost you?");
+  await page.getByRole("button", { name: "Answer differently, turn A2" }).click(); await say(page, "We can build you a great app with many features.");
+  await page.goto(page.url().replace("simulation", "review"));
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("of 4 topics in 2 turns"); await expect(page.getByRole("heading", { name: "Same moment, two answers" })).toBeVisible();
+  await page.goto("/sessions"); await expect(page.getByRole("main")).toContainText("Client discovery call");
+});
+
+test("E21 the sidebar folds, remembers it, and becomes a drawer on a phone", async ({ page }) => {
+  await page.goto("/scenarios"); const nav = page.getByRole("navigation", { name: "Main" });
+  await expect(nav.getByRole("link", { name: "Voice Lab" })).toBeVisible();
+  await page.getByRole("button", { name: "Close the sidebar" }).click(); await page.reload();
+  await expect(page.getByRole("button", { name: "Open the sidebar" })).toBeVisible(); await expect(nav.getByRole("link", { name: "Voice Lab" })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 }); const open = page.getByRole("button", { name: "Open the menu" }); await open.click();
+  await page.getByRole("dialog").getByRole("link", { name: "Settings" }).click(); await expect(page).toHaveURL(/settings/); await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test.describe("failures", () => {
@@ -228,8 +261,7 @@ test.describe("help and modes", () => {
   const reply = (page: Page) => page.getByRole("textbox", { name: "Your reply" });
 
   test("E14 a first try: guided, explained in Telugu, and nothing is sent until the person sends it @phone", async ({ page }) => {
-    await page.goto("/scenarios");
-    await page.getByRole("radio", { name: /^Job interview/ }).check(); await page.getByRole("radio", { name: /^Guided/ }).check();
+    await page.goto("/scenarios/interview"); await page.getByRole("radio", { name: /^Guided/ }).check();
     await page.getByRole("combobox", { name: "Hints and feedback in" }).selectOption({ label: "తెలుగు" });
     await page.getByRole("button", { name: "Begin conversation" }).click();
     await expect(help(page).locator("[lang=te-IN]").first()).toHaveText(/[\u0C00-\u0C7F]/); // open already, because this is Guided
@@ -265,8 +297,7 @@ test.describe("help and modes", () => {
   });
 
   test("E16 challenge gives no help, asks something harder, and still branches and reviews", async ({ page }) => {
-    await page.goto("/scenarios");
-    await page.getByRole("radio", { name: /^Job interview/ }).check(); await page.getByRole("radio", { name: /^Challenge/ }).check();
+    await page.goto("/scenarios/interview"); await page.getByRole("radio", { name: /^Challenge/ }).check();
     await page.getByRole("button", { name: "Begin conversation" }).click();
     await expect(reply(page)).toBeVisible(); await expect(page.getByRole("button", { name: "Help me answer" })).toHaveCount(0);
     await say(page, "I rewrote the part that collected the data myself.");
@@ -278,7 +309,7 @@ test.describe("help and modes", () => {
   });
 
   test("E17 the character and the person can speak different languages", async ({ page }) => {
-    await page.goto("/scenarios"); await page.getByText("More choices").click();
+    await page.goto("/scenarios/interview"); await page.getByText("More choices").click();
     await page.getByRole("combobox", { name: "You answer in" }).selectOption({ label: "हिन्दी + English" });
     await page.getByRole("button", { name: "Begin conversation" }).click();
     await expect(lines(page).first().locator("blockquote")).toHaveAttribute("lang", "en-IN"); await expect(reply(page)).toHaveAttribute("lang", "hi-IN");
@@ -288,7 +319,7 @@ test.describe("help and modes", () => {
 });
 
 test("E18 an interview in Telugu, from the first question to the review @phone", async ({ page }) => {
-  await begin(page, "Job interview", "తెలుగు");
+  await begin(page, "interview", "తెలుగు");
   await expect(lines(page).first().locator("blockquote")).toHaveText(/[\u0C00-\u0C7F]/);
   await say(page, "నేను బిల్లింగ్ రిపోర్ట్‌ని స్వయంగా మళ్లీ రాశాను. దాని వల్ల తప్పులు 40% తగ్గాయి.");
   await expect(lines(page).last().locator("blockquote")).toHaveText(/[\u0C00-\u0C7F]/); await expect(lines(page).last().locator("blockquote")).toHaveAttribute("lang", "te-IN");

@@ -61,8 +61,8 @@ export function Close() {
         </div>
       </section>
       <section className={s.close} aria-label="Start a conversation">
-        <Link href="/scenarios?scenario=interview">Job interview</Link>
-        <Link href="/scenarios?scenario=offer">Salary offer</Link>
+        <Link href="/scenarios/interview">Job interview</Link>
+        <Link href="/scenarios/offer">Salary offer</Link>
       </section>
       <footer className={s.foot}>
         <p>Built for the Sarvam AI Year-End Hackathon 2026. An independent entry, not a Sarvam product.</p>

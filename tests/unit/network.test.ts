@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { apply, distance, geodesic, inverse, moveToCentre, multiply, translation, type Point } from "@/features/network/hyperbolic";
 import { EDGE, hubNear, LINKS, settle } from "@/features/network/tiling";
-import { layoutConversation } from "@/features/graph/layout";
 import { rasterise } from "@/features/network/raster";
-import { node } from "../helpers";
 
 const near = (a: Point, b: Point) => { expect(a[0]).toBeCloseTo(b[0], 6); expect(a[1]).toBeCloseTo(b[1], 6); };
 const size = (p: Point) => Math.hypot(...p);
@@ -50,28 +48,6 @@ describe("endless network", () => {
     near(apply(next, apply(inverse(step!), [0.1, 0.2])), apply(view, [0.1, 0.2]));
 const seen = apply(inverse(view), apply(next, hubs[5]!));
     near(hubNear(seen), seen);
-  });
-});
-
-describe("conversation layout", () => {
-  const nodes = [node("r", null), node("1", "r"), node("2", "1"), node("3", "2"), node("2b", "1", { branch: { kind: "word-fork", forkedFrom: "2" } }), node("3b", "2b")];
-  it("puts the turn you are on at the centre", () => near(layoutConversation(nodes, "2b").find((n) => n.id === "2b")!.at, [0, 0]));
-  it("shows the turn you came from straight above, and the first reply straight below the start", () => {
-    const at = (focus: string, id: string) => layoutConversation(nodes, focus).find((n) => n.id === id)!.at;
-    for (const [focus, parent] of [["2b", "1"], ["3b", "2b"], ["3", "2"]] as const) { expect(at(focus, parent)[0]).toBeCloseTo(0, 6); expect(at(focus, parent)[1]).toBeLessThan(-0.2); }
-    expect(at("r", "1")[0]).toBeCloseTo(0, 6); expect(at("r", "1")[1]).toBeGreaterThan(0.2);
-  });
-  it("uses the space when there are few turns", () => {
-    expect(Math.max(...layoutConversation(nodes.slice(0, 2), "1").map((n) => size(n.at)))).toBeGreaterThan(0.5);
-  });
-  it("keeps every turn visible and apart", () => {
-    const long = [node("r", null), ...Array.from({ length: 10 }, (_, i) => node(`${i + 1}`, i ? `${i}` : "r"))];
-    for (const set of [nodes, long]) for (const focus of set) {
-      const l = layoutConversation(set, focus.id);
-      expect(l).toHaveLength(set.length);
-      l.forEach((n) => expect(size(n.at)).toBeLessThan(0.93));
-      l.forEach((a, i) => l.slice(i + 1).forEach((b) => expect(Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1])).toBeGreaterThan(0.005)));
-    }
   });
 });
 

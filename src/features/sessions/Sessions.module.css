@@ -1,0 +1,17 @@
+.views { margin-top: var(--s5); display: flex; gap: 6px; }
+.views button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 13px; border-radius: var(--r); font-size: 15px; font-weight: 500; color: var(--ink-2); }
+.views button:hover { background: var(--paper); }
+.views button[aria-pressed="true"] { background: var(--wash); color: var(--ink); }
+.empty { margin-top: var(--s5); padding-top: var(--s5); border-top: var(--rule); display: grid; justify-items: start; gap: var(--s4); color: var(--ink-2); }
+.list { margin-top: var(--s4); border-top: var(--rule); }
+.list li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) auto; gap: 8px var(--s6); align-items: center; padding: 17px 0; border-bottom: var(--line); }
+.what h2 { font-size: 19px; font-weight: 550; letter-spacing: -0.025em; }
+.what a { text-decoration: none; }
+.what a:hover { color: var(--cobalt); }
+.what p { margin-top: 4px; font-size: 15px; color: var(--ink-2); }
+.line { font-size: 15.5px; line-height: 1.45; }
+.line .data, .line p + p { margin-top: 4px; display: flex; align-items: center; gap: 12px; color: var(--ink-3); }
+.actions { display: flex; align-items: center; gap: 18px; font-size: 15px; font-weight: 520; }
+.actions a { display: inline-flex; align-items: center; min-height: 44px; }
+.actions a:hover { color: var(--cobalt); }
+@media (max-width: 899px) { .list li { grid-template-columns: 1fr; gap: 6px; } }

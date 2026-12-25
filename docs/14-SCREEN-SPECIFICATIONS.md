@@ -11,15 +11,21 @@
 - **States:** static, so no loading. If audio fails, the text exchange still tells the story.
 - **Narrow:** the wordmark spans the width; the sample exchange becomes a vertical list.
 
-## `/scenarios` Choose and set up
+## `/scenarios` Discover
 
-- **Purpose:** start in under 30 seconds. **Primary action:** Begin conversation.
-- **Order:** two scenarios as large text rows; then language; then how much help; then Begin. Character, difficulty, the language you answer in and the language of explanations sit under "More choices", with defaults that work.
-- **Now, on fixtures:** the text says typing always works, when the microphone turns on, that recordings are dropped, and that nothing goes to an AI provider.
-- **Consent text for live mode:** "Your voice is sent to Sarvam AI to be transcribed. We don't keep the recording. Your conversation is saved only in this browser."
-- **Data:** scenario files, `GET /api/capabilities`.
-- **States:** if live mode needs a code, show one field and a "Use the sample version" option. If capabilities fail, offer fixtures. The latest voice is hidden when not configured.
-- **Earlier sessions:** a plain list with Continue and Delete. Empty: "Conversations you practise will appear here."
+- **Purpose:** find a conversation. Six groups with numbered rows. A preview beside them on wide screens shows the goal, the people, the length and the languages.
+- **States:** the last unfinished conversation can be resumed from the top. The label says whether samples or live models are in use.
+
+## `/scenarios/[id]` Set up
+
+- **Purpose:** start in under 30 seconds. **Primary action:** Begin conversation, always in reach on a phone.
+- **Order:** who (with their voice and a first line to hear), language, hints, how much help. Difficulty, voice model and the language you answer in sit under "More choices".
+- **Honesty:** only languages that work in this mode can be chosen, and the others are named as live only. A character without a recording says so.
+- **Live:** an access code, then a consent box before Begin.
+
+## `/sessions`, `/settings`, `/help`
+
+- Sessions lists every saved conversation with Continue, Review and Delete. Settings holds sound, explanation language, motion, live access and deletion of everything. Help explains the parts of a conversation, the keyboard and what the labels mean.
 
 ## `/simulation/[id]` Conversation
 

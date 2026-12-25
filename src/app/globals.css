@@ -2,10 +2,10 @@
 @font-face { font-family: Rupee; src: url("./fonts/rupee.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+20B9; }
 @font-face { font-family: Devanagari; src: url("./fonts/anek-devanagari.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+900-97F, U+200C-200D, U+25CC; }
 :root {
-  /* Corners: small controls, buttons, and the one main action on a page. */
-  --r-s: 4px; --r: 6px; --r-l: 8px;
+  /* Corners: small controls, buttons, panels, and the surfaces people write or speak into. */
+  --r-s: 4px; --r: 6px; --r-l: 8px; --r-xl: 12px;
   --paper: #f2f1eb; --stone: #dadbd5; --ink: #111111; --ink-2: #55554f; --ink-3: #6e6e68;
-  --cobalt: #1535ff; --deep: #101b70; --alert: #b3261e; --caution: #8a4b00;
+  --cobalt: #1535ff; --deep: #101b70; /* The working side of the app: a near-white page, and quiet washes and lines on it. */ --surface: #fbfaf7; --wash: #e8e6de; --hairline: #dcdad1; --line: 1px solid var(--hairline); --tint: #eceefb; --bar: 54px; --alert: #b3261e; --caution: #8a4b00;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px; --s9: 112px;
   --side: clamp(18px, 2.8vw, 44px);
   --rule: 1px solid var(--ink);
@@ -45,6 +45,7 @@ table { border-collapse: collapse; width: 100%; }
 .skip:focus { top: var(--s3); }
 summary::before { content: "+"; font: 400 20px/1 var(--mono); width: 26px; }
 details[open] > summary::before { content: "\2212"; }
+html[data-still] *, html[data-still] *::before, html[data-still] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

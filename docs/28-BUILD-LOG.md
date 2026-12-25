@@ -6,6 +6,7 @@ Newest first. Record facts only: what was done, the evidence, and what failed.
 
 | Date | Run | Estimated | Actual (dashboard) | Approved by |
 | --- | --- | --- | --- | --- |
+| 25 Dec 2026 | Phase 04.6: first-character English lines for nine new scenarios, with a trial (9.4), male English lines for three (9.95), 38 clips sent back through speech to text (1.5) | 20.8 | Read the dashboard again | Owner, up to 100 credits, 10 of them for male voices |
 | 25 Dec 2026 | 255 sample lines recorded (34.4), 56 clips sent back through speech to text (2.5), three live conversations (1.6) | 38.6 | Read the dashboard again | Owner, up to 100 credits |
 | 25 Dec 2026 | 57 replies looking for broken answers (0.91), three spoken conversations in Chrome (2.05), help and branching (0.97) | 3.9 | Read the dashboard again | Owner, up to 100 credits |
 | 25 Dec 2026 | Integration checks, tuning and four whole journeys, released models only | 10.5 | Read the dashboard again | Owner, up to 100 credits |
@@ -31,6 +32,16 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 | @playwright/test, @axe-core/playwright | Browser and accessibility tests |
 | @electric-sql/pglite | Development only: runs the real spending SQL in tests, and counts spending in a local file |
 | pg, with its types | Talks to a shared PostgreSQL. Plain, widely used, and works with Neon without tying the app to it |
+
+## 25 December 2026: Phase 04.6, more conversations and one workspace
+
+- **Scenarios.** Nine new ones, eleven in all, in six groups. Each is data (character, goals, limits, topics, follow-ups, coaching, sample lines) run by the same engine. Nine have an English sample and are live only in other languages. The live versions of the nine have not been tried, and their openings in other languages are unchecked drafts.
+- **Voices.** 150 more clips, 399 in all. Shubh, a documented male speaker, plays Arvind, Rohan and Kabir in English. Other second characters have no recording and say so. 38 of the new clips went back through speech to text: 24 matched word for word and 14 differed, almost all in contractions or number style. One word came back wrong ("higher" as "hire").
+- **Workspace.** A folding sidebar, a drawer on phones, and pages for discovery, setup, sessions, settings and help. The landing page is unchanged.
+- **Map.** The faded character map is gone. A dial shows the saved turns, branches and topics covered, by mouse, touch, arrow keys or as a list.
+- **Voice Lab.** Waveforms come from the audio's own samples and share one time scale. New: switching voices at the same point, four ratings a voice, preference and notes, rated pairs in the results, export version 2, and expressiveness in the blind test. The latest model is still listed as not open.
+- **Found by the tests and fixed:** the Send button left its box at 320 px, the first map point had a name that did not match what it shows, and early branches sat too close together.
+- Tests: `talks`, `observatory`, `comparison`, `lab`, `recordings` in `tests/unit`; E1, E7 and E19 to E21; screens at eight sizes.
 
 ## 25 December 2026: real voices in place of tones
 

@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { begin, expect, say, test } from "./app";
 
 const SIZES = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]] as const;
-const PAGES = ["/", "/scenarios", "/lab", "/lab?tab=listen", "/lab?tab=results", "/research"];
+const PAGES = ["/", "/scenarios", "/scenarios/interview", "/scenarios/pitch", "/sessions", "/settings", "/help", "/lab", "/lab?tab=listen", "/lab?tab=results", "/research"];
 
 const fits = async (page: Page, where: string) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${where} scrolls sideways`).toBeLessThanOrEqual(0);
 const axe = async (page: Page, where: string) => {
@@ -16,7 +16,7 @@ for (const [width, height] of SIZES) {
     test.setTimeout(60_000);
     await page.setViewportSize({ width, height });
     for (const path of PAGES) { await page.goto(path); await expect(page.getByRole("heading").first()).toBeVisible(); await fits(page, path); }
-    await begin(page, "Salary offer", "हिन्दी \\+"); await fits(page, "simulation");
+    await begin(page, "offer", "हिन्दी \\+"); await fits(page, "simulation");
     await say(page, "मुझे थोड़ा ज़्यादा चाहिए।");
     await page.getByRole("button", { name: "Answer differently, turn A1" }).click();
     await say(page, "Pune में ऐसे role के लिए market rate ₹10.5 lakh है। क्या हम उस पर बात कर सकते हैं?");
@@ -41,7 +41,7 @@ for (const [name, size] of [["wide", { width: 1440, height: 900 }], ["phone", { 
     await page.setViewportSize(size);
     await page.emulateMedia({ reducedMotion: "reduce" });
     for (const path of PAGES) { await page.goto(path); await expect(page.getByRole("heading").first()).toBeVisible(); await axe(page, path); }
-    await page.goto("/scenarios"); await page.getByText("More choices").click(); await axe(page, "more choices"); await fits(page, "more choices"); await page.screenshot({ path: `test-results/screens/setup-${name}.png`, fullPage: true });
+    await page.goto("/scenarios/interview"); await page.getByText("More choices").click(); await axe(page, "more choices"); await fits(page, "more choices"); await page.screenshot({ path: `test-results/screens/setup-${name}.png`, fullPage: true });
     await begin(page); await say(page, "I was hoping for more."); await page.getByRole("button", { name: "Answer differently, turn A1" }).click();
     await say(page, "Similar roles in Pune are closer to ₹10.5 lakh. Could we look at that?"); await axe(page, "simulation");
     await page.getByRole("button", { name: "Help me answer" }).click(); await expect(page.getByRole("region", { name: "Help with your answer" })).toContainText("Use and edit"); await axe(page, "help");

@@ -11,12 +11,14 @@
 | Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia | Documented | Documented | Documented | Private | Opening lines and adapters only. Offered in live mode, never on fixtures |
 | Assamese, Urdu, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili, Dogri | Documented | Not documented | Not documented | Private | No |
 
+**By scenario.** The sample version has the job interview and the salary offer in English, Hindi, Telugu and the mix. The nine newer scenarios have a sample in English only, with hints and feedback in English. In live mode they are offered in all 12, and their opening lines outside English are unchecked drafts. `sampledIn()` in the registry decides this.
+
 ## Validation matrix
 
 | Languages | Documented | Implemented | Smoke-tested | Human-evaluated |
 | --- | --- | --- | --- | --- |
-| English, Hindi, Telugu, Hindi and English | Yes | Yes | **No** | **No** |
-| Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia | Yes | Live path only | **No** | **No** |
+| English, Hindi, Telugu, Hindi and English | Yes | Yes | Once, released models | **No** |
+| Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia | Yes | Live path only | Once, released models | **No** |
 
 The Research page shows the same table from the registry. `SMOKE_TESTED` and `HUMAN_EVALUATED` change only with a record.
 

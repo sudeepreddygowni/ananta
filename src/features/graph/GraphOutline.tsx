@@ -1,6 +1,6 @@
 import { outline } from "@/features/simulation/engine/tree";
 import type { ConversationNode } from "@/schemas";
-import s from "./ConversationGraph.module.css";
+import s from "./GraphOutline.module.css";
 
 /** The same graph as text. Every turn is listed once, with its branch and who it answers. */
 export function GraphOutline({ nodes, focusId, onSelect }: { nodes: ConversationNode[]; focusId: string; onSelect: (id: string) => void }) {
