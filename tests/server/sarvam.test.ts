@@ -178,6 +178,17 @@ describe("what the character is told", () => {
     const made = async (dialogue: string) => { const base = turn(), t = setup(CHAT(JSON.stringify({ ...base, dialogue, proposal: { ...base.proposal, offerLpa: 9.45, reasonGiven: "market" } }))); return (await t.p.character.respond(offer, t.ctx)).proposal.offerLpa; };
     expect(await made("మీ ప్రస్తుత ఆఫర్ ₹9 లక్షలు. ఎందుకు ఎక్కువ కావాలి?")).toBeNull(); expect(await made("ఆఫర్‌ను ₹9.45 లక్షలకు పెంచగలను. సరేనా?")).toBe(9.45); expect(await made("मैं इसे ₹९.४५ लाख कर सकती हूँ।")).toBe(9.45);
   });
+  it("refuses a salary nobody agreed to, and lets the character repeat a figure the person gave", async () => {
+    const offer = { ...respond, settings: { ...settings, scenarioId: "offer" as const, characterId: SCENARIOS.offer.characters[0]!.id }, state: initialState("offer"), reply: "Others pay 10.5 lakh, and I have 20 days of notice." };
+    const say = async (dialogue: string, reply = offer.reply) => { const t = setup(CHAT(JSON.stringify({ ...turn(), dialogue }))); return (await t.p.character.respond({ ...offer, reply }, t.ctx)).dialogue; };
+    for (const line of ["I could go to ₹10.4 lakh for you.", "मैं 10.4 लाख तक जा सकती हूँ।", "నేను ₹10.4 లక్షల వరకు వెళ్లగలను."]) await expect(say(line), line).rejects.toMatchObject({ code: "model_invalid" });
+    for (const line of ["₹10.5 lakh is a lot. Why that figure?", "The offer stays at ₹9 lakh. What else would help?", "We give 24 days of leave. Does that help?"]) expect(await say(line)).toBe(line);
+  });
+  it("refuses a line the character has already said, unless the person asked to hear it again", async () => {
+    const line = "What changed because of that work?", before = { ...respond, history: [{ user: null, character: "Hi." }, { user: "I led it.", character: line }] };
+    const say = async (followUpIntent: "probe" | "clarify") => { const t = setup(CHAT(JSON.stringify({ ...turn(), dialogue: `${line} `, followUpIntent }))); return (await t.p.character.respond(before, t.ctx)).dialogue.trim(); };
+    await expect(say("probe")).rejects.toMatchObject({ code: "model_invalid" }); expect(await say("clarify")).toBe(line);
+  });
   it("uses the line from a cut-off answer, except when it names a figure the offer would then miss", async () => {
     const t = setup(CHAT('{"dialogue": "That is a clear drop. What changed next?", "delivery": "neutral", "proposal": {', "length")); expect((await t.p.character.respond(respond, t.ctx)).dialogue).toBe("That is a clear drop. What changed next?");
     const offer = { ...respond, settings: { ...settings, scenarioId: "offer" as const, characterId: SCENARIOS.offer.characters[0]!.id }, state: initialState("offer") };

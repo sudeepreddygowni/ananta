@@ -91,11 +91,13 @@ const EXAMPLES: Record<PlayableLanguage, Record<Stage, [string, string]>> = {
 
 /** Suggestions are in the language the person speaks. Everything about them is in the language they learn in. */
 export const mockAssistant: AnswerAssistant = {
-  suggest: async ({ settings, state, explainIn }) => {
+  suggest: async ({ settings, state, previousLine, explainIn }) => {
     const { input } = resolveLanguages(settings);
     if (!isExplained(explainIn) || !isPlayable(input)) throw new ProviderError("unsupported_language");
     if (isTalk(settings.scenarioId)) {
-      const id = settings.scenarioId, at = TOPICS[id].findIndex((t) => !state.topicsCovered.includes(t)), t = TALKS[id].topics.at(at)!;
+      // Help with the question that was just asked. The character may have moved on while an earlier topic is still open.
+      const id = settings.scenarioId, open = (n: number) => !state.topicsCovered.includes(TOPICS[id][n]!), asked = TALKS[id].topics.findIndex((t, n) => open(n) && [t.ask, t.push].some((q) => q && previousLine.endsWith(q)));
+      const at = asked >= 0 ? asked : TOPICS[id].findIndex((_, n) => open(n)), t = TALKS[id].topics.at(at)!;
       if (!explainedInSample(id).includes(explainIn) || !sampledIn(id).includes(input)) throw new ProviderError("unsupported_language");
       return {
         hint: t.hint, why: t.why, explainedIn: explainIn, steps: t.steps, phrases: TALKS[id].phrases.map(([phrase, meaning]) => ({ phrase, meaning })), rewrites: [],

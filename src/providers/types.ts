@@ -9,7 +9,7 @@ export type CallContext = {
   /** The cost worked out from the provider's own usage figures. */
   report(usage: { milli: number }): void;
   /** Facts about the answer. Warnings may quote private names, so only their number is logged. */
-  note?(facts: { providerRequestId?: string; warnings?: string[]; /** How a model's answer went wrong. Never what it said. */ answer?: "rescued" | "empty" | "cut-off" | "unreadable" | "echo" | "against the rules" }): void;
+  note?(facts: { providerRequestId?: string; warnings?: string[]; /** How a model's answer went wrong. Never what it said. */ answer?: "rescued" | "empty" | "cut-off" | "unreadable" | "echo" | "repeat" | "figure" | "against the rules" }): void;
 };
 
 export type RespondInput = { settings: SessionSettings; history: { user: string | null; character: string }[]; state: ScenarioState; reply: string };

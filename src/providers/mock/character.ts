@@ -40,6 +40,12 @@ function picker(i: RespondInput) {
   };
 }
 
+/** The first of these lines that has not been said yet. Once all have been, the one said longest ago, so nobody hears a line twice running. */
+function unsaid(i: RespondInput, lines: string[]): string {
+  const last = (line: string) => i.history.findLastIndex((h) => h.character.endsWith(line));
+  return lines.reduce((best, line) => (last(line) < last(best) ? line : best));
+}
+
 const none: ModelTurn["proposal"] = { patienceDelta: 0, trustDelta: 0, topicsCovered: [], newFacts: [], offerLpa: null, reasonGiven: null, userDecision: "none", wantsToEnd: false };
 
 function interview(i: RespondInput, L: InterviewLines, a: Analysis): ModelTurn {
@@ -81,10 +87,10 @@ function talk(i: RespondInput, id: TalkId, a: Analysis): ModelTurn {
   if (!left.length) return close(T.done, "warm");
   if (state.patience + patienceDelta <= 0) return close(COMMON.early, "firm");
   if (state.turn + 1 >= maxTurnsOf(id)) return close(COMMON.limit, "neutral");
-  const { ask, push } = of(left[0]!), next = ask && !i.history.some((h) => h.character.endsWith(ask)) ? ask : push;
+  const { ask, push } = of(left[0]!), next = unsaid(i, ask ? [ask, push] : [push]);
   if (covered.length) return { dialogue: T.acks ? `${pick(COMMON.ack)} ${next}` : next, delivery: a.number ? "curious" : "warm", followUpIntent: "probe", proposal };
   if (a.unclear) return { dialogue: `${COMMON.clarify} ${push}`, delivery: "warm", followUpIntent: "clarify", proposal: none };
-  return { dialogue: pick([push], [COMMON.stall], ask ? [ask] : [push]), delivery: a.vague ? "firm" : "curious", followUpIntent: "challenge", proposal };
+  return { dialogue: unsaid(i, [push, COMMON.stall, ...left.slice(1).map((t) => of(t).push)]), delivery: a.vague ? "firm" : "curious", followUpIntent: "challenge", proposal };
 }
 
 function offer(i: RespondInput, L: OfferLines, a: Analysis): ModelTurn {

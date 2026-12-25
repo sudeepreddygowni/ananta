@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SCENARIOS } from "@/features/scenarios/data";
-import { summarisePath } from "@/features/review/summary";
+import { counted, summarisePath } from "@/features/review/summary";
 import type { ConversationNode, Judgement } from "@/schemas";
 
 const questions = SCENARIOS.interview.questions;
@@ -17,6 +17,10 @@ describe("the summary of a path", () => {
     expect(s.improve[0]).toMatchObject({ yes: 0, of: 2, nodeId: "n1" });
     expect(s.next).toEqual({ kind: "retry", nodeId: "n1", questionId: "specific" });
   });
+  it("quotes the reply where something was missing, and counts every reply that was judged", () => {
+    const s = summarisePath([judged("n1", { specific: "yes" }), judged("n2", { specific: "no" }), judged("n3", { specific: "unclear" })], questions, "firm");
+    expect(s.improve[0]).toMatchObject({ yes: 1, no: 1, of: 3, unclear: 1, nodeId: "n2", quote: "reply n2" });
+  });
   it("does not count an unclear answer either way", () => {
     const s = summarisePath([judged("n1", { own: "unclear" })], questions, "firm"); expect(s).toMatchObject({ strengths: [], improve: [], unclear: 1 });
   });
@@ -28,4 +32,13 @@ describe("the summary of a path", () => {
     expect(summarisePath([judged("n1", {})], questions, "firm")).toEqual({ strengths: [], improve: [], unclear: 0, waiting: 1, next: null });
   });
   it("gives no score", () => expect(JSON.stringify(summarisePath([judged("n1", { own: "yes" })], questions, "firm"))).not.toMatch(/score|confiden|personality/i));
+});
+
+describe("how a count is put into words", () => {
+  const p = (yes: number, no: number, unclear = 0) => ({ yes, no, unclear, of: yes + no + unclear });
+  it.each([
+    [p(2, 0), "Yes, in both replies."], [p(4, 0), "Yes, in all 4 replies."], [p(1, 0), "Yes, in your only reply so far."], [p(2, 0, 1), "Yes, in 2 of 3 replies. 1 was unclear."], [p(1, 0, 2), "Yes, in 1 of 3 replies. 2 were unclear."],
+    [p(0, 2), "Not in either reply."], [p(0, 3), "Not in any of 3 replies."], [p(0, 1), "Not in your only reply so far."], [p(1, 1), "Not in 1 of 2 replies."], [p(0, 1, 1), "Not in 1 of 2 replies. 1 was unclear."],
+  ])("%o reads “%s”", (point, words) => expect(counted(point)).toBe(words));
+  it("never answers yes to something that was missing", () => { for (let yes = 0; yes < 5; yes++) for (let no = 1; no < 5; no++) for (const u of [0, 2]) expect(counted(p(yes, no, u))).not.toMatch(/yes/i); });
 });

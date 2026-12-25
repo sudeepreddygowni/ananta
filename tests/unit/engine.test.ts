@@ -15,6 +15,10 @@ describe("reducer (U1)", () => {
     const s = ok(applyTurn(state({ patience: 10, trust: 1 }), turn({}, { patienceDelta: 2, trustDelta: -2 }), interview));
     expect([s.patience, s.trust]).toEqual([10, 0]);
   });
+  it("keeps a fact once, however often it is said", () => {
+    const fact = { claim: "Cut costs", quote: "cut costs by 40%" }, once = ok(applyTurn(state(), turn({}, { newFacts: [fact, { ...fact, claim: "Saved money" }] }), interview));
+    expect(once.facts).toHaveLength(1); expect(ok(applyTurn(once, turn({}, { newFacts: [fact] }), { ...interview, nodeId: "n2" })).facts).toEqual(once.facts);
+  });
   it("ignores topics the scenario does not define and never lists one twice", () => {
     const s = ok(applyTurn(state({ topicsCovered: ["action"] }), turn({}, { topicsCovered: ["action", "result", "astrology"] }), interview));
     expect(s.topicsCovered).toEqual(["action", "result"]);

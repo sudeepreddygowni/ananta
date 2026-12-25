@@ -47,10 +47,8 @@ export function applyRules(rules: ScenarioRules, prev: ScenarioState, turn: Mode
 
   const topicsCovered = rules.topics.filter((t) => prev.topicsCovered.includes(t) || p.topicsCovered.includes(t));
   const said = plain(ctx.userText);
-  const facts = [
-    ...prev.facts,
-    ...p.newFacts.filter((f) => plain(f.quote) && said.includes(plain(f.quote))).map((f) => ({ ...f, nodeId: ctx.nodeId })),
-  ];
+  const facts = [...prev.facts];
+  for (const f of p.newFacts) if (plain(f.quote) && said.includes(plain(f.quote)) && !facts.some((x) => plain(x.quote) === plain(f.quote))) facts.push({ ...f, nodeId: ctx.nodeId });
   const next = { turn: prev.turn + 1, patience: clamp(prev.patience + p.patienceDelta), trust: clamp(prev.trust + p.trustDelta), topicsCovered, facts, offer };
   const outcome = decideOutcome(rules, next, p);
   return { ok: true, state: { ...next, outcome, phase: decidePhase(rules, next, outcome) } };

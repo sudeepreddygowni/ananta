@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ancestorOf, branchName, compareNodes, diffWords, forkFrom, outline, pathTo } from "@/features/simulation/engine/tree";
+import { ancestorOf, branchName, compareNodes, diffWords, forkFrom, outline, pathTo, endFrom } from "@/features/simulation/engine/tree";
 import { node, state } from "../helpers";
 
 const deepFreeze = <T,>(o: T): T => { if (o && typeof o === "object") { Object.values(o).forEach(deepFreeze); Object.freeze(o); } return o; };
@@ -49,4 +49,10 @@ describe("conversation tree", () => {
     });
     expect(diffWords("मैंने काम किया", "मैंने कोड किया").right.filter((p) => p.changed).map((p) => p.text.trim())).toEqual(["कोड"]);
   });
+});
+
+describe("which path a turn is shown on", () => {
+  it("stays on the path being read when the turn is part of it", () => { expect(endFrom(tree(), "1", "3b")).toBe("3b"); expect(endFrom(tree(), "2b", "3c")).toBe("3c"); });
+  it("follows the first path from a turn that is not on it", () => { expect(endFrom(tree(), "2b", "3")).toBe("3b"); expect(endFrom(tree(), "2", "3b")).toBe("3"); expect(endFrom(tree(), "1", "gone")).toBe("3"); });
+  it("always reaches the end of a path", () => expect(endFrom(tree(), "2", "2")).toBe("3"));
 });

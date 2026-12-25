@@ -70,16 +70,23 @@ export function characterPrompt({ settings, state }: Pick<RespondInput, "setting
 /** Numbers written in a line, in Latin or Indic digits. Every Indic digit block starts at zero and runs to nine. */
 const figures = (line: string) => (line.replace(/\p{Nd}/gu, (d) => { const c = d.codePointAt(0)!; return String(c < 128 ? c - 48 : (c - 0x966) % 0x80 % 10); }).match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
 
+/** Salaries in a line, in lakh. A joining bonus or days of leave are not the offer, so only figures above it matter to the caller. */
+const lakhs = (line: string) => figures((line.match(/[\p{Nd}.]+\s*(?:lakhs?|lpa|लाख|లక్ష)/giu) ?? []).join(" "));
+const same = (a: string, b: string) => { const plain = (t: string) => t.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim(); return plain(a) === plain(b); };
+
 export const sarvamCharacter = (client: Client): CharacterModel => ({
   respond: async (i, ctx) => {
     const messages: Message[] = [{ role: "system", content: characterPrompt(i) },
       ...i.history.flatMap((h): Message[] => [...(h.user ? [{ role: "user" as const, content: h.user }] : []), { role: "assistant", content: h.character }]),
       { role: "user", content: i.reply }];
     const raw = await ask(client, messages, ModelTurn, MAX_REPLY_TOKENS, ctx), parsed = parseModelTurn(raw), turn = parsed.ok ? parsed.turn : rescueTurn(raw);
-    const refuse = (answer: "empty" | "cut-off" | "unreadable" | "echo"): never => { ctx?.note?.({ answer }); throw new ProviderError("model_invalid"); };
+    const refuse = (answer: "empty" | "cut-off" | "unreadable" | "echo" | "repeat" | "figure"): never => { ctx?.note?.({ answer }); throw new ProviderError("model_invalid"); };
     if (!turn) return refuse(raw.replace(/[\s{}]/g, "") ? (raw.trimEnd().endsWith("}") ? "unreadable" : "cut-off") : "empty");
     if (echoes(turn.dialogue, i.reply)) return refuse("echo");
-    const { proposal } = turn, to = proposal.offerLpa;
+    if (turn.followUpIntent !== "clarify" && i.history.some((h) => same(h.character, turn.dialogue))) return refuse("repeat");
+    const { proposal } = turn, to = proposal.offerLpa, offer = i.state.offer;
+    // A higher salary said aloud must be the one put forward for the engine to check, or a figure somebody already named.
+    if (offer) { const known = [to, ...figures([i.reply, ...i.history.flatMap((h) => [h.user ?? "", h.character])].join(" "))]; if (lakhs(turn.dialogue).some((n) => n > offer.currentLpa && !known.includes(n))) return refuse("figure"); }
     // A line that names a figure is no use without its record, or the offer on screen would be wrong.
     if (!parsed.ok) { if (i.state.offer && to === null && figures(turn.dialogue).some((n) => n !== i.state.offer!.currentLpa)) return refuse("unreadable"); ctx?.note?.({ answer: "rescued" }); }
     // A raise nobody heard is not a raise. The model sometimes records a new figure while still saying the old one.

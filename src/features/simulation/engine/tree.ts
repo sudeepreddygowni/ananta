@@ -17,6 +17,12 @@ export function pathTo(nodes: Nodes, id: string): ConversationNode[] {
 export const childrenOf = (nodes: Nodes, id: string) => nodes.filter((n) => n.parentId === id);
 export const depthOf = (nodes: Nodes, id: string) => pathTo(nodes, id).length - 1;
 
+/** The end of the path to show for a turn: the one already being read when the turn is part of it, otherwise the first that runs through it. */
+export function endFrom(nodes: Nodes, id: string, reading: string): string {
+  const onIt = nodes.some((n) => n.id === reading) && pathTo(nodes, reading).some((n) => n.id === id);
+  for (let at = onIt ? reading : id; ; ) { const next = childrenOf(nodes, at)[0]; if (!next) return at; at = next.id; }
+}
+
 /** Where a new answer to this turn belongs. Nothing existing is changed. */
 export function forkFrom(nodes: Nodes, id: string): Pick<ConversationNode, "branch"> & { parentId: string } {
   const node = byId(nodes, id);

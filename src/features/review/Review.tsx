@@ -8,7 +8,7 @@ import { explainedInSample, htmlLang, isExplained, languageName, resolveLanguage
 import { characterOf, DIMENSIONS, SCENARIOS } from "@/features/scenarios/data";
 import { explainQuestion } from "@/features/scenarios/explanations";
 import { hiddenLimits } from "@/features/simulation/engine/reducer";
-import { byId, childrenOf, leaves, pathTo, turnName } from "@/features/simulation/engine/tree";
+import { branchName, byId, childrenOf, endFrom, leaves, pathTo, turnName } from "@/features/simulation/engine/tree";
 import { buildExport } from "@/features/simulation/session";
 import { useSession, type Loaded } from "@/features/simulation/useSession";
 import { download } from "@/lib/download";
@@ -20,7 +20,7 @@ import { Another } from "./Another";
 import { Compare } from "./Compare";
 import { normalise } from "./evidence";
 import { lakh, outcomeSentence } from "./outcome";
-import { summarisePath, type Point } from "./summary";
+import { counted, summarisePath, type Point } from "./summary";
 import s from "./Review.module.css";
 
 export function Review({ id }: { id: string }) {
@@ -33,20 +33,21 @@ export function Review({ id }: { id: string }) {
 }
 
 export const verdict = (j: Judgement) => (j.status === "unclear" ? "Unclear" : j.answer === "yes" ? "Yes" : "No");
-const tip = (nodes: ConversationNode[], from: ConversationNode): ConversationNode => { const kids = childrenOf(nodes, from.id); return kids.length ? tip(nodes, kids[0]!) : from; };
 
 function Loaded({ session, nodes, audioFor, assess, explainIn }: Loaded & Omit<ReturnType<typeof useSession>, "view">) {
   const router = useRouter();
   const scenario = SCENARIOS[session.scenarioId], who = characterOf(session.scenarioId, session.characterId), first = who.name.split(" ")[0]!, lang = htmlLang(session.language);
   const spoken = resolveLanguages(session), mine = htmlLang(spoken.input), learnIn = isExplained(spoken.explanation) ? spoken.explanation : "en-IN", explained = htmlLang(learnIn);
   const [selected, setSelected] = useState(() => { const at = byId(nodes, session.currentNodeId); return at.parentId ? at.id : childrenOf(nodes, at.id)[0]!.id; });
+  /** The path being read. Opening an earlier turn that two paths share keeps this one, so the feedback never jumps to another branch. */
+  const [reading, setReading] = useState(() => endFrom(nodes, selected, selected));
   const [quote, setQuote] = useState<string | null>(null);
   const [replaying, setReplaying] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const run = useRef(0);
   const node = byId(nodes, selected);
-  const end = tip(nodes, node);
+  const end = byId(nodes, endFrom(nodes, selected, reading));
   const path = pathTo(nodes, end.id);
   const said = path.filter((n) => n.user), silent = path.filter((n) => !hears(session, n)).length;
   const limits = hiddenLimits(session.scenarioId, session.seed);
@@ -56,7 +57,7 @@ function Loaded({ session, nodes, audioFor, assess, explainIn }: Loaded & Omit<R
   const helpOpen = session.mode !== "challenge" || end.state.outcome !== "open";
 
   useEffect(() => () => { run.current++; player.stop(); }, []);
-  const choose = (id: string) => { setQuote(null); setSelected(id); };
+  const choose = (id: string) => { setQuote(null); setSelected(id); setReading((now) => endFrom(nodes, id, now)); };
   const stop = () => { run.current++; player.stop(); setReplaying(false); };
   const replay = () => {
     const mine = ++run.current;
@@ -71,13 +72,13 @@ function Loaded({ session, nodes, audioFor, assess, explainIn }: Loaded & Omit<R
     step(0);
   };
   const remove = async () => { stop(); await (await getStore()).deleteSession(session.id); router.push("/scenarios"); };
-  const lines = (title: string, points: Point[]) => (points.length ? [title, ...points.map((p) => `- ${explainQuestion(p.question, "en-IN").label} ${p.yes} of ${p.of}. “${p.quote}”`), ""] : []);
-  const saveText = () => download(`ananta-${session.scenarioId}.txt`, [`${scenario.title} with ${who.name}. Simulated conversation, ${live ? "written by Sarvam models" : "fixture data"}.`, "", ...path.flatMap((n) => [...(n.user ? [`You: ${n.user.text}`] : []), `${first}: ${n.character.text}`, ""]), outcomeSentence(session.scenarioId, end.state), "", ...lines("What worked", sum.strengths), ...lines("Work on next", sum.improve)].join("\n"), "text/plain");
+  const lines = (title: string, points: Point[], missing = false) => (points.length ? [title, ...points.map((p) => `- ${explainQuestion(p.question, "en-IN").label} ${counted(p)} You said: “${p.quote}”${missing ? ` ${explainQuestion(p.question, "en-IN").tip}` : ""}`), ""] : []);
+  const saveText = () => download(`ananta-${session.scenarioId}.txt`, [`${scenario.title} with ${who.name}. Simulated conversation, ${live ? "written by Sarvam models" : "fixture data"}.`, "", ...path.flatMap((n) => [...(n.user ? [`You: ${n.user.text}`] : []), `${first}: ${n.character.text}`, ""]), outcomeSentence(session.scenarioId, end.state), "", ...lines("What worked", sum.strengths), ...lines("Work on next", sum.improve, true)].join("\n"), "text/plain");
 
   return (
     <main id="main" tabIndex={-1} className={s.page}>
       <div className={s.head}>
-        <p className={s.what}>{scenario.title} with {who.name}</p>
+        <p className={s.what}>{scenario.title} with {who.name}{branches.length > 1 ? `, branch ${branchName(nodes, end.id)}` : ""}</p>
         <h1>{outcomeSentence(session.scenarioId, end.state)}</h1>
         <div className={s.tools}>
           {replaying ? <Button onClick={stop}>Stop replay</Button> : <Button onClick={replay} disabled={silent > 0} aria-describedby={silent ? "silent" : undefined}>Replay this path</Button>}
@@ -93,15 +94,15 @@ function Loaded({ session, nodes, audioFor, assess, explainIn }: Loaded & Omit<R
       <section className={s.sum} aria-label="Summary of this path">
         <div>
           <h2>What worked</h2>
-          {sum.strengths.length ? <ul>{sum.strengths.map((p) => <li key={p.question.id}><h3 lang={explained}>{explainQuestion(p.question, learnIn).label}</h3><p>Yes, {p.yes} of {p.of}. <q lang={mine}>{p.quote}</q></p></li>)}</ul> : <p>{sum.waiting ? "Feedback is still arriving." : "No question got a clear yes every time. That's what practice is for."}</p>}
+          {sum.strengths.length ? <ul>{sum.strengths.map((p) => <li key={p.question.id}><h3 lang={explained}>{explainQuestion(p.question, learnIn).label}</h3><p>{counted(p)} At {turnName(nodes, p.nodeId)} you said <q lang={mine}>{p.quote}</q></p></li>)}</ul> : <p>{sum.waiting ? "Feedback is still arriving." : "No question got a clear yes every time. That's what practice is for."}</p>}
         </div>
         <div>
           <h2>Work on next</h2>
-          {sum.improve.length ? <ul>{sum.improve.map((p) => <li key={p.question.id}><h3 lang={explained}>{explainQuestion(p.question, learnIn).label}</h3><p>Yes, {p.yes} of {p.of}. <span lang={explained}>{explainQuestion(p.question, learnIn).tip}</span></p></li>)}</ul> : <p>{sum.waiting ? "Feedback is still arriving." : "Nothing was missing from these replies."}</p>}
+          {sum.improve.length ? <ul>{sum.improve.map((p) => <li key={p.question.id}><h3 lang={explained}>{explainQuestion(p.question, learnIn).label}</h3><p>{counted(p)} At {turnName(nodes, p.nodeId)} you said <q lang={mine}>{p.quote}</q></p><p className={s.advice} lang={explained}>{explainQuestion(p.question, learnIn).tip}</p></li>)}</ul> : <p>{sum.waiting ? "Feedback is still arriving." : sum.unclear ? "Nothing was clearly missing, but some answers were too unclear to count." : "Nothing was missing from these replies."}</p>}
         </div>
         <div>
           <h2>Try this</h2>
-          {sum.next?.kind === "retry" ? <><p>Give your answer at {turnName(nodes, sum.next.nodeId)} again, and change one thing: <span lang={explained}>{explainQuestion(scenario.questions.find((q) => q.id === (sum.next as { questionId: string }).questionId)!, learnIn).tip}</span></p><ButtonLink kind="secondary" href={`/simulation/${session.id}?retry=${sum.next.nodeId}`}>Answer {turnName(nodes, sum.next.nodeId)} again</ButtonLink></>
+          {sum.next?.kind === "retry" ? <><p>Give your answer at {turnName(nodes, sum.next.nodeId)} again, and change one thing: <span lang={explained}>{explainQuestion(scenario.questions.find((q) => q.id === (sum.next as { questionId: string }).questionId)!, learnIn).tip}</span></p><ButtonLink kind="secondary" href={`/simulation/${session.id}?retry=${sum.next.nodeId}`}>Answer {turnName(nodes, sum.next.nodeId)} again</ButtonLink>{helpOpen && <TextButton onClick={() => { stop(); choose((sum.next as { nodeId: string }).nodeId); requestAnimationFrame(() => document.getElementById("another")?.scrollIntoView({ block: "center" })); }}>See other ways to say it</TextButton>}</>
             : sum.next ? <><p>{sum.next.kind === "harder" ? "Hold the same conversation with someone less patient." : "Take these habits into a different conversation."}</p><ButtonLink kind="secondary" href={`${sum.next.kind === "harder" ? `/scenarios/${session.scenarioId}` : "/scenarios"}`}>Set it up</ButtonLink></>
             : <p>Come back when there is feedback to build on.</p>}
         </div>

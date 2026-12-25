@@ -48,8 +48,19 @@ describe.each(talks)("the sample version of %s", (id) => {
     const unclear = await mockProviders.character.respond({ ...at, reply: "Sorry, what do you mean?" }); expect(unclear.followUpIntent).toBe("clarify"); expect(unclear.proposal.patienceDelta).toBe(0);
     expect((await play(settings, () => "Fine.")).state.outcome).toBe("ended-early");
   });
+  it("never says the same line again while there is another way to press, and never twice running", async () => {
+    for (const seed of [1, 7, 12]) for (const difficulty of ["steady", "firm", "tough"] as const) {
+      const { lines } = await play({ ...settings, seed, difficulty }, () => "I think we can do it well.");
+      for (const [n, line] of lines.entries()) expect(lines.slice(Math.max(0, n - 3), n), line).not.toContain(line);
+    }
+  });
+  it("helps with the question that was just asked, even when an earlier topic is still open", async () => {
+    const { lines } = await play({ ...settings, difficulty: "steady" }, () => "I think we can do it well."), hints = new Set<string>();
+    for (const previousLine of lines.slice(0, 4)) hints.add((await mockProviders.assistant.suggest({ settings, state: initialState(id), previousLine, draft: "", explainIn: "en-IN" })).hint);
+    expect(hints.size).toBeGreaterThan(1);
+  });
   it("only says lines that were recorded in the first character's voice", async () => {
-    const speaker = SCENARIOS[id].characters[0]!.speaker, replies = [(s: ScenarioState) => sampleReply(settings, s), () => "Fine.", () => "Sorry, what do you mean?", (s: ScenarioState) => (s.turn % 2 ? sampleReply(settings, s) : "Fine.")];
+    const speaker = SCENARIOS[id].characters[0]!.speaker, replies = [(s: ScenarioState) => sampleReply(settings, s), () => "Fine.", () => "I think we can do it well.", () => "Sorry, what do you mean?", (s: ScenarioState) => (s.turn % 2 ? sampleReply(settings, s) : "Fine.")];
     for (const seed of [1, 2, 3]) for (const difficulty of ["steady", "firm", "tough"] as const) for (const r of replies) for (const text of [openingLine(settings), ...(await play({ ...settings, seed, difficulty }, r)).lines])
       expect(recordingOf({ text, language: "en-IN", speaker }), text).not.toBeNull();
   });
