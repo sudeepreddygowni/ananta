@@ -12,7 +12,7 @@ Sources, read 25 December 2026: [main page](https://www.sarvam.ai/year-end-hacka
 | Eligibility | At least one Sarvam AI product | M, F |
 | Score | Leaderboard 10%, judges' full review 90% | M, F |
 | Credits | 1,000 for the hackathon | F |
-| Beta Testers | Early access, "creative apps or wild test harnesses", hands-on feedback. Access by email | M |
+| Beta Testers | As the public page describes it: early access, "creative apps or wild test harnesses", hands-on feedback. Access by email | M |
 | Submission | Details will be shared on Discord before the end. The update form is **not** the submission | M, F |
 | Reviews | About 3 hours; none between 12 AM and 8 AM IST | M, F |
 

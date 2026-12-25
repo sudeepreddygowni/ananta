@@ -2,13 +2,13 @@
 
 Read from public documentation on 25 December 2026. **No authenticated call has been made.** "Documented" is not the same as "observed"; the smoke test at the end settles the difference.
 
-Base URL `https://api.sarvam.ai`. Header `api-subscription-key`. SDK `sarvamai` (npm).
+Base URL `https://api.sarvam.ai`. Header `api-subscription-key`. We call it with `fetch`, not the SDK, so that nothing retries by itself.
 
 ## Saaras v4: speech to text
 
 | Item | Documented | Our use |
 | --- | --- | --- |
-| Endpoint | `POST /speech-to-text`, multipart | Through the SDK, on the server |
+| Endpoint | `POST /speech-to-text`, multipart | On the server |
 | Model | `saaras:v4` (v3 is legacy) | Always explicit |
 | Length | 30 s maximum per request | Recording stops at 28 s |
 | Formats | WAV, MP3, AAC, FLAC, OGG/Opus, M4A/MP4, AIFF, AMR, WMA, WebM | 16 kHz mono 16-bit WAV |
@@ -66,16 +66,7 @@ Traps: unknown fields are ignored without an error; speaker names are not shared
 
 Everything about it is **unverified**. The adapter reads a private JSON object from `SARVAM_LATEST_TTS_CONFIG`:
 
-```ts
-type LatestTtsConfig = {
-  url: string; model: string;
-  fields: { text: string; language: string; voice: string; model: string }; // request field names
-  audioPath: string;                    // where audio sits in the response
-  voices: Record<"en-IN" | "hi-IN", string[]>;
-  controls: { id: string; field: string; kind: "range" | "choice"; min?: number; max?: number; options?: string[]; default: number | string }[];
-  maxChars: number;
-};
-```
+It holds an address, a model name, the request field names, where the audio sits in the answer, voices for each language, allowed controls, a text limit and the price per 1,000 characters. The exact shape is in `src/providers/sarvam/latestConfig.ts`. Without a price, every call is refused.
 
 The public code knows only this generic shape. Real names never enter the repository. In public builds, controls are shown under neutral labels ("Delivery A", "Delivery B") unless the organiser permits more. If the interface is not simple JSON over HTTP, the adapter needs redesign and must stay private until approved.
 
@@ -97,14 +88,27 @@ Indian-language quality for the open-weight models is not published in these doc
 
 ## Error policy
 
-| Status | Meaning | Action |
+**One attempt per request, always.** Nothing retries by itself, because a second call can be billed. The person sees what happened and decides.
+
+| Status | Shown as | Credits held for the call |
 | --- | --- | --- |
-| 400, 422 | Bad request | No retry; log the field, not the content |
-| 402 | Credits exhausted | Stop live mode; show a clear message |
-| 403 | Bad key | Stop live mode |
-| 429, 503 | Rate limit or overload | One retry; honour `Retry-After`, otherwise wait 1 to 2 s |
-| 500, 502 | Server fault | One retry after 1 s |
-| Timeout | Speech to text 20 s, turn 30 s, speech 30 s, Prism 15 s | No automatic retry for speech synthesis, since it may have been billed |
+| 400, 422 | Bad request | Given back |
+| 401, 402, 403 | Live voices are off. **Every live call stops** until the owner turns them on again | Given back |
+| 429 | Wait and try again | Given back |
+| 500, 502, 503, dropped connection | Not answering | Kept as spent: it may have been billed |
+| Timeout: transcribe 20 s, turn, speech and help 30 s, feedback 15 s | Took too long | Kept as spent |
+| Success with an unusable answer | Broken answer | Charged at the reported usage |
+
+We assume that a refused request costs nothing. LIVE-00 should check this against the dashboard.
+
+## What is written
+
+Adapters are in `src/providers/sarvam/`, tested in `tests/server/sarvam.test.ts` with answers shaped like the public OpenAPI file. **They have never met the real service.** These points need LIVE-00:
+
+- Whether the conversations variant accepts a strict JSON schema, and our schema's keywords in particular.
+- Whether real replies stay inside 400 characters and quote the person exactly.
+- Whether mixed speech works with `codemix` and language `unknown`.
+- How each chosen voice sounds. The names were checked against the API file, not by ear.
 
 ## Smoke test LIVE-00 (needs approval)
 

@@ -22,11 +22,15 @@ Consent is shown before the first recording (wording in [14](14-SCREEN-SPECIFICA
 
 | Threat | Control |
 | --- | --- |
-| Key exposed | Server-only variables, never `NEXT_PUBLIC_`; `server-only` import in provider files; secret scan before every push and in CI; a separate key for deployment, so it can be revoked alone |
+| Key exposed | Server-only variables, never `NEXT_PUBLIC_`; lint stops the interface from importing server or provider code; secret scan before every push and in CI; a separate key for deployment, so it can be revoked alone |
 | Latest TTS details exposed | Private config value; private word list scan (below); neutral labels; provider errors are never passed through. **The latest voice stays off on the public site until the organiser allows it (rules Q5)** |
-| Credits drained by strangers | Public site uses fixtures. Live mode needs a demo code, a signed session token and per-session limits ([20](20-CREDIT-MANAGEMENT.md)) |
-| Oversized or fake audio | 1 MB limit, WAV header parsed, duration computed by the server |
-| Cross-site use of our API | Check `Origin`; same-site, HTTP-only cookie; no CORS headers |
+| Credits drained by strangers | Public site uses fixtures. Live mode needs a demo code, a signed cookie and room in four budgets ([20](20-CREDIT-MANAGEMENT.md)) |
+| Demo code guessed | 5 tries in 15 minutes for each visitor and 60 for everyone together, right or wrong; compared in constant time. A flood of wrong codes can lock others out for up to 15 minutes, which we accept |
+| Access copied or kept too long | Signed cookie, HTTP-only, secure, same-site; ends after 2 hours; can be cancelled one at a time or all at once |
+| Same request sent twice | Each live request has an ID that can be reserved only once |
+| Live mode half configured | Any missing or malformed setting refuses live requests. There is no partial mode |
+| Oversized or fake audio | 1 MB limit counted while reading, whatever the header claims; WAV header parsed, duration computed by the server |
+| Cross-site use of our API | `Origin` must match, and live requests must send it; same-site, HTTP-only cookie; no CORS headers |
 | Prompt injection | Model has no tools or secrets; the reducer enforces limits; output checked against a schema |
 | Script injection from model text | Rendered as text only; Content Security Policy without inline scripts where Next.js allows it |
 | Abuse, harmful content | Two fixed scenarios, length limits, refusals handled; the character ends the conversation if abused |
@@ -38,6 +42,16 @@ Consent is shown before the first recording (wording in [14](14-SCREEN-SPECIFICA
 `private/confidential-terms.txt` (ignored by Git) lists the model identifier, URL fragments and private field names. A pre-push script searches tracked files, commit messages and the production build for each term. It prints the **file name only, never the term**. CI cannot run this scan, because the list must not leave the machine. It must run before every push, screenshot and recording.
 
 Before recording a video: use the deployed build, close developer tools, hide bookmarks and tabs, and confirm no private label is visible.
+
+## What is stored where
+
+| Place | Holds | Until |
+| --- | --- | --- |
+| This browser (IndexedDB) | Conversations, branches, feedback, character audio | The person deletes them or clears the browser |
+| Our server, today | Nothing | |
+| Our database, when live mode exists | Random access IDs, a keyed hash of the network address, counts, costs and times. **Never words or audio** | Not decided. Set a clean-up period before launch |
+| Sarvam, today | Nothing. No request is sent | |
+| Sarvam, when live mode exists | Audio and text of each turn, to produce the answer | Not verified. Say so, and promise nothing |
 
 ## Logging
 
@@ -55,6 +69,6 @@ Log: request ID, route, status, duration, character count, audio seconds, estima
 
 - [ ] Secret scan and confidential-terms scan are clean
 - [ ] No key in the browser bundle (search the build output)
-- [ ] Live routes refuse calls without a token, over budget, or with the kill switch off
+- [ ] Live routes refuse calls without access, over budget, or with the kill switch off (`tests/server/`)
 - [ ] Deleting a session empties its IndexedDB records
 - [ ] Logs from a full session contain no conversation text

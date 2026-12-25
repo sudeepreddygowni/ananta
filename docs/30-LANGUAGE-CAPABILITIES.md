@@ -1,0 +1,35 @@
+# 30. Language capabilities
+
+`src/features/languages/registry.ts` is the source of truth, and `tests/unit/languages.test.ts` checks it. Read from Sarvam's public documentation on 25 December 2026.
+
+**Documented means Sarvam's pages say so. Nothing here is verified:** no live call has been made and nobody on this project has heard these voices in the app.
+
+| Languages | Speech to text | Dialogue | Released voice | Latest TTS model | Conversation in the app today |
+| --- | --- | --- | --- | --- | --- |
+| English, Hindi | Documented | Documented | Documented | Unknown | Yes, on fixtures |
+| Hindi and English mixed | Documented | Documented | Documented, sent as Hindi | Unknown | Yes, on fixtures |
+| Telugu, Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia | Documented | Documented | Documented | Unknown | No. The server refuses, and setup says why |
+| Assamese, Urdu, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili, Dogri | Documented | Not documented | Not documented | Unknown | No. Transcription only, even with live mode |
+
+**An assumption:** the dialogue model's page says it covers the ten most-spoken Indian languages and English, without naming them. We take these to be the ten the released voices support.
+
+**Hints and feedback** are written in English, Hindi and Telugu. The Hindi and Telugu text is a draft that no fluent reader has checked.
+
+## Four separate choices
+
+| Choice | Meaning | If not set |
+| --- | --- | --- |
+| Interface | Buttons and messages. English only for now | English |
+| Input | What the person speaks or types | The character's language |
+| Character | What the character speaks | English |
+| Explanation | Hints and feedback | English |
+
+A Telugu speaker can practise an English interview and read every hint in Telugu. Changing the explanation language never touches the conversation, and each turn stores the languages it was played in.
+
+The server never swaps one language for another. If any choice is not ready, the request fails with `unsupported_language`. If a language has text but no confirmed voice, the plan says the replies can be read but not heard.
+
+## To open another language
+
+1. Have a fluent person write or check the openings, lines, examples and hints.
+2. Listen to its voice and record the result in `experiments/`.
+3. Add it to `PLAYABLE` or `EXPLAINED_IN`. The tests then require every line to exist.

@@ -124,3 +124,9 @@ const Rating = z.object({ listenerId: id, study: z.enum(["S1", "S2", "S3"]), tri
 | `Session.updatedAt` and `currentNodeId` added | Needed to list and resume conversations |
 | Voice keys are `stable` and `latest` | No provider model name reaches the browser |
 | Exports carry a `format`, a `version` or schema version, and a `notice` | A file taken out of the app still says it holds fixture data |
+| `Language` has 12 values | Naming a language is not the same as supporting it: see [30](30-LANGUAGE-CAPABILITIES.md) |
+| `Session` has optional `mode` and three languages; each turn has an optional `context` | Optional, so conversations saved earlier still open |
+| `UserReply.helped` | The reply began as a suggestion or example |
+| `AssistRequest`, `Suggestion`, `AssistResponse` | Help with an answer |
+| Error codes `forbidden`, `too_large`, `duplicate`, `busy`, `unsupported_language`, `help_off` | Each has its own plain message |
+| `Judgement` questions carry a dimension and the exact test | Clarity, relevance, specificity, professional tone, reasoning. No overall score |

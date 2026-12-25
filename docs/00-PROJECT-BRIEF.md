@@ -53,7 +53,7 @@ Solo builder, five calendar days, 1,100 credits, limited Claude usage, no paid i
 | D4 | Model proposes, engine decides state | Keeps hidden limits fixed so branches are comparable | Loosening the reducer |
 | D5 | `sarvam-105b-conversations` for the character, `sarvam-105b` for the session summary | Documented for real-time dialogue vs deeper reasoning | One config value |
 | D6 | Sarvam Prism for feedback judgements | Returns a probability per answer, so the app can say "unclear" | Falling back to 105B with quotes |
-| D7 | No database; IndexedDB in the browser | Private by default, nothing to operate | Adding a storage adapter |
+| D7 | No database for conversations; IndexedDB in the browser. Live mode will need a small one for spending counters only ([20](20-CREDIT-MANAGEMENT.md)) | Private by default, nothing to operate | Adding a storage adapter |
 | D8 | Client converts recordings to 16 kHz mono WAV | One format on every browser, with a true duration the server can check | Sending the original container |
 | D9 | CSS Modules, no UI kit | The design is bespoke; fewer dependencies | Adding Tailwind later |
 | D10 | Latest TTS configured through a private server value | The public repository must not reveal its interface | Hard-coding after public launch |

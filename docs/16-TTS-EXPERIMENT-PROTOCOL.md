@@ -68,3 +68,7 @@ If the latest TTS model is unavailable by 27 December, 6 PM IST, run S1 between 
 ## Change log
 
 None.
+
+## Checked by code before a run
+
+`src/features/lab/plan.ts` refuses a run that would prove nothing or cost an unknown amount. It checks that both sides speak the same scripts, that exactly one thing differs, that both prices are known, and which languages have no confirmed voice. `MEASURES` lists what is measured and by whom: listeners judge pronunciation, numbers, language switching, naturalness and audible delivery, always blind; clocks and counters record latency, failures and cost. **Nothing has been measured.** The Voice Lab screen does not show the plan yet.

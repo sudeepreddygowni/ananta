@@ -8,6 +8,7 @@ Newest first. Record facts only: what was done, the evidence, and what failed.
 | --- | --- | --- | --- | --- |
 | 25 Dec 2026 | Phase 00 | 0 | 0 by design; dashboard not checked | n/a |
 | 25 Dec 2026 | Phases 01, 02, 02.5 and 02.6 | 0 | 0 by design: no adapter exists and no key was used; dashboard not checked | n/a |
+| 25 Dec 2026 | Phases 02.7, 03A and 03B | 0 | 0 by design: adapters exist but cannot be reached, and no key was used; dashboard not checked | n/a |
 
 ## Verified requirements
 
@@ -23,6 +24,48 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 | typescript 6.0.2, eslint 9, eslint-config-next, type packages | Checks. TypeScript 7 and ESLint 10 did not work with the Next.js lint rules |
 | vitest, fake-indexeddb | Unit and storage tests |
 | @playwright/test, @axe-core/playwright | Browser and accessibility tests |
+| @electric-sql/pglite | Tests only: runs the real spending SQL without creating a database |
+
+## 25 December 2026: Phases 03A and 03B, foundation without live calls
+
+**Done**
+
+- **Gateway.** Every provider route now goes through one function. It caps size while reading, checks origin and schema, stops at a time limit or when the visitor leaves, and logs no words. There are no automatic retries.
+- **Access and spending.** Signed two-hour access that can be cancelled, limits on guessing, and reservations at four levels. The SQL is written and tested in an embedded PostgreSQL. It has not been applied to any database.
+- **Providers.** A fifth interface, for answer help. Adapters for Saaras, 105B, Prism, Bulbul and the latest TTS model, written from public documentation. `LIVE_APPROVED` is false, so nothing can reach them.
+- **Languages.** One registry ([30](30-LANGUAGE-CAPABILITIES.md)) and four separate choices.
+- **Experience.** Guided, Practice and Challenge; a shorter setup; help with an answer; feedback in English, Hindi or Telugu; five kinds of feedback question for each scenario, with the exact test shown.
+- **Scenarios as data**, and a run plan for the Voice Lab.
+- Confidentiality audit of files, bundle and history: no secret, no private model detail and no personal name. One home-folder path without a username was in the handoff. It is now removed, and it stays in history because it reveals nothing.
+
+**Evidence**
+
+| Check | Result |
+| --- | --- |
+| Unit and integration | 312 passed (151 before) |
+| Browser tests, local production build | 42 passed (37 before): 38 in Chromium and 4 in WebKit |
+| Voice names in the adapter | All 12 are in the public API file |
+| Server code in the browser bundle | None found |
+| Weight of `/` | Unchanged. Other pages grew by 3 to 5 KB |
+
+**A test that changed meaning.** Before, setting `ANANTA_PROVIDER_MODE=live` made every route answer 503. Now the public fixtures keep working whatever the live settings say, and only a request that asks for live is refused. The old test was replaced by three new ones.
+
+**Found and fixed on the way**
+
+- An English-speaking character repeated a figure in Hindi script when the person had answered in Hindi.
+- Opening help on a phone pushed the character's question out of view.
+
+**Surprises**
+
+- A WebKit test failed once because the browser was still reading a sound clip whose address had been released. It did not happen again: 0 times in 15 before a fix and 0 in 15 after. The address is now released three seconds later. This is a precaution, not a proven fix.
+
+**Not done**
+
+- No request to Sarvam. The adapters are untested against the real service.
+- No page for entering a demo code, and the page never sends a live request. Both belong to Phase 03C.
+- The Voice Lab screen does not show the run plan.
+- No fluent reader has checked the Hindi, mixed or Telugu text.
+- Reviewed by its author only.
 
 ## 25 December 2026: Phase 02.7, brand identity
 

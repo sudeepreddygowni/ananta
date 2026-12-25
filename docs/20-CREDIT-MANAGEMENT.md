@@ -1,6 +1,6 @@
 # 20. Credit management
 
-**Phase 00 spend: 0 credits.** No authenticated call was made. Prices read 25 December 2026 from [Sarvam pricing](https://docs.sarvam.ai/api/getting-started/pricing), pay-as-you-go plan, excluding GST.
+**Spend so far: 0 credits.** No authenticated call has been made. Prices read 25 December 2026 from [Sarvam pricing](https://docs.sarvam.ai/api/getting-started/pricing), pay-as-you-go plan, excluding GST.
 
 ## Is one credit one rupee?
 
@@ -35,32 +35,50 @@ A typical 10-turn session costs about ₹7. A 12-turn session at every ceiling c
 
 ## Limits enforced on the server
 
-| Limit | Value |
+Written and tested. Not active, because live mode does not exist yet.
+
+| Limit | Default |
 | --- | --- |
-| Turns per session, forks included | 12 |
-| Recording | 28 s |
-| Text sent to speech | 400 characters |
-| User reply | 1,200 characters |
-| Dialogue `max_tokens` | 600 |
-| Session budget | 15 credits, estimated **before** each call |
-| Calls at once | 1 per session for each route |
-| Retries | 1; none for speech synthesis after a timeout |
+| Whole project | No default: live mode stays off until the owner sets it |
+| Each demo access (2 hours) | 30 credits |
+| Each conversation, branches included | 15 credits |
+| Each request | 2 credits |
+| Requests at once | One of each kind for each access, 8 in total |
+| Requests a minute | 40 for each access |
+| Turns on one path | 10 |
+| Recording, text to speech, reply | 28 s, 400 characters, 1,200 characters |
+| Output tokens | 600 for a turn, 900 for help |
+| Automatic retries | None |
 
-Each session token is signed and carries a running estimate. Every successful call returns an updated token.
+Speech to text, chat, feedback, help and speech are counted separately.
 
-**Avoiding duplicates.** Speech is cached in the browser by a hash of text, voice, language and settings, so replay is free. Buttons are disabled while busy. A request ID stops double submission within one server instance.
+## How spending is counted
 
-## The gap we accept
+1. **Estimate high.** Unknown price means no call. Text is counted as half a token per byte, plus the full output allowance.
+2. **Reserve.** One database transaction locks the counter, checks every limit and adds the estimate. Two requests at the same instant cannot both take the last credit. The test sends 40 requests together to the real SQL, in an embedded PostgreSQL. That database has one connection, so it takes them in turn. **True parallel connections still need a test on Neon.**
+3. **Call once.**
+4. **Settle.** Success is charged from the provider's usage figures. A refused request is given back. A timeout or broken connection stays counted in full, because it may have been billed.
+5. **Stop.** A refused key or an empty balance turns live mode off for everyone. Only the owner turns it back on.
 
-Without a database, someone with the demo code could replay an old token or start many sessions, and server instances do not share memory. Protection therefore rests on several layers:
+If the server dies between steps 2 and 4, the reservation stays counted.
 
-1. The public site is fixture-only by default; the code goes to judges only.
-2. `ANANTA_LIVE_ENABLED=false` stops all live calls. On Vercel, changing a variable needs a redeploy.
-3. **Fastest stop: revoke the deployment key on the Sarvam dashboard.**
-4. The credit balance is a hard ceiling: at zero, Sarvam returns 402. Do not enable automatic top-up.
-5. The owner checks the balance morning and evening, and after sharing the code.
+**Avoiding duplicates.** A request ID can be reserved once. Speech is cached in the browser, so replay is free.
 
-If this feels too open, the next step is a small key-value store for a global counter. That is a new external service and needs approval.
+## Is Neon needed?
+
+**Yes, before any live call from the public site. Not for the site as it is today.** Vercel runs several copies of the server, and they share no memory. A counter in memory would let each copy spend the whole budget. The limits above need one place that every copy can lock.
+
+- Neon PostgreSQL fits: one small table set, real transactions, no change to the app's design. The SQL is in `db/migrations/0001_usage.sql`.
+- The code refuses live mode with a store that is not durable, and there is a test for that.
+- **It has not been created.** It needs the owner's approval, plus one small driver package. Its free plan and limits have not been checked.
+- A local LIVE-00 run by the owner's side needs neither the public site nor Neon, but it does need a separate approval.
+
+## What this cannot promise
+
+- **Not an exact cap.** Prices are read from a web page, tax is excluded, and 1 credit = ₹1 is assumed. Set the project budget well below the dashboard balance.
+- It cannot see spending from other keys, other tools or the Sarvam playground.
+- Someone with the demo code can spend up to their limit. The project budget is what bounds the loss.
+- Outside controls still matter: a separate key for the deployment, no automatic top-up, and a look at the balance morning and evening. **The fastest stop is revoking the key on the Sarvam dashboard.**
 
 ## Approval procedure
 

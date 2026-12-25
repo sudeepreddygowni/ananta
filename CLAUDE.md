@@ -35,7 +35,11 @@ Do not symlink libraries, run `brew upgrade`, or edit shell profiles.
 
 - Next.js App Router, TypeScript strict, CSS Modules with custom properties. One deployable app; no database.
 - The model proposes, the engine decides. State changes go through the pure reducer in `src/features/simulation/engine/`, never straight from model output.
-- Every provider sits behind an interface in `src/providers/types.ts` and has a mock. UI code never imports from `src/providers/`.
+- Every provider sits behind an interface in `src/providers/types.ts` and has a mock. UI code never imports from `src/providers/` or `src/server/`.
+- Every provider route is built with `route()` from `src/server/gateway.ts`. Never call a provider around it, and never add an automatic retry: it can spend credits twice.
+- `LIVE_APPROVED` in `src/providers/registry.ts` stays false until the owner approves live calls in chat.
+- What a language can do is stated only in `src/features/languages/registry.ts`. Never swap an unsupported language for another.
+- Suggested answers never invent facts. Missing facts are written as `[gaps]`, and nothing is sent for the person.
 - Validate all model output and all API input with the Zod schemas in `src/schemas/`.
 - Conversation nodes are append-only. Branching creates a sibling; it never edits a node.
 - Feedback must quote text that exists in the transcript. If the quote is not found, drop the observation.
@@ -49,6 +53,7 @@ Do not symlink libraries, run `brew upgrade`, or edit shell profiles.
 - Speech to text (REST) rejects audio over 30 seconds. We stop at 28.
 - Text to speech **ignores unknown fields without an error**. Never infer that a control works because the call succeeded.
 - Write Indic words in native script for TTS. Romanised input lowers quality.
+- Refuse a call whose price is unknown.
 - `sarvam-105b` reasons by default and can use up `max_tokens` before replying. Always set `max_tokens`.
 - `bulbul:v3` and `bulbul:v4-flash` do not share speaker names. Always send `model` and `speaker`.
 

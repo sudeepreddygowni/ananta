@@ -4,7 +4,7 @@
 
 Ananta is a multilingual conversation simulator with a speech experiment lab. You practise a hard conversation with a character who has their own goals. When a moment goes badly, you go back to that turn, say something else, and see where it leads. Both versions stay on the map, so you can compare them.
 
-> **Status, 25 December 2026.** The whole interface works, on **mock providers**. Fixed rules play the characters, generated tones stand in for voices, and recordings are checked and dropped rather than transcribed. No Sarvam API is connected, no credits have been used and no research result exists yet. Fixture content carries a "Fixture" label in the app.
+> **Status, 25 December 2026.** The whole interface works, on **mock providers**. Fixed rules play the characters, generated tones stand in for voices, and recordings are checked and dropped rather than transcribed. Adapters for Sarvam's APIs are written but switched off and untested, no credits have been used and no research result exists yet. Fixture content carries a "Fixture" label in the app.
 
 **Live, in mock mode:** [ananta-two.vercel.app](https://ananta-two.vercel.app) · [![CI](https://github.com/sudeepreddygowni/ananta/actions/workflows/ci.yml/badge.svg)](https://github.com/sudeepreddygowni/ananta/actions/workflows/ci.yml)
 
@@ -27,6 +27,9 @@ People prepare for interviews and pay talks by reading advice or rehearsing in t
 | Area | What you can do |
 | --- | --- |
 | Scenarios | Job interview or salary offer, in English, Hindi or both mixed, with two characters each and three levels of difficulty |
+| Modes | Guided gives a hint at every turn, Practice helps when you ask, Challenge asks harder questions and gives no help |
+| Help | A hint, the reason behind it and two ways to answer, with gaps for facts only you know. Nothing is sent for you |
+| Languages | Practise in one language and read hints and feedback in another: English, Hindi or Telugu. [What each language can do](docs/30-LANGUAGE-CAPABILITIES.md) |
 | Conversation | Type or record a reply, edit the transcript, replay any line, recover from errors without losing your words |
 | Map | Every turn is a point. Return to any of them, answer again, and move around by mouse, touch, keyboard or a plain text list |
 | Review | Feedback that quotes your own words, turn-by-turn replay, two branches compared, JSON and text export, deletion |
@@ -51,7 +54,7 @@ flowchart LR
 
 ## Planned use of Sarvam AI
 
-None of these is connected yet. Each has an interface in [`src/providers/types.ts`](src/providers/types.ts) and a mock in [`src/providers/mock/`](src/providers/mock/).
+None of these has been called yet. Each has an interface in [`src/providers/types.ts`](src/providers/types.ts), a mock in [`src/providers/mock/`](src/providers/mock/) and an adapter in [`src/providers/sarvam/`](src/providers/sarvam/), written from public documentation and switched off.
 
 | Product | Job |
 | --- | --- |
@@ -73,7 +76,7 @@ npm run dev
 
 Then open http://localhost:3000.
 
-**Mock mode** is the default. Setting `ANANTA_PROVIDER_MODE=live` does not turn anything on: this version contains no live adapters, and every route answers with an error instead. All settings are described in [`.env.example`](.env.example).
+**Mock mode** is all you can run. Live mode is off in code, and it also needs a shared store for its spending limits, which does not exist yet. No setting turns it on. All settings are described in [`.env.example`](.env.example).
 
 | Command | Does |
 | --- | --- |
@@ -94,7 +97,10 @@ src/features/art/         runs artwork only while it is visible
 src/features/network/     hyperbolic geometry and the character renderers
 src/features/review/      evidence, outcome, comparison
 src/features/lab/         comparison bench, blind test, results
-src/providers/            interfaces and mocks
+src/features/languages/   what each language can do
+src/features/assist/      help with an answer
+src/providers/            interfaces, mocks and disabled adapters
+src/server/               gateway, access and spending limits
 src/schemas/              every contract, in Zod
 src/lib/storage/          browser storage behind an interface
 tests/                    unit, integration, end-to-end
@@ -107,7 +113,7 @@ Built with Next.js, React, TypeScript, Zod and idb. The artwork is our own WebGL
 
 - The mock characters recognise patterns. They miss meaning that a language model would catch.
 - Example transcripts are not what you said. The app says so and lets you edit them.
-- Hindi and mixed lines are drafts. A fluent speaker has not checked them.
+- Hindi, mixed and Telugu text is a draft. A fluent speaker has not checked them.
 - Tested in Chromium, with key journeys also in WebKit at phone size. **Not tested:** Firefox, real phones, real microphones on them, and screen readers.
 - Clearing your browser's data deletes your conversations. Export what you want to keep.
 
@@ -115,7 +121,7 @@ Ananta is for practice. It does not predict what a real person will do, assess y
 
 ## Next
 
-1. Connect Sarvam 105B, Saaras and Bulbul behind the existing interfaces, with a spending limit on the server.
+1. Test the Sarvam adapters with a few real calls, then open live mode behind a code and a shared spending limit.
 2. Add Sarvam's latest TTS model to the Voice Lab.
 3. Run the listening study and publish what it shows, whichever way it goes.
 

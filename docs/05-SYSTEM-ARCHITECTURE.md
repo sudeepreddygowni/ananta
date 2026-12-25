@@ -9,10 +9,20 @@ Browser
       | JSON or WAV, same contracts in both modes
       v
 Next.js route handlers (Node runtime)
-  validate -> authorise -> budget check -> provider registry
-                                             |-- mock/   fixtures, no network
-                                             |-- sarvam/ live
+  src/app/api/*          what each route reads, costs and returns
+  src/server/gateway.ts  size cap -> origin -> schema -> time limit -> provider
+                         live only: configured? -> cookie -> rate -> price -> reserve ... settle
+  src/server/usage/      reservations: interface, PostgreSQL store, in-memory store for tests
+  src/providers/         interfaces | mock/ fixtures, no network | sarvam/ written, never run
 ```
+
+| Layer | Folder | May import |
+| --- | --- | --- |
+| Interface | `src/app/**/*.tsx`, `src/components`, `src/features/**/*.tsx` | Domain, schemas, `src/lib/api.ts`. Lint forbids providers and server code |
+| Domain | `src/features/simulation/engine`, `scenarios`, `languages`, `assist` | Schemas only. Pure functions and data |
+| Server | `src/server`, `src/app/api` | Domain, providers |
+| Providers | `src/providers` | Domain, prices |
+| Contracts | `src/schemas` | Zod |
 
 ## Stack
 
@@ -23,8 +33,7 @@ Next.js route handlers (Node runtime)
 | React | 19.3.1 | Required by Next | None |
 | TypeScript, strict | 7.1.2 latest | Contract safety | **Unverified:** compatibility of 7.x with Next and ESLint. Use what `create-next-app` pins |
 | Zod | 4.6.7 | One schema for types, API input and model output | Hand-written checks |
-| `sarvamai` SDK | 1.1.25 | Sarvam's docs recommend it; makes product use obvious to reviewers | Raw `fetch` for public products |
-| Raw `fetch` | built in | Latest TTS only, because its interface must stay private | SDK, which may reject an unlisted model |
+| Raw `fetch` for Sarvam | built in | One attempt, our own time limit, and no hidden retries that could spend credits twice | `sarvamai` SDK: planned at first, dropped for this reason |
 | `idb` | 8.0.4 | Small promise wrapper for IndexedDB | localStorage: too small for audio |
 | CSS Modules | built in | Bespoke design, no runtime | Tailwind: fine, but adds nothing here |
 | Vitest, Playwright, axe | 5.1.2, 1.66.1, 4.14.1 | Unit, end-to-end, accessibility | None |
@@ -33,48 +42,45 @@ State management is `useReducer` plus context. No state library, animation libra
 
 ## Provider interfaces
 
-```ts
-interface SpeechRecognizer { transcribe(i: TranscribeInput, c: CallContext): Promise<TranscribeResult> }
-interface CharacterModel  { respond(i: RespondInput, c: CallContext): Promise<ModelTurn> }
-interface Judge           { assess(i: AssessInput, c: CallContext): Promise<Judgement[]> }
-interface SpeechSynth     { capabilities(): SynthCapabilities
-                            synthesize(i: SynthInput, c: CallContext): Promise<SynthResult> }
-```
+`src/providers/types.ts` defines five: `SpeechRecognizer`, `CharacterModel`, `Judge`, `SpeechSynth` and `AnswerAssistant`. Each call may receive a `CallContext`: an abort signal, `sending()`, which marks the moment credits could be spent, and `report()`, which passes back the cost worked out from the provider's own usage figures.
 
-`CallContext` carries an abort signal, session token, idempotency key and logger. Conversation state, storage, experiments and evaluation are plain modules, not providers, because they never leave our code.
+`capabilities()` drives the Voice Lab: it can only draw a control that the active synthesiser declares. This is how we avoid inventing parameters.
 
-`capabilities()` drives the interface: the Voice Lab can only render a control that the active synthesiser declares. This is how we avoid inventing parameters.
+## Routes
 
-## Routes handled by the server
-
-| Route | Input | Output | Function limit |
-| --- | --- | --- | --- |
-| `POST /api/session` | scenario, settings, optional demo code | signed session token, mode | 10 s |
-| `POST /api/transcribe` | WAV, 1 MB maximum | transcript, words, language | 30 s |
-| `POST /api/turn` | session token, path of nodes, reply | validated turn | 45 s |
-| `POST /api/speech` | text, language, voice, controls | audio bytes, metadata in headers | 45 s |
-| `POST /api/assess` | path of nodes, node to assess | judgements | 30 s |
-| `GET /api/capabilities` | none | mode and allowed controls | 5 s |
-
-`/api/speech` returns neutral voice names only. It accepts the public voice keys `stable` and `latest`.
+| Route | Input | Output | Size cap | Time limit |
+| --- | --- | --- | --- | --- |
+| `POST /api/transcribe` | WAV | Transcript | 1 MB, 28.5 s | 20 s |
+| `POST /api/turn` | Settings, path, state, reply | Character's line and new state | 120 KB | 30 s |
+| `POST /api/speech` | Text, language, voice, controls | WAV | 8 KB | 30 s |
+| `POST /api/assess` | One reply | Judgements | 12 KB | 15 s |
+| `POST /api/assist` | State, last line, draft, explanation language | Hint and suggestions | 60 KB | 30 s |
+| `GET, POST, DELETE /api/access` | Demo code | Whether live access is open | 1 KB | None |
+| `GET /api/capabilities` | None | Mode and allowed controls | None | None |
 
 ## Modes
 
-`ANANTA_PROVIDER_MODE` selects the default provider set on the server. Live calls also need `ANANTA_LIVE_ENABLED=true`, an API key and a valid session token. The response always includes `source: "live" | "fixture"`, and the UI labels fixtures from that field. The frontend is the same in both modes.
+A plain request always runs on fixtures. A request is live only when it asks for it, with the header `x-ananta-mode: live`, and passes every condition below. The page never sends that header today.
 
-A live failure is **never** silently replaced with a fixture. The user sees the failure and can retry, type, or switch to a labelled demo session.
+1. `LIVE_APPROVED` is true in `src/providers/registry.ts`. **It is false**, so nothing below is reached.
+2. Every setting in `.env.example` is present and well formed.
+3. A shared, durable usage store is connected. **None exists.**
+4. Same origin, a valid signed cookie, a new request ID, a known price and room in every budget.
+
+A live request that fails is refused. It is **never** answered with a fixture. Every response carries `source`, and the interface labels fixtures from it.
 
 ## Project structure
 
 ```
 src/
   app/            routes and api handlers
+  server/         gateway, access, configuration, prices, usage accounting
   components/     shared UI, audio controls, artwork
-  features/       scenarios, simulation (engine inside), graph, review, voice-lab
+  features/       scenarios, languages, assist, simulation (engine inside), graph, review, lab
   providers/      types.ts, registry.ts, mock/, sarvam/
   schemas/        Zod contracts (docs/09)
   lib/            audio, storage, security
-fixtures/         scripted sessions and tone audio
+db/migrations/    SQL for the usage store, not applied anywhere
 experiments/      protocol, scripts, results that may be public
 tests/            unit, integration, e2e
 ```
@@ -84,5 +90,5 @@ Changes from the proposal: `types/` is dropped (types are inferred from Zod), `c
 ## Trade-offs accepted
 
 - Sessions do not follow the user between devices. That is the price of not storing conversations.
-- Without a database, a global spending cap cannot be enforced exactly. The controls and the remaining gap are in [20](20-CREDIT-MANAGEMENT.md).
+- A global spending cap needs one place that every server instance can lock. That is why live mode needs a small database ([20](20-CREDIT-MANAGEMENT.md)). Conversations will still not be stored in it.
 - Turn-based voice feels slower than a call. It is far more reliable, and we measure the wait instead of hiding it.

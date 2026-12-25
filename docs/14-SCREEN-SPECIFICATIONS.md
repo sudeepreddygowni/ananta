@@ -14,8 +14,9 @@
 ## `/scenarios` Choose and set up
 
 - **Purpose:** start in under 30 seconds. **Primary action:** Begin conversation.
-- **Order:** two scenarios as large text rows; then language, character, difficulty and voice with sensible defaults; then consent.
-- **Consent text beside the action:** "Your voice is sent to Sarvam AI to be transcribed. We don't keep the recording. Your conversation is saved only in this browser."
+- **Order:** two scenarios as large text rows; then language; then how much help; then Begin. Character, difficulty, the language you answer in and the language of explanations sit under "More choices", with defaults that work.
+- **Now, on fixtures:** the text says typing always works, when the microphone turns on, that recordings are dropped, and that nothing goes to an AI provider.
+- **Consent text for live mode:** "Your voice is sent to Sarvam AI to be transcribed. We don't keep the recording. Your conversation is saved only in this browser."
 - **Data:** scenario files, `GET /api/capabilities`.
 - **States:** if live mode needs a code, show one field and a "Use the sample version" option. If capabilities fail, offer fixtures. The latest voice is hidden when not configured.
 - **Earlier sessions:** a plain list with Continue and Delete. Empty: "Conversations you practise will appear here."
@@ -26,6 +27,7 @@
 - **Wide layout:** left 7 columns: the character's current line, large; your last reply above it, smaller; reply controls fixed at the bottom. Right 5 columns: graph, turn count, visible facts such as the current offer.
 - **Narrow layout:** line and controls only; the graph opens as a full-height panel.
 - **Reply controls:** Speak, or Type instead. After speaking: editable transcript, Send, Record again.
+- **Help:** "Help me answer" opens a hint, two approaches and an example. Guided opens it at every turn; Challenge has none.
 - **On earlier turns:** "Try this turn again", which opens an empty branch.
 - **Loading:** named steps, with elapsed time after 4 seconds. The user's words stay visible.
 - **Errors:** microphone refused → typing opens with instructions. Transcription failed → recording kept in memory for one retry. Turn failed → reply stays in the box. Voice failed → text continues with "Retry audio". Budget reached → "This session has reached its limit. Your conversation is saved."

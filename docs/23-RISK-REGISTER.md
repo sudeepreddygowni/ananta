@@ -18,7 +18,7 @@ P = probability, I = impact (H, M, L). Probabilities are judgements, not measure
 | ID | Risk | P / I | Detect | Prevent | Recover | Reduce scope |
 | --- | --- | --- | --- | --- | --- | --- |
 | R7 | Node breaks again | L / M | `node -v` at session start | Use the Node 24 path; no Homebrew upgrades | Official Node 24 archive unpacked in the user folder, with approval | None |
-| R8 | Sarvam API outage | L / H | 5xx errors in logs | One retry, clear errors | Wait; demonstrate fixtures, labelled | Recorded real session replay |
+| R8 | Sarvam API outage | L / H | 5xx errors in logs | Clear errors, no automatic retry | Wait; demonstrate fixtures, labelled | Recorded real session replay |
 | R9 | Invalid structured replies | M / M | Rate of repairs | Strict schema, Zod, small contract | Repair once; tool calling; fallback model | Fewer proposal fields |
 | R10 | Replies are too slow | M / M | Median over 8 s | Short replies, no reasoning model in the loop | Text first, audio after; streaming | Voice on key turns only |
 | R11 | Microphone fails on a browser | M / M | Manual matrix | WAV conversion, clear permission states | Typing | State supported browsers |

@@ -35,18 +35,23 @@ The proposal builds the landing page first and connects real APIs on day 2. We r
 
 **Gate:** E1 to E5, E8 and E9 pass; no serious axe issues; checked at 390 and 1440 px.
 
-## Phase 03: Live integration (26 Dec)
+## Phase 03A and 03B: Foundation without live calls (25 Dec), done
+
+Gateway, demo access, spending protection, provider contracts, disabled adapters, language registry, onboarding, modes, answer help, scenario and feedback contracts, Voice Lab run plan. Evidence is in the [build log](28-BUILD-LOG.md).
+
+## Phase 03C: Live integration (not approved)
 
 | # | Task |
 | --- | --- |
-| 3.1 | LIVE-00 smoke test, after approval |
-| 3.2 | Saaras, 105B and Bulbul adapters; session token, budget and kill switch (P0-13) |
-| 3.3 | Repair, timeouts and error mapping |
-| 3.4 | Prism judgements and evidence check |
-| 3.5 | Latest TTS adapter, once documented |
-| 3.6 | First deployment, after approval |
+| 3.1 | LIVE-00 smoke test on the owner's machine, after approval |
+| 3.2 | Fix whatever LIVE-00 shows about the adapters |
+| 3.3 | Create the database, apply the migration, connect the store, after approval |
+| 3.4 | Page: enter the code, show live or fixture, send the live headers, live consent text |
+| 3.5 | Prism judgements and evidence check with real answers |
+| 3.6 | Latest TTS model, once documented |
+| 3.7 | Turn live mode on for the deployed site, after approval |
 
-**Gate:** I1 to I4 and I6 pass; one real five-turn spoken session completed on the deployed site; actual spend recorded.
+**Gate:** one real five-turn spoken session completed on the deployed site; the limits hold there; actual spend recorded.
 
 ## Phase 04: What makes it different (27 Dec)
 
@@ -78,14 +83,14 @@ Follow [27](27-SUBMISSION-CHECKLIST.md). Internal deadline 6 PM IST.
 
 Within an area, count verified requirements divided by planned requirements. **Implemented but unverified work counts as zero.** The proposed 50% on day 1 becomes **up to 45%** (10 + 25 + 10), and only if the Phase 02 gate passes. If it slips to the morning of the 26th, the plan still holds.
 
-**Current: about 51%, on 25 December 2026.**
+**Current: about 51%, on 25 December 2026.** Phase 03A and 03B do not move this number, because the plan gives live integration points only for a real conversation. P0-14 to P0-16 were added later and are not in the weights.
 
 | Area | Points | Counted |
 | --- | --- | --- |
 | Planning and architecture | 10 of 10 | Approved |
 | Frontend and design system | 22.5 of 25 | 9 of 10 requirements verified: P0-1 to P0-4, P0-7, P0-10 to P0-12, P1-6. Not P0-9 |
 | Mock workflows | 10 of 10 | Phase 01 gate |
-| Live integrations | 0 of 20 | Not started |
+| Live integrations | 0 of 20 | The foundation is written and tested, but this area counts only real calls |
 | Branching, comparison, feedback | 9 of 15 | 3 of 5: P0-6, P0-7, P1-1. Feedback waits for a real model |
 | TTS research | 0 of 12 | Tools exist, no results |
 | QA, deployment, submission | 0 of 8 | Live site and CI exist, but this counts only on submission |

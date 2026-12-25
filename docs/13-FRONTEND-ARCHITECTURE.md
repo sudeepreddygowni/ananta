@@ -62,6 +62,8 @@ Impossible combinations therefore cannot be represented.
 
 The two slow loads came during heavy automated testing from one connection. Their cause is not known. Forty later loads without slowing all finished, the longest in 1.4 s.
 
+**Phase 03A, 25 December 2026:** script files named in the page, compressed. `/` is unchanged at 203.5 KB. `/scenarios` went from 225.3 to 228.1 KB, `/simulation` from 236.9 to 240.1 and `/review` from 233.6 to 238.2. This count includes files fetched later, so it is higher than the table above.
+
 What changed: ₹ alone was fetching a 90 KB font file, so it now has its own 1 KB file. Devanagari keeps one weight. The landing page no longer loads validation or browser storage. Artwork timing is in [15](15-MOTION-AND-INTERACTION.md). Lighthouse and real devices have not been used.
 
 ## Fallbacks

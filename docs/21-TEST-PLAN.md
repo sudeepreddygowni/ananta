@@ -1,8 +1,8 @@
 # 21. Test plan
 
-**Last run, 25 December 2026:** 133 unit and integration tests and 35 browser tests pass, locally. The 35 browser tests also pass against the live site. CI runs the 133 and the 32 Chromium tests. The other 3 are key journeys in WebKit at phone size.
+**Last run, 25 December 2026:** 312 unit and integration tests and 42 browser tests pass, locally. CI runs the 312 and the 38 Chromium tests. The other 4 are key journeys in WebKit at phone size.
 
-**No automated test:** U10 (token, not built), U13 (latest TTS configuration, not read yet), I3 (repair, not built), I7 (player). **Not done by hand:** real microphone, real phones, Safari, Firefox, VoiceOver.
+**No automated test:** I7 (player). **Dropped:** I3 (repair), because it would spend credits without asking. **Not done by hand:** real microphone, real phones, Safari, Firefox, VoiceOver.
 
 Tools: Vitest for unit and integration, Playwright for end-to-end, axe for accessibility. Automated tests always use mock providers; the browser tests fail on any request that leaves our own server.
 
@@ -19,7 +19,7 @@ Tools: Vitest for unit and integration, Playwright for end-to-end, axe for acces
 | U7 | Evidence: exact, edited spacing, Devanagari in different Unicode forms, invented quote | P0-8 |
 | U8 | Judgement threshold at 0.79 and 0.80, and P(yes) below 0.5 | P1-3 |
 | U9 | Cost estimate matches the worked figures in document 20 | P0-13 |
-| U10 | Token: altered, expired, over budget | P0-13 |
+| U10 | Access: altered, expired, revoked, wrong generation (`access.test.ts`) | P0-13 |
 | U11 | WAV writer and parser agree on duration; false headers rejected | P0-3 |
 | U12 | Result calculations and seeded order; same seed gives same order | P0-10 |
 | U13 | Latest TTS config: missing, malformed, unknown control rejected | P0-9 |
@@ -30,10 +30,14 @@ Tools: Vitest for unit and integration, Playwright for end-to-end, axe for acces
 | --- | --- |
 | I1 | Full turn: transcribe → turn → speech → assess |
 | I2 | Every error code in document 09, produced by a fault-injecting mock |
-| I3 | Repair succeeds once; a second failure gives a retryable error; nothing is stored |
 | I4 | Live mode refuses calls when switched off, without a key, or without a token |
 | I5 | Session saved, reloaded, exported, deleted (IndexedDB test double) |
 | I6 | Logs contain no text from the conversation |
+| I8 | Gateway: size, origin, schema, order of checks, one attempt, time limit, visitor leaving, settling, no content in logs (`gateway.test.ts`) |
+| I9 | Spending: every limit, duplicates, 40 requests sent together (one database connection, so not truly parallel), stale reservations, kill switch. The same tests run on the in-memory store and on the real SQL in an embedded PostgreSQL (`usage.test.ts`) |
+| I10 | Entering, guessing, expiring and leaving live access (`access-route.test.ts`) |
+| I11 | Sarvam adapters against documented request and answer shapes, and every failure status (`sarvam.test.ts`) |
+| I12 | Languages stay separate and unready ones are refused; answer help (`api.test.ts`, `languages.test.ts`) |
 | I7 | Player: starting B stops A; recording stops playback; object URLs are released |
 
 ## End-to-end
@@ -49,6 +53,11 @@ Tools: Vitest for unit and integration, Playwright for end-to-end, axe for acces
 | E7 | Voice Lab pair, blind trial, export | P0-9, P0-10 |
 | E8 | Delete a session; it is gone after reload | P0-12 |
 | E9 | Offline fixture journey with the label visible | P0-11 |
+| E13 | The browser cannot turn live mode on | P0-13 |
+| E14 | Guided first try, explained in Telugu, nothing sent until the person sends it | P0-14, P0-15, P0-16 |
+| E15 | Practice helps when asked, and follows the branch | P0-14, P0-16 |
+| E16 | Challenge: no help, harder question, still branches and reviews | P0-14 |
+| E17 | The character and the person use different languages | P0-15 |
 
 ## Visual check
 

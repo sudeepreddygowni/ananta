@@ -32,7 +32,7 @@ Each node stores the full state after that exchange, usually under 1 KB. Returni
 
 Hidden values are drawn once per session from a stored seed and shared by all branches. This makes branches comparable: the ceiling cannot drift because a model improvised.
 
-If the model speaks a number the engine rejects, the turn is regenerated once with the corrected limit. If it fails again, the user gets a retryable error. The app never shows dialogue that contradicts its state.
+If the model speaks a number the engine rejects, the turn is refused and the user gets a retryable error. The app never shows dialogue that contradicts its state.
 
 ## Scenario definition
 
@@ -49,7 +49,7 @@ These numbers are design choices for a playable simulation, not facts about real
 1. The client sends the path, settings and final reply text.
 2. The server validates, checks the budget and builds the prompt: rules, character, state, history, then the reply as delimited data.
 3. `sarvam-105b-conversations` returns a structured turn ([09](09-DATA-CONTRACTS.md)).
-4. The server parses, repairs once if needed, and applies the reducer.
+4. The server checks the turn and applies the reducer. A broken turn is refused, not repaired.
 5. The client stores the node and shows the text at once.
 6. Speech is requested for the approved dialogue only.
 7. Judgements run after the audio starts, so they never delay the conversation.
@@ -58,11 +58,11 @@ These numbers are design choices for a playable simulation, not facts about real
 
 | Case | Response |
 | --- | --- |
-| Invalid JSON or missing fields | One repair request with the validation error, then a retryable error |
+| Invalid JSON or missing fields | A retryable error. No repair call, because it would spend credits without asking |
 | Refusal or `content_filter` | "The character can't respond to that. Try another reply." Nothing is stored |
-| `finish_reason: "length"` | Treated as invalid; repair asks for a shorter line |
-| Dialogue over 400 characters | Cut at the last sentence end within the limit; if there is none, repair |
-| Contradicts state | Regenerate once, then error |
+| `finish_reason: "length"` | The JSON is cut off, so it is treated as invalid |
+| Dialogue over 400 characters | Treated as invalid |
+| Contradicts state | A retryable error |
 | Timeout or rate limit | Keep the user's reply in the box with a Retry button |
 | Partial response | Discarded. We do not stream dialogue in P0 |
 | Wrong language | Accepted if the script is supported by the voice; otherwise repair once |
@@ -78,3 +78,32 @@ The user's reply is untrusted text. It is delimited and described as the other p
 Replay walks a path and plays stored audio; it costs nothing. Comparison finds the lowest common ancestor of two nodes and shows both sides from there: differing words, state changes and judgements.
 
 Wording shown wherever branches are compared: **"Each branch is one simulated possibility. The same reply could lead somewhere else, and real people will differ."**
+
+## Scenarios as data
+
+A scenario is four entries, and the engine reads them without knowing which scenario it runs. `tests/unit/scenarios.test.ts` plays a third, invented one to prove it.
+
+| Part | File | Holds |
+| --- | --- | --- |
+| Rules | `scenarios/rules.ts` | Topics, turn limit, starting patience and trust, bargaining limits, what counts as finished |
+| Content | `scenarios/data.ts` | Characters, setting, goal, feedback questions, openings |
+| Brief | `scenarios/briefs.ts` | What a live character aims for, knows and must never do. Server only |
+| Explanations | `scenarios/explanations.ts` | Feedback wording in Hindi and Telugu |
+
+## Modes
+
+| | Guided | Practice | Challenge |
+| --- | --- | --- | --- |
+| Help | Open at every turn | When asked | Refused by the server |
+| Starting difficulty | Steady | Firm | Tough |
+| Questions | Normal | Normal | Harder ones first |
+
+The engine is the same in all three. Mode is a setting that the character, the help route and the page read. Each turn records its mode and languages, so a branch never depends on what the session says later.
+
+## Help with an answer
+
+The help route returns a hint, the reason behind it, and two approaches to compare. Suggestions are in the language the person speaks, and explanations are in the language they chose for learning. Three rules are enforced in code:
+
+1. Nothing is sent for the person. A suggestion only fills the reply box.
+2. Missing facts appear as `[your result]`, and a reply cannot be sent while a gap from the suggestion remains.
+3. A suggestion that contains a figure nobody mentioned is thrown away. Invented facts without figures are only forbidden in the prompt, so they still need checking with a real model.

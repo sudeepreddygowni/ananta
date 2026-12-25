@@ -20,7 +20,10 @@ Everything below was tested **on mock providers**. Verified means the criterion 
 | P0-10 | Verified, with generated tones | U12 checks in `lab.test.ts`, E7 |
 | P0-11 | Verified | E9. Needs our own server, but no outside service |
 | P0-12 | Verified | I5, E8 |
-| P0-13 | Not built | Phase 03. Turn and length limits exist; budget, token and kill switch do not |
+| P0-13 | Implemented | Limits, reservations, access and the kill switch pass their tests, including the real SQL in an embedded database. No shared database exists, so it has never run in production |
+| P0-14 | Verified on fixtures | E14, E15, E16 and `scenarios.test.ts` |
+| P0-15 | Verified on fixtures | E14, E17 and `languages.test.ts`. Hindi and Telugu wording is unchecked |
+| P0-16 | Verified on fixtures | E14, E15, E16 and the answer help tests in `api.test.ts` |
 | P1-1 | Verified | U5, E6 |
 | P1-2 | Not built | |
 | P1-3 | Implemented | U8 passes. Needs real probabilities |
@@ -45,6 +48,9 @@ Everything below was tested **on mock providers**. Verified means the criterion 
 | P0-11 | Fixture mode | All flows run with no network and show the Fixture label |
 | P0-12 | Session deletion and export | Deleting removes nodes and audio from IndexedDB; export opens as valid JSON |
 | P0-13 | Credit protection | Turn, length, duration and budget limits are enforced on the server; the kill switch stops live calls |
+| P0-14 | Guided, Practice and Challenge | One engine and one configuration; Challenge asks harder questions, and the server refuses help; all three branch and end in a review |
+| P0-15 | Separate languages for the conversation and its explanations | A person can practise in English and read hints and feedback in Telugu; a language that is not ready is refused, never replaced |
+| P0-16 | Help with an answer | Suggestions are never sent for the person, contain no invented fact, and leave a marked gap where one is needed |
 
 ## P1: competitive strength, after P0 is verified
 
