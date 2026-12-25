@@ -64,13 +64,22 @@ Nothing below is on Vercel. `private/production.env` (ignored by Git) holds sepa
 
 `npm run production -- check` lists what is ready and what blocks it. Two things block it on purpose: a separate Sarvam key, and `LIVE_SCOPE`.
 
-**To activate, after the owner's yes:**
+**Activation checklist.** Nothing here has been done. Each line needs the one above it.
 
-1. The owner creates a separate Sarvam key and adds it to `private/production.env`.
-2. Set `LIVE_SCOPE` to `"all"`, run every check, and push.
-3. The owner adds the values in Vercel, Production only, each marked sensitive. Preview stays in mock mode.
-4. `npm run production -- check` shows no blocked line. Then `npm run db -- on`, and deploy.
-5. Hold one short conversation, then compare `npm run db -- status` with the Sarvam dashboard.
+| # | Step | Who | Done when |
+| --- | --- | --- | --- |
+| 1 | Say yes to public live access, and to a figure in credits | Owner | Written in chat |
+| 2 | Create a separate Sarvam key with no automatic top-up, and put it in `private/production.env`. Never in chat | Owner | `npm run production -- check` accepts the settings |
+| 3 | Decide who gets the access code: judges only, by private message. One code opens 6 credits for 2 hours | Owner | Decided |
+| 4 | Confirm the site's own limited database user: it can count and stop, not delete or change tables | Claude | The same command says ready |
+| 5 | Set `LIVE_SCOPE` to `"all"`, change its test, run every check, push, wait for CI | Claude | CI green, site still in sample mode |
+| 6 | Add the values in Vercel, Production only, marked sensitive. Preview stays in mock mode | Owner | `production -- check` has no blocked line |
+| 7 | Redeploy, then `npm run db -- on` | Claude | `/api/access` answers `available: true` |
+| 8 | Smoke test: a wrong code is refused, one short conversation works, leaving works | Claude, then owner | About 1 credit in `npm run db -- status` |
+| 9 | Compare that figure with the Sarvam dashboard | Owner | They agree, or step 10 |
+| 10 | Rehearse the stop: `npm run db -- off`, see a live call refused, then `on` | Claude | Refused within one request |
+
+**While it is on:** `npm run db -- status` morning and evening, beside the dashboard. Vercel keeps logs for one hour on this plan. They hold request identifiers, limits and costs, never words. The limits refuse a call whatever happens to the site's code, because each one is checked in one database statement.
 
 **To stop:** `npm run db -- off` stops every live call at once, on the site and on this machine, without a deployment. Then revoke the Sarvam key, or set `LIVE_SCOPE` back and deploy. While the site is live, don't use `npm run live`: closing it switches the site off too.
 

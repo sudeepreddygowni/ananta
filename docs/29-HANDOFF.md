@@ -1,6 +1,6 @@
 # 29. Handoff
 
-**Updated:** 25 December 2026. **Phase:** the whole product works with real models on the development machine and on fixtures in public. The brand is frozen. **Credits used:** about 74.5 of the 100 approved for development.
+**Updated:** 25 December 2026, after Phase 05. **Phase:** the product is functionally complete in sample mode and works live on the development machine. What is left needs people, a price or the owner's yes. **Credits used:** about 74.5 of the 100 approved for development. None in Phase 05.
 
 ## State
 
@@ -8,16 +8,16 @@
 | --- | --- |
 | Repository | https://github.com/sudeepreddygowni/ananta, public, branch `main` |
 | Live site | https://ananta-two.vercel.app, mock mode, with prerecorded Bulbul voices |
-| Stable release | `c03eb39`, Phase 04.6. Accepted provisionally: the owner is still testing it by hand. CI passed. Later commits change documents and offline scripts only |
-| Roll back to | `84bf556` |
+| Stable release | Phase 05, commit in the [build log](28-BUILD-LOG.md) |
+| Roll back to | `1f9ad26`, Phase 04.6. Saved browser data still opens there |
 | Deployment | Automatic on every push to `main`, without waiting for CI ([22](22-DEPLOYMENT-PLAN.md)) |
-| Progress | 51% before the live work, calculated in [24](24-IMPLEMENTATION-PLAN.md) and not recalculated since |
+| What is verified | [31](31-COMPLETION-MATRIX.md) |
 
 Requirement status is in [02](02-PRODUCT-REQUIREMENTS.md), evidence is in the [build log](28-BUILD-LOG.md) and the [integration checks](../experiments/integration/2026-12-25.md).
 
 ## Known defects and gaps
 
-- JavaScript on `/` is 12 KB over budget ([13](13-FRONTEND-ARCHITECTURE.md)). Fonts and paint time are within it.
+- Scripts on `/` are 7 KB over budget ([13](13-FRONTEND-ARCHITECTURE.md)).
 - A few live page loads stalled during heavy testing, cause unknown ([13](13-FRONTEND-ARCHITECTURE.md)). Test the live site gently: many quick requests trigger Vercel's bot check.
 - A few real replies in 200 came back unusable, usually empty. None of the latest 57 did. A broken answer that still holds a whole line is now saved. An empty one shows an error, and the person can send again.
 - The `__Host-` cookie needs a secure page. Chromium accepts it on localhost. Safari may not.
@@ -74,11 +74,11 @@ Use Chrome. Press Ctrl+C in the first terminal to stop, or run `npm run live -- 
 
 ## Next task
 
-Set by the owner on 25 December: no new sprint, no more recordings, and no credits without a specific test that needs them. Fix only what the owner finds.
-
-1. **Fixes** from the owner's testing.
-2. **26 December: Sarvam's latest TTS model, expressive speech and real evidence.** Follow the runbook in [16](16-TTS-EXPERIMENT-PROTOCOL.md). It starts with the price, which only the owner can get.
-3. Public live access stays off until the owner approves it. The steps are in [22](22-DEPLOYMENT-PLAN.md).
+1. **The price.** The owner gets the latest TTS model's price or free allowance, and confirms that this account has access. Then follow the runbook in [16](16-TTS-EXPERIMENT-PROTOCOL.md).
+2. **Listeners.** Find 5 to 12, among them people fluent in Hindi. They can try `/lab/study` today on the sample clips.
+3. **Hands on.** A real microphone, a real phone, Safari.
+4. **Public live access** stays off until the owner approves it. The checklist is in [22](22-DEPLOYMENT-PLAN.md).
+5. **28 or 29 December:** demo video and submission. The 29th is the last full day.
 
 ## Read only what you need
 
@@ -92,5 +92,6 @@ Set by the owner on 25 December: no new sprint, no more recordings, and no credi
 | Gateway, access, spending | 05, 19, 20, then `src/server/gateway.ts` |
 | Languages, hints, feedback wording | 30 |
 | Voice Lab | 16, 18, then `src/features/lab/Bench.tsx` |
+| Listening study | 16, 17, then `src/features/lab/{questionnaire,corpus,analysis}.ts` |
 | A new scenario | `src/features/scenarios/more.ts` and `samplesMore.ts`, then `npm run record` |
 | Tests, release | 21, 22, 19 |

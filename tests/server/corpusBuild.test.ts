@@ -32,7 +32,7 @@ describe("making the study's clips", () => {
     const { blind, key } = await assemble(spec, r.made, "2026-12-25T10:00:00.000Z"); expect(blind.stimuli).toHaveLength(all); expect(JSON.stringify([blind, key])).not.toMatch(/secret-name|tts\.example|~w~/); expect(Object.values(key.clips).every((c) => c.generationMs !== null)).toBe(true);
   });
   it("records a failed request as spent, does not repeat it by itself, and repeats it only when told to", async () => {
-    let bad = true; const t = run({}, (b) => (bad && b.includes("~w~") && b.includes("How") ? 500 : bad && b.includes("Which part") && b.includes("~w~") ? 500 : null)), r = await t.go();
+    let bad = true; const t = run({}, (b) => (bad && b.includes("~w~") && b.includes("what happened after that") ? 500 : null)), r = await t.go();
     expect(r).toMatchObject({ outcome: "incomplete", failed: 1, sent: all }); expect(t.journal.filter((e) => e.outcome === "failed")).toHaveLength(1);
     bad = false; expect(await t.go()).toMatchObject({ outcome: "incomplete", sent: 0 }); expect(await t.go({ again: true })).toMatchObject({ outcome: "complete", sent: 1 });
   });

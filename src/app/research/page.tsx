@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Research" };
 
 const STUDIES = [
   { id: "S1", ask: "Which voice do listeners prefer for the same line?", how: "Blind pairs. Same words, matched loudness, shuffled order. Prefer the first, the second, or neither.", material: "12 lines in English, Hindi and both mixed. 24 clips", state: "Ready to run" },
-  { id: "S2", ask: "Do listeners hear the delivery we intended?", how: "The same words made to sound neutral, warm and firm. Listeners name what they heard, or say they can't tell.", material: "4 lines, 3 ways. 12 clips, 4 of them shared with S1", state: "Ready to run" },
+  { id: "S2", ask: "Do listeners hear the delivery we intended?", how: "The same words made to sound neutral, warm and firm. Listeners name what they heard, or say they can't tell.", material: "4 lines whose words suit any tone, 3 ways. 12 clips", state: "Ready to run" },
   { id: "S3", ask: "Does a voice make practice feel more real, or more useful?", how: "Text only, a neutral voice, and a voice that fits the moment. Realism and usefulness rated from 1 to 7.", material: "3 dialogue excerpts of 6 turns", state: "Not built" },
 ];
 const CRITERIA = [
@@ -29,7 +29,7 @@ const LIMITS = [
   "The Hindi, Telugu and mixed lines are drafts until a fluent speaker has checked them.",
 ];
 const STATUS = [
-  ["Protocol and questions", "Written, before any clip was made"], ["Listening study", "Working, with 32 prerecorded Bulbul clips"], ["Clips for the test of Sarvam's latest TTS model", "0 of 32 made"], ["Listeners", "0"], ["Findings", "None yet"], ["Credits used on the study", "0"],
+  ["Protocol and questions", "Written, before any clip was made"], ["Listening study", "Working, with 32 prerecorded Bulbul clips"], ["Clips for the test of Sarvam's latest TTS model", "0 of 36 made"], ["Listeners", "0"], ["Findings", "None yet"], ["Credits used on the study", "0"],
 ];
 
 export default function Research() {

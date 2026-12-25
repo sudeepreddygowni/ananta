@@ -1,18 +1,19 @@
 # 26. Leaderboard strategy
 
-The leaderboard is 10% of the final score, and all 100 points are reachable through real work. The judges' review is 90%, so no feature is built for points alone. Exact rules are in [04](04-HACKATHON-RULES.md).
+The leaderboard is 10% of the final score. Points have no maximum, and all of ours come from real work. The judges' review is 90%, so no feature is built for points alone. Exact rules are in [04](04-HACKATHON-RULES.md).
 
-| Points | Plan | When | Evidence |
+| Category | Plan | When | Evidence |
 | --- | --- | --- | --- |
-| Progress 25 | Started → Building → Shipped | 26, 27, 29 Dec | Repo, live link, submission |
-| Products 30 | Saaras, Sarvam 105B, Bulbul, each doing necessary work. Prism is a fourth, for quality rather than points | 26 Dec | Adapter files linked from the README |
-| Streak 15 | One meaningful commit on each of 25, 26, 27, 28 and 29 Dec | Daily, before 11 PM | `git log` |
-| Share 20 | Two posts | 26 and 28 Dec | Links |
-| Feedback 10 | One detailed form | 28 or 29 Dec | Confirmation screenshot |
+| Progress | The code calls Sarvam APIs and the core works, so an update can be sent now | From 25 Dec | Repo, live link |
+| Products | Saaras, Sarvam 105B, Bulbul and Sarvam Prism, each doing necessary work | Done | Adapter files linked from the README |
+| Streak | One meaningful commit on each of 25, 26, 27, 28 and 29 Dec | Daily, before 11 PM | `git log` |
+| Languages, live link, README | In place. The video comes later | 28 or 29 Dec | README |
+| Posts | One honest post on days when there is something to show | From 25 Dec | Links |
+| Feedback | One detailed form | 28 or 29 Dec | Confirmation screenshot |
+
+**Send the first update early:** ties go to whoever sent one first. The owner sends it.
 
 **Day 1 of the streak is done:** commits made and pushed on 25 December, all attributed to `sudeepreddygowni`. Points were not checked on the leaderboard.
-
-"Started" needs code that calls a Sarvam API. Today's code does not, so send that update after Phase 03, not before.
 
 Reviews take about 3 hours and stop between 12 AM and 8 AM. Send updates by 8 PM.
 

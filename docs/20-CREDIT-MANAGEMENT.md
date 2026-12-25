@@ -1,6 +1,6 @@
 # 20. Credit management
 
-**Spend so far: about 10.7 credits,** worked out from the price list on 25 December 2026. The owner read 1,099.76 on the dashboard after the first four requests. Prices read 25 December 2026 from [Sarvam pricing](https://docs.sarvam.ai/api/getting-started/pricing), pay-as-you-go plan, excluding GST.
+**Spend so far: about 74.5 credits of the 100 approved,** worked out from the price list on 25 December 2026. About 25.5 remain. Nothing was spent in Phase 05. The dashboard was last read at 1,099.76, after the first four requests, so the real total still needs one look. Prices read 25 December 2026 from [Sarvam pricing](https://docs.sarvam.ai/api/getting-started/pricing), pay-as-you-go plan, excluding GST.
 
 **The owner's allocation:** 100 credits for development and integration, 100 more for TTS research (needs a separate yes), 600 for the product and demonstrations, 300 kept in reserve. Tell the owner at 25, 50, 75 and 90. Stop at 100. The local budget is set to 99 and `npm run db -- status` prints the notice.
 
@@ -59,7 +59,7 @@ Speech to text, chat, feedback, help and speech are counted separately.
 ## How spending is counted
 
 1. **Estimate high.** Unknown price means no call. Text is counted as half a token per byte, plus the full output allowance.
-2. **Reserve.** One database transaction locks the counter, checks every limit and adds the estimate. Two requests at the same instant cannot both take the last credit. The test sends 40 requests together to the real SQL, in an embedded PostgreSQL. That database has one connection, so it takes them in turn. **True parallel connections still need a test on Neon.**
+2. **Reserve.** One database transaction locks the counter, checks every limit and adds the estimate. Two requests at the same instant cannot both take the last credit. The test sends 40 requests together to the real SQL, in an embedded PostgreSQL. A second set of tests opens many real connections to a PostgreSQL server at once, in CI and earlier on a throwaway Neon branch, with the same result.
 3. **Call once.**
 4. **Settle.** Success is charged from the provider's usage figures. A refused request is given back. A timeout or broken connection stays counted in full, because it may have been billed.
 5. **Stop.** A refused key or an empty balance turns live mode off for everyone. Only the owner turns it back on.
@@ -97,6 +97,15 @@ Nothing was sent. `npm run smoke` and `npm run smoke:tts` print these figures.
 | --- | --- | --- |
 | Speech, listening, replies, feedback and help in English, Hindi and Telugu | 11 | 0.938 credits |
 | One line from the latest TTS model, 72 characters | 1 | **Unknown price.** 1.944 credits if it costs ₹27 per 1,000 characters, the most that keeps the request under 2 |
+
+## Ledger
+
+| Date | Purpose | Credits, from list prices |
+| --- | --- | --- |
+| 25 Dec | Integration checks, recordings of real voices, live checks of the scenarios. Detail in the [build log](28-BUILD-LOG.md) | about 74.5 |
+| 25 Dec, Phase 05 | None | 0 |
+
+The study's own clips are not included. English, Hindi and mixed need 36 clips and 2,806 characters: 12 clips from Bulbul (about 2.45 credits) and 24 from the latest model (1,580 characters before any delivery directions, at a price we don't know). `npm run corpus` prints the plan, and prints no total until the price is known.
 
 ## What this cannot promise
 

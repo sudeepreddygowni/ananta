@@ -4,25 +4,67 @@ Two evaluations, kept separate: **speech** (studies in [16](16-TTS-EXPERIMENT-PR
 
 ## Listeners
 
-- Target 8 to 12, minimum 5. Adults known to the owner, fluent in English and Hindi. A listener who does not know Hindi completes English trials only.
+- Target 8 to 12, minimum 5. Adults known to the owner, fluent in English and Hindi. Each person chooses the languages they understand well, and hears only those.
 - This is a convenience sample. It describes these listeners and nobody else.
 - Before starting they see: what they will do, how long it takes, that no name or voice is collected, and that they may stop at any time.
 - Ask: usual listening device, languages spoken comfortably, and which language they would choose for interview practice (tests assumption A1).
 
-## Attention check
+## The questionnaire, version 2
 
-S1 includes two trials where both clips are the same file. Report how often listeners said "no difference". Do not remove anyone afterwards; instead report results with and without listeners who failed both.
+There is one, in `src/features/lab/questionnaire.ts`. The page shows it, each answer file names its version, and the analysis reads its labels from it. Changing a question, an option or a scale means a new version. Files with another version are named and left out of the count, never converted.
 
-Each S1 session is 12 pairs plus 2 checks.
+**One clip at a time, words hidden**
+
+| Question | Answer | Required |
+| --- | --- | --- |
+| How did this clip come across? | Neutral, warm, firm, curious, hesitant, can't tell | Yes |
+| How natural, how warm, how firm did it sound? | 1 to 5 each | Yes |
+
+**In pairs, words shown**
+
+| Question | Answer | Required |
+| --- | --- | --- |
+| How natural was each clip? Were the words said correctly? How easy was it to understand? | 1 to 5, for each clip | Yes |
+| How smoothly did it move between Hindi and English? | 1 to 5, for each clip | Mixed lines only |
+| Which clip do you prefer overall? | First, second, no difference | Yes |
+
+A comment is always optional. Answers open only after every clip has played to its end. Answers can't be changed once given.
+
+The quick blind test in the Lab is version 1, for one's own curiosity. `npm run study` counts such files on their own, never with the study.
+
+## Attention checks
+
+Two questions with one right answer, neither about taste.
+
+| Check | Where | Question | Right answer |
+| --- | --- | --- | --- |
+| Listening | A third of the way through the pairs | English, Hindi, Telugu: which joining bonus did the clip mention? Mixed: how much time did the speaker ask for? | ₹50,000. One day |
+| Reading | Two thirds of the way | "To show that you are reading, choose Four" | Four |
+
+"I couldn't tell" is recorded as unsure. It is not a pass, and not a failure either.
+
+## Who is counted
+
+Fixed on 25 December 2026, before anybody took part. The code applies exactly these.
+
+1. A file is counted when it is complete, unchanged since it was saved, and made with this questionnaire and the same clips as the others.
+2. A rehearsal, or a run filled in by a program, is never counted. The page marks a run as synthetic when the person says they are only trying it, or when the browser is driven by a program.
+3. A second run by the same person is not counted. Its file is kept. We rely on their word: without accounts, we can't detect it.
+4. **Nobody is removed for failing a check.** Results are given for everyone, and again for people who passed both.
+5. Every file left out is listed with the reason.
+
+The checksum in a file shows accidental damage or a careless edit. Someone determined could compute a new one.
 
 ## Analysis
 
 | Study | Report | Do not report |
 | --- | --- | --- |
 | S1 | Counts for A, B and no difference, overall and per language; per-listener split | p-values, "significantly better" |
-| S2 | Confusion table of intended against perceived; share correct, next to the 1-in-4 chance level | An "emotion accuracy score" |
+| S2 | Confusion table of intended against perceived; how often the intended one was heard, next to the one in five that guessing among five deliveries gives. Asked by control and suggested by wording are kept apart | An "emotion accuracy score" |
 | S3 | Every individual rating as a dot, plus the median | Means to two decimals |
 | Objective | Median, minimum and maximum latency; failures as "1 of 24" | Percentages when there are fewer than 20 cases |
+
+Shares appear only beside counts of 20 or more.
 
 With 8 listeners and 12 pairs there are 96 answers, but they are **not** 96 independent opinions: the same people and scripts repeat. State this beside the result.
 

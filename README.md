@@ -4,7 +4,7 @@
 
 Ananta is a multilingual conversation simulator with a speech experiment lab. You practise a hard conversation with a character who has their own goals. When a moment goes badly, you go back to that turn, say something else, and see where it leads. Both versions stay on the map, so you can compare them.
 
-> **Status, 25 December 2026.** The public site runs on **mock providers**: fixed rules play the characters and the voices are real speech, recorded earlier with Sarvam's Bulbul. On the development machine the same interface holds real conversations with Sarvam's released models, tried in 12 languages ([record](experiments/integration/2026-12-25.md)). Sarvam's latest TTS model has not been called. No research result exists yet.
+> **Status, 25 December 2026.** The public site runs on **mock providers**: fixed rules play the characters and the voices are real speech, recorded earlier with Sarvam's Bulbul. On the development machine the same interface holds real conversations with Sarvam's released models, tried in 12 languages ([record](experiments/integration/2026-12-25.md)). Sarvam's latest TTS model has not been called. The listening study is built, and nobody has taken part yet. [What is verified and what isn't](docs/31-COMPLETION-MATRIX.md).
 
 **Live, in mock mode:** [ananta-two.vercel.app](https://ananta-two.vercel.app) · [![CI](https://github.com/sudeepreddygowni/ananta/actions/workflows/ci.yml/badge.svg)](https://github.com/sudeepreddygowni/ananta/actions/workflows/ci.yml)
 
@@ -22,6 +22,10 @@ Ananta is a multilingual conversation simulator with a speech experiment lab. Yo
 
 People prepare for interviews and pay talks by reading advice or rehearsing in their heads. Neither answers back. A real conversation happens once, often in a mix of languages, and there is no way to find out what a different sentence would have done.
 
+**Who it is for:** people about to have a conversation that matters, such as a first interview, a pay talk or a hard talk at home, in the languages they will really speak.
+
+**Why branches matter:** one rehearsal shows you one outcome. Two answers from the same moment show you what the answer changed. Each path is one simulated possibility, never a prediction.
+
 ## What works today
 
 | Area | What you can do |
@@ -34,10 +38,11 @@ People prepare for interviews and pay talks by reading advice or rehearsing in t
 | Conversation | Check your microphone, type or record a reply, hear your recording, edit the transcript, replay any line, recover from errors without losing your words |
 | Map | A dial drawn from your own conversation: rings are turns, and each new answer leaves as a branch. Return to any of them, answer again, and move around by mouse, touch, keyboard or a plain text list |
 | Review | What worked, what to work on and one next exercise; feedback that quotes your own words, other ways to say an answer, turn-by-turn replay, two branches compared, JSON and text export, deletion |
-| Voice Lab | Two voices on one line, drawn from their real samples on one time scale. Switch between them at the same point, rate both, or take a blind test of preference, naturalness, clarity, pronunciation and expressiveness, with loudness matching and seeded order. Results export as JSON and CSV |
+| Voice Lab | Two voices on one line, drawn from their real samples on one time scale. Switch between them at the same point, rate both, or take a quick blind test. Results export as JSON and CSV |
+| Listening study | Everyone hears the same checksummed clips, without knowing whose they are. One versioned questionnaire, two attention checks, and a script that counts the answers by rules fixed in advance |
 | Research | The questions, method and limits, with every result marked pending |
 
-Conversations stay in your browser. There are no accounts, no analytics and no database.
+There are no accounts and no analytics.
 
 ## How a turn works
 
@@ -53,17 +58,28 @@ flowchart LR
 
 **The model proposes, the engine decides.** A character can suggest raising the offer, but a pure function checks the hidden ceiling, the largest step and the number of moves before anything changes. Nodes are never edited. Answering again adds a sibling, so an old branch can't be altered by a new one. Feedback whose quote can't be found in your reply is thrown away.
 
-## Planned use of Sarvam AI
+## Sarvam AI in this project
 
-The released models run on the development machine. The latest TTS model has not been called. Each has an interface in [`src/providers/types.ts`](src/providers/types.ts), a mock in [`src/providers/mock/`](src/providers/mock/) and an adapter in [`src/providers/sarvam/`](src/providers/sarvam/), and all are switched off in public.
+The four released products run live on the development machine, and Bulbul's recorded voices play on the public site. Each product has an interface in [`src/providers/types.ts`](src/providers/types.ts), a mock in [`src/providers/mock/`](src/providers/mock/) and an adapter in [`src/providers/sarvam/`](src/providers/sarvam/), and all are switched off in public.
 
-| Product | Job |
-| --- | --- |
-| Saaras | Spoken replies to text |
-| Sarvam 105B | The character |
-| Sarvam's latest TTS model | Expressive speech, and the subject of the Voice Lab |
-| Bulbul | A steady voice, and the baseline in experiments |
-| Sarvam Prism (optional) | Narrow feedback questions, answered with a probability |
+| Product | Job | State |
+| --- | --- | --- |
+| Saaras | Spoken replies to text | Used live |
+| Sarvam 105B | The character and the help with an answer | Used live |
+| Bulbul | The voices, and the baseline in experiments | Used live, and recorded for the public site |
+| Sarvam Prism | Narrow feedback questions, answered with a probability | Used live |
+| Sarvam's latest TTS model | Expressive speech, the subject of the Voice Lab | Adapter tested against a stand-in. **Never called** |
+
+## How the research works
+
+Does it matter how a practice partner sounds? Listeners hear the same line in two voices, rate both and choose one. They also hear single clips and name the delivery. The page never tells them which voice is which, and never loads the answer key. The questions, the rules for counting and our expectations were written before any clip was made. Results will be plain counts with their limits beside them, and no claims about people who weren't asked. See the [protocol](docs/16-TTS-EXPERIMENT-PROTOCOL.md) and the [questionnaire](docs/17-EVALUATION-METHODOLOGY.md).
+
+## Security and privacy
+
+- Conversations stay in your browser. The server stores no words and no audio, and its logs hold none.
+- The public site has no key, so nobody can spend anything there.
+- In live mode, every call needs a signed access cookie, a request number used once, a known price and room under five spending limits, all checked in one database statement. One switch stops everything.
+- Text from people and from models is checked against a schema and shown as plain text.
 
 ## Run it
 
@@ -77,12 +93,14 @@ npm run dev
 
 Then open http://localhost:3000.
 
-**Mock mode** is all you can run. Its voices are recordings in `public/voice/`. A line without one is shown but not spoken. Live mode needs a key, a shared database for its spending limits, and the owner's machine. All settings are described in [`.env.example`](.env.example).
+**Sample mode and live mode.** Without a key you run the sample, as on the public site: fixed rules choose the words, and nothing leaves your computer. Its voices are recordings in `public/voice/`. A line without one is shown but not spoken. Live mode needs a key, a shared database for its spending limits, and the owner's machine. All settings are described in [`.env.example`](.env.example).
 
 | Command | Does |
 | --- | --- |
 | `npm run check` | Types, lint, unit and integration tests, publication scan |
 | `npm run live` | The app with real models, on this machine only. Needs private settings |
+| `npm run corpus` | Checks the study's clips. Sends nothing |
+| `npm run study` | Counts listeners' files. Sends nothing |
 | `npm run build` then `npm start` | Production build |
 | `npx playwright install chromium webkit` | Browsers for the next command, once |
 | `npm run test:e2e` | Journeys, eight screen sizes and accessibility checks, on the production build |
@@ -99,7 +117,7 @@ src/features/landing/     hero, threads and map on the first page
 src/features/art/         runs artwork only while it is visible
 src/features/network/     hyperbolic geometry and the character renderers
 src/features/review/      evidence, outcome, comparison
-src/features/lab/         comparison bench, blind test, results
+src/features/lab/         comparison bench, blind test, listening study, analysis
 src/features/languages/   what each language can do
 src/features/assist/      help with an answer
 src/providers/            interfaces, mocks and disabled adapters
@@ -125,8 +143,8 @@ Ananta is for practice. It does not predict what a real person will do, assess y
 ## Next
 
 1. Open live mode to judges behind a code and a shared spending limit. It works on the development machine today.
-2. Add Sarvam's latest TTS model to the Voice Lab.
-3. Run the listening study and publish what it shows, whichever way it goes.
+2. Make the study's clips with Sarvam's latest TTS model, once its price is known.
+3. Run the listening study with real people and publish what it shows, whichever way it goes.
 
 Plans and decisions are in [`docs/`](docs/). Start with the [handoff](docs/29-HANDOFF.md).
 

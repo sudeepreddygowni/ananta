@@ -6,6 +6,7 @@ Newest first. Record facts only: what was done, the evidence, and what failed.
 
 | Date | Run | Estimated | Actual (dashboard) | Approved by |
 | --- | --- | --- | --- | --- |
+| 25 Dec 2026 | Phase 05 | 0 | Nothing sent. Running total still about 74.5 | Not needed |
 | 25 Dec 2026 | One live turn in each of the nine new scenarios | 0.54 | Counted by the app. Running total about 74.5 | Owner, up to 100 credits |
 | 25 Dec 2026 | Phase 04.6: first-character English lines for nine new scenarios, with a trial (9.4), male English lines for three (9.95), 38 clips sent back through speech to text (1.5) | 20.8 | Read the dashboard again | Owner, up to 100 credits, 10 of them for male voices |
 | 25 Dec 2026 | 255 sample lines recorded (34.4), 56 clips sent back through speech to text (2.5), three live conversations (1.6) | 38.6 | Read the dashboard again | Owner, up to 100 credits |
@@ -33,6 +34,37 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 | @playwright/test, @axe-core/playwright | Browser and accessibility tests |
 | @electric-sql/pglite | Development only: runs the real spending SQL in tests, and counts spending in a local file |
 | pg, with its types | Talks to a shared PostgreSQL. Plain, widely used, and works with Neon without tying the app to it |
+
+## 25 December 2026: Phase 05, completing the product
+
+What is verified and what is not: [31](31-COMPLETION-MATRIX.md).
+
+**Found and fixed**
+
+| Defect | Test |
+| --- | --- |
+| Nine of eleven sample characters repeated a line, up to five times, when answers stayed weak | `talks.test.ts` |
+| A live character could repeat itself, or state a salary nobody had offered. Such a reply is now refused | `sarvam.test.ts` |
+| The review said "Yes, 0 of 2" | `summary.test.ts` |
+| Reading an earlier turn shared by two branches moved the feedback to another branch | `tree.test.ts` |
+| The review called an unfinished conversation complete, and "Back to the conversation" opened whichever branch was used last | E26, `summary.test.ts` |
+| The landing page had grown back to 223 KB of scripts. Now 167 | `weight.test.ts` |
+| The delivery test was first built with lines whose words gave the answer away. Changed to D-1 to D-4 before any clip was made | `corpus.test.ts` |
+
+**Built**
+
+- The listening study at `/lab/study`: shared clips with checksums, a blind list apart from its key, one versioned questionnaire, two attention checks, resuming, and an export with a checksum.
+- `npm run corpus`, and a stand-in for the latest TTS model that never plays in the app.
+- `npm run study` applies the rules in [17](17-EVALUATION-METHODOLOGY.md), and writes JSON and Markdown.
+- `npm run smoke:tts` shows the plan first, needs the owner's words, and keeps a copy of the record with nothing private in it.
+
+**Decisions**
+
+- Study answers share a store with the quick tests, so the browser database keeps its version and the previous release can still open it.
+- The quick blind test stays as it was. Its answers are never added to the study's.
+- An experimental set of clips is served only on the machine that made it.
+
+**Not done:** no request to the latest TTS model, no listeners, no public live access, no video. S3 is put aside. While cleaning up a test server, the local live app was stopped by mistake and restarted within two minutes. Nothing was lost.
 
 ## 25 December 2026: Day 1 checkpoint
 

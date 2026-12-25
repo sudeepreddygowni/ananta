@@ -66,7 +66,16 @@ The two slow loads came during heavy automated testing from one connection. Thei
 
 **Live screens and coaching, 25 December 2026**, same count: `/` 204 KB, `/scenarios` 238, `/simulation` 251, `/review` 247, `/lab` 245, `/research` 183. The landing page did not grow. The others grew by about 10 KB each for live access, the summary and the new controls. `/simulation` is over its 200 KB budget by this wider count.
 
-What changed: ₹ alone was fetching a 90 KB font file, so it now has its own 1 KB file. Devanagari keeps one weight. The landing page no longer loads validation or browser storage. Artwork timing is in [15](15-MOTION-AND-INTERACTION.md). Lighthouse and real devices have not been used.
+**Phase 05, 25 December 2026.** The landing page had grown back to 223 KB of scripts, because the sidebar loaded the live-access code and a money formatter pulled in every scenario. Both are fixed, and `tests/unit/weight.test.ts` fails if they return. Same count for every row: all script files fetched, compressed, 1440 × 900.
+
+| Page | Before | After |
+| --- | --- | --- |
+| `/` | 223 KB | **167 KB.** 7 KB over the 160 KB budget. React and Next.js are about 130 KB of it |
+| `/lab/study` | 290 KB | 202 KB |
+| `/scenarios` | 283 KB | 282 KB, including pages fetched ahead |
+| `/lab` | 269 KB | 268 KB, including pages fetched ahead |
+
+What changed earlier: ₹ alone was fetching a 90 KB font file, so it now has its own 1 KB file. Devanagari keeps one weight. The landing page no longer loads validation or browser storage. Artwork timing is in [15](15-MOTION-AND-INTERACTION.md). Lighthouse and real devices have not been used.
 
 ## Fallbacks
 

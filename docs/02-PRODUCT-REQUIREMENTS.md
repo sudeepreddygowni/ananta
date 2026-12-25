@@ -16,7 +16,7 @@ The tests below run **on fixtures and recorded voices**. Verified means the crit
 | P0-6 | Verified | U3, U4, E5 |
 | P0-7 | Verified | E5b |
 | P0-8 | Implemented | U7 and E6 pass. Real feedback ran live, but nobody has judged its quality |
-| P0-9 | Implemented | E7 passes. Controls cannot match a real API until one is connected |
+| P0-9 | Implemented | E7 and E19 pass with recorded Bulbul voices. Bulbul's one documented control, pace, works live. The latest model's controls are untested |
 | P0-10 | Verified, with recorded voices | U12 checks in `lab.test.ts`, E7 |
 | P0-11 | Verified | E9. Needs our own server, but no outside service |
 | P0-12 | Verified | I5, E8 |

@@ -31,4 +31,9 @@ export const SCRIPTS: Script[] = [
     ["TE-4", "Warm reassurance", "కంగారు పడకండి, నిదానంగా ఆలోచించి చెప్పండి. తప్పు సమాధానం అంటూ ఏదీ లేదు."],
   ] as [string, string, string][]).map(make("te-IN", true)),
 ];
-export const scriptById = (id: string) => SCRIPTS.find((s) => s.id === id);
+/** Short lines whose words suit any delivery, so what a listener hears can only come from the voice. Used only by the study of delivery. */
+export const DELIVERY_SCRIPTS: Script[] = [
+  ...([["D-1", "Delivery", "Tell me what happened after that."], ["D-2", "Delivery", "That is not the figure we discussed."]] as [string, string, string][]).map(make("en-IN", false)),
+  ...([["D-3", "Delivery", "ठीक है, आगे बताइए।"], ["D-4", "Delivery", "आप यह फ़ैसला कब तक ले सकते हैं?"]] as [string, string, string][]).map(make("hi-IN", true)),
+];
+export const scriptById = (id: string) => [...SCRIPTS, ...DELIVERY_SCRIPTS].find((s) => s.id === id);

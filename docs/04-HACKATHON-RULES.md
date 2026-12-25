@@ -16,20 +16,25 @@ Sources, read 25 December 2026: [main page](https://www.sarvam.ai/year-end-hacka
 | Submission | Details will be shared on Discord before the end. The update form is **not** the submission | M, F |
 | Reviews | About 3 hours; none between 12 AM and 8 AM IST | M, F |
 
-## Leaderboard points (maximum 100)
+## Leaderboard points (no maximum)
 
-| Category | Points | Exact condition |
+The rules changed during 25 December. Read again that evening (M, F): "There is no maximum: every point you earn adds up." An earlier version of this file listed a maximum of 100, which no longer holds.
+
+| Category | What the site says | Points stated on the page |
 | --- | --- | --- |
-| Progress | 5 / 15 / 25 | **Started:** public repo exists and code calls at least one Sarvam API. **Building:** core feature works, shown by a live link or clip. **Shipped:** final submission in, README with setup steps, plus working link or demo video |
-| Build with Sarvam | 10 each, up to 3 | Products the code in the **public** repo actually uses |
-| Build streak | 3 per day, up to 5 days | A commit to the repo on each day of build week |
-| Share | 10 each, up to 2 | Post tagging @SarvamAI and @SarvamForDevs with #SarvamYearEndHackathon, then submitted through the form |
-| Product feedback | 10, once | Complete the product feedback form with the registered email |
+| Progress | The stage your project has reached | Not shown in the text we could read |
+| Sarvam products | Each product the code in the public repo actually uses | Not shown |
+| Build streak | Each day with a commit to the public repo | Not shown |
+| Also counted | Indian languages, a live link, a demo video, a README, the project score | Not shown |
+| Social posts | Tag @SarvamAI and @SarvamForDevs, add #SarvamYearEndHackathon, then add each post's link on the site. Up to 5 a day, counted from 12 AM IST | 4 each |
+| Product feedback | The product feedback form, with the registered email | 10, once |
+
+Points appear after a person approves the update or post. **Same points: whoever sent their first update or post earlier ranks higher.** Our row on the leaderboard was not checked, because the list loads separately.
 
 ## Corrections to our earlier understanding
 
-1. The last 10 points are **not** discretionary community points. They come from one feedback form.
-2. All five streak days are needed for 15 points, so **a commit dated 25 December matters**.
+1. The 10 feedback points are **not** discretionary community points. They come from one feedback form.
+2. Commits count by day, so each of the five days matters.
 3. **Token Factory and Sarvam Prism are each listed as separate products.** Several open-weight models would still count once, as Token Factory.
 4. The form does not list the latest TTS model. Bulbul is listed, and the Voice Lab uses it as the baseline, so three products are covered without relying on it.
 

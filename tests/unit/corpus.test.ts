@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { analyse, reportStudy, share } from "@/features/lab/analysis";
 import { answerItem, assemble, canonical, checkCorpus, clipsOf, experimental, exportRun, itemsOf, newRun, SAMPLE, sha256, stimulusId, type Item, type Made, type Spec, type StudyReply } from "@/features/lab/corpus";
 import { checkFor, HEARD, INCLUSION, PAIR_SCALES, QUESTIONNAIRE, SINGLE_SCALES, WORDS_CHECK } from "@/features/lab/questionnaire";
-import { scriptById, SCRIPTS } from "@/features/lab/scripts";
+import { DELIVERY_SCRIPTS, scriptById, SCRIPTS } from "@/features/lab/scripts";
 import sampleBlind from "@/features/lab/corpora/sample-1.json" with { type: "json" };
 import sampleKey from "@/features/lab/corpora/sample-1.key.json" with { type: "json" };
 import { BlindCorpus, CorpusKey, StudyRun, type StudyAnswer } from "@/schemas/study";
@@ -46,7 +46,7 @@ describe("the questionnaire", () => {
 
 describe("a set of clips", () => {
   it("makes each clip once, even when two parts of the study need it", () => {
-    const want = clipsOf(experimental("exp-1")); expect(new Set(want.map((w) => w.id)).size).toBe(want.length); expect(want).toHaveLength(12 * 2 + 4 * 2);
+    const want = clipsOf(experimental("exp-1")); expect(new Set(want.map((w) => w.id)).size).toBe(want.length); expect(want).toHaveLength(12 * 2 + 4 * 3);
   });
   it("gives a clip the same name every time, and another name in another version", () => {
     const c = SAMPLE.sides.a; expect(stimulusId("x-1", "EN-1", c)).toBe(stimulusId("x-1", "EN-1", { ...c })); expect(stimulusId("x-2", "EN-1", c)).not.toBe(stimulusId("x-1", "EN-1", c));
@@ -72,6 +72,14 @@ describe("the published sample set", () => {
   const blind = BlindCorpus.parse(sampleBlind), key = CorpusKey.parse(sampleKey), file = (f: string) => { const b = readFileSync(`public${f}`); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer; };
   it("is whole: every clip is on disk and is the one that was listed", async () => { expect(blind.stimuli).toHaveLength(SCRIPTS.length * 2); expect(blind.stimuli.every((s) => existsSync(`public${s.file}`))).toBe(true); expect(await checkCorpus(blind, key, async (s) => file(s.file))).toEqual([]); });
   it("holds only Sarvam's released voice", () => { expect(blind.kind).toBe("sample"); expect(Object.values(key.clips).every((c) => c.condition.voice === "stable" && c.by === "wording")).toBe(true); });
+});
+
+describe("the test of delivery", () => {
+  const { singles } = experimental("exp-1");
+  it("speaks each line in all three deliveries with one voice, so only the delivery differs", () => {
+    for (const { id } of DELIVERY_SCRIPTS) { const of = singles.filter((x) => x.scriptId === id); expect(of.map((x) => x.condition.delivery)).toEqual(["neutral", "warm", "firm"]); expect(new Set(of.map((x) => `${x.condition.voice} ${x.condition.speaker}`)).size).toBe(1); }
+  });
+  it("uses only lines whose words suggest no delivery", () => { expect(singles).toHaveLength(12); expect(singles.every((x) => scriptById(x.scriptId)!.intended === "neutral" && x.scriptId.startsWith("D-"))).toBe(true); });
 });
 
 describe("one listener's questions", () => {

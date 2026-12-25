@@ -1,6 +1,6 @@
 # 18. Experiment dataset plan
 
-All scripts are original and fictional. No audio exists yet. **Hindi text is a draft and must be checked by a fluent speaker before it is frozen.** Hindi words use Devanagari and English words use Latin script, as Sarvam's documentation recommends.
+All scripts are original and fictional. S1 lines exist as Bulbul recordings in the sample. No audio from the latest model exists, and none for S2. **Hindi text is a draft and must be checked by a fluent speaker before it is frozen.** Hindi words use Devanagari and English words use Latin script, as Sarvam's documentation recommends.
 
 ## S1: 12 scripts
 

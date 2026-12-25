@@ -2,7 +2,7 @@ import { hash, rng, shuffle } from "@/lib/rng";
 import type { Condition, DeliveryIntent, Language } from "@/schemas";
 import { BlindCorpus, CorpusKey, type Stimulus, type StudyAnswer, type StudyRun } from "@/schemas/study";
 import { checkFor, QUESTIONNAIRE, resultOf, WORDS_CHECK } from "./questionnaire";
-import { scriptById, SCRIPTS } from "./scripts";
+import { DELIVERY_SCRIPTS, scriptById, SCRIPTS } from "./scripts";
 
 /** Same content, same text, whatever order the fields were written in. */
 export const canonical = (v: unknown): string => JSON.stringify(v, (_, x: unknown) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
@@ -20,10 +20,10 @@ export const SAMPLE: Spec = {
   id: "sample-1", kind: "sample", languages: ["en-IN", "hi-IN", "hi-en", "te-IN"], sides: { a: plain, b: { ...plain, speaker: "two" } }, by: "wording",
   singles: ["EN-2", "EN-4", "HI-1", "HI-4", "MX-2", "MX-3", "TE-1", "TE-4"].map((scriptId) => ({ scriptId, condition: plain })),
 };
-/** Bulbul against Sarvam's latest TTS model, and three deliveries of four lines. A clip that both parts need is made once. */
+/** Bulbul against Sarvam's latest TTS model, and four lines whose words suit any delivery, each spoken three ways. */
 export const experimental = (id: string): Spec => ({
   id, kind: "experimental", languages: ["en-IN", "hi-IN", "hi-en"], sides: { a: plain, b: { ...plain, voice: "latest" } }, by: "control",
-  singles: ["EN-1", "EN-4", "HI-1", "HI-4"].flatMap((scriptId) => (["neutral", "warm", "firm"] as const).map((delivery) => ({ scriptId, condition: { ...plain, voice: "latest", delivery } }))),
+  singles: DELIVERY_SCRIPTS.flatMap(({ id: scriptId }) => (["neutral", "warm", "firm"] as const).map((delivery) => ({ scriptId, condition: { ...plain, voice: "latest", delivery } }))),
 });
 
 /** An opaque name. It stands for one line in one condition of one corpus, and says none of it. */
