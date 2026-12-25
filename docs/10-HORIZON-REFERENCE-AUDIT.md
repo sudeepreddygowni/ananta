@@ -63,7 +63,7 @@ On 25 December the organiser told the owner to include the interface in the comm
 | The Continuum file (`ANANTA 001`) | Design study made before the hackathon. Creation date not claimed here | No. The original is kept unchanged, outside the repository |
 | The idea of one conversation as a bundle of fine threads that can part | Continuum | Yes, as a principle. Used in "Answer it twice" and the conversation map |
 | Source, shaders, images, embedded fonts, React Bits components | Horizon and Continuum | No. None was copied |
-| `public/art/*.webp` | Pictures of our own drawings, made on 25 December 2026 | Yes |
+| `public/art/*.webp` | Pictures of our own drawings, made on 25 December 2026. `voice.webp` is a crop of `strand.webp` | Yes |
 | Fonts | Google Fonts, SIL Open Font License | Latin loaded by `next/font` at build time. Devanagari and ₹ are cut-down copies in `src/app/fonts`, with their sources listed there |
 
 The logo is also called Horizon, but it is separate work. It was drawn on 25 December 2026 from its own equations and contains no code or artwork from the reference file.

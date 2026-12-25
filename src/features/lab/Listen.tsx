@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button, ButtonLink, Message, Notice, PlayIcon, SourceLabel } from "@/components/ui";
@@ -9,7 +10,8 @@ import { audioKey, speak } from "@/lib/speech";
 import { getStore } from "@/lib/storage";
 import { matchLoudness } from "@/lib/wav";
 import type { ListeningTest } from "@/schemas";
-import { labVia } from "./Bench";
+import { Pick, pillClass } from "./Controls";
+import { labVia } from "./describe";
 import { answerTrial, trialsOf, type Reply } from "./blind";
 import { scriptById } from "./scripts";
 import s from "./Listen.module.css";
@@ -22,7 +24,7 @@ export function Listen() {
   useEffect(() => { let live = true; if (id) getStore().then((st) => st.getTest(id)).then((t) => { if (live) setTest(t); }).catch(() => { if (live) setTest(null); }); return () => { live = false; player.stop(); }; }, [id]);
 
   if (test === undefined) return <main id="main" tabIndex={-1} className={s.page} aria-busy="true"><p className="quiet">Opening the test</p></main>;
-  if (test === null) return <Message title="There is no test here"><p>Tests are kept in the browser that made them. Set one up in the Voice Lab.</p><ButtonLink href="/lab?tab=listen">Set up a test</ButtonLink></Message>;
+  if (test === null) return <Message title="There is no test here"><p>Tests are kept in the browser that made them. Set one up in Blind listening.</p><ButtonLink href="/lab?tab=listen">Set up a test</ButtonLink></Message>;
   if (test.completedAt) return <Message title="That was the last one"><p>All {test.answers.length} answers are saved in this browser. Now you can see which voice was which.</p><ButtonLink href={`/lab?tab=results&test=${test.id}`}>See the answer key</ButtonLink></Message>;
   if (test.source === "fixture") return <Message title="This test can't be continued"><p>An older version of Ananta made it with placeholder sounds in place of voices. Start a new one to hear real speech.</p><ButtonLink href="/lab?tab=listen">Set up a test</ButtonLink></Message>;
   if (!begun) return (
@@ -95,15 +97,15 @@ function TrialView({ test, trial, onDone, failed }: { test: ListeningTest; trial
 
   return (
     <main id="main" tabIndex={-1} className={s.page}>
-      <p className="data" aria-live="polite">Line {trial.trial + 1} of {test.scriptIds.length}</p>
+      <div className={s.top}><p className="data" aria-live="polite">Line {trial.trial + 1} of {test.scriptIds.length}</p><Link href="/lab?tab=listen" prefetch={false} className={`${pillClass} ${s.quit}`}>Leave the test</Link></div>
       <progress className={s.progress} max={test.scriptIds.length} value={test.answers.length} aria-label="Lines answered" />
       <h1 ref={top} tabIndex={-1} className={s.line} lang={htmlLang(script.language)}>{script.text}</h1>
       <div className={s.pair}>
         {(["first", "second"] as const).map((w) => {
           const on = now.key === key(w) && (now.status === "playing" || now.status === "loading"), at = now.key === key(w) && now.duration ? now.time / now.duration : 0;
           return (
-            <button key={w} type="button" className={s.clip} data-on={on || undefined} onClick={() => play(w)} aria-label={`${on ? "Pause" : "Play"} ${w} version`}>
-              <PlayIcon on={on} /><span>{w === "first" ? "First" : "Second"}</span><small>{heard[w] ? "Heard" : "Not heard yet"}</small><i style={{ transform: `scaleX(${at})` }} />
+            <button key={w} type="button" className={s.clip} data-on={on || undefined} onClick={() => play(w)}>
+              <PlayIcon on={on} /><span><span className="sr">{on ? "Pause " : "Play "}</span>{w === "first" ? "First" : "Second"}<span className="sr"> version</span></span><small>{heard[w] ? "Heard" : "Not heard yet"}</small><i style={{ transform: `scaleX(${at})` }} />
             </button>
           );
         })}
@@ -122,9 +124,9 @@ function TrialView({ test, trial, onDone, failed }: { test: ListeningTest; trial
           </fieldset>
         )))}
         {(["first", "second"] as const).map((w) => (
-          <label key={w} className={s.heard}><span>How did the {w} one come across? Optional</span>
-            <select disabled={!both} value={sounded[w] ?? ""} onChange={(e) => setSounded((x) => ({ ...x, [w]: (e.target.value || undefined) as Reply["heardFirst"] }))}><option value="">Choose one</option>{HEARD.map(([v, label]) => <option key={v} value={v}>{label}</option>)}</select>
-          </label>
+          <div key={w} className={s.heard}><span aria-hidden="true">How did the {w} one come across? Optional</span>
+            <Pick kind="wide" label={`How did the ${w} one come across? Optional`} disabled={!both} value={sounded[w] ?? ""} shown={HEARD.find(([v]) => v === sounded[w])?.[1] ?? "Choose one"} onChange={(v) => setSounded((x) => ({ ...x, [w]: (v || undefined) as Reply["heardFirst"] }))}><option value="">Choose one</option>{HEARD.map(([v, label]) => <option key={v} value={v}>{label}</option>)}</Pick>
+          </div>
         ))}
         <label className={s.comment}><span>Anything else you noticed? Optional</span><textarea rows={2} maxLength={500} disabled={!both} value={comment} onChange={(e) => setComment(e.target.value)} /></label>
       </div>

@@ -1,0 +1,12 @@
+.studio { flex: 1; display: flex; flex-direction: column; }
+.speaker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 40px; }
+.draft { white-space: normal; }
+/* One card: a line that plays or explains, a divider, and one wide button. Compare and Blind Listening use it too. */
+.card { flex: none; margin-top: 24px; padding: 16px; border: 1px solid var(--edge); border-radius: 20px; }
+.rule { height: 1px; margin: 16px 0; border: 0; background: var(--edge); }
+.primary { width: 100%; min-height: var(--button-h); padding: 6px 20px; border-radius: 24px; background: var(--cobalt); color: #fff; font-size: 14px; letter-spacing: 0.014em; text-align: center; }
+.primary:hover { background: #0f2ae0; }
+.primary:disabled { background: var(--wash); color: var(--ink-3); }
+.said { display: flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--ink-2); }
+.said[role="alert"] { color: var(--alert); }
+@media (max-width: 699px) { .speaker { margin-top: 20px; } .card { margin-top: 20px; } }

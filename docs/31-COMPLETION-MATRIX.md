@@ -33,8 +33,9 @@
 
 | Feature | Status | Evidence, or what is missing |
 | --- | --- | --- |
-| Compare two voices, rate, export | Verified | E7, E19, V tests |
-| Listening study: shared clips, blind list, checks, resume, export | Verified with scripted runs | E22 to E25, `corpus.test.ts`, `corpusFiles.test.ts`. **No person has taken part** |
+| Speech Studio, and the new frame on every screen size | Verified on recordings and written answers | S1 to S17, `screens.spec.ts` |
+| Compare two voices, rate, export | Verified | E7, E19, S9, V tests |
+| Listening study: shared clips, blind list, checks, resume, export | Verified with scripted runs | E22 to E25, E45, `corpus.test.ts`, `corpusFiles.test.ts`. **No person has taken part** |
 | Agreement, sound check, same level and speed for everyone | Verified with scripted runs | E22, E43, `corpus.test.ts`. A file without the agreement is not counted |
 | The owner's private review, blind | Verified with invented answers | E40 to E42, `review.test.ts`, `review-page.test.ts`. **The owner has not done it yet** |
 | Analysis | Verified with made-up files | `corpus.test.ts`: versions, duplicates, damage, rehearsals and missing answers |

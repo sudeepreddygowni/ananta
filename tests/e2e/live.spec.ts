@@ -73,7 +73,7 @@ test("L5 a voice without a confirmed price is shown as closed, and cannot be cho
   await page.getByRole("radio", { name: /Expressive/ }).check(); await expect(page.getByText(/isn't open yet/)).toBeVisible(); await expect(page.getByRole("button", { name: "Begin conversation" })).toBeDisabled();
   await page.getByRole("radio", { name: /Fast conversation/ }).check(); await page.getByRole("button", { name: "Begin conversation" }).click();
   await expect(page.getByRole("option", { name: /Expressive/ }).first()).toBeDisabled();
-  await page.goto("/lab"); await expect(page.getByRole("combobox", { name: "Voice B" }).getByRole("option", { name: /latest checkpoint/ })).toBeDisabled(); await page.getByRole("button", { name: "Make both clips" }).click();
+  await page.goto("/lab?tab=compare"); await expect(page.getByRole("option", { name: /latest checkpoint.*Its price is not confirmed/ })).toBeDisabled(); await page.getByRole("button", { name: "Generate both clips" }).click();
   await expect.poll(() => seen.filter((c) => c.path === "speech" && c.body!.includes("\"two\"")).length).toBe(1); expect(seen.filter((c) => c.path === "speech" && c.body!.includes("latest"))).toEqual([]);
 });
 
@@ -97,7 +97,8 @@ for (const width of [320, 1440]) test(`L4 live screens fit and pass axe at ${wid
     await page.screenshot({ path: `test-results/screens/live-${where}-${width}.png`, fullPage: true });
   };
   await page.goto("/scenarios/interview"); await page.getByText("More choices").click(); await expect(page.getByRole("radio", { name: /தமிழ்/ })).toBeVisible(); await check("setup");
-  await page.goto("/lab"); await expect(page.getByText("Live voices")).toBeVisible(); await expect(page.getByText(/About [\d.]+ credits for both clips/)).toBeVisible(); await check("lab");
+  await page.goto("/lab?tab=compare"); await expect(page.getByText(/About [\d.]+ credits for both clips/)).toBeVisible(); await check("lab"); await page.goto("/lab"); await expect(page.getByRole("button", { name: "Generate speech" })).toBeEnabled(); await check("studio");
+  if (width === 320) await page.getByRole("button", { name: "Settings" }).click(); await expect(page.getByRole("combobox", { name: "Sound source" })).toHaveValue("live"); await check("studio-settings");
   await page.goto("/scenarios/interview"); await page.getByRole("checkbox", { name: /I agree/ }).check(); await page.getByRole("button", { name: "Begin conversation" }).click();
   await page.getByRole("textbox", { name: "Your reply" }).fill("I rewrote it."); await page.getByRole("button", { name: "Send" }).click(); await expect(lines(page)).toHaveCount(2); await check("simulation");
 });

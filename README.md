@@ -4,9 +4,9 @@
 
 Ananta is a multilingual conversation simulator with a speech experiment lab. You practise a hard conversation with a character who has their own goals. When a moment goes badly, you go back to that turn, say something else, and see where it leads. Both versions stay on the map, so you can compare them.
 
-> **Status, 25 December 2026.** The public site runs on **mock providers**: fixed rules play the characters and the voices are real speech, recorded earlier with Sarvam's Bulbul. On the development machine the same interface holds real conversations with Sarvam's released models, tried in 12 languages ([record](experiments/integration/2026-12-25.md)). Translation, CV reading and spoken descriptions were first tried for real on the same day, with invented people ([record](experiments/integration/2026-12-25-products.md)). The first eight clips of the voice study exist and stay private. The listening study is built, and nobody has taken part yet. [What is verified and what isn't](docs/31-COMPLETION-MATRIX.md).
+> **Status, 26 December 2026.** The public site runs in **sample mode**, on mock providers: fixed rules play the characters and the voices are real speech, recorded earlier with Sarvam's Bulbul. On the development machine the same interface holds real conversations with Sarvam's released models, tried in 12 languages ([record](experiments/integration/2026-12-25.md)). Translation, CV reading and spoken descriptions were first tried for real on the same day, with invented people ([record](experiments/integration/2026-12-25-products.md)). The first eight clips of the voice study exist and stay private. Its other 30 clips are not made, nobody has taken part, and **there are no findings**. [What is verified and what isn't](docs/31-COMPLETION-MATRIX.md).
 
-**Live, in mock mode:** [ananta-two.vercel.app](https://ananta-two.vercel.app) · [![CI](https://github.com/sudeepreddygowni/ananta/actions/workflows/ci.yml/badge.svg)](https://github.com/sudeepreddygowni/ananta/actions/workflows/ci.yml)
+**Try it, in sample mode:** [ananta-two.vercel.app](https://ananta-two.vercel.app) · [![CI](https://github.com/sudeepreddygowni/ananta/actions/workflows/ci.yml/badge.svg)](https://github.com/sudeepreddygowni/ananta/actions/workflows/ci.yml)
 
 ![The landing page: the word Ananta over an endless blue network of conversation turns](docs/images/landing.png)
 
@@ -16,7 +16,7 @@ Ananta is a multilingual conversation simulator with a speech experiment lab. Yo
 | --- | --- |
 | ![Two answers to the same offer lead to two different figures](docs/images/fork.png) | ![A client call beside the dial that maps its branches](docs/images/simulation.png) |
 | **Comparing two branches** | **The Voice Lab** |
-| ![Two branches side by side with a table of differences](docs/images/compare.png) | ![Two recorded voices on the same line, with their waveforms](docs/images/lab.png) |
+| ![Two branches side by side with a table of differences](docs/images/compare.png) | ![Compare Voices: one Hindi line in two recorded voices, with their waveforms and the settings beside them](docs/images/lab.png) |
 
 ## The problem
 
@@ -34,17 +34,27 @@ People prepare for interviews and pay talks by reading advice or rehearsing in t
 | Voices | Real Bulbul speakers, one female and one male, named on the page. The sample has a male voice for three conversations. The rest say that they have no recording |
 | Modes | Guided gives a hint at every turn, Practice helps when you ask, Challenge asks harder questions and gives no help |
 | Help | A hint, the reason behind it, steps, useful phrases and two ways to answer, with gaps for facts only you know. Nothing is sent for you |
-| Languages | Practise in one language and read hints and feedback in another: English, Hindi or Telugu. [What each language can do](docs/30-LANGUAGE-CAPABILITIES.md) |
+| Languages | Twelve options for a live conversation: English, Hindi, Hindi and English mixed, Telugu and eight more. The public sample has four. Read hints and feedback in another language than the one you practise: English, Hindi or Telugu. [What each language can do](docs/30-LANGUAGE-CAPABILITIES.md) |
 | Your own work | In a job interview, add a CV, describe yourself aloud or type, check every detail, paste the job, and be asked about it. The sample uses an invented person and never your file |
 | Translation | Read one line in another language when you ask. The original always stays |
 | Conversation | Check your microphone, type or record a reply, hear your recording, edit the transcript, replay any line, recover from errors without losing your words |
 | Map | A dial drawn from your own conversation: rings are turns, and each new answer leaves as a branch. Return to any of them, answer again, and move around by mouse, touch, keyboard or a plain text list |
 | Review | What worked, what to work on and one next exercise; feedback that quotes your own words, other ways to say an answer, turn-by-turn replay, two branches compared, JSON and text export, deletion |
-| Voice Lab | Two voices on one line, drawn from their real samples on one time scale. Switch between them at the same point, rate both, or take a quick blind test. Results export as JSON and CSV |
+| Voice Lab | **Speech Studio** plays one line in one voice. **Compare Voices** puts two side by side and says what differs. **Blind Listening** hides which is which until the end. **Results** keeps your answers and exports them as JSON and CSV. Waveforms are drawn from the real samples |
 | Listening study | Everyone hears the same checksummed clips, without knowing whose they are. One versioned questionnaire, two attention checks, and a script that counts the answers by rules fixed in advance |
 | Research | The questions, method and limits, with every result marked pending |
 
 There are no accounts and no analytics.
+
+## What the public site can't do
+
+It has no key and calls no model, so nobody can spend anything there.
+
+- Characters follow fixed rules. They don't understand you as a language model would.
+- Voices are recordings. Your own words in the Voice Lab get no speech, and the page says so.
+- What you say into the microphone is not transcribed. You get an example transcript, labelled as one, to edit.
+- A CV is never read. The sample shows an invented person.
+- The private review and every clip from the voice study are missing on purpose.
 
 ## How a turn works
 
@@ -122,7 +132,7 @@ src/features/landing/     hero, threads and map on the first page
 src/features/art/         runs artwork only while it is visible
 src/features/network/     hyperbolic geometry and the character renderers
 src/features/review/      evidence, outcome, comparison
-src/features/lab/         comparison bench, blind test, listening study, analysis
+src/features/lab/         speech studio, comparison, blind test, listening study, analysis
 src/features/languages/   what each language can do
 src/features/assist/      help with an answer
 src/features/profile/     an interview about your own work: details, plan, coverage

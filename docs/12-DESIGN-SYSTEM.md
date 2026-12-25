@@ -40,6 +40,18 @@ If the asset rule forbids reusing the palette, change the hex values here and re
 
 Workspace tokens: `--surface`, `--wash` (hover, sidebar), `--tint` (your own words, selected), `--line`. Radii: `--r-s` 4, `--r` 6, `--r-l` 8, `--r-xl` 12 for the large input surfaces. Mono type is for measurements and labels of origin only. The sidebar is 236 px, 60 px when folded, folds by itself in a conversation, and is a drawer below 900 px.
 
+**The Voice Lab** has a look of its own, approved by the owner on 25 December 2026 from a measured prototype (`src/features/lab/Frame.tsx`). It is not inside `AppShell`.
+
+| Part | Rule |
+| --- | --- |
+| Frame | A strip of icons (56 px), a menu (248 px, folds away), one panel with 10 px corners. Settings (400 px, 328 below 1,440) stay beside the work from 1,000 px. Between 700 and 999 px they open as a drawer, below that as a sheet from the bottom |
+| Controls | Pills of 36 px, chips of 28, thin pale borders. Under 1,000 px or for touch: 44 and 40 |
+| Cobalt | One main button on a screen, the played part of a waveform, the voice mark, focus. A chosen answer gets a cobalt ring and cobalt words, never a filled block |
+| Text | The line being spoken sits on the page, not in a box |
+| Listening pages | The same look with no menu and no strip (`Sheet.tsx`), so nothing distracts or hints at a voice |
+
+The values are custom properties on `.look` in `Frame.module.css`. Shared buttons read them, with the older look as the fallback, so other pages did not change.
+
 The conversation map is a dial (`src/features/graph/layout.ts`). Rings are turns and all touch where the conversation began, a branch leaves at an angle, and the arcs outside are the topics covered. It draws saved turns only and moves only when something changes.
 
 ## Type

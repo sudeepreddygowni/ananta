@@ -7,10 +7,10 @@ import { ButtonLink, Confirm, Notice, SourceLabel, TextButton } from "@/componen
 import { download } from "@/lib/download";
 import { getStore } from "@/lib/storage";
 import type { ListeningTest } from "@/schemas";
-import { describe } from "./Bench";
+import { chipClass } from "./Controls";
+import { describe, type Voices } from "./describe";
 import { Rated } from "./Rated";
 import { answersCsv, preferredOf, ratingsOf, summarise, testExport } from "./blind";
-import type { Voices } from "./Lab";
 import s from "./Results.module.css";
 
 export function Results({ voices }: { voices: Voices | null }) {
@@ -31,7 +31,7 @@ export function Results({ voices }: { voices: Voices | null }) {
 
   return (
     <div className={s.results}>
-      {done.length > 1 && <nav className={s.runs} aria-label="Finished tests">{done.map((t) => <Link key={t.id} scroll={false} href={`/lab?tab=results&test=${t.id}`} aria-current={t.id === test.id ? "true" : undefined}>{new Date(t.createdAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</Link>)}</nav>}
+      {done.length > 1 && <nav className={s.runs} aria-label="Finished tests">{done.map((t) => <Link key={t.id} className={chipClass} scroll={false} href={`/lab?tab=results&test=${t.id}`} aria-current={t.id === test.id ? "true" : undefined}>{new Date(t.createdAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</Link>)}</nav>}
       <h2 className={s.lead}>{lead}</h2>
       <p className={s.warn}><SourceLabel source={test.source}>{test.source === "live" ? "AI voices" : test.source === "recorded" ? "Prerecorded AI voices" : "Placeholder sounds"}</SourceLabel> One listener, {n} {n === 1 ? "line" : "lines"}{test.source === "fixture" ? ", from an older version that had no voices yet. These answers say nothing about speech." : ". This is one person's opinion. It is not a finding."}</p>
 
@@ -47,7 +47,7 @@ export function Results({ voices }: { voices: Voices | null }) {
         </div>
       </figure>
 
-      {([["Clarity, from 1 (unclear) to 5 (clear)", r.clarityA, r.clarityB], ["Naturalness, from 1 (like a machine) to 5 (like a person)", r.naturalA, r.naturalB], ["Words said correctly, from 1 (many wrong) to 5 (all correct)", r.wordsA, r.wordsB], ["Expressiveness, from 1 (flat) to 5 (expressive)", r.expressiveA, r.expressiveB]] as const).filter(([, x]) => x.some(Boolean)).map(([title, forA, forB]) => (
+      <div className={s.pairs}>{([["Clarity, from 1 (unclear) to 5 (clear)", r.clarityA, r.clarityB], ["Naturalness, from 1 (like a machine) to 5 (like a person)", r.naturalA, r.naturalB], ["Words said correctly, from 1 (many wrong) to 5 (all correct)", r.wordsA, r.wordsB], ["Expressiveness, from 1 (flat) to 5 (expressive)", r.expressiveA, r.expressiveB]] as const).filter(([, x]) => x.some(Boolean)).map(([title, forA, forB]) => (
         <figure key={title} className={s.figure}>
           <figcaption>{title}, one block per line</figcaption>
           <div className={s.clarity}>
@@ -58,7 +58,7 @@ export function Results({ voices }: { voices: Voices | null }) {
             ))}
           </div>
         </figure>
-      ))}
+      ))}</div>
 
       <details className={s.table}><summary>Every answer</summary>
         <ScrollRegion aria-label="Every answer"><table>
