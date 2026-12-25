@@ -1,7 +1,7 @@
 import type { Providers } from "../types";
 import { mockCharacter } from "./character";
 import { mockJudge } from "./judge";
-import { sampleReply } from "./samples";
+import { sampleReply } from "@/features/scenarios/samples";
 import { toneFor } from "./tone";
 
 /** A short wait keeps loading states honest in development and demos. Tests run without it. */

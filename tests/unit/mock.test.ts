@@ -5,7 +5,7 @@ import { applyTurn, initialState } from "@/features/simulation/engine/reducer";
 import { analyse } from "@/providers/mock/analyse";
 import { mockCharacter } from "@/providers/mock/character";
 import { mockJudge } from "@/providers/mock/judge";
-import { sampleReply } from "@/providers/mock/samples";
+import { sampleReply } from "@/features/scenarios/samples";
 import { locateQuote } from "@/features/review/evidence";
 
 const LANGS: Language[] = ["en-IN", "hi-IN", "hi-en"];

@@ -11,7 +11,7 @@ export const state = (over: Partial<ScenarioState> = {}): ScenarioState => ({
 
 let clock = 0;
 export const node = (id: string, parentId: string | null, over: Partial<ConversationNode> = {}): ConversationNode => ({
-  id, sessionId: "s1", parentId, createdAt: new Date(Date.UTC(2026, 11, 25, 0, 0, clock++)).toISOString(),
+  id, sessionId: "s1", parentId, createdAt: new Date(Date.UTC(2030, 0, 1, 0, 0, clock++)).toISOString(),
   branch: { kind: "main", forkedFrom: null },
   user: parentId ? { text: `reply ${id}`, input: "text" } : null,
   character: { text: `line ${id}`, delivery: "neutral" },

@@ -1,0 +1,54 @@
+.loading { padding: var(--s7) var(--side); }
+.page { display: grid; grid-template-columns: minmax(0, 7fr) minmax(320px, 5fr); height: calc(100svh - var(--header)); min-height: 440px; }
+.stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: var(--s4); padding: var(--s3) var(--side); border-bottom: var(--hair); }
+.bar b { font-weight: 560; }
+.compact { display: none; }
+.script { flex: 1; min-height: 0; overflow-y: auto; padding: var(--s5) var(--side); display: flex; flex-direction: column; overscroll-behavior: contain; }
+.script:focus-visible { outline-offset: -2px; }
+.script ol { margin-top: auto; display: grid; gap: var(--s5); max-width: 46rem; }
+.script li { display: grid; gap: var(--s4); }
+.you { margin-left: clamp(24px, 14%, 120px); padding-left: var(--s4); border-left: 2px solid var(--cobalt); }
+.you p { font-size: 17px; line-height: 1.45; }
+.you button { font-size: 14px; color: var(--ink-2); text-decoration-color: var(--ink-3); }
+.you button:hover { color: var(--cobalt); }
+.them { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s3); align-items: start; }
+.them blockquote { margin: 0; font-size: 18px; line-height: 1.42; color: var(--ink-2); }
+.script li[data-now] .them blockquote { font-size: clamp(25px, 2.75vw, 44px); font-weight: 500; line-height: 1.16; letter-spacing: -0.028em; color: var(--ink); text-wrap: pretty; }
+.script li[data-now] .them blockquote:lang(hi) { letter-spacing: 0; line-height: 1.42; font-size: clamp(23px, 2.45vw, 38px); }
+.thinking { font-size: clamp(22px, 2.2vw, 34px); font-weight: 500; letter-spacing: -0.02em; color: var(--ink-3); }
+.thinking::after { content: ""; display: inline-block; width: 0.5em; height: 0.12em; margin-left: 0.2em; background: var(--cobalt); animation: wait 1s steps(3, jump-none) infinite; transform-origin: left; }
+@keyframes wait { from { transform: scaleX(1); } to { transform: scaleX(4); } }
+.dock { flex: none; display: grid; gap: var(--s3); padding: var(--s4) var(--side) var(--s3); border-top: var(--rule); max-height: 62svh; overflow-y: auto; }
+.choices { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); padding-bottom: var(--s3); }
+.choices p { flex: 1 1 100%; font-size: 19px; line-height: 1.35; letter-spacing: -0.01em; }
+.side { display: flex; flex-direction: column; min-height: 0; border-left: var(--rule); }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: var(--rule); }
+.facts div { padding: var(--s3) var(--s4); }
+.facts div + div { border-left: var(--hair); }
+.facts dt { font-size: 14px; color: var(--ink-2); }
+.facts dd { margin: 0; font-size: 23px; font-weight: 540; letter-spacing: -0.03em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.graph { flex: 1; min-height: 200px; }
+.session { padding: var(--s3) var(--s4); border-top: var(--rule); font-size: 15px; line-height: 1.4; display: grid; gap: 4px; }
+.session div { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); min-height: 48px; }
+.sheet { border: 0; padding: 0; margin: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; background: var(--paper); color: var(--ink); overflow-y: auto; }
+.sheetHead { display: flex; justify-content: space-between; align-items: center; padding: var(--s3) var(--side); border-bottom: var(--rule); }
+.sheetHead h2 { font-size: 22px; }
+.sheetGraph { height: 46svh; border-bottom: var(--rule); }
+.sheet ol { margin: 0 var(--side); }
+@media (max-width: 899px) {
+  .page { grid-template-columns: 1fr; }
+  .side { display: none; }
+  .compact { display: flex; align-items: center; gap: var(--s3); }
+  .compact .facts { border: 0; display: flex; gap: var(--s4); }
+  .compact .facts div { padding: 0; border: 0; }
+  .compact .facts dt { font-size: 12px; line-height: 1.2; }
+  .compact .facts dd { font-size: 16px; white-space: nowrap; }
+  .compact .facts div:nth-child(3) { display: none; }
+  .mapButton { min-height: 44px; padding: 0 16px; font-size: 15px; }
+  .bar { padding-block: var(--s2); }
+  .dock { padding-block: var(--s3) var(--s1); gap: var(--s2); }
+  .script { padding-block: var(--s4); }
+}
+@media (max-width: 480px) { .bar :global(.quiet) { display: block; font-size: 14px; } .bar p { line-height: 1.25; min-width: 0; } .compact .facts { gap: var(--s3); } }
+@media (max-height: 640px) { .script li[data-now] .them blockquote { font-size: 22px; } .script { padding-block: var(--s3); } }

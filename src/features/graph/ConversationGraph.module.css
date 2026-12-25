@@ -1,0 +1,15 @@
+.graph { position: relative; overflow: hidden; min-height: 220px; }
+.graph canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.graph button { position: absolute; left: 0; top: 0; min-width: 44px; height: 32px; padding: 0 9px; font: 500 14px/32px var(--mono); text-align: center; background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.graph button::after { content: ""; position: absolute; inset: -6px 0; }
+.graph button[data-on] { background: var(--ink); color: var(--paper); }
+.graph button[data-other] { box-shadow: inset 0 0 0 2px var(--ink); }
+.graph button[aria-current] { background: var(--cobalt); color: var(--paper); box-shadow: none; }
+.graph button:hover { background: var(--cobalt); color: var(--paper); }
+.graph button:focus-visible { outline: 2px solid var(--ink); }
+.outline { border-top: var(--hair); }
+.outline li { border-bottom: var(--hair); }
+.outline button { width: 100%; min-height: 44px; display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: var(--s2); padding: 8px 0; }
+.outline button:hover { color: var(--cobalt); }
+.outline button[aria-current] { color: var(--cobalt); font-weight: 520; }
+.said { font-size: 15px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

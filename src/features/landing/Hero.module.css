@@ -1,0 +1,16 @@
+.hero { position: relative; height: 100svh; min-height: 520px; overflow: hidden; }
+.art { position: absolute; inset: 0; }
+.tag { padding: 9px 13px; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 520; line-height: 1.2; white-space: nowrap; min-height: 36px; }
+.tag:hover { background: var(--cobalt); }
+.line { position: absolute; left: var(--side); top: clamp(76px, 9svh, 96px); width: min(15.5em, 62vw); font-size: clamp(22px, 2vw, 32px); font-weight: 520; line-height: 1.12; letter-spacing: -0.025em; pointer-events: none; }
+.foot { position: absolute; inset: auto var(--side) clamp(16px, 2.4svh, 28px); display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s5); pointer-events: none; }
+.word { font-size: min(25.4vw, 58svh); font-weight: 600; letter-spacing: -0.065em; line-height: 0.76; margin-left: -0.004em; padding-bottom: 0.02em; }
+.go { pointer-events: auto; flex: none; display: inline-flex; align-items: center; min-height: 60px; padding: 0 28px; background: var(--cobalt); color: var(--paper); font-size: 19px; font-weight: 520; letter-spacing: -0.015em; text-decoration: none; transition: background 0.18s; }
+.go:hover { background: var(--ink); }
+.go:focus-visible { outline-color: var(--ink); }
+@media (max-width: 899px) {
+  .foot { flex-direction: column; align-items: stretch; gap: 22px; }
+  .word { font-size: 30.6vw; }
+  .go { justify-content: center; }
+  .tag { font-size: 14px; padding: 8px 10px; }
+}

@@ -1,0 +1,128 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Button, Notice, SourceLabel, TextButton } from "@/components/ui";
+import { askTranscript, CallError } from "@/lib/api";
+import { player } from "@/lib/player";
+import { MAX_SECONDS, PROBLEMS, RecorderError, startRecording, type Recording } from "@/lib/recorder";
+import { htmlLang } from "@/features/scenarios/data";
+import { sampleReply } from "@/features/scenarios/samples";
+import type { ScenarioState, Session, UserReply } from "@/schemas";
+import s from "./Composer.module.css";
+
+type Voice = { status: "idle" | "asking" | "recording" | "reading" } ;
+type Props = { session: Session; state: ScenarioState; busy: boolean; onSend: (r: UserReply) => Promise<boolean>; autoFocus: boolean };
+
+export function Composer({ session, state, busy, onSend, autoFocus }: Props) {
+  const [text, setText] = useState("");
+  const [voice, setVoice] = useState<Voice>({ status: "idle" });
+  const [heard, setHeard] = useState<UserReply["transcript"] | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [seconds, setSeconds] = useState(0);
+  const [retry, setRetry] = useState<ArrayBuffer | null>(null);
+  const recording = useRef<Recording | null>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const meter = useRef<HTMLCanvasElement>(null);
+  const canvasLevels = useRef<number[]>([]);
+
+  useEffect(() => { if (autoFocus) field.current?.focus({ preventScroll: true }); }, [autoFocus]);
+  useEffect(() => () => recording.current?.cancel(), []);
+
+  const read = useCallback(async (wav: ArrayBuffer) => {
+    setVoice({ status: "reading" }); setProblem(null); setRetry(null);
+    try {
+      const t = await askTranscript(wav, { scenarioId: session.scenarioId, language: session.language, topics: state.topicsCovered, turn: state.turn });
+      setText(t.text);
+      setHeard({ raw: t.text, edited: false, languageCode: t.languageCode, durationSec: t.durationSec, source: t.source });
+      requestAnimationFrame(() => field.current?.focus());
+    } catch (e) { setRetry(wav); setProblem(e instanceof CallError ? e.message : PROBLEMS.failed); }
+    setVoice({ status: "idle" });
+  }, [session.language, session.scenarioId, state.topicsCovered, state.turn]);
+
+  const stop = useCallback(async () => {
+    const r = recording.current;
+    if (!r) return;
+    recording.current = null;
+    setVoice({ status: "reading" });
+    try { await read(await r.stop()); }
+    catch (e) { setVoice({ status: "idle" }); setProblem(PROBLEMS[e instanceof RecorderError ? e.problem : "failed"]); }
+  }, [read]);
+
+  const cancel = useCallback(() => { recording.current?.cancel(); recording.current = null; setVoice({ status: "idle" }); }, []);
+
+  const start = useCallback(async () => {
+    player.stop();
+    setProblem(null); setRetry(null); setVoice({ status: "asking" });
+    try { recording.current = await startRecording(); canvasLevels.current = []; setSeconds(0); setVoice({ status: "recording" }); }
+    catch (e) { setVoice({ status: "idle" }); setProblem(PROBLEMS[e instanceof RecorderError ? e.problem : "failed"]); field.current?.focus(); }
+  }, []);
+
+  useEffect(() => {
+    if (voice.status !== "recording") return;
+    const began = performance.now();
+    const timer = setInterval(() => {
+      const t = (performance.now() - began) / 1000;
+      setSeconds(t);
+      if (t >= MAX_SECONDS) { void stop(); return; }
+      canvasLevels.current.push(recording.current?.level() ?? 0);
+      const c = meter.current, g = c?.getContext("2d");
+      if (!c || !g) return;
+      const d = Math.min(devicePixelRatio, 2);
+      c.width = c.clientWidth * d; c.height = c.clientHeight * d;
+      g.fillStyle = "#b3261e";
+      const step = 5 * d, fit = Math.floor(c.width / step);
+      canvasLevels.current.slice(-fit).forEach((v, i) => { const h = Math.max(2 * d, Math.min(1, v * 1.8) * c.height); g.fillRect(i * step, (c.height - h) / 2, 3 * d, h); });
+    }, 60);
+    return () => clearInterval(timer);
+  }, [voice.status, stop]);
+
+  // Space talks when nothing else has focus; Escape throws the recording away.
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && recording.current) { e.preventDefault(); cancel(); return; }
+      const t = e.target as HTMLElement;
+      if (e.code !== "Space" || e.repeat || busy || t.closest("button, a, input, textarea, select, dialog")) return;
+      if (recording.current) { e.preventDefault(); void stop(); } else if (voice.status === "idle") { e.preventDefault(); void start(); }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [busy, cancel, start, stop, voice.status]);
+
+  const send = async () => {
+    const value = text.trim();
+    if (!value || busy) return;
+    const ok = await onSend({ text: value, input: heard ? "voice" : "text", ...(heard && { transcript: { ...heard, edited: heard.raw.trim() !== value } }) });
+    if (ok) { setText(""); setHeard(null); }
+  };
+  const left = Math.ceil(MAX_SECONDS - seconds);
+
+  return (
+    <div className={s.composer}>
+      {problem && <Notice tone="error" action={retry ? <Button kind="secondary" onClick={() => void read(retry)}>Try again</Button> : undefined}>{problem}</Notice>}
+      {voice.status === "recording" ? (
+        <div className={s.recording}>
+          <button type="button" className={s.record} data-on onClick={() => void stop()} aria-label="Stop recording"><i /></button>
+          <canvas ref={meter} className={s.meter} aria-hidden="true" />
+          <span className="data" role="timer" aria-live={left <= 8 ? "polite" : "off"}>{left <= 8 ? `${left} s left` : `${Math.floor(seconds)} s`}</span>
+          <TextButton onClick={cancel}>Cancel</TextButton>
+        </div>
+      ) : (
+        <form className={s.form} onSubmit={(e) => { e.preventDefault(); void send(); }}>
+          <button type="button" className={s.record} onClick={() => void start()} disabled={busy || voice.status !== "idle"} aria-label={heard ? "Record again" : "Speak your reply"}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM6 11v1a6 6 0 0 0 12 0v-1M12 18v3" /></svg>
+          </button>
+          <div className={s.field}>
+            <label htmlFor="reply" className="sr">Your reply</label>
+            <textarea id="reply" ref={field} rows={2} maxLength={1200} value={text} lang={htmlLang(session.language)} disabled={voice.status !== "idle"}
+              placeholder={voice.status === "asking" ? "Waiting for permission to use the microphone" : voice.status === "reading" ? "Reading your recording" : "Speak, or type your reply"}
+              onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } }} />
+          </div>
+          <Button type="submit" className={s.send} disabled={busy || !text.trim()}>Send</Button>
+        </form>
+      )}
+      <div className={s.help}>
+        {heard ? <p><SourceLabel>Fixture transcript</SourceLabel> This is an example, not what you said. Edit it before you send.</p>
+          : <TextButton disabled={busy || voice.status !== "idle"} onClick={() => { setText(sampleReply(session, state)); field.current?.focus(); }}>Show me an example answer</TextButton>}
+      </div>
+    </div>
+  );
+}
