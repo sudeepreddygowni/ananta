@@ -1,0 +1,177 @@
+import { readFile } from "node:fs/promises";
+import { begin, expect, lines, saved, say, test, type SavedNode } from "./app";
+
+const MARKET = "Similar roles in Pune are closer to ₹10.5 lakh. Could we look at that?";
+
+test("E1 set up and start with the keyboard only", async ({ page }) => {
+  await page.goto("/scenarios");
+  const press = async (key: string, n = 1) => { for (let i = 0; i < n; i++) await page.keyboard.press(key); };
+  await page.getByRole("radio", { name: /Job interview/ }).focus();
+  await press("ArrowDown"); await expect(page.getByRole("radio", { name: /Salary offer/ })).toBeChecked();
+  await press("Tab"); await press("ArrowRight"); await expect(page.getByRole("radio", { name: /Rohan/ })).toBeChecked();
+  await press("Tab"); await press("ArrowRight", 2);
+  await press("Tab"); await press("ArrowRight"); await expect(page.getByRole("radio", { name: /Tough/ })).toBeChecked();
+  await press("Tab"); await press("Enter");
+  await expect(page).toHaveURL(/\/simulation\//);
+  await expect(page.getByText(/Rohan/).first()).toBeVisible();
+  await expect(page.getByText(/Hindi and English, tough/i)).toBeVisible();
+});
+
+test("E2 an interview runs to its end and can be reviewed @phone", async ({ page }) => {
+  await begin(page, "Job interview");
+  await say(page, "I led the billing migration and wrote the rollback plan myself.");
+  await say(page, "I split the work into six steps and moved one customer group each week.");
+  await say(page, "Failed payments fell by 38% in two months.");
+  await say(page, "Next time I would involve the support team earlier, because they found the hardest cases.");
+  await page.getByRole("link", { name: "Review this conversation" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("You covered all 4 topics in 4 turns.");
+  await expect(page.getByText("Fixture feedback")).toBeVisible();
+});
+
+test("E3 refusing the microphone leaves typing usable", async ({ page }) => {
+  await page.addInitScript(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException("no", "NotAllowedError")); });
+  await begin(page);
+  await page.getByRole("button", { name: "Speak your reply" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: /microphone/i })).toBeVisible();
+  await say(page, MARKET);
+});
+
+test("E4 a recording becomes an editable transcript that is marked as a fixture", async ({ page }) => {
+  await begin(page);
+  await page.getByRole("button", { name: "Speak your reply" }).click();
+  await expect(page.getByRole("timer")).toHaveText(/[1-9] s/);
+  await page.getByRole("button", { name: "Stop recording" }).click();
+  const reply = page.getByRole("textbox", { name: "Your reply" });
+  await expect(reply).not.toHaveValue("");
+  await expect(page.getByText("Fixture transcript")).toBeVisible();
+  const heard = await reply.inputValue();
+  await say(page, `${heard} Please.`);
+  const node = (await saved(page)).nodes.find((n) => n.user)!;
+  expect(node.user!.transcript).toMatchObject({ raw: heard, edited: true });
+});
+
+test("E5 answering an earlier turn again adds a branch and changes nothing else @phone", async ({ page }) => {
+  await begin(page);
+  await say(page, "I was hoping for more."); await say(page, "I just think I'm worth it."); await say(page, "What about the joining date?");
+  await expect.poll(async () => (await saved(page)).nodes.filter((n) => n.user).every((n) => n.judgements.length > 0)).toBe(true);
+  const strip = (n: SavedNode) => ({ ...n, speech: [] });
+  const before = (await saved(page)).nodes.map(strip);
+  await page.getByRole("button", { name: "Answer differently, turn A2" }).click();
+  await say(page, MARKET);
+  const after = (await saved(page)).nodes;
+  expect(after).toHaveLength(before.length + 1);
+  for (const n of before) expect(strip(after.find((x) => x.id === n.id)!)).toEqual(n);
+  const a2 = after.find((n) => n.user?.text === "I just think I'm worth it.")!, b2 = after.find((n) => n.user?.text === MARKET)!;
+  expect(b2.parentId).toBe(a2.parentId);
+  await page.reload();
+  await expect(lines(page).last()).toContainText(MARKET);
+});
+
+test("E5b the map moves with the arrow keys and lists every turn as text", async ({ page }) => {
+  await begin(page); await say(page, "I was hoping for more."); await say(page, MARKET);
+  const map = page.getByRole("group", { name: /Conversation map/ }).first();
+  await map.getByRole("button", { name: /^A2/ }).focus();
+  await page.keyboard.press("ArrowUp");
+  await expect(map.getByRole("button", { name: /^A1/ })).toBeFocused();
+  await expect(page.getByText("You're looking back at A1.")).toBeVisible();
+  await page.getByRole("link", { name: "Review", exact: true }).click();
+  await expect(page.getByRole("list").filter({ hasText: "I was hoping for more." }).getByRole("button")).toHaveCount(3);
+});
+
+test("E6 branches are compared and evidence points at the words", async ({ page }) => {
+  await begin(page); await say(page, "I was hoping for more.");
+  await page.getByRole("button", { name: "Answer differently, turn A1" }).click(); await say(page, MARKET);
+  await page.getByRole("link", { name: "Review", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Same moment, two answers" })).toBeVisible();
+  const offer = page.getByRole("row", { name: /^Offer/ }).last();
+  await expect(offer).toContainText("₹9 lakh"); await expect(offer).toContainText(/₹9\.\d+ lakh/);
+  const quote = page.getByRole("button", { name: /^“/ }).first(), words = (await quote.innerText()).replace(/[“”]/g, "");
+  await quote.click();
+  await expect(page.locator("mark").first()).toHaveText(words);
+  expect(MARKET).toContain(words);
+});
+
+test("E7 make a pair, finish a blind test, export both formats", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.addInitScript(() => { const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { const p = play.call(this); this.playbackRate = 12; return p; }; });
+  await page.goto("/lab");
+  await page.getByRole("button", { name: "Make both clips" }).click();
+  await expect(page.getByRole("heading", { name: "Measured" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Voice B" }).getByRole("slider", { name: /pace/i })).toHaveCount(0);
+  await page.getByRole("link", { name: "Listen blind" }).click();
+  await page.getByRole("button", { name: "Start with 4 lines" }).click();
+  await page.getByRole("button", { name: "I agree, start" }).click();
+  for (let i = 1; i <= 4; i++) {
+    await expect(page.getByText(`Line ${i} of 4`)).toBeVisible();
+    await expect(page.getByText(/Bulbul|latest TTS/)).toHaveCount(0);
+    await expect(page.getByRole("radio", { name: "First", exact: true })).toBeDisabled();
+    for (const w of ["first", "second"]) { await page.getByRole("button", { name: `Play ${w} version` }).click(); await expect(page.getByRole("button", { name: `Play ${w} version` })).toContainText("Heard", { ignoreCase: false }); }
+    await page.getByRole("radio", { name: i % 2 ? "First" : "Second", exact: true }).check();
+    await page.getByRole("radio", { name: /^4 of 5/ }).first().check(); await page.getByRole("radio", { name: /^2 of 5/ }).last().check();
+    await page.getByRole("button", { name: /Next line|Finish/ }).click();
+  }
+  await page.getByRole("link", { name: "See the answer key" }).click();
+  await expect(page.getByText("Fixture test")).toBeVisible();
+  const file = async (name: string) => { const [d] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name }).click()]); return readFile(await d.path(), "utf8"); };
+  const json = JSON.parse(await file("Export JSON")); expect(json.test.answers).toHaveLength(4); expect(json.notice).toContain("not a finding");
+  expect((await file("Export CSV")).trim().split("\r\n")).toHaveLength(5);
+});
+
+test("E8 export opens as JSON, and a deleted conversation is gone with its audio @phone", async ({ page }) => {
+  await begin(page); await say(page, MARKET);
+  await expect.poll(async () => (await saved(page)).audio).toBeGreaterThan(0);
+  await page.goto(page.url().replace("simulation", "review"));
+  const [d] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export data" }).click()]);
+  expect(JSON.parse(await readFile(await d.path(), "utf8"))).toMatchObject({ format: "ananta.session", nodes: [{}, {}] });
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await page.getByRole("button", { name: "Delete conversation" }).click();
+  await expect(page).toHaveURL(/\/scenarios/);
+  await page.reload();
+  await expect(page.getByText("Conversations you practise will appear here.")).toBeVisible();
+  expect(await saved(page)).toEqual({ sessions: [], nodes: [], audio: 0 });
+});
+
+test("E9 every screen that shows fixture content says so", async ({ page }) => {
+  await page.goto("/scenarios"); await expect(page.getByText("Fixture", { exact: true })).toBeVisible();
+  await begin(page, "Salary offer", "हिन्दी Dev"); await say(page, "पुणे में ऐसी भूमिका के लिए बाज़ार दर 10.5 लाख है।");
+  await expect(page.getByText("Fixture", { exact: true }).first()).toBeVisible();
+  await page.goto("/lab"); await expect(page.getByText("Fixture tones", { exact: true })).toBeVisible();
+});
+
+test.describe("failures", () => {
+  test.use({ allow: ["Failed to load resource"] });
+  test("E10 a failed turn keeps the reply, says so, and works on the second try", async ({ page }) => {
+    await begin(page);
+    await page.route("**/api/turn", (r) => r.abort(), { times: 1 });
+    await page.getByRole("textbox", { name: "Your reply" }).fill(MARKET);
+    await page.getByRole("button", { name: "Send" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "Can't reach" })).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Your reply" })).toHaveValue(MARKET);
+    expect((await saved(page)).nodes).toHaveLength(1);
+    await page.getByRole("button", { name: "Send" }).click();
+    await expect(lines(page).last()).toContainText(MARKET);
+  });
+  test("E11 a lost voice leaves the words, and can be asked for again", async ({ page }) => {
+    await page.route("**/api/speech", (r) => r.fulfill({ status: 503, json: { error: { code: "provider_down", message: "Voice is unavailable.", retryable: true, requestId: "x" } } }));
+    await begin(page);
+    await expect(page.getByText("The voice didn't load.")).toBeVisible();
+    await expect(lines(page).last().locator("blockquote")).toBeVisible();
+    await page.unroute("**/api/speech");
+    await page.getByRole("button", { name: "Retry audio" }).click();
+    await expect(page.getByText("The voice didn't load.")).toHaveCount(0);
+  });
+  test("E12 unknown pages and sessions explain themselves", async ({ page }) => {
+    await page.goto("/simulation/nothing-here"); await expect(page.getByRole("heading", { name: "That conversation isn't in this browser" })).toBeVisible();
+    await page.goto("/no-such-page"); await expect(page.getByRole("heading", { name: "This page doesn't exist" })).toBeVisible();
+  });
+});
+
+test("E13 the browser cannot turn live mode on", async ({ page, request }) => {
+  await page.goto("/lab?mode=live&live=true");
+  for (const headers of [{}, { "x-ananta-mode": "live", "x-provider-mode": "live", cookie: "mode=live" }] as Record<string, string>[]) {
+    const cap = await request.get("/api/capabilities?mode=live", { headers }); expect((await cap.json()).source).toBe("fixture");
+    const speech = await request.post("/api/speech?mode=live", { headers, data: { text: "Hello there.", language: "en-IN", voice: "latest", delivery: "neutral", settings: {}, mode: "live", source: "live" } });
+    expect(speech.headers()["x-ananta-source"]).toBe("fixture");
+  }
+  expect((await request.post("/api/speech", { data: { text: "Hi.", language: "en-IN", voice: "latest", delivery: "neutral", settings: { model: "x" } } })).status()).toBe(400);
+});

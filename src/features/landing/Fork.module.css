@@ -24,7 +24,7 @@
   .answer { left: 17%; }
   .answer[data-branch="a"] { top: 42%; }
   .answer[data-branch="b"] { top: 74.5%; }
-  .said { bottom: 20px; font-size: clamp(17px, 4.9vw, 28px); }
+  .said { bottom: 28px; font-size: clamp(17px, 4.9vw, 28px); }
   .result { top: 18px; grid-template-columns: 1fr; gap: 4px; }
   .result b { font-size: clamp(38px, 12.4vw, 84px); }
   .result blockquote { font-size: clamp(14.5px, 3.9vw, 19px); line-height: 1.28; }

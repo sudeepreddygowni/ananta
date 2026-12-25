@@ -28,6 +28,8 @@ function element(): HTMLAudioElement {
 
 function unload() {
   audio?.pause();
+  // Let go of the clip before its address is released: WebKit reports an error if it is still reading.
+  if (audio && url) { audio.removeAttribute("src"); audio.load(); }
   if (url) URL.revokeObjectURL(url);
   url = null; levels = null; ended = null;
 }

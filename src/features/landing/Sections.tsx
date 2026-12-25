@@ -39,8 +39,8 @@ function Voice({ voice, name, label, bytes, onNeed }: { voice: VoiceKey; name: s
   const bars = useMemo(() => { const wav = bytes && parseWav(bytes); return wav ? peaks(wav.samples, 96) : null; }, [bytes]);
   const at = clip?.duration ? clip.time / clip.duration : 0, top = bars ? Math.max(...bars, 0.01) : 1;
   return (
-    <button type="button" className={s.voice} aria-label={`${on ? "Pause" : "Play"} ${name}, ${label}`} onClick={() => (on ? player.pause() : void player.play(key, onNeed).catch(() => {}))}>
-      <span className={s.name}><PlayIcon on={on} />{name}</span>
+    <button type="button" className={s.voice} onClick={() => (on ? player.pause() : void player.play(key, onNeed).catch(() => {}))}>
+      <span className={s.name}><PlayIcon on={on} /><span className="sr">{on ? "Pause" : "Play"} voice</span>{name}</span>
       <svg viewBox="0 0 384 60" preserveAspectRatio="none" aria-hidden="true">{(bars ?? Array.from({ length: 96 }, () => 0)).map((v, i) => { const h = Math.max(1.4, (v / top) * 58); return <rect key={i} x={i * 4 + 0.6} width={2.8} y={30 - h / 2} height={h} opacity={!clip || i / 96 <= at ? 1 : 0.45} />; })}</svg>
       <span className={s.label}>{label}</span>
     </button>

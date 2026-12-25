@@ -107,7 +107,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor }: Loaded & Omit<Retu
                 {n.user && (
                   <div className={s.you}>
                     <p lang={lang}>{n.user.text}</p>
-                    <TextButton onClick={() => startRetry(n.id)} aria-label={`Answer turn ${turnName(nodes, n.id)} differently`} disabled={!!pending}>Answer differently</TextButton>
+                    <TextButton onClick={() => startRetry(n.id)} aria-label={`Answer differently, turn ${turnName(nodes, n.id)}`} disabled={!!pending}>Answer differently</TextButton>
                   </div>
                 )}
                 <div className={s.them}>
