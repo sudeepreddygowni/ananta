@@ -30,6 +30,11 @@ export async function startRecording(): Promise<Recording> {
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } }); }
   catch (e) { throw new RecorderError(problemOf(e)); }
 
+  try { return capture(stream); }
+  catch { stream.getTracks().forEach((t) => t.stop()); throw new RecorderError("unsupported"); } // never leave the microphone on
+}
+
+function capture(stream: MediaStream): Recording {
   const context = new AudioContext();
   const analyser = context.createAnalyser();
   analyser.fftSize = 512;

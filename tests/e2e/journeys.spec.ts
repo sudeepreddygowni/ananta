@@ -63,6 +63,19 @@ test("E4b leaving while the browser is still asking never leaves the microphone 
   await expect.poll(() => page.evaluate(() => (window as unknown as { tracks: MediaStreamTrack[] }).tracks.map((t) => t.readyState))).toEqual(["ended"]);
 });
 
+test("E4c a browser that cannot process sound turns the microphone off again and says so", async ({ page }) => {
+  await page.addInitScript(() => {
+    const ask = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    const w = window as unknown as { tracks: MediaStreamTrack[] }; w.tracks = [];
+    navigator.mediaDevices.getUserMedia = async (c) => { const m = await ask(c); w.tracks.push(...m.getTracks()); return m; };
+    AudioContext.prototype.createMediaStreamSource = () => { throw new Error("no audio graph"); };
+  });
+  await begin(page);
+  await page.getByRole("button", { name: "Speak your reply" }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { tracks: MediaStreamTrack[] }).tracks.map((t) => t.readyState))).toEqual(["ended"]);
+  await expect(page.getByText("This browser can't record here. Type your reply.")).toBeVisible();
+});
+
 test("E5 answering an earlier turn again adds a branch and changes nothing else @phone", async ({ page }) => {
   await begin(page);
   await say(page, "I was hoping for more."); await say(page, "I just think I'm worth it."); await say(page, "What about the joining date?");

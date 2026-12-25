@@ -27,7 +27,10 @@ export async function openStore(name = "ananta"): Promise<AnantaStore> {
     },
   });
 
+  /** Owners deleted since the page opened. A clip that was still loading must not be saved for them afterwards. */
+  const gone = new Set<string>();
   const dropAudio = async (owner: string) => {
+    gone.add(owner);
     const tx = db.transaction("audio", "readwrite");
     for (const key of await tx.store.index("owner").getAllKeys(owner)) await tx.store.delete(key);
     await tx.done;
@@ -38,9 +41,14 @@ export async function openStore(name = "ananta"): Promise<AnantaStore> {
     async getSession(id) {
       const [session] = valid(Session, [await db.get("sessions", id)]);
       if (!session) return null;
-      const nodes = valid(ConversationNode, await db.getAllFromIndex("nodes", "session", id));
-      if (!nodes.some((n) => n.id === session.rootNodeId)) return null;
-      return { session, nodes: nodes.sort((a, b) => a.createdAt.localeCompare(b.createdAt)) };
+      const stored = valid(ConversationNode, await db.getAllFromIndex("nodes", "session", id));
+      const nodes = stored.filter((n) => n.id === session.rootNodeId);
+      if (!nodes.length) return null;
+      // Walk down from the opening line, so a damaged turn takes its followers with it and never leaves them without a parent.
+      for (let i = 0; i < nodes.length; i++) nodes.push(...stored.filter((n) => n.parentId === nodes[i]!.id));
+      nodes.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+      const here = nodes.some((n) => n.id === session.currentNodeId);
+      return { session: here ? session : { ...session, currentNodeId: nodes.at(-1)!.id }, nodes };
     },
     async createSession(session, root) {
       const tx = db.transaction(["sessions", "nodes"], "readwrite");
@@ -53,6 +61,7 @@ export async function openStore(name = "ananta"): Promise<AnantaStore> {
       await tx.done;
     },
     async deleteSession(id) {
+      gone.add(id);
       const tx = db.transaction(["sessions", "nodes", "audio"], "readwrite");
       const nodes = tx.objectStore("nodes"), audio = tx.objectStore("audio");
       for (const key of await nodes.index("session").getAllKeys(id)) await nodes.delete(key);
@@ -70,7 +79,7 @@ export async function openStore(name = "ananta"): Promise<AnantaStore> {
       await tx.done;
       return next;
     },
-    async putAudio(key, owner, bytes) { await db.put("audio", { key, owner, bytes }); },
+    async putAudio(key, owner, bytes) { if (!gone.has(owner)) await db.put("audio", { key, owner, bytes }); },
     getAudio: async (key) => (await db.get("audio", key))?.bytes ?? null,
 
     listExperiments: async () => newestFirst(valid(Experiment, await db.getAll("experiments"))),

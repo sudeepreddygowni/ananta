@@ -70,3 +70,25 @@ describe("cost estimate (U9)", () => {
     expect(estimateSpeechCredits(320, "latest")).toBeNull();
   });
 });
+
+describe("deleted and damaged records", () => {
+  it("does not let a clip that was still loading bring deleted data back", async () => {
+    const store = await openStore(`late-${crypto.randomUUID()}`);
+    const { session, root } = newSession({ scenarioId: "offer", language: "en-IN", characterId: "kavya", difficulty: "firm", voice: "stable" });
+    await store.createSession(session, root);
+    await store.deleteSession(session.id); await store.deleteTest("t1"); await store.deleteExperiment("e1");
+    for (const owner of [session.id, "t1", "e1"]) { await store.putAudio(`${owner}:x`, owner, new ArrayBuffer(4)); expect(await store.getAudio(`${owner}:x`)).toBeNull(); }
+  });
+
+  it("opens a conversation with a damaged turn by leaving out that turn and what followed it", async () => {
+    const name = `broken-${crypto.randomUUID()}`, store = await openStore(name);
+    const { session, root } = newSession({ scenarioId: "offer", language: "en-IN", characterId: "kavya", difficulty: "firm", voice: "stable" });
+    await store.createSession(session, root);
+    const add = (id: string, parentId: string, over = {}) => store.addNode({ ...root, id, parentId, user: { text: id, input: "text" }, ...over });
+    await add("ok", root.id); await add("bad", "ok", { character: null as never }); await add("child", "bad"); await add("grandchild", "child");
+    await store.updateSession(session.id, { currentNodeId: "grandchild", updatedAt: session.updatedAt });
+    const found = (await store.getSession(session.id))!;
+    expect(found.nodes.map((n) => n.id).sort()).toEqual([root.id, "ok"].sort());
+    expect(found.nodes.some((n) => n.id === found.session.currentNodeId)).toBe(true);
+  });
+});
