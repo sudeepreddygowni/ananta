@@ -112,3 +112,15 @@ const Rating = z.object({ listenerId: id, study: z.enum(["S1", "S2", "S3"]), tri
 ```
 
 `message` is written for the user. Provider error text is never passed through.
+
+## Changes made while building (25 December 2026)
+
+`src/schemas/index.ts` is the source of truth. It differs from the design above in these ways:
+
+| Change | Why |
+| --- | --- |
+| `ModelTurn.proposal.userDecision` added | The character has to report that the user accepted or declined. The engine still checks it |
+| Outcome `ended-early` added | A character who runs out of patience ends the call, which is neither finished nor out of turns |
+| `Session.updatedAt` and `currentNodeId` added | Needed to list and resume conversations |
+| Voice keys are `stable` and `latest` | No provider model name reaches the browser |
+| Exports carry a `format`, a `version` or schema version, and a `notice` | A file taken out of the app still says it holds fixture data |

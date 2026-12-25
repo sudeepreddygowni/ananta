@@ -30,7 +30,7 @@ Limits: network positions have no text equivalent beyond a list of joined nodes,
 
 - The canvas renders at 1800 × 1125 for a 1440 × 900 view.
 - Median frame time while scrolling was about 33 ms. The browser pane was hidden and may throttle, so **treat this as a hint, not a benchmark**.
-- **At 390 × 844 the hero rendered black twice, with near-invisible text.** The cause is unknown; it may be the emulated viewport. It is still the strongest reason not to put essential text over WebGL.
+- **At 390 × 844 the hero rendered black twice, with near-invisible text.** **Cause, found in Phase 01:** Horizon draws only when something changes, on an opaque WebGL canvas that does not keep its last frame. In the embedded browser pane, which was hidden and throttled, that one frame was dropped and the canvas stayed black until the next draw. Chromium and WebKit phone contexts render it correctly, and forcing one redraw fixed it in the pane. The artwork was not at fault.
 - Fonts and code are inline, so nothing is cached between pages.
 
 ## What we take, as principles only
@@ -46,11 +46,19 @@ Limits: network positions have no text equivalent beyond a list of joined nodes,
 | Horizon | ANANTA |
 | --- | --- |
 | The network is an infinite pattern with labels placed on it | The graph is the user's actual session |
-| WebGL2 required for the look | SVG for the working graph; Canvas 2D for artwork; readable without either |
+| WebGL2 required for the look | One Canvas 2D character renderer for the artwork and the working map. A 2D canvas keeps its last picture, so it cannot go black. Real buttons and a text list carry the content |
 | Latin type only | Latin and Devanagari designed together |
 | Text over artwork | Text always on a solid surface |
-| Movement on pointer | Movement from real audio and real branching |
+| Movement on pointer only | Movement from real audio and real branching |
 
-## Reuse status
+## Provenance
 
-Not cleared. The file predates the hackathon and the pre-existing asset rule is unknown ([04](04-HACKATHON-RULES.md), Q2). No code, shader, artwork or font file will be copied. Fonts come from their public OFL sources. If the owner drops the file into this folder, `.gitignore` already excludes it.
+On 25 December the organiser told the owner to include the interface in the commits of the hackathon repository. The owner approved a Horizon-inspired frontend on that basis.
+
+| Item | Origin | In this repository |
+| --- | --- | --- |
+| The Horizon file | Design study made before the hackathon. Creation date not claimed here | No. The original is kept unchanged, outside the repository |
+| Palette, type pairing, scale, "where you stand is the centre", hyperbolic network drawn in characters | Horizon | Yes, as design principles and colour values |
+| Hyperbolic geometry, endless tree, character renderer, map layout, every screen and all copy | Written during the hackathon, from 25 December 2026 | Yes. The commits show when |
+| Horizon source, shader, images, embedded fonts, React Bits components | Horizon | No. None was copied |
+| Fonts | Google Fonts, SIL Open Font License | Loaded by `next/font` at build time |

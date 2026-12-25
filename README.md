@@ -1,32 +1,126 @@
-# ANANTA
+# Ananta
 
 **Experience the conversation before it happens.**
 
-> **Status: planning stage (Phase 00, 25 December 2026).** There is no application code yet. Everything below describes what we intend to build.
+Ananta is a multilingual conversation simulator with a speech experiment lab. You practise a hard conversation with a character who has their own goals. When a moment goes badly, you go back to that turn, say something else, and see where it leads. Both versions stay on the map, so you can compare them.
 
-ANANTA lets you rehearse an important conversation out loud with a character who has their own goals. When a moment goes badly, you go back to that turn, say something else, and hear a different continuation. Both versions stay on the map, so you can compare them.
+> **Status, 25 December 2026.** The whole interface works, on **mock providers**. Fixed rules play the characters, generated tones stand in for voices, and recordings are checked and dropped rather than transcribed. No Sarvam API is connected, no credits have been used and no research result exists yet. Fixture content carries a "Fixture" label in the app.
 
-It will have two connected parts:
+<!-- LIVE -->
 
-- **Simulator.** Spoken practice for a job interview and an offer negotiation, in English, Hindi and mixed Hindi-English.
-- **Voice Lab.** Controlled, repeatable listening experiments that ask whether expressive synthetic speech makes these simulations more realistic and useful.
+![The landing page: the word Ananta under a network of conversation turns](docs/images/landing.png)
+
+| One moment, answered twice | The workspace |
+| --- | --- |
+| ![Two answers to the same offer lead to two different figures](docs/images/fork.png) | ![A salary conversation beside its map of branches](docs/images/simulation.png) |
+| **Comparing two branches** | **The Voice Lab** |
+| ![Two branches side by side with a table of differences](docs/images/compare.png) | ![Two voices set up for the same line](docs/images/lab.png) |
+
+## The problem
+
+People prepare for interviews and pay talks by reading advice or rehearsing in their heads. Neither answers back. A real conversation happens once, often in a mix of languages, and there is no way to find out what a different sentence would have done.
+
+## What works today
+
+| Area | What you can do |
+| --- | --- |
+| Scenarios | Job interview or salary offer, in English, Hindi or both mixed, with two characters each and three levels of difficulty |
+| Conversation | Type or record a reply, edit the transcript, replay any line, recover from errors without losing your words |
+| Map | Every turn is a point. Return to any of them, answer again, and move around by mouse, touch, keyboard or a plain text list |
+| Review | Feedback that quotes your own words, turn-by-turn replay, two branches compared, JSON and text export, deletion |
+| Voice Lab | Two voices on one line, measurements, a blind listening test with loudness matching and seeded order, results, JSON and CSV export |
+| Research | The questions, method and limits, with every result marked pending |
+
+Conversations stay in your browser. There are no accounts, no analytics and no database.
+
+## How a turn works
+
+```mermaid
+flowchart LR
+  U[Your reply] --> A[API route]
+  A --> C[Character provider<br/>proposes a turn]
+  C --> E[Engine<br/>checks the rules]
+  E --> N[New node in the tree]
+  N --> S[Speech provider]
+  N --> J[Feedback provider<br/>must quote the reply]
+```
+
+**The model proposes, the engine decides.** A character can suggest raising the offer, but a pure function checks the hidden ceiling, the largest step and the number of moves before anything changes. Nodes are never edited. Answering again adds a sibling, so an old branch can't be altered by a new one. Feedback whose quote can't be found in your reply is thrown away.
 
 ## Planned use of Sarvam AI
 
-| Product | Role |
+None of these is connected yet. Each has an interface in [`src/providers/types.ts`](src/providers/types.ts) and a mock in [`src/providers/mock/`](src/providers/mock/).
+
+| Product | Job |
 | --- | --- |
-| Saaras v4 | Turns spoken replies into text |
-| Sarvam 105B | Plays the character and drives the scenario |
-| Bulbul | Stable voice, and the baseline in experiments |
-| Sarvam Prism | Answers narrow feedback questions with a probability |
-| Sarvam's latest TTS model | Expressive character speech and the subject of the Voice Lab |
+| Saaras | Spoken replies to text |
+| Sarvam 105B | The character |
+| Sarvam's latest TTS model | Expressive speech, and the subject of the Voice Lab |
+| Bulbul | A steady voice, and the baseline in experiments |
+| Sarvam Prism (optional) | Narrow feedback questions, answered with a probability |
 
-## What ANANTA is not
+## Run it
 
-It does not predict how a real person will respond. It is not a psychological assessment, a hiring tool or an official service. A branch is one simulated possibility.
+You need Node 24. No key and no network service is needed.
 
-## Documents
+```bash
+git clone https://github.com/sudeepreddygowni/ananta.git && cd ananta
+npm ci
+npm run dev
+```
 
-Planning documents are in [`docs/`](docs/). Start with the [project brief](docs/00-PROJECT-BRIEF.md) or the [handoff](docs/29-HANDOFF.md). Setup steps will be added with the first runnable code.
+Then open http://localhost:3000.
 
-ANANTA is an independent team in the Sarvam AI Year-End Hackathon 2026. This is not a Sarvam AI product.
+**Mock mode** is the default. Setting `ANANTA_PROVIDER_MODE=live` does not turn anything on: this version contains no live adapters, and every route answers with an error instead. All settings are described in [`.env.example`](.env.example).
+
+| Command | Does |
+| --- | --- |
+| `npm run check` | Types, lint, unit and integration tests, publication scan |
+| `npm run build` then `npm start` | Production build |
+| `npx playwright install chromium webkit` | Browsers for the next command, once |
+| `npm run test:e2e` | Journeys, eight screen sizes and accessibility checks, on the production build |
+| `npm run scan -- --history` | Looks for secrets and private material in files, bundle and every commit |
+
+## Where things are
+
+```
+src/app/                  pages and API routes
+src/features/simulation/  engine (pure functions), session, workspace
+src/features/graph/       the conversation map
+src/features/network/     hyperbolic geometry and the character renderer
+src/features/review/      evidence, outcome, comparison
+src/features/lab/         comparison bench, blind test, results
+src/providers/            interfaces and mocks
+src/schemas/              every contract, in Zod
+src/lib/storage/          browser storage behind an interface
+tests/                    unit, integration, end-to-end
+docs/                     decisions, plans, build log
+```
+
+Built with Next.js, React, TypeScript, Zod and idb. The artwork is our own Canvas 2D code, with no graphics or animation library.
+
+## Known limits
+
+- The mock characters recognise patterns. They miss meaning that a language model would catch.
+- Example transcripts are not what you said. The app says so and lets you edit them.
+- Hindi and mixed lines are drafts. A fluent speaker has not checked them.
+- Tested in Chromium, with key journeys also in WebKit at phone size. **Not tested:** Firefox, real phones, real microphones on them, and screen readers.
+- Clearing your browser's data deletes your conversations. Export what you want to keep.
+
+Ananta is for practice. It does not predict what a real person will do, assess your psychology or decide who should be hired.
+
+## Next
+
+1. Connect Sarvam 105B, Saaras and Bulbul behind the existing interfaces, with a spending limit on the server.
+2. Add Sarvam's latest TTS model to the Voice Lab.
+3. Run the listening study and publish what it shows, whichever way it goes.
+
+Plans and decisions are in [`docs/`](docs/). Start with the [handoff](docs/29-HANDOFF.md).
+
+## Credits and licences
+
+Built by Sudeep Reddy for the Sarvam AI Year-End Hackathon 2026, with Claude Code as a coding assistant. This is an independent entry, not a Sarvam product.
+
+The visual direction comes from **Horizon**, a design study made for Ananta before the hackathon. Its principles were reused and its code was not: see [provenance](docs/10-HORIZON-REFERENCE-AUDIT.md#provenance). Fonts are Inter Tight, JetBrains Mono and Anek Devanagari, under the SIL Open Font License. Dependencies keep their own licences.
+
+No licence has been chosen for this repository yet, so the code is public to read but not licensed for reuse.
