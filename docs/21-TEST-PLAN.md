@@ -1,8 +1,10 @@
 # 21. Test plan
 
-**Status: nothing has been run. There is no code yet.** Update the result columns only with real runs.
+**Last run, 25 December 2026:** 133 unit and integration tests and 35 browser tests pass, locally. The 35 browser tests also pass against the live site. CI runs the 133 and the 32 Chromium tests. The other 3 are key journeys in WebKit at phone size.
 
-Tools: Vitest for unit and integration, Playwright for end-to-end, axe for accessibility. Playwright browsers are not installed. Automated tests always use mock providers; a guard fails any test that opens a connection to `api.sarvam.ai`.
+**No automated test:** U10 (token, not built), U13 (latest TTS configuration, not read yet), I3 (repair, not built), I7 (player). **Not done by hand:** real microphone, real phones, Safari, Firefox, VoiceOver.
+
+Tools: Vitest for unit and integration, Playwright for end-to-end, axe for accessibility. Automated tests always use mock providers; the browser tests fail on any request that leaves our own server.
 
 ## Unit
 
@@ -52,12 +54,14 @@ Tools: Vitest for unit and integration, Playwright for end-to-end, axe for acces
 
 Screens: landing, scenarios, simulation (idle, recording, thinking, failed), review, compare, lab, listen. Check for sideways scroll, cut text, hidden reply controls, and Devanagari clipping.
 
+The results below are automatic checks for sideways scroll and visible reply controls. Screenshots were read at 320, 768, 1024 and 1920. Devanagari clipping has no test.
+
 | Viewport | Result | | Viewport | Result |
 | --- | --- | --- | --- | --- |
-| 320 × 568 | Not run | | 768 × 1024 | Not run |
-| 375 × 667 | Not run | | 1024 × 768 | Not run |
-| 390 × 844 | Not run | | 1440 × 900 | Not run |
-| 430 × 932 | Not run | | 1920 × 1080 | Not run |
+| 320 × 568 | Passed | | 768 × 1024 | Passed |
+| 375 × 667 | Passed | | 1024 × 768 | Passed |
+| 390 × 844 | Passed | | 1440 × 900 | Passed |
+| 430 × 932 | Passed | | 1920 × 1080 | Passed |
 
 ## Accessibility
 
@@ -71,4 +75,4 @@ Real microphone, one spoken turn per browser in document 08. Record browser, ver
 
 ## CI
 
-One GitHub Actions workflow on push: install with the lockfile, lint, type check, unit and integration tests, production build, secret scan, then E2, E5 and E9 in Chromium. Independent jobs run in parallel. No live keys in CI.
+One GitHub Actions workflow on push: install with the lockfile, dependency audit, lint, type check, unit and integration tests, production build and secret scan, with every Chromium browser test in a second job. Independent jobs run in parallel. No live keys in CI.

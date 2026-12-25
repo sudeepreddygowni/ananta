@@ -32,8 +32,8 @@ Impossible combinations therefore cannot be represented.
 
 ## Conversation graph
 
-- **Layout:** a tidy tree. Time runs left to right on wide screens and top to bottom on narrow ones. Sibling branches get their own lanes. The current node is centred, and distant nodes shrink to dots.
-- **Rendering:** SVG links, with real HTML buttons for nodes. A 12-turn limit and a few forks keep it under about 60 nodes, so no graph library is needed.
+- **Layout:** a hyperbolic tree. The current turn is at the centre, its past runs upward, and distant turns shrink towards the edge.
+- **Rendering:** the same Canvas 2D character renderer as the landing artwork draws the links; real HTML buttons are the nodes. No graph library.
 - **Keyboard:** the graph is one tab stop. Arrow keys move to parent, child and siblings; Enter opens; F forks.
 - **Outline:** the same tree as nested lists, always in the page. It is the default below 600 px and available everywhere through "Show as list".
 - **Node name read aloud:** "Turn 3, branch B, you said: I led the migration. Has feedback."
@@ -49,17 +49,27 @@ Impossible combinations therefore cannot be represented.
 | Layout shift | 0.05 |
 | Artwork frame cost | 6 ms on the owner's MacBook Air; stops when off screen or the tab is hidden |
 
-Measure with Lighthouse on a production build. Framework size may use much of the first budget; if so, record the real number and adjust with a reason.
+**Measured on the live site, 25 December 2026** (headless Chromium, 390 × 844, compressed transfer):
+
+| Measure | Result | Within budget |
+| --- | --- | --- |
+| JavaScript on `/` | 207 KB | **No**, 47 KB over |
+| Fonts on `/` | 187 KB | **No**, 67 KB over. `/scenarios` loads 381 KB because it shows Devanagari |
+| Largest Contentful Paint, 1.6 Mbps and processor slowed four times | 1.1 to 1.3 s, two runs | Yes |
+| Layout shift | 0 | Yes |
+| Artwork frame cost | 5 ms on phone size, 12 ms at 1440 × 900 | **Not on wide screens.** It draws at most 30 pictures a second while moving, and none at rest |
+
+Most of the JavaScript is the framework. Lighthouse and real devices have not been used.
 
 ## Fallbacks
 
 | Missing | Result |
 | --- | --- |
-| JavaScript | Landing and research text still readable; the app explains that it needs JavaScript |
-| Canvas | Static SVG drawing of the same session |
+| JavaScript | Landing and research text come from the server. **Not built:** a notice in the app that it needs JavaScript |
+| Canvas | No drawing. The buttons and the text list still work |
 | Reduced motion | Final states appear at once; no scroll-linked movement |
-| IndexedDB (private mode) | Session works in memory with a clear warning |
-| Network | Current session stays readable and replayable; sending is disabled with a reason |
+| IndexedDB (blocked storage) | **Not built.** Planned: the session works in memory with a clear warning |
+| Network | Current session stays readable and replayable; sending fails with a reason and keeps the words |
 
 ## Build order
 

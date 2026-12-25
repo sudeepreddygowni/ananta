@@ -2,6 +2,32 @@
 
 IDs are referenced by the test plan (21) and implementation plan (24).
 
+## Status, 25 December 2026
+
+Everything below was tested **on mock providers**. Verified means the criterion passed in the named test. No requirement has been tested with a real Sarvam model.
+
+| ID | Status | Evidence or gap |
+| --- | --- | --- |
+| P0-1 | Verified | E1 |
+| P0-2 | Verified, with generated tones | E2 |
+| P0-3 | Verified with a simulated microphone | E3, E4, E4b, E4c. A real microphone is untested |
+| P0-4 | Verified, with example transcripts | E4 |
+| P0-5 | Implemented | U1, U2 and E2 pass for the engine. Consistency of a real model is untested |
+| P0-6 | Verified | U3, U4, E5 |
+| P0-7 | Verified | E5b |
+| P0-8 | Implemented | U7 and E6 pass. Fixed rules write the feedback, so its quality is untested |
+| P0-9 | Implemented | E7 passes. Controls cannot match a real API until one is connected |
+| P0-10 | Verified, with generated tones | U12 checks in `lab.test.ts`, E7 |
+| P0-11 | Verified | E9. Needs our own server, but no outside service |
+| P0-12 | Verified | I5, E8 |
+| P0-13 | Not built | Phase 03. Turn and length limits exist; budget, token and kill switch do not |
+| P1-1 | Verified | U5, E6 |
+| P1-2 | Not built | |
+| P1-3 | Implemented | U8 passes. Needs real probabilities |
+| P1-4, P1-5 | Not started | Need real voices and listeners |
+| P1-6 | Verified | The landing sample comes from the real engine and is checked by `sample.test.ts` |
+| P1-7 | Not built | Needs real word timestamps |
+
 ## P0: the submission fails without these
 
 | ID | Requirement | Acceptance criterion |

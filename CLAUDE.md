@@ -14,6 +14,8 @@ ANANTA is a voice simulator for rehearsing important conversations, plus a Voice
 6. **Git identity is local to this repository.** Never edit global Git config; the global identity belongs to someone else. Check `git config user.email` and `gh auth status` before the first commit and before each push.
 7. **Horizon stays outside this repository, unchanged.** Its look is approved as the direction and its principles are reused; its code is not. Keep `docs/10-HORIZON-REFERENCE-AUDIT.md#provenance` true, and never give an older asset a hackathon date.
 
+Live site, mock mode: https://ananta-two.vercel.app. Vercel project `ananta`; how to deploy is in `docs/22-DEPLOYMENT-PLAN.md`.
+
 ## Environment
 
 Homebrew's default `node` is broken. Use the working keg-only Node 24, per shell:

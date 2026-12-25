@@ -6,7 +6,9 @@ Each phase ends with a gate. A phase is finished when its gate passes, not when 
 
 The proposal builds the landing page first and connects real APIs on day 2. We recommend building **one complete simulation path first**, and running the small LIVE-00 smoke test on the evening of 25 December or early on the 26th. The speech and structured-reply behaviour is our largest unknown, and learning it before the whole interface is finished is cheap. The landing page moves to the end of Phase 02.
 
-## Phase 01: Foundation (25 Dec)
+**Phases 01 and 02 passed their gates on 25 December.** The landing artwork (4.6) and branch comparison (4.1), planned for Phase 04, and the first deployment (3.6) are also done.
+
+## Phase 01: Foundation (25 Dec), done
 
 | # | Task | Output |
 | --- | --- | --- |
@@ -19,7 +21,7 @@ The proposal builds the landing page first and connects real APIs on day 2. We r
 
 **Gate:** U1 to U8 pass; production build passes; a mock turn runs through the API route.
 
-## Phase 02: Product on fixtures (25 to 26 Dec)
+## Phase 02: Product on fixtures (25 Dec), done
 
 | # | Task | Requirements |
 | --- | --- | --- |
@@ -76,4 +78,16 @@ Follow [27](27-SUBMISSION-CHECKLIST.md). Internal deadline 6 PM IST.
 
 Within an area, count verified requirements divided by planned requirements. **Implemented but unverified work counts as zero.** The proposed 50% on day 1 becomes **up to 45%** (10 + 25 + 10), and only if the Phase 02 gate passes. If it slips to the morning of the 26th, the plan still holds.
 
-**Current: 0% verified; 10% pending the owner's approval of these documents.**
+**Current: about 51%, on 25 December 2026.**
+
+| Area | Points | Counted |
+| --- | --- | --- |
+| Planning and architecture | 10 of 10 | Approved |
+| Frontend and design system | 22.5 of 25 | 9 of 10 requirements verified: P0-1 to P0-4, P0-7, P0-10 to P0-12, P1-6. Not P0-9 |
+| Mock workflows | 10 of 10 | Phase 01 gate |
+| Live integrations | 0 of 20 | Not started |
+| Branching, comparison, feedback | 9 of 15 | 3 of 5: P0-6, P0-7, P1-1. Feedback waits for a real model |
+| TTS research | 0 of 12 | Tools exist, no results |
+| QA, deployment, submission | 0 of 8 | Live site and CI exist, but this counts only on submission |
+
+This measures planned work, not the chance of winning. The hardest part, real speech and a real character, is all ahead.

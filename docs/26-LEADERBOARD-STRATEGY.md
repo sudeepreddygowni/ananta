@@ -10,9 +10,9 @@ The leaderboard is 10% of the final score, and all 100 points are reachable thro
 | Share 20 | Two posts | 26 and 28 Dec | Links |
 | Feedback 10 | One detailed form | 28 or 29 Dec | Confirmation screenshot |
 
-**The first streak day is today.** It needs a commit dated 25 December in what will become the public repository. Whether late pushes count is unknown (Q7), so publishing today is the safest route. That needs the owner's approval, the correct author email and a clean scan.
+**Day 1 of the streak is done:** commits made and pushed on 25 December, all attributed to `sudeepreddygowni`. Points were not checked on the leaderboard.
 
-"Started" needs code that calls a Sarvam API. Send that update when the adapters are committed, not before.
+"Started" needs code that calls a Sarvam API. Today's code does not, so send that update after Phase 03, not before.
 
 Reviews take about 3 hours and stop between 12 AM and 8 AM. Send updates by 8 PM.
 

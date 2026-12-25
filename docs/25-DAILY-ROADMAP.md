@@ -6,22 +6,18 @@ All times IST. Status words: **Planned, In progress, Implemented, Verified, Bloc
 
 | Item | Owner | Status |
 | --- | --- | --- |
-| Phase 00 documents | Claude | Implemented, awaiting approval |
-| Answer the decisions in the [handoff](29-HANDOFF.md) | Owner | Planned |
+| Phase 00 documents | Claude | Verified, approved |
+| Phases 01 and 02 | Claude | Verified on mock providers |
+| Public repository, CI, live site | Claude | Verified |
+| Connect GitHub to Vercel ([22](22-DEPLOYMENT-PLAN.md)) | Owner | Planned |
 | Read Discord `#rules`; check the leaderboard entry | Owner | Planned |
-| Phase 01 gate | Claude | Planned |
-| Phase 02 tasks 2.1 to 2.3 | Claude | Planned |
-| Public repository, first push, after approval | Both | Planned |
-
-**By 11 PM:** at least one correctly attributed commit dated today. If the repository is not public, commit locally anyway.
 
 ## 26 December: real voices
 
 | Item | Owner | Status |
 | --- | --- | --- |
 | Approve LIVE-00; supply the latest TTS documentation by noon | Owner | Planned |
-| Finish Phase 02 | Claude | Planned |
-| Phase 03, first deployment | Claude | Planned |
+| Phase 03 | Claude | Planned |
 | Invite 8 to 12 listeners | Owner | Planned |
 | First social post; "Started" update | Owner | Planned |
 

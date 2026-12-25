@@ -1,6 +1,30 @@
 # 22. Deployment plan
 
-Target: Vercel Hobby. **Nothing is deployed, and each deployment step needs approval.** Limits read from Vercel's documentation on 25 December 2026.
+Limits read from Vercel's documentation on 25 December 2026.
+
+## Current state
+
+| Item | Value |
+| --- | --- |
+| Live site | https://ananta-two.vercel.app (`ananta.vercel.app` belongs to someone else) |
+| Project | `ananta`, under the owner's personal team, Hobby plan |
+| Settings | Next.js, Node 24.x, functions in Mumbai (`bom1`) |
+| Variables | `ANANTA_PROVIDER_MODE=mock` and `ANANTA_LIVE_ENABLED=false` in production, preview and development. No key is stored |
+| Deployment method | By command, from a clean clone of `main`. **Pushing does not deploy yet** |
+| Protection | Production address is public. Per-deployment addresses need a Vercel sign-in |
+
+**To turn on automatic deployment:** the owner connects GitHub at Vercel → Account Settings → Authentication, as `sudeepreddygowni`, and gives Vercel access to only the `ananta` repository. Then connect the repository under the project's Settings → Git, with `main` as the production branch.
+
+**Until then**, after CI passes on `main`:
+
+```bash
+git clone https://github.com/sudeepreddygowni/ananta.git /tmp/ananta-release && cd /tmp/ananta-release
+vercel link --yes --project ananta --scope sudeepreddygowni && git checkout .gitignore
+vercel deploy --prod --yes --scope sudeepreddygowni
+ANANTA_E2E_URL=https://ananta-two.vercel.app npm run test:e2e   # from the working copy
+```
+
+## Limits
 
 | Constraint | Documented value | Effect on us |
 | --- | --- | --- |
@@ -16,7 +40,7 @@ Sources: [functions](https://vercel.com/docs/functions/limitations), [duration](
 
 **Not confirmed:** writable disk behaviour (we write nothing to disk), whether rate-limiting rules exist on Hobby, and Hobby's terms for this kind of use. The owner should check the last one.
 
-## Setup, once approved
+## Original setup plan
 
 1. Create the GitHub repository under `sudeepreddygowni` and connect it to a new Vercel project.
 2. Node 24.x in `package.json` `engines` and in project settings. No custom build command.
@@ -32,7 +56,7 @@ Sources: [functions](https://vercel.com/docs/functions/limitations), [duration](
 4. Smoke test production: landing, one fixture session, one live turn with the code, one lab pair.
 5. Record the commit, URL and result in the build log.
 
-First production deployment: **26 December**, however small. Late surprises caused problems in an earlier hackathon.
+First production deployment: **25 December**, a day early.
 
 ## Rollback
 

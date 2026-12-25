@@ -1,28 +1,45 @@
 # 29. Handoff
 
-**Updated:** 25 December 2026, morning IST. **Phase:** 00 complete, awaiting approval. **Credits used:** 0.
+**Updated:** 25 December 2026. **Phase:** 02.5 complete. Phase 03 has not started and needs approval. **Credits used:** 0.
 
 ## State
 
-Planning documents exist. There is no code, Git repository, package, deployment or remote.
+| Item | Value |
+| --- | --- |
+| Repository | https://github.com/sudeepreddygowni/ananta, public, branch `main` |
+| Live site | https://ananta-two.vercel.app, mock mode |
+| Last commit with app changes | `86888db`. Later commits change documents only. Run `git log -1` for the latest |
+| CI | Passing on `86888db`. Check newer commits with `gh run list` |
+| Deployment | Works, by command. Automatic deployment waits for the owner ([22](22-DEPLOYMENT-PLAN.md)) |
+| Progress | About 51%, calculated in [24](24-IMPLEMENTATION-PLAN.md) |
+
+The complete interface works on fixtures. Requirement status is in [02](02-PRODUCT-REQUIREMENTS.md) and evidence is in the [build log](28-BUILD-LOG.md).
+
+## Known defects and gaps
+
+- JavaScript and fonts are over budget ([13](13-FRONTEND-ARCHITECTURE.md)). Paint time is still within budget.
+- At 320 px wide the character's role wraps onto a second line.
+- Short conversations leave a large empty area above the first line on tall screens.
+- If a browser blocks storage, conversations cannot be saved, and the planned in-memory fallback is not built.
+- Hindi and mixed lines have not been checked by a fluent speaker.
+- Untested: real microphone, real phones, Safari, Firefox, VoiceOver, Lighthouse.
 
 ## Decisions needed from the owner
 
-| # | Decision | Needed for | Default if unanswered |
-| --- | --- | --- | --- |
-| 1 | Approve Phase 01 | Any code | Wait |
-| 2 | Commit email for `sudeepreddygowni`. GitHub's private address is used | First commit, today | Do not commit |
-| 3 | May the repository be created publicly today, after a scan? | Streak and "Started" points | Commit locally only |
-| 4 | Is `ananta-002-horizon.html` the right reference? | Design direction | Assume yes; copy nothing |
-| 5 | Latest TTS documentation, saved in `private/` | Voice Lab | Build against the generic contract |
-| 6 | Discord `#rules`: Q1 to Q4 and Q7 in [04](04-HACKATHON-RULES.md) | Asset reuse, submission | Strictest reading |
-| 7 | Ask the organiser Q5 and Q6 | Public demo | Show nothing of the latest TTS model |
-| 8 | Is your registered email on the leaderboard? | Any points | None; check today |
-| 9 | Approve LIVE-00: about 12 calls, under 10 credits | Phase 03 | No live calls |
+| # | Decision | Needed for |
+| --- | --- | --- |
+| 1 | Connect GitHub to Vercel | Automatic deployment |
+| 2 | Approve LIVE-00: about 12 calls, under 10 credits ([20](20-CREDIT-MANAGEMENT.md)) | Phase 03 |
+| 3 | Put a Sarvam key in `.env.local`. Never in chat | Phase 03 |
+| 4 | Save the latest TTS documentation in `private/`, and its private words, one per line, in `private/terms.txt` | Voice Lab, and a scan that can recognise them |
+| 5 | Ask the organiser whether latest TTS audio may be shown in public | Public demo |
+| 6 | Choose a licence | Submission |
 
-## Blockers
+## Biggest risks
 
-None for Phase 01 except decisions 1 and 2. Phase 03 needs 5 and 9.
+1. Real replies may break the turn format or take too long. The mock never does.
+2. The latest TTS model is unknown until its documentation arrives.
+3. A public site with a key can be drained by strangers. Build the server budget and demo code (P0-13) **before** any key reaches Vercel.
 
 ## Start of every session
 
@@ -32,9 +49,15 @@ cd ~/Documents/ananta && export PATH="/opt/homebrew/opt/node@24/bin:$PATH" && no
 
 Expected: `v24.24.0`. Then read `CLAUDE.md` and this file.
 
-## Next task
+## Next task: Phase 03
 
-Phase 01, task 1.1 in [24](24-IMPLEMENTATION-PLAN.md): set the local identity, initialise Git, scan, and commit the planning documents.
+After decisions 2 and 3, in this order:
+
+1. Build the session token, budget and kill switch, test first (U10, I4). No calls.
+2. Write the Sarvam 105B, Saaras and Bulbul adapters behind `src/providers/types.ts`. Test them against recorded shapes from [06](06-SARVAM-INTEGRATION.md). No calls.
+3. Add the repair step (I3), then change `src/providers/registry.ts` so live mode is possible.
+4. Run LIVE-00 locally. Record the real spend in the build log.
+5. Keep the public site in mock mode until steps 1 to 4 pass.
 
 ## Read only what you need
 

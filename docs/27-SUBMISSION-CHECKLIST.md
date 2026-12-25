@@ -11,11 +11,12 @@ The official format will be announced on Discord. Update this list when it appea
 
 ## Repository
 
-- [ ] Public, with the right author on every commit
+- [x] Public, with the right author on every commit (25 Dec; check again at the end)
 - [ ] README: what it is, setup steps tested from a fresh clone, Sarvam products with links to code, limits, untested browsers, licences, AI-assistance disclosure
-- [ ] Runs from a fresh clone in mock mode with no key
-- [ ] Secret and confidential-terms scans clean, **including Git history**
-- [ ] No Horizon file, private notes or listener files
+- [x] Runs from a fresh clone in mock mode with no key (25 Dec)
+- [ ] Secret and confidential-terms scans clean, **including Git history**. Clean on 25 Dec, but with no private terms listed. Fill in `private/terms.txt` and run again
+- [x] No Horizon file, private notes or listener files (25 Dec; check again at the end)
+- [ ] Owner has chosen a licence. There is none yet
 - [ ] Planning documents reviewed for anything that should not be public
 
 ## Product
