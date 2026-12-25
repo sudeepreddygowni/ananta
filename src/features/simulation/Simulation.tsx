@@ -40,6 +40,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor }: Loaded & Omit<Retu
   const [sound, setSound] = useState(true);
   const [said, setSaid] = useState("");
   const map = useRef<HTMLDialogElement>(null);
+  const leaveRetry = () => { setRetry(null); if (location.search) history.replaceState(null, "", location.pathname); };
   const script = useRef<HTMLDivElement>(null);
   const lang = htmlLang(session.language);
 
@@ -68,7 +69,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor }: Loaded & Omit<Retu
     setError(null); setPending({ text: user.text, since: performance.now() });
     try {
       const node = await reply(user, retry);
-      setRetry(null);
+      leaveRetry();
       setSaid(`${first} says: ${node.character.text}`);
       if (sound) play(node.id);
       return true;
@@ -77,7 +78,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor }: Loaded & Omit<Retu
       return false;
     } finally { setPending(null); }
   };
-  const select = (nodeId: string) => { player.pause(); setRetry(null); setError(null); void goTo(nodeId); };
+  const select = (nodeId: string) => { player.pause(); leaveRetry(); setError(null); void goTo(nodeId); };
   const startRetry = (nodeId: string) => { player.pause(); setError(null); setRetry(nodeId); map.current?.close(); };
   const toggleSound = () => { const next = !sound; setSound(next); try { localStorage.setItem(SOUND, next ? "on" : "off"); } catch {} if (!next) player.pause(); };
   const end = (n: ConversationNode): ConversationNode => { const kids = childrenOf(nodes, n.id); return kids.length ? end(kids.at(-1)!) : n; };
@@ -129,7 +130,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor }: Loaded & Omit<Retu
           {!pending && <ClipPlayer id={last.id} audioKey={speechKey} load={audioFor(last.id)} label={`${first}'s line`} onError={() => setVoiceError(true)} />}
           {voiceError && <Notice tone="error" action={<Button kind="secondary" onClick={() => play(last.id)}>Retry audio</Button>}>The voice didn&apos;t load. The words above are complete, so you can carry on.</Notice>}
           {error && <Notice tone="error">{error.message}{error.retryable ? " Press Send to try again." : ""}</Notice>}
-          {retry && <Notice action={<TextButton onClick={() => setRetry(null)}>Keep the first answer</TextButton>}>You&apos;re back at turn {turnName(nodes, retry)}. Answer it another way. Your first answer stays in branch {branchName(nodes, retry)}.</Notice>}
+          {retry && <Notice action={<TextButton onClick={leaveRetry}>Keep the first answer</TextButton>}>You&apos;re back at turn {turnName(nodes, retry)}. Answer it another way. Your first answer stays in branch {branchName(nodes, retry)}.</Notice>}
           {canReply ? <Composer key={place.id} session={session} state={place.state} busy={!!pending} onSend={send} autoFocus={retry !== null} />
             : hasNext ? (
               <div className={s.choices}>

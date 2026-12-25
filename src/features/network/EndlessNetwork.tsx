@@ -21,7 +21,7 @@ const turnBack = ([x, y]: Point, turn: number): Point => [x * Math.cos(turn) + y
 export function EndlessNetwork({ palette = PAPER, tags = [], className, tagClassName, centre }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const tagRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const s = useRef({ base: ROOT as Place, wave: null as { from: Place; t: number } | null, trip: null as { from: Place; to: Point; t: number } | null, born: 0, auto: 0, step: 1 });
+  const s = useRef({ base: ROOT as Place, wave: null as { from: Place; t: number } | null, trip: null as { from: Place; to: Point; t: number } | null, born: 0, auto: 0, drawn: null as { base: Place; version: number; at: number; moving: boolean } | null });
 
   const paint = useSurface(canvas, (surface, now) => {
     const st = s.current, still = reducedMotion();
@@ -37,6 +37,11 @@ export function EndlessNetwork({ palette = PAPER, tags = [], className, tagClass
     }
     // Left alone, the conversation takes its own next turn now and then.
     if (!still && !st.trip && now - Math.max(st.auto, st.born) > 5200) { st.auto = now; st.wave = { from: st.base, t: now }; }
+
+    // Draw only what changed: nothing while it rests, and 30 pictures a second while a reply travels through it.
+    const moving = now - st.born < 1700 || !!st.wave, last = st.drawn;
+    if (last && last.version === surface.version && last.base === st.base && (moving ? now - last.at < 30 : !last.moving)) return !still;
+    st.drawn = { base: st.base, version: surface.version, at: now, moving };
 
     const small = r < 260;
     const places = endlessTree(st.base, small ? 7 : 8, (p) => Math.hypot(...position(p)) < 0.985);

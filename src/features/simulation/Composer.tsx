@@ -25,7 +25,8 @@ export function Composer({ session, state, busy, onSend, autoFocus }: Props) {
   const canvasLevels = useRef<number[]>([]);
 
   useEffect(() => { if (autoFocus) field.current?.focus({ preventScroll: true }); }, [autoFocus]);
-  useEffect(() => () => recording.current?.cancel(), []);
+  const here = useRef(true);
+  useEffect(() => { here.current = true; return () => { here.current = false; recording.current?.cancel(); }; }, []);
 
   const read = useCallback(async (wav: ArrayBuffer) => {
     setVoice({ status: "reading" }); setProblem(null); setRetry(null);
@@ -52,7 +53,11 @@ export function Composer({ session, state, busy, onSend, autoFocus }: Props) {
   const start = useCallback(async () => {
     player.stop();
     setProblem(null); setRetry(null); setVoice({ status: "asking" });
-    try { recording.current = await startRecording(); canvasLevels.current = []; setSeconds(0); setVoice({ status: "recording" }); }
+    try {
+      const r = await startRecording();
+      if (!here.current) { r.cancel(); return; } // the page was left while the browser was still asking
+      recording.current = r; canvasLevels.current = []; setSeconds(0); setVoice({ status: "recording" });
+    }
     catch (e) { setVoice({ status: "idle" }); setProblem(PROBLEMS[e instanceof RecorderError ? e.problem : "failed"]); field.current?.focus(); }
   }, []);
 

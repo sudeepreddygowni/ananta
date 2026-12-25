@@ -50,6 +50,19 @@ test("E4 a recording becomes an editable transcript that is marked as a fixture"
   expect(node.user!.transcript).toMatchObject({ raw: heard, edited: true });
 });
 
+test("E4b leaving while the browser is still asking never leaves the microphone on", async ({ page }) => {
+  await page.addInitScript(() => {
+    const ask = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    const w = window as unknown as { tracks: MediaStreamTrack[] }; w.tracks = [];
+    navigator.mediaDevices.getUserMedia = async (c) => { await new Promise((r) => setTimeout(r, 900)); const m = await ask(c); w.tracks.push(...m.getTracks()); return m; };
+  });
+  await begin(page);
+  await page.getByRole("button", { name: "Speak your reply" }).click();
+  await page.getByRole("link", { name: "Research" }).click();
+  await expect(page).toHaveURL(/research/);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { tracks: MediaStreamTrack[] }).tracks.map((t) => t.readyState))).toEqual(["ended"]);
+});
+
 test("E5 answering an earlier turn again adds a branch and changes nothing else @phone", async ({ page }) => {
   await begin(page);
   await say(page, "I was hoping for more."); await say(page, "I just think I'm worth it."); await say(page, "What about the joining date?");
@@ -76,6 +89,16 @@ test("E5b the map moves with the arrow keys and lists every turn as text", async
   await expect(page.getByText("You're looking back at A1.")).toBeVisible();
   await page.getByRole("link", { name: "Review", exact: true }).click();
   await expect(page.getByRole("list").filter({ hasText: "I was hoping for more." }).getByRole("button")).toHaveCount(3);
+});
+
+test("E5c a turn reopened from the review is answered once, not again after a refresh", async ({ page }) => {
+  await begin(page); await say(page, "I was hoping for more.");
+  await page.getByRole("link", { name: "Review", exact: true }).click();
+  await page.getByRole("link", { name: "Try A1 again" }).click();
+  await expect(page.getByText("You're back at turn A1.")).toBeVisible();
+  await say(page, MARKET); await page.reload();
+  await expect(lines(page).last()).toContainText(MARKET);
+  await expect(page.getByText("You're back at turn A1.")).toHaveCount(0);
 });
 
 test("E6 branches are compared and evidence points at the words", async ({ page }) => {

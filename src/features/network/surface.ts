@@ -13,6 +13,8 @@ const DOT = 0, COLON = 1, SLOPE = 2, STAR = 6, PERCENT = 7, HASH = 8, AT = 9;
  */
 export class GlyphSurface {
   width = 0; height = 0;
+  /** Goes up whenever the canvas has been cleared and has to be drawn again. */
+  version = 0;
   private dpr = 1; private cols = 0; private rows = 0; private cw = 0; private ch = 0;
   private sheet: HTMLCanvasElement; private sheetKey = ""; private raster: Raster | undefined; private g: CanvasRenderingContext2D;
 
@@ -33,6 +35,7 @@ export class GlyphSurface {
     this.cols = Math.ceil(box.width / this.cw); this.rows = Math.ceil(box.height / this.ch);
     this.canvas.width = Math.round(box.width * this.dpr); this.canvas.height = Math.round(box.height * this.dpr);
     this.sheetKey = "";
+    this.version++;
     return true;
   }
 

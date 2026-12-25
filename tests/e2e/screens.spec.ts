@@ -73,3 +73,10 @@ test("the artwork is drawn, survives a resize, and stops when it is off screen",
   await page.waitForTimeout(600);
   expect(await draws()).toBe(first);
 });
+
+test("the artwork rests between movements instead of redrawing the same picture", async ({ page }) => {
+  await page.addInitScript(() => { const o = CanvasRenderingContext2D.prototype.fillRect, w = window as unknown as { at: number[] }; w.at = []; CanvasRenderingContext2D.prototype.fillRect = function (...a) { w.at.push(performance.now()); return o.apply(this, a); }; });
+  await page.goto("/"); await page.waitForTimeout(6500);
+  const longest = await page.evaluate(() => { const a = (window as unknown as { at: number[] }).at; return Math.max(...a.slice(1).map((t, i) => t - a[i]!)); });
+  expect(longest).toBeGreaterThan(1500);
+});
