@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { askSpeech, askTurn, FIXTURE, type Via } from "@/lib/api";
+import { askJudgements, askSpeech, askTurn, FIXTURE, type Via } from "@/lib/api";
 import { access, enter, leave, refresh } from "@/lib/live";
 
 const ask = { text: "Hello", language: "en-IN", voice: "latest", delivery: "neutral", settings: {} } as const;
@@ -9,13 +9,13 @@ const answer = (headers: Record<string, string>, body: BodyInit = new ArrayBuffe
 afterEach(() => { vi.unstubAllGlobals(); sent.length = 0; });
 
 describe("which voice spoke", () => {
-  it("accepts the voice that was asked for", async () => { answer({ "x-ananta-source": "fixture", "x-ananta-voice": "latest" }); expect((await askSpeech(ask, FIXTURE)).source).toBe("fixture"); });
-  it.each(["stable", null])("refuses audio from another voice (%s), so a comparison is never mislabelled", async (voice) => { answer({ "x-ananta-source": "fixture", ...(voice && { "x-ananta-voice": voice }) }); await expect(askSpeech(ask, FIXTURE)).rejects.toMatchObject({ code: "model_invalid" }); });
+  it("accepts the voice that was asked for", async () => { answer({ "x-ananta-source": "live", "x-ananta-voice": "latest" }); expect((await askSpeech(ask, live)).source).toBe("live"); });
+  it.each(["stable", null])("refuses audio from another voice (%s), so a comparison is never mislabelled", async (voice) => { answer({ "x-ananta-source": "live", ...(voice && { "x-ananta-voice": voice }) }); await expect(askSpeech(ask, live)).rejects.toMatchObject({ code: "model_invalid" }); });
 });
 
 describe("live and fixture calls", () => {
   it("asks for live only when the conversation is live", async () => {
-    answer({ "x-ananta-source": "fixture", "x-ananta-voice": "latest" }); await askSpeech(ask, FIXTURE);
+    answer({}, JSON.stringify({ judgements: [], source: "fixture" })); await askJudgements({} as never, FIXTURE);
     expect(Object.keys(sent[0]!.init.headers!)).toEqual(["content-type"]);
     answer({ "x-ananta-source": "live", "x-ananta-voice": "latest", "x-ananta-cost": "140" });
     expect(await askSpeech(ask, live)).toMatchObject({ source: "live", costMilli: 140 });
@@ -23,7 +23,7 @@ describe("live and fixture calls", () => {
   });
   it("never accepts a fixture as the answer to a live request, or the other way round", async () => {
     answer({ "x-ananta-source": "fixture", "x-ananta-voice": "latest" }); await expect(askSpeech(ask, live)).rejects.toMatchObject({ code: "model_invalid" });
-    answer({ "x-ananta-source": "live", "x-ananta-voice": "latest" }); await expect(askSpeech(ask, FIXTURE)).rejects.toMatchObject({ code: "model_invalid" });
+    answer({}, JSON.stringify({ judgements: [], source: "live" })); await expect(askJudgements({} as never, FIXTURE)).rejects.toMatchObject({ code: "model_invalid" });
     answer({}, JSON.stringify({ character: { text: "Hi", delivery: "warm" }, state: { turn: 1, phase: "probe", patience: 5, trust: 5, topicsCovered: [], facts: [], offer: null, outcome: "open" }, source: "fixture" }));
     await expect(askTurn({} as never, live)).rejects.toMatchObject({ code: "model_invalid" });
   });

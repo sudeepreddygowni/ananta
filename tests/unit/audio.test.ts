@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { encodeWav, parseWav, peaks } from "@/lib/wav";
-import { toneFor } from "@/providers/mock/tone";
-
-const base = { text: "Tell me what happened after that.", language: "en-IN", voice: "stable", delivery: "neutral", settings: {} } as const;
 
 describe("WAV (U11)", () => {
   it("round-trips samples and duration", () => {
@@ -21,20 +18,5 @@ describe("WAV (U11)", () => {
   it("measures peaks from the samples", () => {
     expect(peaks(Float32Array.from([0, 0.5, -1, 0.2]), 2)).toEqual([0.5, 1]);
     expect(peaks(new Float32Array(0), 3)).toEqual([0, 0, 0]);
-  });
-});
-
-describe("fixture tone", () => {
-  it("is deterministic, audible and longer for longer lines", () => {
-    const a = parseWav(toneFor(base))!;
-    expect(new Uint8Array(toneFor(base))).toEqual(new Uint8Array(toneFor(base)));
-    expect(Math.max(...peaks(a.samples, 50))).toBeGreaterThan(0.1);
-    expect(parseWav(toneFor({ ...base, text: base.text.repeat(3) }))!.durationSec).toBeGreaterThan(a.durationSec * 2);
-  });
-  it("differs by voice and delivery, and gets shorter at a higher pace", () => {
-    const len = (o: object) => parseWav(toneFor({ ...base, ...o }))!.durationSec;
-    expect(new Uint8Array(toneFor({ ...base, voice: "latest" }))).not.toEqual(new Uint8Array(toneFor(base)));
-    expect(new Uint8Array(toneFor({ ...base, delivery: "warm" }))).not.toEqual(new Uint8Array(toneFor(base)));
-    expect(len({ settings: { pace: 1.5 } })).toBeLessThan(len({}));
   });
 });

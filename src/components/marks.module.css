@@ -2,3 +2,5 @@
 .source::before { content: ""; width: 8px; height: 8px; box-shadow: inset 0 0 0 2px var(--caution); flex: none; }
 .source[data-source="live"] { color: var(--cobalt); }
 .source[data-source="live"]::before { box-shadow: none; background: var(--cobalt); }
+.source[data-source="recorded"] { color: var(--ink); }
+.source[data-source="recorded"]::before { box-shadow: none; background: var(--ink); }

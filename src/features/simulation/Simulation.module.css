@@ -55,3 +55,4 @@
 }
 @media (max-width: 480px) { .bar :global(.quiet) { display: block; font-size: 14px; } .bar p { line-height: 1.25; min-width: 0; font-size: 15px; overflow-wrap: normal; } .compact .facts { gap: var(--s3); } }
 @media (max-height: 640px) { .script li[data-now] .them blockquote { font-size: 22px; } .script { padding-block: var(--s3); } }
+.voice { font-size: 15px; color: var(--ink-2); }

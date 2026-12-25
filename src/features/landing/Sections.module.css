@@ -2,7 +2,7 @@
 .labHead { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--s5) var(--s6); align-items: end; }
 .labHead h2 { font-size: clamp(48px, 8.6vw, 156px); font-weight: 580; letter-spacing: -0.06em; line-height: 0.86; }
 .labHead p { font-size: clamp(18px, 1.35vw, 21px); line-height: 1.38; }
-.labHead a { display: inline-flex; align-items: center; min-height: 56px; margin-top: var(--s4); padding: 0 26px; background: var(--paper); color: var(--ink); font-size: 18px; font-weight: 520; text-decoration: none; transition: background 0.16s, color 0.16s; }
+.labHead a { border-radius: var(--r-l); display: inline-flex; align-items: center; min-height: 56px; margin-top: var(--s4); padding: 0 26px; background: var(--paper); color: var(--ink); font-size: 18px; font-weight: 520; text-decoration: none; transition: background 0.16s, color 0.16s; }
 .labHead a:hover { background: var(--ink); color: var(--paper); }
 .line { margin-top: clamp(36px, 6vw, 96px); padding-bottom: var(--s4); font-size: 19px; }
 .voice { display: grid; grid-template-columns: clamp(92px, 10vw, 170px) minmax(0, 1fr) clamp(110px, 13vw, 210px); align-items: center; gap: var(--s4); width: 100%; padding: clamp(12px, 1.6vw, 26px) 0; border-top: 1px solid var(--paper); }
@@ -24,7 +24,10 @@
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s2) var(--s5); padding: var(--s4) var(--side); border-top: var(--rule); font-size: 15px; }
 .foot nav { display: flex; gap: var(--s5); }
 .foot a { min-height: 44px; display: inline-flex; align-items: center; }
-.foot a:hover { color: var(--cobalt); }
+.foot a:hover, .still:hover { color: var(--cobalt); }
+.still { min-height: 44px; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.still[aria-pressed="true"] { color: var(--cobalt); }
+@media (prefers-reduced-motion: reduce) { .still { display: none; } }
 @media (max-width: 899px) {
   .labHead, .honest { grid-template-columns: 1fr; }
   .voice { grid-template-columns: 84px minmax(0, 1fr); }

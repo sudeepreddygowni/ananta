@@ -1,12 +1,12 @@
 .composer { display: grid; gap: var(--s2); }
 .form, .recording { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: var(--s3); min-height: 72px; }
 .recording { grid-template-columns: 64px minmax(0, 1fr) auto auto; }
-.record { width: 64px; height: 64px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center; transition: background 0.16s; }
+.record { width: 64px; height: 64px; border-radius: var(--r-l); background: var(--ink); color: var(--paper); display: grid; place-items: center; transition: background 0.16s; }
 .record:hover { background: var(--cobalt); }
 .record:disabled { background: var(--stone); color: var(--ink-2); }
 .record[data-on] { background: var(--alert); }
 .record svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: square; }
-.record i { width: 20px; height: 20px; background: var(--paper); }
+.record i { width: 20px; height: 20px; border-radius: 2px; background: var(--paper); }
 .field { min-width: 0; }
 .field textarea { display: block; width: 100%; min-height: 72px; max-height: 30svh; field-sizing: content; resize: none; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: none; padding: 10px 2px; font-size: 19px; line-height: 1.4; }
 .field textarea::placeholder { color: var(--ink-2); opacity: 1; }

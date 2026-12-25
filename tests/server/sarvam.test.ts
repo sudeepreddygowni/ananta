@@ -90,6 +90,10 @@ describe("text to speech", () => {
     expect(t.sent[0]!.body).toEqual({ model: "bulbul:v4-flash", text: speech.text, language_code: "te-IN", speaker: "kavitha_te_conversation", pace: 1.2, speech_sample_rate: 24000, output_audio_codec: "wav" });
     expect(t.seen.milli).toBe(12);
   });
+  it("writes résumé without accents, because the voice spells the accented word out letter by letter", async () => {
+    const t = setup({ request_id: "r", audios: [audio] }); await t.p.synth.synthesize({ ...speech, language: "en-IN", text: "Résumé first, then two résumés." }, t.ctx);
+    expect((t.sent[0]!.body as { text: string }).text).toBe("Resume first, then two resumes.");
+  });
   it("rejects an answer that is not sound", async () => { const t = setup({ request_id: "r", audios: ["aGk="] }); await expect(t.p.synth.synthesize(speech, t.ctx)).rejects.toMatchObject({ code: "model_invalid" }); });
   it("does not offer the latest model without its private settings", async () => {
     const t = setup({}); expect(t.p.synth.capabilities().map((v) => v.key)).toEqual(["stable"]);

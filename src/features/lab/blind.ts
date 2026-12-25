@@ -1,9 +1,9 @@
 import { newId } from "@/features/simulation/session";
 import { rng, shuffle } from "@/lib/rng";
-import type { Condition, ListeningTest, Source, TrialAnswer } from "@/schemas";
+import type { AudioSource, Condition, ListeningTest, TrialAnswer } from "@/schemas";
 
 /** Order is fixed by the seed when the test is made, so it can be checked later and resumed after a refresh. */
-export function newTest(scriptIds: string[], a: Condition, b: Condition, seed = Math.floor(Math.random() * 2 ** 31), source: Source = "fixture"): ListeningTest {
+export function newTest(scriptIds: string[], a: Condition, b: Condition, seed = Math.floor(Math.random() * 2 ** 31), source: AudioSource = "recorded"): ListeningTest {
   return { id: newId(), createdAt: new Date().toISOString(), seed, listenerId: `L-${newId().slice(0, 6)}`, scriptIds, a, b, answers: [], completedAt: null, source };
 }
 
@@ -50,5 +50,5 @@ export const answersCsv = (t: ListeningTest) => csv([
 
 export const testExport = (t: ListeningTest) => ({
   format: "ananta.listening-test", version: 1, exportedAt: new Date().toISOString(),
-  notice: t.source === "live" ? "One listener heard AI voices made by Sarvam models. One listener is not a finding." : "Fixture tones were compared, not real voices. This is not a finding about any speech model.", test: t, summary: summarise(t),
+  notice: t.source === "live" ? "One listener heard AI voices made by Sarvam models. One listener is not a finding." : t.source === "recorded" ? "One listener heard prerecorded AI voices, made earlier with Sarvam's Bulbul. One listener is not a finding." : "An older version made this with placeholder sounds, not voices. This is not a finding about any speech model.", test: t, summary: summarise(t),
 });

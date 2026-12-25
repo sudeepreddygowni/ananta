@@ -1,5 +1,5 @@
 import { hash } from "@/lib/rng";
-import { hiddenLimits, MAX_MOVES, MAX_STEP, MAX_TURNS, TOPICS } from "@/features/simulation/engine/reducer";
+import { hiddenLimits, MAX_MOVES, MAX_TURNS, OPENING_LPA, TOPICS } from "@/features/simulation/engine/reducer";
 import { modeOf } from "@/features/scenarios/data";
 import type { ModelTurn, Reason } from "@/schemas";
 import type { CharacterModel, RespondInput } from "../types";
@@ -9,7 +9,11 @@ import { analyse, type Analysis } from "./analyse";
 import { INTERVIEW, OFFER, type InterviewLines, type OfferLines } from "./lines";
 
 type Topic = keyof InterviewLines["ask"];
-const RAISE = { steady: 0.045, firm: 0.035, tough: 0.022 };
+const nextOffer = (from: number) => Math.floor(from * 1.035 * 100) / 100;
+/** A tougher character moves fewer times. */
+const MOVES = { steady: MAX_MOVES, firm: MAX_MOVES, tough: MAX_MOVES - 1 };
+/** Every figure the sample version can offer. There are few, because each one is said in a recording. */
+export const sampleOffers = (): number[] => { const out: number[] = []; for (let at = OPENING_LPA, i = 0; i < MAX_MOVES; i++) out.push((at = nextOffer(at))); return out; };
 
 /** Rule-based stand-in for the character model. Same input, same turn. */
 export const mockCharacter: CharacterModel = {
@@ -59,10 +63,7 @@ function interview(i: RespondInput, L: InterviewLines, a: Analysis): ModelTurn {
   // Asking what a question means is a fair thing to do, so it costs nothing.
   if (a.unclear && !answered) return { dialogue: L.clarify[topic], delivery: "warm", followUpIntent: "clarify", proposal: none };
   if (answered) {
-    // An English-speaking character does not read back a figure the person gave in Hindi.
-    const sayable = a.number && (settings.language !== "en-IN" || !/\p{Script=Devanagari}|\p{Script=Telugu}/u.test(a.number));
-    const ack = a.number && sayable ? pick(L.echo).replace("{n}", a.number) : pick(L.ack[topic]);
-    return { dialogue: `${ack} ${hard ? pick(L.hard[left[1]!]) : pick(L.ask[left[1]!])}`, delivery: a.number ? "curious" : "warm", followUpIntent: "probe", proposal };
+    return { dialogue: `${pick(L.ack[topic])} ${hard ? pick(L.hard[left[1]!]) : pick(L.ask[left[1]!])}`, delivery: a.number ? "curious" : "warm", followUpIntent: "probe", proposal };
   }
   return { dialogue: pick(L.push[topic], L.stall, L.ask[topic], ...TOPICS.interview.map((t) => L.push[t as Topic])), delivery: a.vague ? "firm" : "curious", followUpIntent: "challenge", proposal };
 }
@@ -81,8 +82,8 @@ function offer(i: RespondInput, L: OfferLines, a: Analysis): ModelTurn {
   const spent = new Set(i.history.flatMap((h) => (h.user ? analyse(h.user).reasons : [])));
   const fresh = a.reasons.find((r) => !spent.has(r)) as Exclude<Reason, "none"> | undefined;
   const ceiling = hiddenLimits("offer", settings.seed)!.ceilingLpa;
-  const target = Math.floor(Math.min(currentLpa * (1 + RAISE[settings.difficulty]), currentLpa * (1 + MAX_STEP), ceiling) * 100) / 100;
-  const canMove = fresh && movesUsed < MAX_MOVES && target > currentLpa;
+  const target = nextOffer(currentLpa);
+  const canMove = fresh && movesUsed < MOVES[settings.difficulty] && target <= ceiling;
 
   const asksForMore = a.money !== null || /\b(?:more|higher|increase|better|raise)\b|ज़्यादा|बढ़ा|ఎక్కువ|పెంచ/i.test(i.reply);
   const patienceDelta = a.hostile ? -2 : fresh ? 1 : a.terms || a.time || a.unclear ? 0 : settings.difficulty === "tough" ? -2 : -1;

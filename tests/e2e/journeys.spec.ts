@@ -16,6 +16,7 @@ test("E1 set up and start with the keyboard only", async ({ page }) => {
   await press("Tab"); await press("ArrowRight"); await expect(page.getByRole("radio", { name: /Rohan/ })).toBeChecked();
   await press("Tab"); await press("ArrowRight"); await expect(page.getByRole("radio", { name: /Tough/ })).toBeChecked();
   await press("Tab"); await press("ArrowRight"); await expect(page.getByRole("radio", { name: /Expressive/ })).toBeChecked();
+  await expect(page.getByRole("button", { name: "Begin conversation" })).toBeDisabled(); await expect(page.getByText(/isn't open yet\. Choose Fast conversation/)).toBeVisible(); await press("ArrowLeft");
   await press("Tab", 2); await expect(page.getByRole("button", { name: "Check your microphone" })).toBeFocused();
   await press("Tab"); await press("Enter");
   await expect(page).toHaveURL(/\/simulation\//);
@@ -150,7 +151,7 @@ test("E7 make a pair, finish a blind test, export both formats", async ({ page }
   test.setTimeout(60_000);
   await page.addInitScript(() => { const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { const p = play.call(this); this.playbackRate = 12; return p; }; });
   await page.goto("/lab");
-  await page.getByRole("button", { name: "Make both clips" }).click();
+  await page.getByRole("button", { name: "Load both recordings" }).click();
   await expect(page.getByRole("heading", { name: "Measured" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Voice B" }).getByRole("slider", { name: /pace/i })).toHaveCount(0);
   await page.getByRole("link", { name: "Listen blind" }).click();
@@ -167,7 +168,7 @@ test("E7 make a pair, finish a blind test, export both formats", async ({ page }
     await page.getByRole("button", { name: /Next line|Finish/ }).click();
   }
   await page.getByRole("link", { name: "See the answer key" }).click();
-  await expect(page.getByText("Fixture test")).toBeVisible();
+  await expect(page.getByText("Prerecorded AI voices", { exact: true })).toBeVisible();
   const file = async (name: string) => { const [d] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name }).click()]); return readFile(await d.path(), "utf8"); };
   const json = JSON.parse(await file("Export JSON")); expect(json.test.answers).toHaveLength(4); expect(json.test.answers[0]).toMatchObject({ heardFirst: "warm", comment: "The first one was slower.", naturalFirst: 4 }); expect(json.notice).toContain("not a finding");
   expect((await file("Export CSV")).trim().split("\r\n")).toHaveLength(5);
@@ -191,7 +192,7 @@ test("E9 every screen that shows fixture content says so", async ({ page }) => {
   await page.goto("/scenarios"); await expect(page.getByText("Fixture", { exact: true })).toBeVisible();
   await begin(page, "Salary offer", "हिन्दी Dev"); await say(page, "पुणे में ऐसी भूमिका के लिए बाज़ार दर 10.5 लाख है।");
   await expect(page.getByText("Fixture", { exact: true }).first()).toBeVisible();
-  await page.goto("/lab"); await expect(page.getByText("Fixture tones", { exact: true })).toBeVisible();
+  await page.goto("/lab"); await expect(page.getByText("Prerecorded voices", { exact: true })).toBeVisible();
 });
 
 test.describe("failures", () => {
@@ -208,11 +209,11 @@ test.describe("failures", () => {
     await expect(lines(page).last()).toContainText(MARKET);
   });
   test("E11 a lost voice leaves the words, and can be asked for again", async ({ page }) => {
-    await page.route("**/api/speech", (r) => r.fulfill({ status: 503, json: { error: { code: "provider_down", message: "Voice is unavailable.", retryable: true, requestId: "x" } } }));
+    await page.route("**/voice/*.mp3", (r) => r.fulfill({ status: 503 }));
     await begin(page);
     await expect(page.getByText("The voice didn't load.")).toBeVisible();
     await expect(lines(page).last().locator("blockquote")).toBeVisible();
-    await page.unroute("**/api/speech");
+    await page.unroute("**/voice/*.mp3");
     await page.getByRole("button", { name: "Retry audio" }).click();
     await expect(page.getByText("The voice didn't load.")).toHaveCount(0);
   });
@@ -303,7 +304,7 @@ test("E13 the browser cannot turn live mode on", async ({ page, request }) => {
   for (const headers of [{}, { "x-provider-mode": "live", cookie: "mode=live" }] as Record<string, string>[]) {
     const cap = await request.get("/api/capabilities?mode=live", { headers }); expect((await cap.json()).source).toBe("fixture");
     const speech = await request.post("/api/speech?mode=live", { headers, data: { text: "Hello there.", language: "en-IN", voice: "latest", delivery: "neutral", settings: {}, mode: "live", source: "live" } });
-    expect(speech.headers()["x-ananta-source"]).toBe("fixture");
+    expect([speech.status(), (await speech.json()).error.code]).toEqual([422, "not_recorded"]);
   }
   const line = { text: "Hi.", language: "en-IN", voice: "latest", delivery: "neutral", settings: {} };
   expect((await request.post("/api/speech", { data: { ...line, settings: { model: "x" } } })).status()).toBe(400);

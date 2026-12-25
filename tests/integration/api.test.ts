@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError, AssessResponse, AssistResponse, Capabilities, ErrorCode, TranscribeResponse, TurnResponse } from "@/schemas";
 import { SCENARIOS, openingLine } from "@/features/scenarios/data";
 import { initialState } from "@/features/simulation/engine/reducer";
-import { encodeWav, parseWav } from "@/lib/wav";
+import { encodeWav } from "@/lib/wav";
 import { handle, ProviderError } from "@/lib/http";
 import { fixtureProviders, LIVE_SCOPE, liveProviders } from "@/providers/registry";
 import * as assistRoute from "@/app/api/assist/route";
@@ -22,15 +22,15 @@ const assistBody = { settings, state: initialState("interview"), previousLine: o
 afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 
 describe("one full turn through the API (I1)", () => {
-  it("transcribes, replies, speaks and assesses with fixtures", async () => {
+  it("transcribes, replies and assesses with fixtures, and never makes up a voice", async () => {
     const wav = encodeWav(new Float32Array(16000), 16000);
     const t = TranscribeResponse.parse(await (await transcribeRoute.POST(new Request("http://localhost/api/transcribe?scenarioId=interview&language=en-IN&topics=", { method: "POST", body: wav }))).json());
     expect(t).toMatchObject({ source: "fixture", durationSec: 1 });
     const turn = TurnResponse.parse(await (await turnRoute.POST(post({ ...turnBody, reply: t.text }))).json());
     expect(turn).toMatchObject({ source: "fixture", state: { turn: 1 } });
     const speech = await speechRoute.POST(post({ text: turn.character.text, language: "en-IN", voice: "stable", delivery: turn.character.delivery, settings: {} }));
-    expect(speech.headers.get("x-ananta-source")).toBe("fixture");
-    expect(parseWav(await speech.arrayBuffer())!.durationSec).toBeGreaterThan(0.5);
+    // The sample version's voices are recordings that the browser plays, so the server has no sound to give and says so.
+    expect([speech.status, ApiError.parse(await speech.json()).error.code]).toEqual([422, "not_recorded"]);
     const a = AssessResponse.parse(await (await assessRoute.POST(post({ settings, nodeId: "n1", previousLine: "x", reply: t.text }))).json());
     expect(a.judgements.length).toBeGreaterThan(0);
   });

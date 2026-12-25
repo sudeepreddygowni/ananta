@@ -4,7 +4,7 @@
 
 Ananta is a multilingual conversation simulator with a speech experiment lab. You practise a hard conversation with a character who has their own goals. When a moment goes badly, you go back to that turn, say something else, and see where it leads. Both versions stay on the map, so you can compare them.
 
-> **Status, 25 December 2026.** The public site runs on **mock providers**: fixed rules play the characters and generated tones stand in for voices. On the development machine the same interface holds real conversations with Sarvam's released models, tried in 12 languages ([record](experiments/integration/2026-12-25.md)). Sarvam's latest TTS model has not been called. No research result exists yet.
+> **Status, 25 December 2026.** The public site runs on **mock providers**: fixed rules play the characters and the voices are real speech, recorded earlier with Sarvam's Bulbul. On the development machine the same interface holds real conversations with Sarvam's released models, tried in 12 languages ([record](experiments/integration/2026-12-25.md)). Sarvam's latest TTS model has not been called. No research result exists yet.
 
 **Live, in mock mode:** [ananta-two.vercel.app](https://ananta-two.vercel.app) · [![CI](https://github.com/sudeepreddygowni/ananta/actions/workflows/ci.yml/badge.svg)](https://github.com/sudeepreddygowni/ananta/actions/workflows/ci.yml)
 
@@ -54,7 +54,7 @@ flowchart LR
 
 ## Planned use of Sarvam AI
 
-None of these has been called yet. Each has an interface in [`src/providers/types.ts`](src/providers/types.ts), a mock in [`src/providers/mock/`](src/providers/mock/) and an adapter in [`src/providers/sarvam/`](src/providers/sarvam/), written from public documentation and switched off.
+The released models run on the development machine. The latest TTS model has not been called. Each has an interface in [`src/providers/types.ts`](src/providers/types.ts), a mock in [`src/providers/mock/`](src/providers/mock/) and an adapter in [`src/providers/sarvam/`](src/providers/sarvam/), and all are switched off in public.
 
 | Product | Job |
 | --- | --- |
@@ -76,7 +76,7 @@ npm run dev
 
 Then open http://localhost:3000.
 
-**Mock mode** is all you can run. Live mode is off in code, and it also needs a shared database for its spending limits, which does not exist yet. No setting turns it on. All settings are described in [`.env.example`](.env.example).
+**Mock mode** is all you can run. Its voices are recordings in `public/voice/`. A line without one is shown but not spoken. Live mode needs a key, a shared database for its spending limits, and the owner's machine. All settings are described in [`.env.example`](.env.example).
 
 | Command | Does |
 | --- | --- |

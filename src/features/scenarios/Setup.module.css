@@ -36,7 +36,7 @@
 .consent { margin-top: var(--s3); font-size: 15px; line-height: 1.45; color: var(--ink-2); max-width: 44em; }
 .agree { margin-top: var(--s2); display: inline-flex; align-items: center; gap: var(--s3); min-height: 48px; font-size: 17px; font-weight: 520; cursor: pointer; }
 .agree input { width: 22px; height: 22px; accent-color: var(--cobalt); }
-.begin { min-height: 64px; padding: 0 34px; font-size: 20px; }
+.begin { border-radius: var(--r-l); min-height: 64px; padding: 0 34px; font-size: 20px; }
 .earlier { margin-top: var(--s8); }
 .earlier h2 { font-size: clamp(24px, 2.2vw, 34px); padding-bottom: var(--s4); }
 .earlier li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s2) var(--s5); padding: var(--s4) 0; border-top: var(--hair); }

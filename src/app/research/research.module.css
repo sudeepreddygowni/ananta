@@ -20,7 +20,7 @@
 .try { background: var(--cobalt); color: var(--paper); padding: clamp(36px, 6vw, 96px) var(--side); display: grid; justify-items: start; gap: var(--s4); }
 .try h2 { font-size: clamp(44px, 7.4vw, 132px); letter-spacing: -0.06em; line-height: 0.88; }
 .try p { font-size: 19px; max-width: 34em; }
-.try a { display: inline-flex; align-items: center; min-height: 60px; padding: 0 28px; background: var(--paper); color: var(--ink); font-size: 19px; font-weight: 520; text-decoration: none; }
+.try a { border-radius: var(--r-l); display: inline-flex; align-items: center; min-height: 60px; padding: 0 28px; background: var(--paper); color: var(--ink); font-size: 19px; font-weight: 520; text-decoration: none; }
 .try a:hover { background: var(--ink); color: var(--paper); }
 .try a:focus-visible { outline-color: var(--paper); }
 .table { overflow-x: auto; }

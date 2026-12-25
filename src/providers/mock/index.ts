@@ -1,9 +1,9 @@
+import { ProviderError } from "@/lib/http";
 import type { Providers } from "../types";
 import { mockAssistant } from "./assist";
 import { mockCharacter } from "./character";
 import { mockJudge } from "./judge";
 import { sampleReply } from "@/features/scenarios/samples";
-import { toneFor } from "./tone";
 
 /** A short wait keeps loading states honest in development and demos. Tests run without it. */
 const pause = () => {
@@ -19,10 +19,10 @@ export const mockProviders: Providers = {
   assistant: { suggest: async (i) => { await pause(); return mockAssistant.suggest(i); } },
   synth: {
     capabilities: () => [
-      { key: "stable", label: "Bulbul", note: "Sarvam's released speech model. Fixture tones stand in for it here.",
-        controls: [{ id: "pace", label: "Pace", min: 0.5, max: 2, step: 0.05, default: 1, note: "Documented control. Speaks faster or slower." }] },
-      { key: "latest", label: "Sarvam's latest TTS model", note: "No controls are offered until they have been checked against the real model.", controls: [] },
+      { key: "stable", label: "Bulbul", note: "Sarvam's released speech model. These lines were recorded with it earlier.", controls: [] },
+      { key: "latest", label: "Sarvam's latest TTS model", note: "Not open here, so it has no sound.", controls: [], closed: "Not open yet. Nothing is played in its place." },
     ],
-    synthesize: async (r) => toneFor(r),
+    // The browser plays the recordings itself (src/lib/recordings.ts). There is no made-up voice to fall back on.
+    synthesize: async () => { throw new ProviderError("not_recorded", "no"); },
   },
 };

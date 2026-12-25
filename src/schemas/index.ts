@@ -13,6 +13,8 @@ export const VoiceKey = z.enum(["stable", "latest"]);
 /** Which of a language's two speakers. Names stay on the server, because each provider has its own. */
 export const Speaker = z.enum(["one", "two"]);
 export const Source = z.enum(["live", "fixture"]);
+/** Where a sound came from. "recorded" was made earlier by a real model. "fixture" marks placeholder tones that older versions saved; they are never played. */
+export const AudioSource = z.enum(["live", "recorded", "fixture"]);
 export const DeliveryIntent = z.enum(["neutral", "warm", "firm", "curious", "hesitant"]);
 export const Reason = z.enum(["none", "market", "competing-offer", "scope", "evidence"]);
 export const Outcome = z.enum(["open", "completed", "accepted", "declined", "ended-early", "turn-limit"]);
@@ -52,7 +54,7 @@ export const Settings = z.record(z.string(), z.union([z.string(), z.number()]));
 
 export const SpeechVariant = z.object({
   id, voice: VoiceKey, delivery: DeliveryIntent, settings: Settings, audioKey: id,
-  chars: z.number().int(), audioSec: z.number(), latencyMs: z.number(), source: Source,
+  chars: z.number().int(), audioSec: z.number(), latencyMs: z.number(), source: AudioSource,
   /** Worked out from list prices. Absent for fixtures. */ credits: z.number().optional(),
 });
 
@@ -145,14 +147,14 @@ export const Capabilities = z.object({
 /** What the server tells a visitor about live access. Never the code, and never what others have used. */
 export const AccessStatus = z.object({ available: z.boolean(), active: z.boolean(), expiresAt: z.iso.datetime().nullable(), kind: z.enum(["demo", "research"]).nullable(), creditsLeft: z.number().nullable() });
 
-export const ErrorCode = z.enum(["bad_input", "unauthorised", "budget", "live_off", "rate_limited", "timeout", "model_invalid", "refused", "provider_down", "no_credits", "forbidden", "too_large", "duplicate", "busy", "unsupported_language", "help_off", "voice_off"]);
+export const ErrorCode = z.enum(["bad_input", "unauthorised", "budget", "live_off", "rate_limited", "timeout", "model_invalid", "refused", "provider_down", "no_credits", "forbidden", "too_large", "duplicate", "busy", "unsupported_language", "help_off", "voice_off", "not_recorded"]);
 export const ApiError = z.object({ error: z.object({ code: ErrorCode, message: z.string(), retryable: z.boolean(), requestId: z.string() }) });
 
 /* Voice Lab */
 export const Condition = z.object({ voice: VoiceKey, speaker: Speaker.optional(), delivery: DeliveryIntent, settings: Settings });
 export const Clip = z.object({
   id, condition: Condition, audioKey: id, chars: z.number().int(), latencyMs: z.number(), audioSec: z.number(),
-  bytes: z.number().int(), creditsEstimated: z.number(), source: Source,
+  bytes: z.number().int(), creditsEstimated: z.number(), source: AudioSource,
 });
 export const Experiment = z.object({
   id, createdAt: z.iso.datetime(), scriptId: id, text: z.string().min(1).max(400), language: Language, a: Clip, b: Clip,
@@ -169,7 +171,7 @@ export const TrialAnswer = z.object({
 });
 export const ListeningTest = z.object({
   id, createdAt: z.iso.datetime(), seed: z.number().int(), listenerId: id, scriptIds: z.array(id).min(1),
-  a: Condition, b: Condition, answers: z.array(TrialAnswer), completedAt: z.iso.datetime().nullable(), source: Source,
+  a: Condition, b: Condition, answers: z.array(TrialAnswer), completedAt: z.iso.datetime().nullable(), source: AudioSource,
 });
 
 export type Language = z.infer<typeof Language>;
@@ -183,6 +185,7 @@ export type InterviewKind = z.infer<typeof InterviewKind>;
 export type Difficulty = z.infer<typeof Difficulty>;
 export type VoiceKey = z.infer<typeof VoiceKey>;
 export type Speaker = z.infer<typeof Speaker>;
+export type AudioSource = z.infer<typeof AudioSource>;
 export type Source = z.infer<typeof Source>;
 export type DeliveryIntent = z.infer<typeof DeliveryIntent>;
 export type Reason = z.infer<typeof Reason>;

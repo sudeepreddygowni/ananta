@@ -23,7 +23,7 @@ export function Lab() {
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [a, setA] = useState<Condition>({ voice: "stable", speaker: "one", delivery: "neutral", settings: {} });
-  const [b, setB] = useState<Condition>({ voice: "latest", speaker: "one", delivery: "neutral", settings: {} });
+  const [b, setB] = useState<Condition>({ voice: "stable", speaker: "two", delivery: "neutral", settings: {} });
 
   useEffect(() => {
     let live = true;
@@ -31,6 +31,9 @@ export function Lab() {
     return () => { live = false; };
   }, [attempt, source]);
   useEffect(() => () => player.stop(), [tab]);
+
+  // A recording has no controls, so settings chosen for live voices are left behind.
+  const now = (c: Condition): Condition => (source === "live" ? c : { ...c, settings: {} });
 
   return (
     <main id="main" tabIndex={-1} className={s.page}>
@@ -42,12 +45,12 @@ export function Lab() {
         {TABS.map(([id, label]) => <Link key={id} href={id === "compare" ? "/lab" : `/lab?tab=${id}`} scroll={false} aria-current={tab === id ? "page" : undefined}>{label}</Link>)}
       </nav>
       {source === "live" ? <p className={s.fixture}><SourceLabel source="live">Live voices</SourceLabel> Each clip is made by a Sarvam model and uses credits. Playing it again is free.</p>
-        : <p className={s.fixture}><SourceLabel>Fixture tones</SourceLabel> You are hearing generated tones, not Sarvam&apos;s voices. They let you try every step. Nothing here says how a real voice sounds.</p>}
+        : <p className={s.fixture}><SourceLabel source="recorded">Prerecorded voices</SourceLabel> You hear two speakers of Sarvam&apos;s Bulbul, recorded earlier. Nothing is made as you press. Sarvam&apos;s latest TTS model isn&apos;t open yet, so it has no sound here.</p>}
       <div className={s.access}><LiveAccess access={access} /></div>
       {error && <Notice tone="error" action={<Button kind="secondary" onClick={() => setAttempt((n) => n + 1)}>Try again</Button>}>{error}</Notice>}
       {tab === "results" ? <Results voices={voices} /> : !voices ? !error && <p className="quiet" aria-busy="true">Loading voices</p>
-        : tab === "compare" ? <Bench key={source} source={source} voices={voices} a={a} b={b} setA={setA} setB={setB} />
-        : <TestSetup source={source} voices={voices} a={a} b={b} />}
+        : tab === "compare" ? <Bench key={source} source={source} voices={voices} a={now(a)} b={now(b)} setA={setA} setB={setB} />
+        : <TestSetup source={source} voices={voices} a={now(a)} b={now(b)} />}
     </main>
   );
 }

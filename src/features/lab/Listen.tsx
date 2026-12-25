@@ -24,10 +24,11 @@ export function Listen() {
   if (test === undefined) return <main id="main" tabIndex={-1} className={s.page} aria-busy="true"><p className="quiet">Opening the test</p></main>;
   if (test === null) return <Message title="There is no test here"><p>Tests are kept in the browser that made them. Set one up in the Voice Lab.</p><ButtonLink href="/lab?tab=listen">Set up a test</ButtonLink></Message>;
   if (test.completedAt) return <Message title="That was the last one"><p>All {test.answers.length} answers are saved in this browser. Now you can see which voice was which.</p><ButtonLink href={`/lab?tab=results&test=${test.id}`}>See the answer key</ButtonLink></Message>;
+  if (test.source === "fixture") return <Message title="This test can't be continued"><p>An older version of Ananta made it with placeholder sounds in place of voices. Start a new one to hear real speech.</p><ButtonLink href="/lab?tab=listen">Set up a test</ButtonLink></Message>;
   if (!begun) return (
     <Message title={test.answers.length ? "Pick up where you stopped" : "A short listening test"}>
       <p>You&apos;ll hear {test.scriptIds.length - test.answers.length} short lines, each one twice. Say which version you prefer, then rate each one. Use headphones if you can.</p>
-      <p><SourceLabel source={test.source}>{test.source === "live" ? "AI voices" : "Fixture tones"}</SourceLabel> {test.source === "live" ? "Both versions are made by AI. No person recorded them." : "This rehearsal plays generated tones, not voices."}</p>
+      <p><SourceLabel source={test.source}>{test.source === "live" ? "AI voices" : "Prerecorded AI voices"}</SourceLabel> {test.source === "live" ? "Both versions are made by AI. No person recorded them." : "Both versions were made earlier by a Sarvam speech model. No person recorded them."}</p>
       <p>Your answers are saved in this browser with a random code, and never with your name. You can stop at any time by closing the page.</p>
       <Button onClick={() => setBegun(true)}>{test.answers.length ? "Continue" : "I agree, start"}</Button>
     </Message>

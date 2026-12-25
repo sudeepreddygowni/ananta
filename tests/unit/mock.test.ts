@@ -56,7 +56,7 @@ describe("mock character", () => {
     expect(vague.dialogue).not.toBe(specific.dialogue);
     expect(vague.proposal.topicsCovered).toEqual([]);
     expect(specific.proposal.topicsCovered).toContain("ownership");
-    expect(specific.dialogue).toContain("6 hours");
+    expect(specific.dialogue).toContain("Good, that part was yours.");
   });
   it.each(LANGS)("can complete the interview from sample replies in %s", async (language) => {
     const s = settings("interview", language);

@@ -1,13 +1,13 @@
 # 29. Handoff
 
-**Updated:** 25 December 2026. **Phase:** the whole product works with real models on the development machine and on fixtures in public. The brand is frozen. **Credits used:** about 14.6 of the 100 approved for development.
+**Updated:** 25 December 2026. **Phase:** the whole product works with real models on the development machine and on fixtures in public. The brand is frozen. **Credits used:** about 53.2 of the 100 approved for development.
 
 ## State
 
 | Item | Value |
 | --- | --- |
 | Repository | https://github.com/sudeepreddygowni/ananta, public, branch `main` |
-| Live site | https://ananta-two.vercel.app, mock mode |
+| Live site | https://ananta-two.vercel.app, mock mode, with prerecorded Bulbul voices |
 | Last commit with app changes | Run `git log -1` |
 | CI | Check with `gh run list` |
 | Deployment | Automatic on every push to `main`, without waiting for CI ([22](22-DEPLOYMENT-PLAN.md)) |
@@ -25,6 +25,8 @@ Requirement status is in [02](02-PRODUCT-REQUIREMENTS.md), evidence is in the [b
 - Short conversations leave a large empty area above the first line on tall screens.
 - If a browser blocks storage, conversations cannot be saved, and the planned in-memory fallback is not built.
 - Hindi, mixed and Telugu text has not been checked by a fluent speaker.
+- In the sample version only the first character of each scenario has a voice. Arvind and Rohan can be read, not heard. Recording them costs about 8 credits a language.
+- 55 of the recordings and live lines were checked by sending them back through speech to text. No person has listened to all 254.
 - Untested: a person speaking into a real microphone, real phones, Safari, Firefox, VoiceOver, Lighthouse.
 
 ## Decisions needed from the owner

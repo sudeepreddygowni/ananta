@@ -26,7 +26,7 @@ const LIMITS = [
   "The Hindi, Telugu and mixed lines are drafts until a fluent speaker has checked them.",
 ];
 const STATUS = [
-  ["Protocol", "Written, before any clip was made"], ["Blind test tool", "Working, with fixture tones"], ["Real clips made", "0 of 66"], ["Listeners", "0"], ["Findings", "None yet"], ["Sarvam credits used", "0"],
+  ["Protocol", "Written, before any clip was made"], ["Blind test tool", "Working, with prerecorded Bulbul voices"], ["Study clips made", "0 of 66"], ["Listeners", "0"], ["Findings", "None yet"], ["Credits used on the study", "0"],
 ];
 
 export default function Research() {
@@ -76,7 +76,7 @@ export default function Research() {
       </section>
       <section className={s.try}>
         <h2>Try the method on yourself.</h2>
-        <p>The blind test runs today with fixture tones. Your answers stay in your browser and are not part of the study.</p>
+        <p>The blind test runs today with two prerecorded speakers of Sarvam&apos;s Bulbul. Your answers stay in your browser and are not part of the study.</p>
         <Link href="/lab?tab=listen">Take the blind test</Link>
       </section>
     </main>

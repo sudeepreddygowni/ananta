@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { badPath, configTerms, findProblems } from "../../scripts/scan.mjs";
+import { badPath, configTerms, findProblems, isSampleVoice } from "../../scripts/scan.mjs";
 
 const rules = (text: string, terms: string[] = []) => findProblems("x.ts", text, terms).map((p: { rule: string }) => p.rule);
 const fake = (...parts: string[]) => parts.join(""); // assembled here so this file does not trip the scanner itself
@@ -36,5 +36,9 @@ describe("publication scan", () => {
   it("refuses private files and recordings by path", () => {
     expect([".env.local", "private/notes.md", "a/b.wav", "horizon-reference.html", ".vercel/project.json", "node_modules/x.js"].map(badPath)).toEqual(Array(6).fill(true));
     expect([".env.example", "src/a.ts", "docs/01.md"].map(badPath)).toEqual([false, false, false]);
+  });
+  it("lets a sample voice through only when the recordings index lists it", () => {
+    const at = (p: string) => isSampleVoice(p, { "abc-123": 1 });
+    expect(["public/voice/abc-123.mp3", "public/voice/other-1.mp3", "private/live/abc-123.mp3", "public/voice/x/abc-123.mp3", "public/voice/abc-123.wav"].map(at)).toEqual([true, false, false, false, false]);
   });
 });

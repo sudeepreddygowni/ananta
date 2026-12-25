@@ -31,7 +31,7 @@ export function Results({ voices }: { voices: Voices | null }) {
     <div className={s.results}>
       {done.length > 1 && <nav className={s.runs} aria-label="Finished tests">{done.map((t) => <Link key={t.id} scroll={false} href={`/lab?tab=results&test=${t.id}`} aria-current={t.id === test.id ? "true" : undefined}>{new Date(t.createdAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</Link>)}</nav>}
       <h2 className={s.lead}>{lead}</h2>
-      <p className={s.warn}><SourceLabel source={test.source}>{test.source === "live" ? "AI voices" : "Fixture test"}</SourceLabel> One listener, {n} {n === 1 ? "line" : "lines"}{test.source === "live" ? ". This is one person's opinion. It is not a finding." : ", tones instead of voices. This shows how the test works. It is not a finding."}</p>
+      <p className={s.warn}><SourceLabel source={test.source}>{test.source === "live" ? "AI voices" : test.source === "recorded" ? "Prerecorded AI voices" : "Placeholder sounds"}</SourceLabel> One listener, {n} {n === 1 ? "line" : "lines"}{test.source === "fixture" ? ", from an older version that had no voices yet. These answers say nothing about speech." : ". This is one person's opinion. It is not a finding."}</p>
 
       <figure className={s.figure}>
         <figcaption>Preferred version, one block per line</figcaption>

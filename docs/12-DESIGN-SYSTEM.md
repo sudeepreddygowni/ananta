@@ -49,7 +49,7 @@ If the asset rule forbids reusing the palette, change the hex values here and re
 - Scale: 4, 8, 12, 16, 24, 32, 48, 72, 112 px. Side margin `clamp(18px, 2.8vw, 44px)`.
 - 12 columns above 900 px; 4 columns below.
 - Text measure 60 characters or fewer.
-- Structure comes from rules (1 px ink) and space. No shadows. Radius 0, except the record button, which is a circle.
+- Structure comes from rules (1 px ink) and space. No shadows. Buttons have small corners: 4 px for compact controls (`--r-s`), 6 px for buttons (`--r`), 8 px for the one main action, recording and dialogs (`--r-l`). Panels, bands and fields stay square. No pills. Set by the owner on 25 December 2026.
 
 ## Breakpoints
 

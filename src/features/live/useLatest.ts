@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { askCapabilities } from "@/lib/api";
 import type { Language } from "@/schemas";
 
-/** What the expressive voice can do right now. Asks only in live mode, where the answer matters. */
+/** What the expressive voice can do right now. The sample version never has it. */
+const CLOSED = { languages: [], closed: "Not open yet, and nothing plays in its place." };
 export function useLatest(live: boolean): { languages: Language[]; closed: string | null } {
   const [known, setKnown] = useState<{ languages: Language[]; closed: string | null }>({ languages: [], closed: null });
   useEffect(() => {
@@ -15,5 +16,5 @@ export function useLatest(live: boolean): { languages: Language[]; closed: strin
     }).catch(() => {});
     return () => { here = false; };
   }, [live]);
-  return live ? known : { languages: [], closed: null };
+  return live ? known : CLOSED;
 }

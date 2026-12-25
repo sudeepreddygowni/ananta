@@ -13,6 +13,7 @@ import { buildExport } from "@/features/simulation/session";
 import { useSession, type Loaded } from "@/features/simulation/useSession";
 import { download } from "@/lib/download";
 import { player } from "@/lib/player";
+import { hears } from "@/features/simulation/useSession";
 import { getStore } from "@/lib/storage";
 import type { ConversationNode, Judgement } from "@/schemas";
 import { Another } from "./Another";
@@ -47,7 +48,7 @@ function Loaded({ session, nodes, audioFor, assess, explainIn }: Loaded & Omit<R
   const node = byId(nodes, selected);
   const end = tip(nodes, node);
   const path = pathTo(nodes, end.id);
-  const said = path.filter((n) => n.user);
+  const said = path.filter((n) => n.user), silent = path.filter((n) => !hears(session, n)).length;
   const limits = hiddenLimits(session.scenarioId, session.seed);
   const branches = leaves(nodes), live = session.source === "live";
   const sum = summarisePath(said, scenario.questions, session.difficulty);
@@ -79,12 +80,13 @@ function Loaded({ session, nodes, audioFor, assess, explainIn }: Loaded & Omit<R
         <p className={s.what}>{scenario.title} with {who.name}</p>
         <h1>{outcomeSentence(session.scenarioId, end.state)}</h1>
         <div className={s.tools}>
-          {replaying ? <Button onClick={stop}>Stop replay</Button> : <Button onClick={replay}>Replay this path</Button>}
+          {replaying ? <Button onClick={stop}>Stop replay</Button> : <Button onClick={replay} disabled={silent > 0} aria-describedby={silent ? "silent" : undefined}>Replay this path</Button>}
           <ButtonLink kind="secondary" href={`/simulation/${session.id}`}>Back to the conversation</ButtonLink>
           <TextButton onClick={() => download(`ananta-${session.scenarioId}.json`, JSON.stringify(buildExport(session, nodes), null, 2))}>Export data</TextButton>
           <TextButton onClick={saveText}>Save transcript</TextButton>
           <TextButton onClick={() => setDeleting(true)}>Delete</TextButton>
         </div>
+        {silent > 0 ? <p id="silent" className="quiet">{silent === path.length ? "No line here has a recorded voice" : `${silent} of the ${path.length} lines here have no recorded voice`}, so this path can only be read.</p> : !live && <p><SourceLabel source="recorded">Prerecorded voice</SourceLabel></p>}
         {problem && <Notice tone="error">{problem}</Notice>}
       </div>
 

@@ -111,8 +111,8 @@ describe("speech limits", () => {
 describe("speech route", () => {
   afterEach(() => vi.restoreAllMocks());
   const send = (body: object) => speechRoute(new Request("https://ananta.test/api/speech", { method: "POST", body: JSON.stringify(body) }));
-  it("says which voice spoke", async () => {
-    for (const voice of ["stable", "latest"] as const) expect((await send(ask({ voice }))).headers.get("x-ananta-voice")).toBe(voice);
+  it("has no sound to give without a live model, for either voice", async () => {
+    for (const voice of ["stable", "latest"] as const) { const res = await send(ask({ voice })); expect([res.status, res.headers.get("x-ananta-voice"), (await res.json()).error.code]).toEqual([422, null, "not_recorded"]); }
   });
   it("refuses markup before any provider is chosen", async () => expect((await send(ask({ text: "[aside] hi" }))).status).toBe(400));
 });

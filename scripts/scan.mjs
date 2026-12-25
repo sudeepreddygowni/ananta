@@ -20,6 +20,8 @@ const RULES = [
 const PATHS = /(?:^|\/)(?:private|node_modules|\.next|\.vercel|playwright-report|test-results|experiments\/(?:runs|audio|listeners))\/|(?:^|\/)\.env(?!\.example$)[^/]*$|\.(?:wav|mp3|m4a|ogg|webm|pem|key|har|log)$|(?:^|\/)(?:horizon-reference|ananta-00.*)\.html$|\.private\./;
 
 export const badPath = (p) => PATHS.test(p);
+/** The only sound files that may be published: synthetic lines listed in the recordings index. Any other recording could be a person's voice. */
+export const isSampleVoice = (p, clips) => { const m = /^public\/voice\/([a-z0-9]+-[a-z0-9]+)\.mp3$/.exec(p); return !!m && Object.hasOwn(clips, m[1]); };
 
 export function findProblems(file, text, terms = []) {
   const lowered = terms.map((t) => t.toLowerCase());
@@ -59,10 +61,10 @@ const git = (...args) => execFileSync("git", args, { encoding: "utf8", maxBuffer
 const walk = (dir) => readdirSync(dir).flatMap((n) => { const p = join(dir, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
 
 function main() {
-  const terms = privateTerms(), problems = [];
+  const terms = privateTerms(), problems = [], { clips } = JSON.parse(readFileSync("src/lib/recordings.json", "utf8"));
   const files = git("ls-files", "-co", "--exclude-standard", "-z").split("\0").filter((f) => f && existsSync(f));
   for (const f of files) {
-    if (badPath(f)) problems.push({ file: f, line: 0, rule: "file must not be published" });
+    if (badPath(f) && !isSampleVoice(f, clips)) problems.push({ file: f, line: 0, rule: "file must not be published" });
     const bytes = readFileSync(f);
     if (!bytes.subarray(0, 4000).includes(0)) problems.push(...findProblems(f, bytes.toString("utf8"), terms));
   }
@@ -77,7 +79,7 @@ function main() {
   if (process.argv.includes("--history")) {
     commits = Number(git("rev-list", "--all", "--count"));
     problems.push(...findProblems("git history", git("log", "--all", "-p", "--format=%B%n%ae%n%ce"), terms));
-    for (const p of new Set(git("log", "--all", "--name-only", "--format=").split("\n"))) if (p && badPath(p)) problems.push({ file: p, line: 0, rule: "private file in history" });
+    for (const p of new Set(git("log", "--all", "--name-only", "--format=").split("\n"))) if (p && badPath(p) && !isSampleVoice(p, clips)) problems.push({ file: p, line: 0, rule: "private file in history" });
   }
   for (const p of problems) console.error(`${p.file}:${p.line}  ${p.rule}`);
   console.log(`Scanned ${files.length} files, ${bundle} bundle files, ${commits} commits, ${terms.length} private terms. ${problems.length} problems.`);

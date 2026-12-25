@@ -7,7 +7,7 @@
 .line:focus { outline: none; }
 .line:not(:lang(en)) { letter-spacing: 0; line-height: 1.45; font-size: clamp(22px, 2.7vw, 40px); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
-.clip { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: var(--s4); padding: clamp(18px, 2.6vw, 36px); background: var(--ink); color: var(--paper); overflow: hidden; }
+.clip { border-radius: var(--r-l); overflow: hidden; position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: var(--s4); padding: clamp(18px, 2.6vw, 36px); background: var(--ink); color: var(--paper); overflow: hidden; }
 .clip:hover, .clip[data-on] { background: var(--cobalt); }
 .clip svg { width: clamp(24px, 3vw, 40px); height: clamp(24px, 3vw, 40px); fill: currentColor; }
 .clip span { font-size: clamp(22px, 3vw, 44px); font-weight: 560; letter-spacing: -0.04em; line-height: 1; }
@@ -16,9 +16,11 @@
 .ask { padding-top: var(--s3); }
 .ask legend { font-size: 19px; font-weight: 520; letter-spacing: -0.015em; float: left; width: 100%; padding-bottom: var(--s2); }
 .ask:disabled { color: var(--ink-3); }
-.prefer, .scale { clear: both; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; box-shadow: inset 0 0 0 1px var(--ink); }
+.prefer, .scale { border-radius: var(--r); clear: both; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; box-shadow: inset 0 0 0 1px var(--ink); }
 .ask:disabled .prefer, .ask:disabled .scale { box-shadow: inset 0 0 0 1px var(--ink-3); }
 .prefer label, .scale label { position: relative; }
+.prefer label:first-child span, .scale label:first-child span { border-radius: var(--r) 0 0 var(--r); }
+.prefer label:last-child span, .scale label:last-child span { border-radius: 0 var(--r) var(--r) 0; }
 .prefer input, .scale input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .ask:disabled input { cursor: not-allowed; }
 .prefer span, .scale span { display: grid; place-items: center; text-align: center; min-height: 56px; padding: 4px; font-size: 17px; font-weight: 520; line-height: 1.15; }

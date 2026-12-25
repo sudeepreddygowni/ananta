@@ -1,5 +1,6 @@
 import type { z } from "zod";
-import { AssessResponse, AssistResponse, Capabilities, TranscribeResponse, TurnResponse, type AssessRequest, type AssistRequest, type Source, type SpeechRequest, type TurnRequest } from "@/schemas";
+import { AssessResponse, AssistResponse, Capabilities, TranscribeResponse, TurnResponse, type AssessRequest, type AssistRequest, type AudioSource, type Source, type SpeechRequest, type TurnRequest } from "@/schemas";
+import { playRecording, recordingOf } from "./recordings";
 import { call, CallError, json, read, sameSource, type Via } from "./request";
 
 export { CallError, FIXTURE, type Via } from "./request";
@@ -10,8 +11,14 @@ export const askTurn = (body: TurnRequest, via: Via) => post("/api/turn", json(b
 export const askJudgements = (body: AssessRequest, via: Via) => post("/api/assess", json(body), AssessResponse, via);
 export const askHelp = (body: AssistRequest, via: Via) => post("/api/assist", json(body), AssistResponse, via);
 export const askCapabilities = (via: Via) => post("/api/capabilities", {}, Capabilities, via);
-export const askSpeech = async (body: SpeechRequest, via: Via) => {
+/** Live, a model speaks the line now. Otherwise only a recording of exactly this line will do, and a line without one stays silent. */
+export const askSpeech = async (body: SpeechRequest, via: Via): Promise<{ bytes: ArrayBuffer; latencyMs: number; costMilli: number; source: AudioSource }> => {
   const started = performance.now();
+  if (via.source !== "live") {
+    if (!recordingOf(body)) throw new CallError("not_recorded", "This line has no recorded voice, so it can only be read here.", false);
+    const bytes = await playRecording(body).catch(() => { throw new CallError("offline", "The recording didn't load. Check your connection and try again.", true); });
+    return { bytes, latencyMs: Math.round(performance.now() - started), costMilli: 0, source: "recorded" };
+  }
   const res = await call("/api/speech", json(body), via, body.voice === "latest" ? 100_000 : undefined);
   if (res.headers.get("x-ananta-voice") !== body.voice) throw new CallError("model_invalid", "The answer came from a different voice, so it was not used. Try again.", true);
   const { source } = sameSource({ source: res.headers.get("x-ananta-source") === "live" ? ("live" as const) : ("fixture" as const) }, via);

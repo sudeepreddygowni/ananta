@@ -11,12 +11,13 @@ import { useLatest } from "@/features/live/useLatest";
 import { characterOf, DIFFICULTIES, modeOf, MODES, SCENARIOS, VOICE_MODES } from "@/features/scenarios/data";
 import { CallError } from "@/lib/api";
 import { player, useClip } from "@/lib/player";
+import { clipOf } from "@/lib/speech";
 import type { ConversationNode, UserReply, VoiceKey } from "@/schemas";
 import { Composer } from "./Composer";
 import { MAX_TURNS, TOPICS } from "./engine/reducer";
 import { branchName, byId, childrenOf, forkFrom, pathTo, turnName } from "./engine/tree";
 import { readSound, readVolume, saveSound, saveVolume } from "./sound";
-import { useSession, type Loaded } from "./useSession";
+import { hears, silence, useSession, type Loaded } from "./useSession";
 import s from "./Simulation.module.css";
 
 export function Simulation({ id }: { id: string }) {
@@ -55,14 +56,14 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
   const hasNext = childrenOf(nodes, place.id).length > 0;
   const canReply = place.state.outcome === "open" && (retry !== null || !hasNext);
   const waitingForPress = useClip(last.id)?.status === "blocked";
-  const speechKey = last.speech.find((v) => v.voice === session.voice && v.delivery === last.character.delivery)?.audioKey ?? null;
+  const speechKey = clipOf(last, session.voice)?.audioKey ?? null, heard = hears(session, last);
 
   const play = useCallback((nodeId: string) => { setVoiceError(false); void player.play(nodeId, audioFor(nodeId)).catch(() => setVoiceError(true)); }, [audioFor]);
 
   useEffect(() => { setSound(readSound()); setVolume(readVolume()); player.setVolume(readVolume()); return () => player.stop(); }, []); // eslint-disable-line react-hooks/set-state-in-effect -- reads a browser-only preference
   // Speak the opening line on arrival. If the browser wants a click first, the Play button is right there.
   const opened = useRef(false);
-  useEffect(() => { if (!opened.current && nodes.length === 1 && readSound()) { opened.current = true; play(session.rootNodeId); } }, [nodes.length, play, session.rootNodeId]);
+  useEffect(() => { if (!opened.current && nodes.length === 1 && readSound() && hears(session, nodes[0]!)) { opened.current = true; play(session.rootNodeId); } }, [nodes, session, play]);
   useEffect(() => { script.current?.scrollTo({ top: script.current.scrollHeight, behavior: "instant" }); }, [last.id, pending]);
   // Opening help or typing a long reply makes the transcript shorter. If the last line was in view, keep it there.
   useEffect(() => {
@@ -88,7 +89,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
       const node = await reply(user, retry);
       leaveRetry();
       setSaid(`${first} says: ${node.character.text}`);
-      if (sound) play(node.id);
+      if (sound && hears(session, node)) play(node.id);
       return true;
     } catch (e) {
       setError(e instanceof CallError ? e : new CallError("provider_down", "Something went wrong. Your reply is still here.", true));
@@ -137,7 +138,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
                 )}
                 <div className={s.them}>
                   <blockquote lang={lang}>{n.character.text}</blockquote>
-                  {n !== last && <PlayButton small id={n.id} load={audioFor(n.id)} label={`${first}'s line at ${turnName(nodes, n.id)}`} onError={() => setVoiceError(true)} />}
+                  {n !== last && <PlayButton small id={n.id} load={audioFor(n.id)} disabled={!hears(session, n)} label={`${first}'s line at ${turnName(nodes, n.id)}`} onError={() => setVoiceError(true)} />}
                 </div>
               </li>
             ))}
@@ -151,7 +152,8 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
         </div>
 
         <div className={s.dock}>
-          {!pending && <ClipPlayer id={last.id} audioKey={speechKey} load={audioFor(last.id)} label={`${first}'s line`} onError={() => setVoiceError(true)} />}
+          {!pending && <ClipPlayer id={last.id} audioKey={speechKey} load={audioFor(last.id)} disabled={!heard} label={`${first}'s line`} onError={() => setVoiceError(true)} />}
+          {!live && !pending && <p className={s.voice}>{heard ? <SourceLabel source="recorded">Prerecorded voice</SourceLabel> : silence(session, first)}</p>}
           {voiceError && <Notice tone="error" action={<Button kind="secondary" onClick={() => play(last.id)}>Retry audio</Button>}>The voice didn&apos;t load. The words above are complete, so you can carry on.</Notice>}
           {waitingForPress && <p className="quiet">Your browser wants a press before it plays sound. Press Play to hear {first}.</p>}
           {error && <Notice tone="error">{error.message}{error.retryable ? " Press Send to try again." : ""}{locked ? " This conversation is live, so it can't carry on without access. Your reply is still here." : ""}</Notice>}
@@ -180,7 +182,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
         {graph}
         <div className={s.session}>
           {controls("side")}
-          <p className="quiet">{languageName(session.language)}, {DIFFICULTIES.find((d) => d.id === session.difficulty)!.label.toLowerCase()}. {MODES.find((m) => m.id === modeOf(session))!.label} mode. {live ? `Voices are made by AI.${access.creditsLeft === null ? "" : ` ${access.creditsLeft} credits left.`}` : "Rules and tones, not Sarvam output."}</p>
+          <p className="quiet">{languageName(session.language)}, {DIFFICULTIES.find((d) => d.id === session.difficulty)!.label.toLowerCase()}. {MODES.find((m) => m.id === modeOf(session))!.label} mode. {live ? `Voices are made by AI.${access.creditsLeft === null ? "" : ` ${access.creditsLeft} credits left.`}` : "Fixed rules choose the words. The voice was recorded earlier with Sarvam's Bulbul."}</p>
           <div>
             <TextButton onClick={toggleSound} aria-pressed={sound}>{sound ? "Turn sound off" : "Turn sound on"}</TextButton>
             {nodes.length > 1 && <ButtonLink kind="secondary" href={`/review/${session.id}`}>Review</ButtonLink>}

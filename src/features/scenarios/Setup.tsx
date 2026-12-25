@@ -141,7 +141,7 @@ export function Setup({ initial }: { initial: ScenarioId }) {
                 <p className={s.consent}><SourceLabel source="live">Live</SourceLabel> Your replies, typed or spoken, go to Sarvam AI to be written down, answered and judged. Don&apos;t use real names or private details. The voice you hear is made by AI. Ananta keeps no recording, and your conversation is saved only in this browser.</p>
                 <label className={s.agree}><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} /><span>I agree to send my replies to Sarvam AI</span></label>
               </>
-            ) : <p className={s.consent}><SourceLabel>Fixture</SourceLabel> This version runs on fixed rules, with tones in place of voices. You can type every reply. If you choose to speak, your browser asks before it turns the microphone on, and the recording is checked and dropped, not transcribed. Nothing goes to an AI provider. Your conversation is saved only in this browser.</p>}
+            ) : <p className={s.consent}><SourceLabel>Fixture</SourceLabel> This version runs on fixed rules. The voices are real speech, recorded earlier with Sarvam&apos;s Bulbul, and not made as you talk. You can type every reply. If you choose to speak, your browser asks before it turns the microphone on, and the recording is checked and dropped, not transcribed. Nothing goes to an AI provider. Your conversation is saved only in this browser.</p>}
             <MicCheck />
             {shut ? <p className={s.consent}>Expressive simulation isn&apos;t open yet. Choose Fast conversation.</p> : !can.ok ? <p className={s.consent}>{can.reason}</p> : can.note && <p className={s.consent}>{can.note}</p>}
           </div>

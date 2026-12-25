@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { EndlessNetwork, type Framing, type Tag } from "@/features/network/EndlessNetwork";
 import { multiply, rotation, translation } from "@/features/network/hyperbolic";
-import { MotionSwitch } from "./MotionSwitch";
 import s from "./Hero.module.css";
 
 const TAGS: Tag[] = [{ route: [], text: "“How does ₹9 lakh sound?”" }, { route: [0], text: "“Could we look at 10.5?”" }, { route: [1], text: "“Can I have a day?”" }, { route: [5], text: "“I accept.”" }];
@@ -18,7 +17,7 @@ export function Hero() {
       <p className={s.line}><span>Experience the conversation before it&nbsp;happens.</span></p>
       <div className={s.foot}>
         <h1 className={s.word}>Ananta</h1>
-        <div className={s.act}><MotionSwitch className={s.still} /><Link href="/scenarios" className={s.go}>Start a conversation</Link></div>
+        <div className={s.act}><Link href="/scenarios" className={s.go}>Start a conversation</Link></div>
       </div>
     </section>
   );

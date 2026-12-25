@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { askJudgements, askTurn, CallError, type Via } from "@/lib/api";
-import { lineAudio } from "@/lib/speech";
+import { canHear, lineAudio } from "@/lib/speech";
 import { getStore } from "@/lib/storage";
 import type { ConversationNode, Language, Session, UserReply, VoiceKey } from "@/schemas";
 import { byId, forkFrom, pathTo } from "./engine/tree";
@@ -14,6 +14,11 @@ type View = { status: "loading" } | { status: "missing" } | { status: "broken"; 
 
 /** A live conversation makes live calls for as long as it lasts. It never turns into a fixture one. */
 export const viaOf = (s: Session, key?: string): Via => (s.source === "live" ? { source: "live", conversation: s.id, key } : { source: "fixture" });
+
+/** Whether a turn can be played. When it can't, the page shows the words and says why. */
+export const hears = (s: Session, n: ConversationNode) => canHear({ text: n.character.text, language: s.language, voice: s.voice, speaker: characterOf(s.scenarioId, s.characterId).speaker }, viaOf(s));
+/** Why there is nothing to play. */
+export const silence = (s: Session, name: string) => (s.voice === "latest" ? "This voice is not open yet, and no other voice is used in its place. Choose Fast conversation to hear the recordings." : `This line has no recorded voice. ${name}'s words are above.`);
 
 /** Loads one session and offers the only ways to change it. Screens never write to storage themselves. */
 export function useSession(id: string) {

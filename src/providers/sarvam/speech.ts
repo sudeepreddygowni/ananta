@@ -51,7 +51,7 @@ export const sarvamSynth = (client: Client, latest: LatestTtsConfig | null): Spe
       let audio: unknown, chars = text.length;
       if (voice === "stable") {
         const res = await client.post("/text-to-speech", {
-          model: "bulbul:v4-flash", text, language_code: spoken(language), speaker: VOICES[language][pick], ...(settings.pace !== undefined && { pace: settings.pace }), speech_sample_rate: 24000, output_audio_codec: "wav",
+          model: "bulbul:v4-flash", text: text.replace(/(r)ésumé/gi, "$1esume") /* heard spelled out as letters when accented */, language_code: spoken(language), speaker: VOICES[language][pick], ...(settings.pace !== undefined && { pace: settings.pace }), speech_sample_rate: 24000, output_audio_codec: "wav",
         }, z.object({ audios: z.array(z.string()).min(1) }), ctx);
         audio = res.audios[0];
       } else {

@@ -17,6 +17,7 @@ const ERRORS: Record<ErrorCode, { status: number; message: string; retryable: bo
   busy: { status: 429, message: "Your last request is still running. Wait for it to finish.", retryable: true },
   unsupported_language: { status: 422, message: "This version can't run a conversation in that language yet. Choose another one.", retryable: false },
   voice_off: { status: 422, message: "This account does not have that voice yet. Nothing was used in its place. Choose the other voice to carry on.", retryable: false },
+  not_recorded: { status: 422, message: "This line has no recorded voice, so it can only be read here. Nothing was played in its place.", retryable: false },
   help_off: { status: 403, message: "Challenge mode has no help during the conversation. Your review has it afterwards.", retryable: false },
 };
 

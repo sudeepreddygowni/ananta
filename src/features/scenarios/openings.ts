@@ -6,7 +6,7 @@ import type { InterviewKind, Language } from "@/schemas";
  */
 const GENERAL: Record<string, Record<Language, string>> = {
   meera: {
-    "en-IN": "Thanks for joining. Let's skip your résumé. Pick one project you worked on and tell me what it was for.",
+    "en-IN": "Thanks for joining. Let's skip your CV. Pick one project you worked on and tell me what it was for.",
     "hi-IN": "आने के लिए धन्यवाद। बायोडेटा को अभी रहने देते हैं। अपना कोई एक प्रोजेक्ट चुनिए और बताइए कि वह किसलिए था।",
     "hi-en": "Thanks for joining. Résumé को अभी side में रखते हैं। कोई एक project चुनिए और बताइए, वो किसलिए था?",
     "te-IN": "వచ్చినందుకు ధన్యవాదాలు. రెజ్యూమెను ఇప్పుడు పక్కన పెడదాం. మీరు పనిచేసిన ఒక ప్రాజెక్ట్‌ను ఎంచుకుని, అది దేనికోసమో చెప్పండి.",

@@ -19,6 +19,7 @@
     "live": "node scripts/live.mjs",
     "latest": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/latest.mjs",
     "production": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/production.mjs",
+    "record": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/record.mjs",
     "smoke": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/smoke.mjs",
     "db": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/db.mjs",
     "smoke:tts": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/smoke-tts.mjs",

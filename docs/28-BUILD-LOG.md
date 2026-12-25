@@ -6,6 +6,7 @@ Newest first. Record facts only: what was done, the evidence, and what failed.
 
 | Date | Run | Estimated | Actual (dashboard) | Approved by |
 | --- | --- | --- | --- | --- |
+| 25 Dec 2026 | 255 sample lines recorded (34.4), 56 clips sent back through speech to text (2.5), three live conversations (1.6) | 38.6 | Read the dashboard again | Owner, up to 100 credits |
 | 25 Dec 2026 | 57 replies looking for broken answers (0.91), three spoken conversations in Chrome (2.05), help and branching (0.97) | 3.9 | Read the dashboard again | Owner, up to 100 credits |
 | 25 Dec 2026 | Integration checks, tuning and four whole journeys, released models only | 10.5 | Read the dashboard again | Owner, up to 100 credits |
 | 25 Dec 2026 | First four requests: speech, speech to text, a reply, feedback | 0.250 | 0.24, if the balance was 1,100 before | Owner, up to 5 credits |
@@ -30,6 +31,16 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 | @playwright/test, @axe-core/playwright | Browser and accessibility tests |
 | @electric-sql/pglite | Development only: runs the real spending SQL in tests, and counts spending in a local file |
 | pg, with its types | Talks to a shared PostgreSQL. Plain, widely used, and works with Neon without tying the app to it |
+
+## 25 December 2026: real voices in place of tones
+
+- **Defect, reported by the owner.** The sample version played one soft sine note per word (`src/providers/mock/tone.ts`) wherever a voice was expected: conversation, review replay, both sides of the Voice Lab, the blind test and the landing page. The Lab and the landing page also named one set of tones "Sarvam's latest TTS model". Decoding, file types and provider choice were not at fault. The tests passed because they only checked for a valid WAV file.
+- **Fix.** The tone generator is deleted. 254 sample lines were recorded with Bulbul v4 flash (`npm run record`, dry run first, no retries). The sample dialogue was cut to a set that can be recorded, so it no longer reads a person's own figures back. A line without a recording is silent, with the reason shown. Tones that older versions saved in a browser are never played.
+- **Speech, not just sound.** 55 clips went back through speech to text: every one held the words on the screen, apart from the way numbers are written and small spellings ([results](../experiments/integration/2026-12-25-voices.json)). This found that Bulbul spells "résumé" out as letters. The opening line now says "CV", and live text drops the accents.
+- **Live, in Chrome with a simulated microphone.** English, Hindi and Telugu: heard, answered, spoken. A replay after a reload and the first branch each played their own clip, and nothing was asked for twice. Review replay was confirmed in English and Hindi.
+- **Voice Lab.** The sample version compares two Bulbul speakers. The latest model is listed as not open and has no sound. Bulbul has no delivery setting, so none is offered.
+- **Design.** "Pause motion" moved from the hero to the footer. Buttons have small corners ([12](12-DESIGN-SYSTEM.md)).
+- Tests: `tests/unit/recordings.test.ts`, `tests/unit/speech.test.ts`, `tests/e2e/voices.spec.ts` (looks inside the sound that was played).
 
 ## 25 December 2026: ready for the owner to test live
 

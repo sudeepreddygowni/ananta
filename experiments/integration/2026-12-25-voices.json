@@ -1,0 +1,449 @@
+{
+ "date": "2026-12-25",
+ "what": "Bulbul speech sent back through Sarvam's speech to text, to check that it holds the words on the screen. A machine compared them. No person has judged how they sound.",
+ "speech": "bulbul:v4-flash",
+ "transcribed_by": "saaras:v4",
+ "clips": 55,
+ "results": [
+  {
+   "kind": "prerecorded",
+   "language": "en-IN",
+   "speaker": "one",
+   "seconds": 0.96,
+   "shown": "That's clear.",
+   "heard": "That's clear."
+  },
+  {
+   "kind": "prerecorded",
+   "language": "en-IN",
+   "speaker": "one",
+   "seconds": 1.92,
+   "shown": "That's an honest answer.",
+   "heard": "That's an honest answer."
+  },
+  {
+   "kind": "prerecorded",
+   "language": "en-IN",
+   "speaker": "one",
+   "seconds": 1.68,
+   "shown": "That's something I can check.",
+   "heard": "That's something I can check."
+  },
+  {
+   "kind": "prerecorded",
+   "language": "en-IN",
+   "speaker": "one",
+   "seconds": 2.08,
+   "shown": "Good, that part was yours.",
+   "heard": "Good, that part was yours."
+  },
+  {
+   "kind": "prerecorded",
+   "language": "en-IN",
+   "speaker": "one",
+   "seconds": 3.28,
+   "shown": "Take me through the hardest decision you made there.",
+   "heard": "Take me through the hardest decision you made there."
+  },
+  {
+   "kind": "prerecorded",
+   "language": "en-IN",
+   "speaker": "one",
+   "seconds": 2.96,
+   "shown": "What changed because of it, and how do you know?",
+   "heard": "What changed because of it, and how do you know?"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "en-IN",
+   "speaker": "one",
+   "seconds": 3.52,
+   "shown": "If you started again on Monday, what would you do differently?",
+   "heard": "If you started again on Monday, what would you do differently?"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "en-IN",
+   "speaker": "one",
+   "seconds": 2.8,
+   "shown": "Which part of that would not have happened without you?",
+   "heard": "Which part of that would not have happened without you?"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "en-IN",
+   "speaker": "one",
+   "seconds": 4.8,
+   "shown": "That tells me about the project. I'm asking about you. What did you do yourself?",
+   "heard": "That tells me about the project I am asking about you. What did you do yourself?"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "en-IN",
+   "speaker": "one",
+   "seconds": 5.2,
+   "shown": "I can move to ₹9.31 lakh. Does that get us closer?",
+   "heard": "I can move to 9.31 lakh rupees. Does that get us closer?"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "en-IN",
+   "speaker": "one",
+   "seconds": 6.24,
+   "shown": "Thank you. I know what you did, what it changed and what you'd do next time. That's what I came for.",
+   "heard": "Thank you. I know what you did, what it changed, and what you'd do next time. That's what I came for."
+  },
+  {
+   "kind": "prerecorded",
+   "language": "en-IN",
+   "speaker": "one",
+   "seconds": 4.48,
+   "shown": "That's a summary. Give me one moment. What did you decide, and why?",
+   "heard": "That's a summary. Give me one moment. What did you decide and why?"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "en-IN",
+   "speaker": "one",
+   "seconds": 4.64,
+   "shown": "Take a second. A short answer is fine, as long as it's specific.",
+   "heard": "Take a second, a short answer is fine, as long as it's specific."
+  },
+  {
+   "kind": "prerecorded",
+   "language": "en-IN",
+   "speaker": "one",
+   "seconds": 2.96,
+   "shown": "Let's be practical. What do you need from me today?",
+   "heard": "Let's be practical. What do you need from me today?"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "en-IN",
+   "speaker": "one",
+   "seconds": 5.2,
+   "shown": "I have some room on the joining date and on leave. Which one matters more to you?",
+   "heard": "I have some room on the joining date and on leave. Which one matters more to you?"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "en-IN",
+   "speaker": "one",
+   "seconds": 6.8,
+   "shown": "I hear you. Honestly, I'm not sure I can go higher. Let me think about what else might be possible.",
+   "heard": "I hear you. Honestly, I am not sure I can go higher. Let me think about what else might be possible."
+  },
+  {
+   "kind": "prerecorded",
+   "language": "en-IN",
+   "speaker": "one",
+   "seconds": 10.4,
+   "shown": "Thanks for coming. This would be your first job, so I won't ask about experience. Tell me about one thing you made or ran, at college or anywhere else.",
+   "heard": "Thanks for coming. This would be your first job, so I will not ask about experience. Tell me about one thing you made or ran at college or anywhere else."
+  },
+  {
+   "kind": "prerecorded",
+   "language": "hi-IN",
+   "speaker": "one",
+   "seconds": 2.32,
+   "shown": "इसे जाँचा जा सकता है, अच्छा है।",
+   "heard": "इसे जाँचा जा सकता है, अच्छा है।"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "hi-IN",
+   "speaker": "one",
+   "seconds": 4.56,
+   "shown": "यह तो सार हुआ। एक पल बताइए। आपने क्या तय किया, और क्यों?",
+   "heard": "ये तो सार हुआ। एक पल बताइए, आपने क्या तय किया और क्यों?"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "hi-IN",
+   "speaker": "one",
+   "seconds": 7.44,
+   "shown": "धन्यवाद। आपने क्या किया, उससे क्या बदला और अगली बार क्या अलग होगा, यह सब साफ़ है।",
+   "heard": "धन्यवाद। आपने क्या किया, उससे क्या बदला और अगली बार क्या अलग होगा, यह सब साफ़ है।"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "hi-IN",
+   "speaker": "one",
+   "seconds": 3.84,
+   "shown": "आराम से सोच लीजिए। जवाब छोटा हो, पर ठोस हो।",
+   "heard": "आराम से सोच लीजिए, जवाब छोटा हो पर ठोस हो।"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "hi-IN",
+   "speaker": "one",
+   "seconds": 5.2,
+   "shown": "₹9.31 लाख तक जाना संभव है। क्या यह आपके लिए ठीक रहेगा?",
+   "heard": "9.31 लाख रुपये तक जाना संभव है। क्या यह आपके लिए ठीक रहेगा?"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "hi-IN",
+   "speaker": "one",
+   "seconds": 3.36,
+   "shown": "सीधी बात करते हैं। आज आपको मुझसे क्या चाहिए?",
+   "heard": "सीधी बात करते हैं, आज आपको मुझसे क्या चाहिए?"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "hi-IN",
+   "speaker": "one",
+   "seconds": 11.12,
+   "shown": "आने के लिए धन्यवाद। यह आपकी पहली नौकरी होगी, इसलिए अनुभव नहीं पूछना है। कॉलेज में या कहीं और, आपने जो एक चीज़ बनाई या चलाई हो, उसके बारे में बताइए।",
+   "heard": "आने के लिए धन्यवाद। यह आपकी पहली नौकरी होगी, इसलिए अनुभव नहीं पूछना है। कॉलेज में या कहीं और आपने जो एक चीज़ बनाई या चलाई हो, उसके बारे में बताइए।"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "hi-en",
+   "speaker": "one",
+   "seconds": 2.56,
+   "shown": "इसे check किया जा सकता है, good।",
+   "heard": "इसे check किया जा सकता है, good."
+  },
+  {
+   "kind": "prerecorded",
+   "language": "hi-IN",
+   "speaker": "one",
+   "seconds": 7.2,
+   "shown": "घबराइए मत, आराम से सोचकर बताइए। गलत जवाब जैसा कुछ नहीं है, मैं बस आपकी सोच समझना चाहती हूँ।",
+   "heard": "घबराइए मत, आराम से सोचकर बताइए। गलत जवाब जैसा कुछ नहीं है। मैं बस आपकी सोच समझना चाहती हूँ।"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "hi-IN",
+   "speaker": "one",
+   "seconds": 5.12,
+   "shown": "जॉइनिंग की तारीख और छुट्टियों में थोड़ी गुंजाइश है। आपके लिए क्या ज़्यादा ज़रूरी है?",
+   "heard": "जॉइनिंग की तारीख और छुट्टियों में थोड़ी गुंजाइश है। आपके लिए क्या ज़्यादा ज़रूरी है?"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "hi-en",
+   "speaker": "one",
+   "seconds": 5.92,
+   "shown": "Thank you. आपने क्या किया, क्या बदला और next time क्या अलग होगा, सब clear है।",
+   "heard": "Thank you. आपने क्या किया, क्या बदला, और next time क्या अलग होगा, सब clear है।"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "hi-en",
+   "speaker": "one",
+   "seconds": 4.56,
+   "shown": "ये तो summary है। एक moment बताइए। क्या decide किया, और क्यों?",
+   "heard": "ये तो summary है। एक moment बताइए, क्या decide किया और क्यों?"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "hi-en",
+   "speaker": "one",
+   "seconds": 4.16,
+   "shown": "आराम से सोच लीजिए। Answer छोटा चलेगा, बस specific हो।",
+   "heard": "आराम से सोच लीजिए, answer छोटा चलेगा, बस specific हो।"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "hi-en",
+   "speaker": "one",
+   "seconds": 5.52,
+   "shown": "₹9.31 लाख तक जाना possible है। क्या इससे बात बनती है?",
+   "heard": "9.31 लाख रुपये तक जाना possible है, क्या इससे बात बनती है?"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "hi-en",
+   "speaker": "one",
+   "seconds": 3.04,
+   "shown": "Practical बात करते हैं। आज आपको मुझसे क्या चाहिए?",
+   "heard": "Practical बात करते हैं, आज आपको मुझसे क्या चाहिए?"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "hi-en",
+   "speaker": "one",
+   "seconds": 10,
+   "shown": "Thanks for coming. ये आपकी first job होगी, तो experience नहीं पूछना है। College में या कहीं और, आपने जो एक चीज़ बनाई या run की हो, उसके बारे में बताइए।",
+   "heard": "Thanks for coming. ये आपकी first job होगी, तो experience नहीं पूछना है। College में या कहीं और, आपने जो एक चीज़ बनाई या run की हो, उसके बारे में बताइए।"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "hi-en",
+   "speaker": "one",
+   "seconds": 5.92,
+   "shown": "That's a fair point, लेकिन मुझे finance team से approval लेना पड़ेगा, so give me one day.",
+   "heard": "That's a fair point, लेकिन मुझे finance team से approval लेना पड़ेगा, so give me one day."
+  },
+  {
+   "kind": "prerecorded",
+   "language": "te-IN",
+   "speaker": "one",
+   "seconds": 2.8,
+   "shown": "అది సరిచూడగల విషయం, బాగుంది.",
+   "heard": "అది సరిచూడగల విషయం బాగుంది."
+  },
+  {
+   "kind": "prerecorded",
+   "language": "hi-en",
+   "speaker": "one",
+   "seconds": 5.44,
+   "shown": "Joining date और leave में थोड़ा room है। आपके लिए क्या ज़्यादा important है?",
+   "heard": "Joining date और leave में थोड़ा room है। आपके लिए क्या ज़्यादा important है?"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "te-IN",
+   "speaker": "one",
+   "seconds": 5.6,
+   "shown": "నిదానంగా ఆలోచించండి. సమాధానం చిన్నదైనా పర్వాలేదు, స్పష్టంగా ఉంటే చాలు.",
+   "heard": "నిదానంగా ఆలోచించండి. సమాధానం చిన్నదైనా పర్వాలేదు, స్పష్టంగా ఉంటే చాలు."
+  },
+  {
+   "kind": "prerecorded",
+   "language": "te-IN",
+   "speaker": "one",
+   "seconds": 5.52,
+   "shown": "ఇది సారాంశం. ఒక్క సందర్భం చెప్పండి. ఏం నిర్ణయించారు, ఎందుకు?",
+   "heard": "ఇది సారాంశం. ఒక్క సందర్భం చెప్పండి. ఏం నిర్ణయించారు? ఎందుకు?"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "te-IN",
+   "speaker": "one",
+   "seconds": 6.4,
+   "shown": "₹9.31 లక్షల వరకు వెళ్లగలను. ఇది మీకు దగ్గరగా ఉందా?",
+   "heard": "9.31 లక్ష రూపీస్ల వరకు వెళ్ళగలను, ఇది మీకు దగ్గరగా ఉందా?"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "te-IN",
+   "speaker": "one",
+   "seconds": 8.4,
+   "shown": "ధన్యవాదాలు. మీరు ఏం చేశారో, దానివల్ల ఏం మారిందో, వచ్చేసారి ఏం మారుస్తారో తెలిసింది. నాకు కావాల్సింది అదే.",
+   "heard": "ధన్యవాదాలు. మీరు ఏం చేశారో, దానివల్ల ఏం మారిందో, వచ్చేసారి ఏం మారుస్తారో తెలిసింది. నాకు కావాల్సింది అదే."
+  },
+  {
+   "kind": "prerecorded",
+   "language": "te-IN",
+   "speaker": "one",
+   "seconds": 4.56,
+   "shown": "చేరే తేదీలో, సెలవుల్లో కొంత వీలుంది. మీకు ఏది ముఖ్యం?",
+   "heard": "చేరే తేదీలో సెలవుల్లో కొంత వీలుంది. మీకు ఏది ముఖ్యం?"
+  },
+  {
+   "kind": "live character voice",
+   "language": "en-IN",
+   "speaker": "one",
+   "seconds": 3.28,
+   "shown": "Got it. What single step did you take to rewrite it?",
+   "heard": "Got it? What single step did you take to rewrite it?"
+  },
+  {
+   "kind": "live character voice",
+   "language": "en-IN",
+   "speaker": "one",
+   "seconds": 5.68,
+   "shown": "That sounds like a team effort. Which single step did you take yourself, and what did you do?",
+   "heard": "That sounds like a team effort. Which single step did you take yourself and what did you do?"
+  },
+  {
+   "kind": "live character voice",
+   "language": "hi-IN",
+   "speaker": "one",
+   "seconds": 6.96,
+   "shown": "आने के लिए धन्यवाद। बायोडेटा को अभी रहने देते हैं। अपना कोई एक प्रोजेक्ट चुनिए और बताइए कि वह किसलिए था।",
+   "heard": "आने के लिए धन्यवाद। बायोडाटा को अभी रहने देते हैं। अपना कोई एक प्रोजेक्ट चुनिए और बताइए कि वह किस लिए था।"
+  },
+  {
+   "kind": "live character voice",
+   "language": "hi-IN",
+   "speaker": "one",
+   "seconds": 4.88,
+   "shown": "ठीक है। इस बदलाव से पहले और बाद में बाकी टीम का कितना समय बचा?",
+   "heard": "ठीक है, इस बदलाव से पहले और बाद में बाकी टीम का कितना समय बचा?"
+  },
+  {
+   "kind": "live character voice",
+   "language": "hi-IN",
+   "speaker": "one",
+   "seconds": 4.4,
+   "shown": "ठीक है, आपने मदद की। एक कदम बताइए जो आपने खुद उठाया।",
+   "heard": "ठीक है, आपने मदद की। एक कदम बताइए जो आपने खुद उठाया।"
+  },
+  {
+   "kind": "live character voice",
+   "language": "en-IN",
+   "speaker": "one",
+   "seconds": 6.56,
+   "shown": "Thanks for joining. Let's skip your résumé. Pick one project you worked on and tell me what it was for.",
+   "heard": "Thanks for joining. Let's skip your R.S.U.M. Pick one project you worked on and tell me what it was for."
+  },
+  {
+   "kind": "live character voice",
+   "language": "te-IN",
+   "speaker": "one",
+   "seconds": 8.4,
+   "shown": "వచ్చినందుకు ధన్యవాదాలు. రెజ్యూమెను ఇప్పుడు పక్కన పెడదాం. మీరు పనిచేసిన ఒక ప్రాజెక్ట్‌ను ఎంచుకుని, అది దేనికోసమో చెప్పండి.",
+   "heard": "వచ్చినందుకు ధన్యవాదాలు. రెజ్యూమెను ఇప్పుడు పక్కన పెడదాం. మీరు పనిచేసిన ఒక ప్రాజెక్ట్ను ఎంచుకుని, అది దేనికోసమో చెప్పండి."
+  },
+  {
+   "kind": "live character voice",
+   "language": "te-IN",
+   "speaker": "one",
+   "seconds": 3.92,
+   "shown": "అర్థమైంది. మీరు సహాయం చేశారని తెలిసింది.",
+   "heard": "అర్థమైంది. మీరు సహాయం చేశారని తెలిసింది."
+  },
+  {
+   "kind": "prerecorded",
+   "language": "hi-IN",
+   "speaker": "two",
+   "seconds": 6.4,
+   "shown": "आपने कहा कि टीम ने काम समय पर पूरा किया। मैं जानना चाहती हूँ कि उसमें आपकी अपनी भूमिका क्या थी?",
+   "heard": "आपने कहा कि टीम ने काम समय पर पूरा किया। मैं जानना चाहती हूँ कि उसमें आपकी अपनी भूमिका क्या थी?"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "hi-en",
+   "speaker": "two",
+   "seconds": 6.48,
+   "shown": "आपका resume अच्छा है, लेकिन इस project में आपने exactly क्या किया, वो थोड़ा detail में बताइए।",
+   "heard": "आपका resume अच्छा है, लेकिन इस project में आपने exactly क्या किया, वो थोड़ा detail में बताइए।"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "en-IN",
+   "speaker": "two",
+   "seconds": 11.04,
+   "shown": "The offer is ₹9,40,000 a year, with a joining bonus of ₹50,000. That is 8% above where we started this conversation.",
+   "heard": "The offer is nine lakh forty thousand rupees a year with a joining bonus of fifty thousand rupees that is eight percent above where we started this conversation."
+  },
+  {
+   "kind": "prerecorded",
+   "language": "te-IN",
+   "speaker": "two",
+   "seconds": 6.24,
+   "shown": "టీమ్ పనిని సమయానికి పూర్తి చేసిందని చెప్పారు. అందులో మీ సొంత పాత్ర ఏమిటో తెలుసుకోవాలనుకుంటున్నాను.",
+   "heard": "టీం పనిని సమయానికి పూర్తి చేసిందని చెప్పారు, అందులో మీ సొంత పాత్ర ఏమిటో తెలుసుకోవాలనుకుంటున్నాను."
+  },
+  {
+   "kind": "live character voice",
+   "language": "te-IN",
+   "speaker": "one",
+   "seconds": 3.12,
+   "shown": "బాగుంది. ఇంతకు ముందు ఎంత సమయం పట్టేది?",
+   "heard": "బాగుంది. ఇంతకు ముందు ఎంత సమయం పట్టేది?"
+  },
+  {
+   "kind": "prerecorded",
+   "language": "en-IN",
+   "speaker": "one",
+   "seconds": 6.64,
+   "shown": "Thanks for joining. Let's skip your CV. Pick one project you worked on and tell me what it was for.",
+   "heard": "Thanks for joining. Let's skip your CV. Pick one project you worked on and tell me what it was for."
+  }
+ ]
+}

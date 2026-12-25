@@ -97,11 +97,13 @@ test("the artwork is drawn, survives a resize, and stops when it is off screen",
   expect(await drawsIn(page, 600)).toBe(0);
 });
 
-test("the artwork can be paused, and holds still for people who ask their system for less motion", async ({ page }) => {
+test("the artwork can be paused from the foot of the page, and holds still for people who ask their system for less motion", async ({ page }) => {
   await page.addInitScript(countDraws);
   await page.goto("/");
   await expect.poll(() => drawsIn(page, 300)).toBeGreaterThan(0);
-  await page.getByRole("button", { name: "Pause motion" }).click();
+  await expect(page.locator("main > section").first().getByRole("button", { name: /motion/i })).toHaveCount(0);
+  await page.getByRole("navigation", { name: "Footer" }).getByRole("button", { name: "Pause motion" }).click();
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   await page.waitForTimeout(300);
   expect(await drawsIn(page, 700)).toBe(0);
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -124,7 +126,7 @@ test("the conversation map answers to pointer, keyboard and list", async ({ page
   await expect(map.getByRole("button")).toHaveCount(21);
   await map.getByRole("button", { name: /^A2\b/ }).click();
   await expect(route.getByRole("button")).toHaveText(["Start", "A1", "A2"]);
-  await expect(page.getByText("Help me make the case.")).toBeVisible();
+  await expect(page.getByText(/What should I tell finance when they ask why/)).toBeVisible();
   await expect(map.getByRole("button", { name: /^B1\b/ })).toHaveAttribute("data-seen", "true"); // where you were stays marked
   await page.keyboard.press("ArrowUp");
   await expect(map.getByRole("button", { name: /^A1\b/ })).toBeFocused();

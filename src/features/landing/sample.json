@@ -80,7 +80,7 @@
   "speech": [],
   "judgements": [],
   "character": {
-   "text": "Help me make the case. What makes this role worth more than ₹9 lakh to you?",
+   "text": "I hear that you want more. What should I tell finance when they ask why?",
    "delivery": "hesitant"
   },
   "state": {
@@ -114,7 +114,7 @@
   "speech": [],
   "judgements": [],
   "character": {
-   "text": "I'm really pleased. You'll have the letter at ₹9 lakh today.",
+   "text": "Wonderful. I'll send the letter this evening. Welcome aboard.",
    "delivery": "warm"
   },
   "state": {
@@ -185,7 +185,7 @@
   "speech": [],
   "judgements": [],
   "character": {
-   "text": "That's a result I can take to finance. I can put ₹9.63 lakh in writing today. How does that sit with you?",
+   "text": "That's a result I can take to finance. I can move to ₹9.63 lakh. Does that get us closer?",
    "delivery": "warm"
   },
   "state": {
@@ -222,7 +222,7 @@
   "speech": [],
   "judgements": [],
   "character": {
-   "text": "I'm really pleased. You'll have the letter at ₹9.63 lakh today.",
+   "text": "Wonderful. I'll send the letter this evening. Welcome aboard.",
    "delivery": "warm"
   },
   "state": {
@@ -259,7 +259,7 @@
   "speech": [],
   "judgements": [],
   "character": {
-   "text": "That's reasonable. Is it the number you're thinking about, or something else?",
+   "text": "Of course. Take until Friday. What would help you decide?",
    "delivery": "warm"
   },
   "state": {
@@ -295,7 +295,7 @@
   "speech": [],
   "judgements": [],
   "character": {
-   "text": "Of course. Take until Friday. What would help you decide?",
+   "text": "I'd rather know now than guess. What's holding you back?",
    "delivery": "warm"
   },
   "state": {
@@ -331,7 +331,7 @@
   "speech": [],
   "judgements": [],
   "character": {
-   "text": "Thank you for telling me about the other offer. I can put ₹9.31 lakh in writing today. How does that sit with you?",
+   "text": "Thank you for telling me about the other offer. I can move to ₹9.31 lakh. Does that get us closer?",
    "delivery": "warm"
   },
   "state": {
@@ -368,7 +368,7 @@
   "speech": [],
   "judgements": [],
   "character": {
-   "text": "That matches what we see for this role. I can put ₹9.63 lakh in writing today. How does that sit with you?",
+   "text": "That matches what we see for this role. I can move to ₹9.63 lakh. Does that get us closer?",
    "delivery": "warm"
   },
   "state": {
@@ -443,7 +443,7 @@
   "speech": [],
   "judgements": [],
   "character": {
-   "text": "I'm really pleased. You'll have the letter at ₹9.31 lakh today.",
+   "text": "Wonderful. I'll send the letter this evening. Welcome aboard.",
    "delivery": "warm"
   },
   "state": {
@@ -481,7 +481,7 @@
   "speech": [],
   "judgements": [],
   "character": {
-   "text": "Thank you for telling me about the other offer. I can put ₹9.96 lakh in writing today. How does that sit with you?",
+   "text": "Thank you for telling me about the other offer. I can move to ₹9.96 lakh. Does that get us closer?",
    "delivery": "warm"
   },
   "state": {
@@ -518,7 +518,7 @@
   "speech": [],
   "judgements": [],
   "character": {
-   "text": "Wonderful. ₹9.96 lakh it is. I'll send the revised letter this evening. Welcome aboard.",
+   "text": "Wonderful. I'll send the letter this evening. Welcome aboard.",
    "delivery": "warm"
   },
   "state": {
@@ -555,7 +555,7 @@
   "speech": [],
   "judgements": [],
   "character": {
-   "text": "I'm sorry it didn't work out, and thank you for being straightforward. The door stays open.",
+   "text": "I understand. Thank you for telling me clearly.",
    "delivery": "neutral"
   },
   "state": {
@@ -627,7 +627,7 @@
   "speech": [],
   "judgements": [],
   "character": {
-   "text": "That's a result I can take to finance. I can put ₹9.63 lakh in writing today. How does that sit with you?",
+   "text": "That's a result I can take to finance. I can move to ₹9.63 lakh. Does that get us closer?",
    "delivery": "warm"
   },
   "state": {
@@ -663,7 +663,7 @@
   "speech": [],
   "judgements": [],
   "character": {
-   "text": "I'm really pleased. You'll have the letter at ₹9.63 lakh today.",
+   "text": "Wonderful. I'll send the letter this evening. Welcome aboard.",
    "delivery": "warm"
   },
   "state": {
@@ -736,7 +736,7 @@
   "speech": [],
   "judgements": [],
   "character": {
-   "text": "That's reasonable. Is it the number you're thinking about, or something else?",
+   "text": "Of course. Take until Friday. What would help you decide?",
    "delivery": "warm"
   },
   "state": {

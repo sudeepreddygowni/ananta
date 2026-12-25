@@ -7,7 +7,7 @@
 .pickTwo { margin-top: var(--s5); font-size: 19px; }
 .fork { margin: var(--s6) 0; font-size: clamp(20px, 1.9vw, 28px); line-height: 1.3; letter-spacing: -0.02em; max-width: 34em; }
 .fork:not(:lang(en)) { letter-spacing: 0; line-height: 1.5; }
-.sides h3 { font: 500 14px/1 var(--mono); letter-spacing: 0; display: inline-block; padding: 9px 10px; color: var(--paper); background: var(--cobalt); }
+.sides h3 { border-radius: var(--r-s); font: 500 14px/1 var(--mono); letter-spacing: 0; display: inline-block; padding: 9px 10px; color: var(--paper); background: var(--cobalt); }
 .sides [data-side="b"] h3 { background: var(--ink); }
 .sides > div { min-width: 0; border-top: 3px solid var(--cobalt); }
 .sides > [data-side="b"] { border-top-style: dashed; border-color: var(--ink); }

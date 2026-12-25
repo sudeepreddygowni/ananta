@@ -19,7 +19,7 @@ export const MEASURES: Measure[] = [
 export function compare(a: Condition, b: Condition): string[] {
   const sameVoice = a.voice === b.voice;
   const keys = [...new Set([...Object.keys(a.settings), ...Object.keys(b.settings)])].filter((k) => sameVoice || (k in a.settings && k in b.settings));
-  return [...(sameVoice ? [] : ["voice"]), ...(a.delivery === b.delivery ? [] : ["delivery"]), ...keys.filter((k) => a.settings[k] !== b.settings[k])];
+  return [...(sameVoice ? [] : ["voice"]), ...((a.speaker ?? "one") === (b.speaker ?? "one") ? [] : ["speaker"]), ...(a.delivery === b.delivery ? [] : ["delivery"]), ...keys.filter((k) => a.settings[k] !== b.settings[k])];
 }
 
 const STABLE_PER_1000 = 2; // ₹2 per 1,000 characters, read 25 December 2026

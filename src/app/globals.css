@@ -2,6 +2,8 @@
 @font-face { font-family: Rupee; src: url("./fonts/rupee.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+20B9; }
 @font-face { font-family: Devanagari; src: url("./fonts/anek-devanagari.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+900-97F, U+200C-200D, U+25CC; }
 :root {
+  /* Corners: small controls, buttons, and the one main action on a page. */
+  --r-s: 4px; --r: 6px; --r-l: 8px;
   --paper: #f2f1eb; --stone: #dadbd5; --ink: #111111; --ink-2: #55554f; --ink-3: #6e6e68;
   --cobalt: #1535ff; --deep: #101b70; --alert: #b3261e; --caution: #8a4b00;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px; --s9: 112px;
