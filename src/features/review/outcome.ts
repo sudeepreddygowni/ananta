@@ -1,8 +1,8 @@
 import { nounOf } from "@/features/scenarios/data";
 import { OPENING_LPA, TOPICS } from "@/features/simulation/engine/reducer";
+import { lakh } from "@/lib/format";
 import type { ScenarioId, ScenarioState } from "@/schemas";
 
-export const lakh = (n: number) => `₹${Number(n.toFixed(2))} lakh`;
 const turns = (n: number) => `${n} turn${n === 1 ? "" : "s"}`;
 
 /** One factual sentence. No score, no praise. */

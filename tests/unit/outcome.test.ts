@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { outcomeSentence, lakh } from "@/features/review/outcome";
+import { lakh } from "@/lib/format";
+import { outcomeSentence } from "@/features/review/outcome";
 import { state } from "../helpers";
 
 describe("outcome sentence", () => {

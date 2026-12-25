@@ -6,27 +6,30 @@ import s from "./research.module.css";
 export const metadata: Metadata = { title: "Research" };
 
 const STUDIES = [
-  { id: "S1", ask: "Which voice do listeners prefer for the same line?", how: "Blind pairs. Same words, matched loudness, shuffled order. Prefer the first, the second, or neither.", material: "12 lines in English, Hindi and both mixed", clips: "48" },
-  { id: "S2", ask: "Do listeners hear the delivery we intended?", how: "The same words spoken neutral, warm and firm. Listeners name what they heard, or say they can't tell.", material: "4 lines that give nothing away", clips: "12" },
-  { id: "S3", ask: "Does a voice make practice feel more real, or more useful?", how: "Text only, a neutral voice, and a voice that fits the moment. Realism and usefulness rated from 1 to 7.", material: "3 dialogue excerpts of 6 turns", clips: "6" },
+  { id: "S1", ask: "Which voice do listeners prefer for the same line?", how: "Blind pairs. Same words, matched loudness, shuffled order. Prefer the first, the second, or neither.", material: "12 lines in English, Hindi and both mixed. 24 clips", state: "Ready to run" },
+  { id: "S2", ask: "Do listeners hear the delivery we intended?", how: "The same words made to sound neutral, warm and firm. Listeners name what they heard, or say they can't tell.", material: "4 lines, 3 ways. 12 clips, 4 of them shared with S1", state: "Ready to run" },
+  { id: "S3", ask: "Does a voice make practice feel more real, or more useful?", how: "Text only, a neutral voice, and a voice that fits the moment. Realism and usefulness rated from 1 to 7.", material: "3 dialogue excerpts of 6 turns", state: "Not built" },
 ];
 const CRITERIA = [
-  ["Preference", "Share of blind trials where a voice was chosen. Ties are reported, not dropped."],
-  ["Clarity", "How clear each clip was, from 1 to 5."],
-  ["Delivery match", "How often the delivery heard was the one intended, set against guessing."],
-  ["Pronunciation", "Names, rupee figures and acronyms, marked by a fluent speaker."],
-  ["Speed and cost", "Wait for the full clip, speech rate within one language, failures, and characters used."],
-  ["Realism and usefulness", "Rated apart. A voice can be convincing and still not help anyone practise."],
+  ["Preference", "How often each voice was chosen in blind pairs. “No difference” is reported, not dropped."],
+  ["Naturalness, pronunciation, intelligibility", "Each clip of a pair, from 1 to 5, by people who speak the language."],
+  ["Code-switching", "How smoothly a clip moves between Hindi and English, from 1 to 5. Mixed lines only."],
+  ["Warmth and firmness", "Each clip on its own, from 1 to 5, with the words hidden."],
+  ["Delivery match", "How often the delivery heard was the one intended, next to the one in five that guessing would give."],
+  ["Attention", "Two checks with one right answer. Nobody is removed. Results are given with and without people who missed one."],
+  ["Speed and cost", "Time to make each clip, failures, and characters used. Never mixed with the time a browser takes to load it."],
 ];
 const LIMITS = [
   "The two systems may not share a speaker. A result compares a system with its voice, never a model alone.",
+  "A delivery suggested only by the words says as much about the line as about the voice. It is reported apart from one the model was asked for.",
+  "The names are hidden, but a listener who knows a voice may still recognise it. So may anyone who inspects the page's files.",
   "A small group of volunteers can show a direction. It can't speak for everyone.",
   "Whoever sets up the voices is not counted as a listener.",
   "No clip is rejected for sounding bad. Failures are results.",
   "The Hindi, Telugu and mixed lines are drafts until a fluent speaker has checked them.",
 ];
 const STATUS = [
-  ["Protocol", "Written, before any clip was made"], ["Blind test tool", "Working, with prerecorded Bulbul voices"], ["Study clips made", "0 of 66"], ["Listeners", "0"], ["Findings", "None yet"], ["Credits used on the study", "0"],
+  ["Protocol and questions", "Written, before any clip was made"], ["Listening study", "Working, with 32 prerecorded Bulbul clips"], ["Clips for the test of Sarvam's latest TTS model", "0 of 32 made"], ["Listeners", "0"], ["Findings", "None yet"], ["Credits used on the study", "0"],
 ];
 
 export default function Research() {
@@ -45,15 +48,15 @@ export default function Research() {
             <li key={x.id}>
               <span className="data">{x.id}</span>
               <h3>{x.ask}</h3>
-              <div><p>{x.how}</p><p className="quiet">{x.material}. {x.clips} clips.</p></div>
-              <p className={s.pending}>Pending</p>
+              <div><p>{x.how}</p><p className="quiet">{x.material}.</p></div>
+              <p className={s.pending}>{x.state}</p>
             </li>
           ))}
         </ol>
       </section>
       <section className={s.split} aria-labelledby="expect">
         <h2 id="expect">What we expect, written first</h2>
-        <div className={s.big}><p>Listeners will more often choose Sarvam&apos;s latest TTS model over Bulbul for fit. Firm and neutral will be mixed up more than warm. A voice that fits the moment will feel more real than text, and only a little more useful.</p><p className="quiet">Being wrong about any of these is a finding.</p></div>
+        <div className={s.big}><p>Listeners will more often choose Sarvam&apos;s latest TTS model over Bulbul. Firm and neutral will be mixed up more than warm. A voice that fits the moment will feel more real than text, and only a little more useful.</p><p className="quiet">Being wrong about any of these is a finding.</p></div>
       </section>
       <section className={s.split} aria-labelledby="criteria">
         <h2 id="criteria">What counts</h2>
@@ -76,8 +79,8 @@ export default function Research() {
       </section>
       <section className={s.try}>
         <h2>Try the method on yourself.</h2>
-        <p>The blind test runs today with two prerecorded speakers of Sarvam&apos;s Bulbul. Your answers stay in your browser and are not part of the study.</p>
-        <Link href="/lab?tab=listen">Take the blind test</Link>
+        <p>The listening study runs today with two prerecorded speakers of Sarvam&apos;s Bulbul. Choose “I&apos;m only trying it out” and your answers are never counted.</p>
+        <Link href="/lab/study">Open the listening study</Link>
       </section>
     </main>
   );

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, ButtonLink, Message, Notice, PlayIcon, SourceLabel, TextButton } from "@/components/ui";
@@ -53,7 +54,7 @@ function Welcome({ blind, open }: { blind: BlindCorpus; open: StudyRun[] }) {
   return (
     <main id="main" tabIndex={-1} className={s.page}>
       <h1 className={s.title}>Listening study</h1>
-      <p className={s.intro}>You will hear short lines spoken by AI voices, and say how they sounded to you. First one clip at a time, then in pairs. You won&apos;t be told which voice is which. Two questions check that everything is working.</p>
+      <p className={s.intro}>You will hear short lines spoken by AI voices, and say how they sounded to you. First one clip at a time, then in pairs. You won&apos;t be told which voice is which. Two short questions check that you can hear the clips and are reading the questions.</p>
       <ul className={s.terms}>
         <li>Your answers stay in this browser until you save them as a file and hand it over.</li><li>No name, email or recording of you is collected.</li><li>You can stop at any time. If you close the page, you can carry on later.</li>
       </ul>
@@ -70,6 +71,7 @@ function Welcome({ blind, open }: { blind: BlindCorpus; open: StudyRun[] }) {
       {purpose === "rehearsal" && <p className="quiet">Your answers will be marked as a rehearsal and never counted.</p>}
       {failed && <Notice tone="error">This browser won&apos;t store answers, so the study can&apos;t start. Leave private browsing and try again.</Notice>}
       <div className={s.next}><Button onClick={() => void start()} disabled={!ready}>I agree, start</Button><p className="quiet" aria-live="polite">{count ? `${count} questions, about ${Math.max(5, Math.round(count * 0.8))} minutes.` : "Choose at least one language."}</p></div>
+      <p><Link href="/lab">Back to the Voice Lab</Link></p>
     </main>
   );
 }

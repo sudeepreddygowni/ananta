@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { program, rgb } from "@/features/art/gl";
 import { ease, follow, reducedMotion, still } from "@/features/art/motion";
 import { DRIFT, REST, useArt } from "@/features/art/useArt";
-import { lakh } from "@/features/review/outcome";
+import { lakh } from "@/lib/format";
 import { sampleNode } from "./sample";
 import { STEPS, story, strands } from "./strand";
 import { LAID, PARTS, PLIES, STRAND_FRAGMENT, STRAND_VERTEX } from "./strandShader";

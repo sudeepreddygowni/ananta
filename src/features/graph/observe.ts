@@ -1,4 +1,4 @@
-import { lakh } from "@/features/review/outcome";
+import { lakh } from "@/lib/format";
 import { SCENARIOS } from "@/features/scenarios/data";
 import { TOPICS } from "@/features/simulation/engine/reducer";
 import type { ConversationNode, ScenarioId } from "@/schemas";

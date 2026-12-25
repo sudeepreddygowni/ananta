@@ -5,7 +5,8 @@ import { characterOf, SCENARIOS } from "@/features/scenarios/data";
 import { TOPICS } from "@/features/simulation/engine/reducer";
 import { branchName, compareNodes, diffWords, leaves, turnName, type DiffPart } from "@/features/simulation/engine/tree";
 import type { ConversationNode, Session } from "@/schemas";
-import { lakh, outcomeSentence } from "./outcome";
+import { lakh } from "@/lib/format";
+import { outcomeSentence } from "./outcome";
 import { verdict } from "./Review";
 import s from "./Compare.module.css";
 

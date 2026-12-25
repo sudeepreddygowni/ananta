@@ -2,7 +2,7 @@ import type { Question } from "@/features/scenarios/data";
 import type { ConversationNode, Difficulty } from "@/schemas";
 
 export type Point = { question: Question; yes: number; no: number; unclear: number; /** Every reply that was judged. */ of: number; nodeId: string; quote: string };
-export type Next = { kind: "retry"; nodeId: string; questionId: string } | { kind: "harder" } | { kind: "other" };
+export type Next = { kind: "retry"; nodeId: string; questionId: string } | { kind: "carry-on" } | { kind: "harder" } | { kind: "other" };
 export type Summary = { strengths: Point[]; improve: Point[]; unclear: number; /** Replies without feedback yet. */ waiting: number; next: Next | null };
 
 /** The count as an answer to the question above it. Something that was missing never reads as a yes. */
@@ -14,7 +14,7 @@ export function counted({ yes, no, unclear, of }: Pick<Point, "yes" | "no" | "un
 }
 
 /** Counts the answers already given to the yes or no questions. It adds no opinion, and there is no overall score. */
-export function summarisePath(replies: ConversationNode[], questions: Question[], difficulty: Difficulty): Summary {
+export function summarisePath(replies: ConversationNode[], questions: Question[], difficulty: Difficulty, /** Topics still open, when the conversation is not over. */ open = 0): Summary {
   const strengths: Point[] = [], improve: Point[] = [];
   let unclear = 0;
   for (const question of questions) {
@@ -31,6 +31,6 @@ export function summarisePath(replies: ConversationNode[], questions: Question[]
   const worst = improve[0], waiting = replies.filter((n) => !n.judgements.length).length;
   return {
     strengths: strengths.slice(0, 3), improve: improve.slice(0, 2), unclear, waiting,
-    next: worst ? { kind: "retry", nodeId: worst.nodeId, questionId: worst.question.id } : strengths.length ? { kind: difficulty === "tough" ? "other" : "harder" } : null,
+    next: worst ? { kind: "retry", nodeId: worst.nodeId, questionId: worst.question.id } : strengths.length ? { kind: open ? "carry-on" : difficulty === "tough" ? "other" : "harder" } : null,
   };
 }

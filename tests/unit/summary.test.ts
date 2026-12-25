@@ -28,6 +28,11 @@ describe("the summary of a path", () => {
     const good = [judged("n1", { own: "yes", specific: "yes" })];
     expect(summarisePath(good, questions, "steady").next).toEqual({ kind: "harder" }); expect(summarisePath(good, questions, "tough").next).toEqual({ kind: "other" });
   });
+  it("sends an unfinished conversation on to what is still open, and never calls it complete", () => {
+    const good = [judged("n1", { own: "yes" })];
+    expect(summarisePath(good, questions, "firm", 2).next).toEqual({ kind: "carry-on" }); expect(summarisePath(good, questions, "firm", 0).next).toEqual({ kind: "harder" });
+    expect(summarisePath([judged("n1", { own: "no" })], questions, "firm", 2).next).toMatchObject({ kind: "retry" });
+  });
   it("suggests nothing before there is feedback", () => {
     expect(summarisePath([judged("n1", {})], questions, "firm")).toEqual({ strengths: [], improve: [], unclear: 0, waiting: 1, next: null });
   });

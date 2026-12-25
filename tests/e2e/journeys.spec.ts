@@ -44,6 +44,21 @@ test("E3 refusing the microphone leaves typing usable", async ({ page }) => {
   await say(page, MARKET);
 });
 
+test("E27 a computer without a microphone says so, and typing carries on", async ({ page }) => {
+  await page.addInitScript(() => { navigator.mediaDevices.getUserMedia = async () => { throw new DOMException("Requested device not found", "NotFoundError"); }; });
+  await begin(page); await page.getByRole("button", { name: "Speak your reply" }).click(); await expect(page.getByText(/No microphone/i)).toBeVisible(); await say(page, MARKET);
+});
+
+test("E28 damaged saved data is left out, and the rest still opens after a refresh", async ({ page }) => {
+  await begin(page); await say(page, MARKET); await page.reload(); await expect(lines(page).last()).toContainText(MARKET); const here = page.url();
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((ok) => { const r = indexedDB.open("ananta"); r.onsuccess = () => ok(r.result); }), tx = db.transaction(["sessions", "tests"], "readwrite");
+    tx.objectStore("sessions").put({ id: "broken", scenarioId: "nothing" }); tx.objectStore("tests").put({ id: "r-broken", schema: "ananta.study-run", answers: "lost" }); await new Promise((ok) => { tx.oncomplete = ok; }); db.close();
+  });
+  await page.goto("/sessions"); await expect(page.getByRole("main")).toContainText("Salary offer"); await page.goto("/lab/study"); await expect(page.getByRole("heading", { level: 1 })).toHaveText("Listening study"); await expect(page.getByText(/An unfinished study/)).toHaveCount(0);
+  await page.goto("/simulation/broken"); await expect(page.getByRole("heading", { level: 1 })).toBeVisible(); await page.goto(here); await expect(lines(page).last()).toContainText(MARKET);
+});
+
 test("E4 a recording becomes an editable transcript that is marked as a fixture", async ({ page }) => {
   await begin(page);
   await page.getByRole("button", { name: "Speak your reply" }).click();
@@ -146,6 +161,14 @@ test("E6 branches are compared and evidence points at the words", async ({ page 
   await quote.click();
   await expect(page.locator("mark").first()).toHaveText(words);
   expect(MARKET).toContain(words);
+});
+
+test("E26 the review of a branch reads its own words, says what is still open, and goes back to that branch", async ({ page }) => {
+  await begin(page); await say(page, "I was hoping for more."); await page.getByRole("button", { name: "Answer differently, turn A1" }).click(); await say(page, MARKET);
+  await page.goto(page.url().replace("simulation", "review")); const summary = page.getByRole("region", { name: "Summary of this path" });
+  await expect(page.getByText(/with Kavya Menon, branch B/)).toBeVisible(); await expect(summary).toContainText("Yes, in your only reply so far. At B1 you said"); await expect(summary).toContainText("Still to cover"); await expect(summary).not.toContainText("I was hoping for more");
+  await page.getByRole("button", { name: /^(Turn )?A1/ }).first().click(); await expect(page.getByText(/with Kavya Menon, branch A/)).toBeVisible(); await expect(summary).toContainText("Not in your only reply so far. At A1 you said"); await expect(summary).not.toContainText(/Yes, 0|Pune/);
+  await page.getByRole("link", { name: "Back to the conversation" }).click(); await expect(page).toHaveURL(/simulation/); await expect(lines(page).last()).toContainText("I was hoping for more."); await expect(page.getByRole("region", { name: "Transcript" })).not.toContainText("Pune");
 });
 
 test("E7 make a pair, finish a blind test, export both formats", async ({ page }) => {

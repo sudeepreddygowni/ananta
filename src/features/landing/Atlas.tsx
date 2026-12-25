@@ -4,7 +4,7 @@ import { SourceLabel } from "@/components/marks";
 import { ease, follow, still } from "@/features/art/motion";
 import { DRIFT, REST, useArt } from "@/features/art/useArt";
 import { GraphOutline } from "@/features/graph/GraphOutline";
-import { lakh } from "@/features/review/outcome";
+import { lakh } from "@/lib/format";
 import { childrenOf, pathTo, turnName } from "@/features/simulation/engine/tree";
 import type { ConversationNode } from "@/schemas";
 import { atlasLayout, clearSide, link, type XY } from "./atlasLayout";

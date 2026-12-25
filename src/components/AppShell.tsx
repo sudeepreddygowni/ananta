@@ -41,7 +41,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const closed = saved ? saved === "closed" : sim, paused = usePaused(), drawer = useRef<HTMLDialogElement>(null);
   useEffect(() => { document.documentElement.toggleAttribute("data-still", paused); }, [paused]);
   if (path === "/") return <><Header />{children}</>;
-  if (path === "/lab/listen") return children;
+  if (path === "/lab/listen" || path === "/lab/study") return children;
   const here = NAV.flatMap((g) => g.items).find((i) => path.startsWith(i.href) || i.also?.test(path));
   return (
     <div className={s.shell} data-closed={closed || undefined}>
