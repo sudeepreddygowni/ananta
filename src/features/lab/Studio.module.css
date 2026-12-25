@@ -6,7 +6,7 @@
 .rule { height: 1px; margin: 16px 0; border: 0; background: var(--edge); }
 .primary { width: 100%; min-height: var(--button-h); padding: 6px 20px; border-radius: 24px; background: var(--cobalt); color: #fff; font-size: 14px; letter-spacing: 0.014em; text-align: center; }
 .primary:hover { background: #0f2ae0; }
-.primary:disabled { background: var(--wash); color: var(--ink-3); }
+.primary:disabled { background: var(--wash); color: var(--ink-2); }
 .said { display: flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--ink-2); }
 .said[role="alert"] { color: var(--alert); }
 @media (max-width: 699px) { .speaker { margin-top: 20px; } .card { margin-top: 20px; } }

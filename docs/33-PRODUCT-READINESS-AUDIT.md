@@ -27,7 +27,7 @@
 | `/review/[id]` | Fixture. Live-tested | E2, E6, E8, E26 |
 | `/sessions`, `/settings`, `/help` | Completed | E8, E21, `screens.spec.ts` |
 | `/research` | Completed, **with old figures** | Finding 2 below |
-| `/lab`, Speech Studio | Fixture. New screen checked live only against written answers | S1 to S5, S7, S8, S10, S12 to S15 |
+| `/lab`, Speech Studio | Fixture. New screen checked live only against written answers | S1 to S5, S7, S8, S10, S12 to S15, S18 |
 | `/lab?tab=compare` | Fixture. The path to the models was live-tested before the redesign | S5, S9, V3, E19, L5 |
 | `/lab?tab=listen`, `/lab/listen` | Fixture | E7, S11 |
 | `/lab/study` | Fixture, on 32 recorded clips. **No person has taken part** | E22 to E25, E43, E45 |
@@ -113,7 +113,7 @@ Fixed on the way: a clip's button now tells a screen reader whether it was heard
 | Check | Result |
 | --- | --- |
 | Unit and integration tests | 787 pass |
-| Browser tests, Chromium and WebKit at phone size | 113 pass |
+| Browser tests, Chromium and WebKit at phone size | 114 pass |
 | Automatic accessibility check (axe) | No findings, in the Lab, the study, a blind line and the open drawers from 320 to 1,440 px |
 | Secrets and private terms, in files, bundle and 50 commits | Nothing found |
 | Known faults in installed packages | None (`npm audit`) |

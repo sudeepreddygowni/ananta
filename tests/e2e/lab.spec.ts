@@ -149,3 +149,15 @@ test.describe("live", () => {
     await page.getByRole("combobox", { name: "Language" }).selectOption({ label: "Tamil" }); await expect(page.getByText(/can't speak Tamil/)).toBeVisible(); await expect(page.getByRole("button", { name: "Generate speech" })).toBeDisabled(); expect(said).toHaveLength(1);
   });
 });
+
+test("S18 while a recording is still loading, the button that waits for it can be read", async ({ page }) => {
+  let release = () => {}; const held = new Promise<void>((r) => { release = r; });
+  await page.route("**/voice/*.mp3", async (r) => { await held; await r.continue(); });
+  await page.goto("/lab"); const wait = page.getByRole("button", { name: "Play line", exact: true }); await expect(wait).toBeDisabled();
+  const contrast = await wait.evaluate((el) => {
+    const light = (c: string) => { const [r, g, b] = c.match(/[\d.]+/g)!.map((x) => { const v = Number(x) / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!; };
+    const { color, backgroundColor } = getComputedStyle(el), [a, b] = [light(color), light(backgroundColor)].sort((x, y) => y - x); return (a! + 0.05) / (b! + 0.05);
+  });
+  expect(contrast).toBeGreaterThanOrEqual(4.5);
+  release(); await expect(wait).toBeEnabled();
+});
