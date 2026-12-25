@@ -28,7 +28,8 @@ function setup(replies: Record<string, Reply[]>) {
     return new Response(JSON.stringify(r.body), { status: r.status ?? 200 });
   }) as typeof globalThis.fetch;
   const ctx: CallContext = { signal: new AbortController().signal, key: "attempt-1", sending: () => { seen.sending++; }, report: (u) => { seen.milli = u.milli; } };
-  return { sent, seen, ctx, p: createSarvamProviders({ apiKey: "k", latest: null, fetch, pace: { every: 1, wait: 12, collect: 6 } }) };
+  const last = replies[STATUS]?.at(-1), endless = !!last && !(last instanceof Error) && (last.body as { status?: string }).status === "running"; // only a job that never ends should meet a short limit
+  return { sent, seen, ctx, p: createSarvamProviders({ apiKey: "k", latest: null, fetch, pace: { every: 1, wait: endless ? 12 : 2000, collect: endless ? 6 : 2000 } }) };
 }
 const START = "/doc-ai/v1/job/extract", STATUS = "/doc-ai/v1/job/j-1/status", RESULTS = "/doc-ai/v1/job/j-1/results";
 const job = { status: 201, body: { job_id: "j-1", status: "pending", run_id: "r" } }, state = (status: string) => ({ body: { job_id: "j-1", status } });

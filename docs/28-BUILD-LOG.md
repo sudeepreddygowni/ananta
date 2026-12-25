@@ -62,6 +62,7 @@ Approved by the owner: the pilot, the product tests and a release in sample mode
 | A question about the job's first need would have been dropped, because the model counted from 0 | `profile.test.ts` |
 | Found by SonarCloud, not by the answers: a crafted job description could freeze the person's own page for 20 seconds while contacts were taken out | `profile.test.ts` |
 | The publication scan refused GitHub's own merge commits, because of GitHub's address in them. Only that exact address is allowed | `scan.test.ts` |
+| A document test gave itself 12 ms and failed on a busy machine. One such failure was missed before a push that changed documents only | `profile.test.ts` |
 
 **Token Factory.** Nothing added. The rule needs a person's blind choice, which is open.
 
