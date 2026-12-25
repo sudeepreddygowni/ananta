@@ -44,6 +44,10 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 | @electric-sql/pglite | Development only: runs the real spending SQL in tests, and counts spending in a local file |
 | pg, with its types | Talks to a shared PostgreSQL. Plain, widely used, and works with Neon without tying the app to it |
 
+## 25 December 2026: the outside code scan is no longer used
+
+At the owner's request. It was never part of this repository: no configuration, dependency, script, workflow, secret or required check belonged to it. Everything it led us to fix stays. Checks are the ones in CI: types, ESLint, unit tests, browser tests, the PostgreSQL tests and the confidentiality scan. No credit was used.
+
 ## 25 December 2026: Phase 07, ready for the owner's review and for listeners
 
 Nothing was sent and no credit was used. No clip was made. **Nobody has listened, chosen or read a script yet.**
@@ -64,7 +68,7 @@ Nothing was sent and no credit was used. No clip was made. **Nobody has listened
 | Long, awkward text slowed three patterns: eight times the text took 63 times as long | `patterns.test.ts` |
 | A browser test could open the review before the last feedback was saved | P1 |
 
-**SonarCloud on `main` was a real failure, not an old one.** Its newest analysis was of the current commit, with 27 open findings on security and reliability. The pull request passed because only its own changes are judged there. What was done:
+**An outside code scan failed on `main`, and it was right.** It listed 27 open findings on security and reliability in the current commit. What was done:
 
 | Finding | Done |
 | --- | --- |
@@ -76,7 +80,7 @@ Nothing was sent and no credit was used. No clip was made. **Nobody has listened
 | `aria-hidden` on a canvas (4) | The canvas now sits in a hidden wrapper that takes no part in the layout. A canvas can't take focus, so nobody was affected |
 | Small faults (7): a style given twice, sums without a start value, unhandled promises, an old number function, a rejection without an error | Fixed |
 
-After the first fixes the pull request passed, but five smaller findings were still listed, so they were fixed too before the merge. **On `355a894`, `main` passes with no open finding.** None was dismissed or hidden.
+Five smaller findings came up after the first fixes and were fixed too, before the merge. On `355a894` the scan had no open finding. None was dismissed or hidden.
 
 **Release.** `355a894`, published on 25 December 2026, about 22:03 IST, in sample mode. On it: 776 unit and integration tests, 88 browser tests, both CI runs, and the scan of the history. In one full local run the artwork test timed out while taking its picture, on an overloaded machine. It then passed 10 times out of 10, and in a second run of its group.
 
@@ -99,13 +103,13 @@ Approved by the owner: the pilot, the product tests and a release in sample mode
 | Our Hindi feedback, machine translated, changed its meaning. Feedback now uses our own Hindi and Telugu wording | `languages.test.ts` |
 | A CV line filed under two headings appeared twice | `profile.test.ts` |
 | A question about the job's first need would have been dropped, because the model counted from 0 | `profile.test.ts` |
-| Found by SonarCloud, not by the answers: a crafted job description could freeze the person's own page for 20 seconds while contacts were taken out | `profile.test.ts` |
+| Found by an outside code scan, not by the answers: a crafted job description could freeze the person's own page for 20 seconds while contacts were taken out | `profile.test.ts` |
 | The publication scan refused GitHub's own merge commits, because of GitHub's address in them. Only that exact address is allowed | `scan.test.ts` |
 | A document test gave itself 12 ms and failed on a busy machine. One such failure was missed before a push that changed documents only | `profile.test.ts` |
 
 **Token Factory.** Nothing added. The rule needs a person's blind choice, which is open.
 
-**Release.** `bfabc5a`, published on 25 December 2026, about 21:04 IST, in sample mode. On that exact commit all CI jobs passed, with the spending race on a real PostgreSQL, and SonarCloud passed on the pull request. It failed on `main`, where it judges the whole project: see Phase 07. The first CI run had failed in two places, both fixed above.
+**Release.** `bfabc5a`, published on 25 December 2026, about 21:04 IST, in sample mode. On that exact commit all CI jobs passed, with the spending race on a real PostgreSQL. The first CI run had failed in two places, both fixed above.
 
 **Public site, checked after the release:** nine pages at seven sizes from 360 to 1,920 pixels, with no page wider than the screen and no error. 13 whole workflows ran there in Chromium: 11 passed at once, and two passed on a second run after a connection timed out. The server logged no error. A live request is refused, no experimental clip can be reached, and the 25 files the site serves hold no private detail. Vercel has no Sarvam key.
 
