@@ -53,6 +53,7 @@ export const Settings = z.record(z.string(), z.union([z.string(), z.number()]));
 export const SpeechVariant = z.object({
   id, voice: VoiceKey, delivery: DeliveryIntent, settings: Settings, audioKey: id,
   chars: z.number().int(), audioSec: z.number(), latencyMs: z.number(), source: Source,
+  /** Worked out from list prices. Absent for fixtures. */ credits: z.number().optional(),
 });
 
 export const Evidence = z.object({ nodeId: id, quote: z.string().min(1), start: z.number().int().min(0), end: z.number().int().min(1) });
@@ -71,7 +72,7 @@ export const UserReply = z.object({
   input: z.enum(["voice", "text"]),
   transcript: z.object({
     raw: z.string(), edited: z.boolean(), languageCode: z.string().nullable(), durationSec: z.number(),
-    source: Source,
+    source: Source, /** Time from the end of the recording to the words. */ hearMs: z.number().optional(),
   }).optional(),
   /** The reply began as a suggestion or an example, which the person then edited and sent. */
   helped: z.boolean().optional(),
@@ -90,6 +91,8 @@ export const ConversationNode = z.object({
   source: Source,
   /** How this turn was played. Kept per turn, so a branch never depends on what the session says later. */
   context: z.object({ mode: Mode, languages: Languages }).optional(),
+  /** How long the character took to answer, seen from this browser. */
+  replyMs: z.number().optional(),
 });
 
 export const Session = z.object({
@@ -123,15 +126,24 @@ export const TranscribeResponse = z.object({ text: z.string(), languageCode: z.s
 /* Answer help. Placeholders such as [your result] mark facts only the person can supply. */
 export const AssistRequest = z.object({
   settings: SessionSettings, state: ScenarioState, previousLine: z.string().min(1).max(400), draft: z.string().max(1200).default(""), explainIn: Language,
+  /** Asked from the review, about a reply already given. Challenge allows this, because the conversation is over. */
+  after: z.boolean().optional(),
 });
 export const Suggestion = z.object({ id, approach: z.string().max(80), text: z.string().min(1).max(500), why: z.string().min(1).max(400), needs: z.array(z.string().max(80)).max(8) });
-export const AssistResponse = z.object({ hint: z.string().min(1).max(400), why: z.string().min(1).max(500), explainedIn: Language, suggestions: z.array(Suggestion).min(1).max(3), source: Source });
+export const AssistResponse = z.object({ hint: z.string().min(1).max(400), why: z.string().min(1).max(500), explainedIn: Language, suggestions: z.array(Suggestion).min(1).max(3),
+  /** The order to say things in. */ steps: z.array(z.string().min(1).max(160)).max(5).default([]),
+  /** Useful phrases in the language of the reply, with their meaning in the language of the explanation. */ phrases: z.array(z.object({ phrase: z.string().min(1).max(120), meaning: z.string().min(1).max(160) })).max(6).default([]),
+  /** The person's own draft, said another way. Only a live model writes these. */ rewrites: z.array(z.object({ kind: z.enum(["simpler", "professional"]), text: z.string().min(1).max(700) })).max(2).default([]),
+  source: Source });
 
 export const Control = z.object({ id, label: z.string(), min: z.number(), max: z.number(), step: z.number(), default: z.number(), note: z.string() });
 export const Capabilities = z.object({
   source: Source,
   voices: z.array(z.object({ key: VoiceKey, label: z.string(), note: z.string(), controls: z.array(Control), /** Absent when the provider does not say. */ languages: z.array(Language).optional(), /** Where this model reads with the same person's voice as the released one. */ sameSpeaker: z.array(z.object({ language: Language, speaker: Speaker })).optional() })),
 });
+
+/** What the server tells a visitor about live access. Never the code, and never what others have used. */
+export const AccessStatus = z.object({ available: z.boolean(), active: z.boolean(), expiresAt: z.iso.datetime().nullable(), kind: z.enum(["demo", "research"]).nullable(), creditsLeft: z.number().nullable() });
 
 export const ErrorCode = z.enum(["bad_input", "unauthorised", "budget", "live_off", "rate_limited", "timeout", "model_invalid", "refused", "provider_down", "no_credits", "forbidden", "too_large", "duplicate", "busy", "unsupported_language", "help_off", "voice_off"]);
 export const ApiError = z.object({ error: z.object({ code: ErrorCode, message: z.string(), retryable: z.boolean(), requestId: z.string() }) });
@@ -145,9 +157,14 @@ export const Clip = z.object({
 export const Experiment = z.object({
   id, createdAt: z.iso.datetime(), scriptId: id, text: z.string().min(1).max(400), language: Language, a: Clip, b: Clip,
 });
+const Rating = z.number().int().min(1).max(5).optional();
+/** The delivery the listener says they heard, without being told which was meant. */
+const Heard = z.enum([...DeliveryIntent.options, "unsure"]).optional();
 export const TrialAnswer = z.object({
   trial: z.number().int(), scriptId: id, firstIs: z.enum(["a", "b"]),
   preferred: z.enum(["first", "second", "none"]), clarityFirst: z.number().int().min(1).max(5), claritySecond: z.number().int().min(1).max(5),
+  /** Added later, so older answers may lack them. */
+  naturalFirst: Rating, naturalSecond: Rating, wordsFirst: Rating, wordsSecond: Rating, heardFirst: Heard, heardSecond: Heard, comment: z.string().max(500).optional(),
   replays: z.number().int(), answeredAt: z.iso.datetime(),
 });
 export const ListeningTest = z.object({
@@ -183,6 +200,7 @@ export type TurnRequest = z.infer<typeof TurnRequest>;
 export type SpeechRequest = z.infer<typeof SpeechRequest>;
 export type AssessRequest = z.infer<typeof AssessRequest>;
 export type Capabilities = z.infer<typeof Capabilities>;
+export type AccessStatus = z.infer<typeof AccessStatus>;
 export type ErrorCode = z.infer<typeof ErrorCode>;
 export type Settings = z.infer<typeof Settings>;
 export type Condition = z.infer<typeof Condition>;

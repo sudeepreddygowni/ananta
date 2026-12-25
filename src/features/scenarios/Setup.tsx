@@ -5,11 +5,15 @@ import { useEffect, useState } from "react";
 import { Button, Confirm, Notice, SourceLabel, TextButton } from "@/components/ui";
 import { outcomeSentence } from "@/features/review/outcome";
 import { ExplainIn } from "@/features/languages/ExplainIn";
-import { INDIAN_LANGUAGES, isPlayable, supportLevel } from "@/features/languages/registry";
+import { EXPLAINED_IN, INDIAN_LANGUAGES, htmlLang, isPlayable, LANGUAGE_CODES, languageName, nativeName, plan, supportLevel } from "@/features/languages/registry";
+import { LiveAccess } from "@/features/live/LiveAccess";
+import { useAccess } from "@/features/live/useAccess";
+import { MicCheck } from "@/features/simulation/MicCheck";
 import { newSession } from "@/features/simulation/session";
+import { askCapabilities } from "@/lib/api";
 import { getStore } from "@/lib/storage";
-import type { Difficulty, Language, Mode, ScenarioId, Session } from "@/schemas";
-import { characterOf, DIFFICULTIES, LANGUAGES, MODES, SCENARIOS } from "./data";
+import type { Difficulty, InterviewKind, Language, Mode, ScenarioId, Session, VoiceKey } from "@/schemas";
+import { characterOf, DIFFICULTIES, INTERVIEW_KINDS, LANGUAGES, MODES, SCENARIOS, VOICE_MODES } from "./data";
 import s from "./Setup.module.css";
 
 /** Documented for voice, but with no written lines yet. */
@@ -21,7 +25,7 @@ function Choice<T extends string>({ name, legend, options, value, onChange }: { 
   return (
     <fieldset className={s.row}>
       <legend className={s.legend}>{legend}</legend>
-      <div className={s.options}>
+      <div className={s.options} data-four={options.length === 4 || undefined}>
         {options.map((o) => (
           <label key={o.id} className={s.option}>
             <input type="radio" name={name} value={o.id} checked={value === o.id} onChange={() => onChange(o.id)} />
@@ -43,12 +47,29 @@ export function Setup({ initial }: { initial: ScenarioId }) {
   const [answerIn, setAnswerIn] = useState<Language | null>(null);
   const [explainIn, setExplainIn] = useState<Language>("en-IN");
   const [chosen, setChosen] = useState<Record<ScenarioId, string>>({ interview: "meera", offer: "kavya" });
+  const [kind, setKind] = useState<InterviewKind>("general");
+  const [voice, setVoice] = useState<VoiceKey>("stable");
+  const [agreed, setAgreed] = useState(false);
+  const [latestSpeaks, setLatestSpeaks] = useState<Language[]>([]);
+  const access = useAccess(), live = access.active;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [earlier, setEarlier] = useState<Row[] | null>(null);
   const [removing, setRemoving] = useState<Row | null>(null);
   const scenario = SCENARIOS[scenarioId], who = characterOf(scenarioId, chosen[scenarioId]);
   const difficulty = chosenDifficulty ?? MODES.find((m) => m.id === mode)!.difficulty;
+
+  // When live access ends, go back to choices the fixtures can play.
+  const spoken = live || isPlayable(language) ? language : "en-IN", answers = answerIn && (live || isPlayable(answerIn)) ? answerIn : spoken;
+  const explains = live || EXPLAINED_IN.includes(explainIn as (typeof EXPLAINED_IN)[number]) ? explainIn : "en-IN";
+  const can = plan({ language: spoken, inputLanguage: answers, explanationLanguage: explains }, live ? "live" : "fixture", voice, latestSpeaks);
+  const languages = live ? LANGUAGE_CODES.map((id) => LANGUAGES.find((l) => l.id === id) ?? { id, label: languageName(id), native: nativeName(id), note: languageName(id) }) : LANGUAGES;
+  useEffect(() => {
+    if (!live) return;
+    let here = true;
+    askCapabilities({ source: "live" }).then((c) => { if (here) setLatestSpeaks(c.voices.find((v) => v.key === "latest")?.languages ?? []); }).catch(() => {});
+    return () => { here = false; };
+  }, [live]);
 
   useEffect(() => {
     let live = true;
@@ -67,7 +88,7 @@ export function Setup({ initial }: { initial: ScenarioId }) {
   const begin = async () => {
     setBusy(true); setError(null);
     try {
-      const { session, root } = newSession({ scenarioId, language, difficulty, characterId: chosen[scenarioId], voice: "stable", mode, inputLanguage: answerIn ?? language, explanationLanguage: explainIn });
+      const { session, root } = newSession({ scenarioId, language: spoken, difficulty, characterId: chosen[scenarioId], voice, mode, ...(scenarioId === "interview" && { kind }), inputLanguage: answers, explanationLanguage: explains, source: live ? "live" : "fixture" });
       await (await getStore()).createSession(session, root);
       router.push(`/simulation/${session.id}`);
     } catch { setBusy(false); setError("The conversation couldn't be saved in this browser. Free some space or leave private browsing, then try again."); }
@@ -94,30 +115,43 @@ export function Setup({ initial }: { initial: ScenarioId }) {
       </fieldset>
 
       <div className={s.setup}>
-        <Choice name="language" legend="In" value={language} onChange={setLanguage} options={LANGUAGES.map((l) => ({ id: l.id, label: l.native, note: l.note, lang: l.id === "en-IN" ? undefined : "hi" }))} />
+        {scenarioId === "interview" && <Choice name="kind" legend="What kind" value={kind} onChange={setKind} options={INTERVIEW_KINDS} />}
+        <Choice name="language" legend="In" value={spoken} onChange={setLanguage} options={languages.map((l) => ({ id: l.id as Language, label: l.native, note: l.note, lang: htmlLang(l.id) }))} />
+        <div className={s.row}>
+          <p className={s.legend}>Feedback in</p>
+          <div className={s.languages}><ExplainIn value={explains} onChange={setExplainIn} live={live} label="Hints and feedback in" /><p>It can be a different language from the conversation.</p></div>
+        </div>
         <Choice name="mode" legend="Help" value={mode} onChange={setMode} options={MODES} />
         <details className={s.more}>
           <summary>More choices</summary>
           <Choice name="character" legend="With" value={chosen[scenarioId]} onChange={(id) => setChosen((c) => ({ ...c, [scenarioId]: id }))}
             options={scenario.characters.map((c) => ({ id: c.id, label: c.name, note: `${c.role}. ${c.manner}` }))} />
           <Choice name="difficulty" legend="They are" value={difficulty} onChange={setDifficulty} options={DIFFICULTIES} />
+          <Choice name="voice" legend="Voice" value={voice} onChange={setVoice} options={VOICE_MODES} />
           <div className={s.row}>
             <p className={s.legend}>You</p>
             <div className={s.languages}>
               <label><span>You answer in</span>
-                <select value={answerIn ?? language} onChange={(e) => setAnswerIn(e.target.value as Language)}>{LANGUAGES.map((l) => <option key={l.id} value={l.id}>{l.native}</option>)}</select>
+                <select value={answers} onChange={(e) => setAnswerIn(e.target.value as Language)}>{languages.map((l) => <option key={l.id} value={l.id}>{l.native}</option>)}</select>
               </label>
-              <ExplainIn value={explainIn} onChange={setExplainIn} />
-              <p>Hints and feedback can be in a different language from the conversation. {LATER.slice(0, -1).join(", ")} and {LATER.at(-1)} conversations need a live model, so they are not open yet.</p>
+              {!live && <p>{LATER.slice(0, -1).join(", ")} and {LATER.at(-1)} conversations need a live model, so they are not open yet.</p>}
             </div>
           </div>
         </details>
         <div className={s.start}>
           <div>
             <p className={s.setting}>{scenario.setting} You&apos;ll talk to {who.name}, {who.role.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())}. {scenario.goal}</p>
-            <p className={s.consent}><SourceLabel>Fixture</SourceLabel> This version runs on fixed rules, with tones in place of voices. You can type every reply. If you choose to speak, your browser asks before it turns the microphone on, and the recording is checked and dropped, not transcribed. Nothing goes to an AI provider. Your conversation is saved only in this browser.</p>
+            {live ? (
+              <>
+                <p className={s.consent}><SourceLabel source="live">Live</SourceLabel> Your replies, typed or spoken, go to Sarvam AI to be written down, answered and judged. Don&apos;t use real names or private details. The voice you hear is made by AI. Ananta keeps no recording, and your conversation is saved only in this browser.</p>
+                <label className={s.agree}><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} /><span>I agree to send my replies to Sarvam AI</span></label>
+              </>
+            ) : <p className={s.consent}><SourceLabel>Fixture</SourceLabel> This version runs on fixed rules, with tones in place of voices. You can type every reply. If you choose to speak, your browser asks before it turns the microphone on, and the recording is checked and dropped, not transcribed. Nothing goes to an AI provider. Your conversation is saved only in this browser.</p>}
+            <MicCheck />
+            <LiveAccess access={access} />
+            {!can.ok ? <p className={s.consent}>{can.reason}</p> : can.note && <p className={s.consent}>{can.note}</p>}
           </div>
-          <Button onClick={begin} disabled={busy} className={s.begin}>{busy ? "Opening" : "Begin conversation"}</Button>
+          <Button onClick={begin} disabled={busy || !can.ok || (live && !agreed)} className={s.begin}>{busy ? "Opening" : "Begin conversation"}</Button>
         </div>
         {error && <Notice tone="error">{error}</Notice>}
       </div>

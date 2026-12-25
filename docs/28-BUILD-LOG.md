@@ -8,6 +8,7 @@ Newest first. Record facts only: what was done, the evidence, and what failed.
 | --- | --- | --- | --- | --- |
 | 25 Dec 2026 | Phase 00 | 0 | 0 by design; dashboard not checked | n/a |
 | 25 Dec 2026 | Phases 01, 02, 02.5 and 02.6 | 0 | 0 by design: no adapter exists and no key was used; dashboard not checked | n/a |
+| 25 Dec 2026 | Phase 03C and the full product sprint, dry runs only | 0 | 0 by design: no request was sent; dashboard not checked | n/a |
 | 25 Dec 2026 | Phases 02.7, 03A and 03B | 0 | 0 by design: adapters exist but cannot be reached, and no key was used; dashboard not checked | n/a |
 
 ## Verified requirements
@@ -24,7 +25,48 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 | typescript 6.0.2, eslint 9, eslint-config-next, type packages | Checks. TypeScript 7 and ESLint 10 did not work with the Next.js lint rules |
 | vitest, fake-indexeddb | Unit and storage tests |
 | @playwright/test, @axe-core/playwright | Browser and accessibility tests |
-| @electric-sql/pglite | Tests only: runs the real spending SQL without creating a database |
+| @electric-sql/pglite | Development only: runs the real spending SQL in tests, and counts spending in a local file |
+| pg, with its types | Talks to a shared PostgreSQL. Plain, widely used, and works with Neon without tying the app to it |
+
+## 25 December 2026: complete product sprint, without a Sarvam call
+
+**Done**
+
+- **Private documentation read in full** and the adapter matched to it: two speakers in each language, deliveries mapped only to documented controls, a longer time limit. Notes stay in `private/`.
+- **Live conversations in the interface.** A code, a consent that says what leaves the browser, every call marked and counted, and a clear stop when access ends. Off in code.
+- **Telugu** end to end on fixtures. Opening lines in 12 languages for live use.
+- **Interviews** of four kinds. Asking for a question to be repeated costs no patience.
+- **Coaching:** steps, useful phrases, and rewording of the person's own draft in live mode. A figure the person did not give is refused.
+- **Conversation:** microphone check, playback of your own recording before sending, volume, and a voice that can be changed mid-conversation.
+- **Review:** what worked, what to work on, one next exercise, and other ways to say an answer.
+- **Voice Lab:** speaker choice, naturalness, words said correctly, how each clip came across, comments, live cost estimate, Telugu scripts.
+- **Spending:** PostgreSQL driver, migrations, local counting, kill switch, separate research budget, 800-credit ceiling.
+- **Scripts:** an 11-request dry run, and one for a single latest-model request.
+
+**Evidence**
+
+| Check | Result |
+| --- | --- |
+| Unit and integration | 405 passed |
+| Browser tests, local production build | 50 passed: 45 in Chromium, 5 in WebKit |
+| Eight screen sizes, 320 to 1920 | No sideways scrolling |
+| axe, on fixture and live screens | No violations |
+| Confidentiality scan with 19 private terms | 0 problems |
+| Sarvam requests | 0 |
+
+**Found and fixed on the way**
+
+- After the voice was changed, Play repeated the clip from the old voice. A new test caught it.
+- A second recording could have played back the first. Each recording now has its own name.
+- The database driver sent a time limit while connecting, which a pooled database address can refuse. The limit is now kept on our side.
+
+**Not done**
+
+- No real speech, reply, transcript or judgement has been seen. The live tests use answers written in the test, so they prove the screens and nothing about a model.
+- No measured time for a real request, so Fast conversation is a default by design, not by measurement.
+- No Neon database. No fluent reader has checked any Indian-language text.
+- More scenarios, streaming and a translated interface.
+- Real microphone, real phones, Safari, Firefox and screen readers are untested.
 
 ## 25 December 2026: Phase 03C, voice preparation without a request
 

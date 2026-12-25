@@ -23,5 +23,11 @@ export const SCRIPTS: Script[] = [
     ["MX-3", "Mixed, technical", "जब production में bug आया, तब आपने rollback किया या hotfix deploy किया? और customer को किसने inform किया?"],
     ["MX-4", "Mixed, switch mid-sentence", "That's a fair point, लेकिन मुझे finance team से approval लेना पड़ेगा, so give me one day."],
   ] as [string, string, string][]).map(make("hi-en" as Language, true)),
+  ...([
+    ["TE-1", "Polite challenge", "టీమ్ పనిని సమయానికి పూర్తి చేసిందని చెప్పారు. అందులో మీ సొంత పాత్ర ఏమిటో తెలుసుకోవాలనుకుంటున్నాను."],
+    ["TE-2", "Numbers, currency", "మా ఆఫర్ ఏడాదికి తొమ్మిది లక్షల నలభై వేల రూపాయలు. జాయినింగ్ బోనస్ యాభై వేలు వేరుగా ఉంటుంది."],
+    ["TE-3", "Conjuncts, formal words", "మీ దృక్పథం స్పష్టంగా ఉంది. నిర్ణయం తీసుకునే ముందు, మీ అనుభవం నుంచి ఒక కచ్చితమైన ఉదాహరణ కావాలి."],
+    ["TE-4", "Warm reassurance", "కంగారు పడకండి, నిదానంగా ఆలోచించి చెప్పండి. తప్పు సమాధానం అంటూ ఏదీ లేదు."],
+  ] as [string, string, string][]).map(make("te-IN", true)),
 ];
 export const scriptById = (id: string) => SCRIPTS.find((s) => s.id === id);

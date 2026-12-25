@@ -1,8 +1,8 @@
 import { openingLine, SCENARIOS } from "@/features/scenarios/data";
-import { SessionExport, type ConversationNode, type Session, type SessionSettings, type VoiceKey } from "@/schemas";
+import { SessionExport, type ConversationNode, type Session, type SessionSettings, type Source, type VoiceKey } from "@/schemas";
 import { initialState } from "./engine/reducer";
 
-export type Setup = Omit<SessionSettings, "seed"> & { voice: VoiceKey };
+export type Setup = Omit<SessionSettings, "seed"> & { voice: VoiceKey; source?: Source };
 /** The part of a session the server needs. */
 export const settingsOf = (s: Session): SessionSettings => ({
   scenarioId: s.scenarioId, language: s.language, characterId: s.characterId, difficulty: s.difficulty, seed: s.seed,
@@ -18,7 +18,8 @@ export function newSession(setup: Setup, seed = crypto.getRandomValues(new Uint3
     root: {
       id: rootNodeId, sessionId: id, parentId: null, createdAt, branch: { kind: "main", forkedFrom: null }, user: null,
       character: { text: openingLine(setup), delivery: setup.characterId === "arvind" || setup.characterId === "kavya" ? "warm" : "neutral" },
-      state: initialState(setup.scenarioId), speech: [], judgements: [], source: "fixture",
+      state: initialState(setup.scenarioId), speech: [], judgements: [],
+      source: "fixture", // the first line is always written by us, also in a live conversation
     },
   };
 }
@@ -26,7 +27,7 @@ export function newSession(setup: Setup, seed = crypto.getRandomValues(new Uint3
 const NOTICE = "Fixture data. The character's lines, transcripts and feedback were produced by fixed rules, not by a Sarvam model.";
 
 export const buildExport = (session: Session, nodes: ConversationNode[]): SessionExport => ({
-  format: "ananta.session", exportedAt: now(), notice: session.source === "fixture" ? NOTICE : "Simulated conversation.", session, nodes,
+  format: "ananta.session", exportedAt: now(), notice: session.source === "fixture" ? NOTICE : "Simulated conversation. Sarvam models wrote the character's lines, except the first, and the transcripts and feedback. They can be wrong.", session, nodes,
 });
 
 export function readExport(text: string): SessionExport | null {

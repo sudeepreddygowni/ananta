@@ -16,7 +16,7 @@ export const PROBLEMS: Record<RecorderProblem, string> = {
   failed: "The recording could not be read. Try again, or type your reply.",
 };
 
-export type Recording = { level: () => number; stop: () => Promise<ArrayBuffer>; cancel: () => void };
+export type Recording = { /** Called when the microphone goes away by itself: unplugged, or blocked in the browser. */ onLost?: () => void; level: () => number; stop: () => Promise<ArrayBuffer>; cancel: () => void };
 
 const problemOf = (e: unknown): RecorderProblem => {
   const name = e instanceof DOMException ? e.name : "";
@@ -45,8 +45,7 @@ function capture(stream: MediaStream): Recording {
   recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
   recorder.start(250);
   const release = () => { stream.getTracks().forEach((t) => t.stop()); void context.close().catch(() => {}); };
-
-  return {
+  const recording: Recording = {
     level() { analyser.getFloatTimeDomainData(buffer); return Math.min(1, buffer.reduce((m, v) => Math.max(m, Math.abs(v)), 0)); },
     cancel() { recorder.ondataavailable = null; if (recorder.state !== "inactive") recorder.stop(); release(); },
     async stop() {
@@ -55,6 +54,9 @@ function capture(stream: MediaStream): Recording {
       return toWav(new Blob(chunks, { type: recorder.mimeType }));
     },
   };
+
+  stream.getAudioTracks()[0]?.addEventListener("ended", () => recording.onLost?.());
+  return recording;
 }
 
 async function toWav(blob: Blob): Promise<ArrayBuffer> {

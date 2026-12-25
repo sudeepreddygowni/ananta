@@ -1,6 +1,6 @@
 # 21. Test plan
 
-**Last run, 25 December 2026:** 354 unit and integration tests and 42 browser tests pass, locally. CI runs the unit tests and the 38 Chromium tests. The other 4 are key journeys in WebKit at phone size.
+**Last run, 25 December 2026:** 405 unit and integration tests and 50 browser tests pass, locally: 45 in Chromium and 5 in WebKit at phone size. CI runs the unit tests, the Chromium tests and, on PostgreSQL, the spending race with separate connections.
 
 **No automated test:** I7 (player). **Dropped:** I3 (repair), because it would spend credits without asking. **Not done by hand:** real microphone, real phones, Safari, Firefox, VoiceOver.
 
@@ -57,6 +57,12 @@ Tools: Vitest for unit and integration, Playwright for end-to-end, axe for acces
 | E9 | Offline fixture journey with the label visible | P0-11 |
 | E13 | The browser cannot turn live mode on | P0-13 |
 | E14 | Guided first try, explained in Telugu, nothing sent until the person sends it | P0-14, P0-15, P0-16 |
+| E18 | An interview in Telugu, to its review | P0-15, P0-17 |
+| E4d | Microphone check before a conversation; nothing is sent | P0-3 |
+| L1 | Code, consent, a language only a model speaks, every call marked live. Answers written in the test | P0-18 |
+| L2 | Access ends: the reply is kept, nothing becomes a fixture, a code carries on | P0-18 |
+| L3 | Voice changed mid-conversation; a replay makes no request | P0-18 |
+| L4 | Live screens fit and pass axe at 320 and 1440 | P0-18 |
 | E15 | Practice helps when asked, and follows the branch | P0-14, P0-16 |
 | E16 | Challenge: no help, harder question, still branches and reviews | P0-14 |
 | E17 | The character and the person use different languages | P0-15 |

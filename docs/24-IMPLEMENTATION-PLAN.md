@@ -83,7 +83,7 @@ Follow [27](27-SUBMISSION-CHECKLIST.md). Internal deadline 6 PM IST.
 
 Within an area, count verified requirements divided by planned requirements. **Implemented but unverified work counts as zero.** The proposed 50% on day 1 becomes **up to 45%** (10 + 25 + 10), and only if the Phase 02 gate passes. If it slips to the morning of the 26th, the plan still holds.
 
-**Current: about 51%, on 25 December 2026.** Phase 03A and 03B do not move this number, because the plan gives live integration points only for a real conversation. P0-14 to P0-16 were added later and are not in the weights.
+**Current: about 51%, on 25 December 2026.** Phase 03A and 03B do not move this number, because the plan gives live integration points only for a real conversation. Nor does the live interface, until a real model answers. P0-14 to P0-18 were added later and are not in the weights.
 
 | Area | Points | Counted |
 | --- | --- | --- |

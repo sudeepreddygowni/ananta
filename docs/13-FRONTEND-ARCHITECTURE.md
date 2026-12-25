@@ -64,6 +64,8 @@ The two slow loads came during heavy automated testing from one connection. Thei
 
 **Phase 03A, 25 December 2026:** script files named in the page, compressed. `/` is unchanged at 203.5 KB. `/scenarios` went from 225.3 to 228.1 KB, `/simulation` from 236.9 to 240.1 and `/review` from 233.6 to 238.2. This count includes files fetched later, so it is higher than the table above.
 
+**Live screens and coaching, 25 December 2026**, same count: `/` 204 KB, `/scenarios` 238, `/simulation` 251, `/review` 247, `/lab` 245, `/research` 183. The landing page did not grow. The others grew by about 10 KB each for live access, the summary and the new controls. `/simulation` is over its 200 KB budget by this wider count.
+
 What changed: ₹ alone was fetching a 90 KB font file, so it now has its own 1 KB file. Devanagari keeps one weight. The landing page no longer loads validation or browser storage. Artwork timing is in [15](15-MOTION-AND-INTERACTION.md). Lighthouse and real devices have not been used.
 
 ## Fallbacks

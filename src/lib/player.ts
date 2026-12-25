@@ -11,6 +11,7 @@ let levels: { at: number[]; perSec: number } | null = null;
 let state: PlayerState = { key: null, status: "idle", time: 0, duration: 0, rate: 1 };
 let ended: (() => void) | null = null;
 let ticket = 0;
+let volume = 1;
 const listeners = new Set<() => void>();
 const set = (s: Partial<PlayerState>) => { state = { ...state, ...s }; listeners.forEach((l) => l()); };
 
@@ -18,6 +19,7 @@ function element(): HTMLAudioElement {
   if (audio) return audio;
   audio = new Audio();
   audio.preload = "auto";
+  audio.volume = volume;
   let frame = 0;
   const follow = () => { if (!audio || audio.paused) return; set({ time: audio.currentTime }); frame = requestAnimationFrame(follow); };
   audio.addEventListener("playing", () => { set({ status: "playing" }); cancelAnimationFrame(frame); follow(); });
@@ -60,6 +62,8 @@ export const player = {
   stop() { ticket++; unload(); if (state.key) set({ key: null, status: "idle", time: 0, duration: 0 }); },
   seek(t: number) { if (!audio || !url) return; audio.currentTime = t; set({ time: t }); },
   setRate(rate: number) { if (audio) audio.playbackRate = rate; set({ rate }); },
+  /** From 0 to 1. Phones may ignore it and use their own buttons. */
+  setVolume(v: number) { volume = Math.min(1, Math.max(0, v)); if (audio) audio.volume = volume; },
   /** How loud the clip is right now, measured from its samples. */
   level: () => (levels && state.status === "playing" && audio ? (levels.at[Math.floor(audio.currentTime * levels.perSec)] ?? 0) : 0),
   get: () => state,

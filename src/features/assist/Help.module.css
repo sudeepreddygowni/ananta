@@ -9,5 +9,13 @@
 .help li { border-top: var(--hair); padding-top: var(--s2); }
 .help h3 { font-size: 15px; font-weight: 540; letter-spacing: 0; line-height: 1.35; }
 .text { margin: var(--s1) 0; font-size: 17px; line-height: 1.4; }
-.help :lang(te), .help :lang(hi) { line-height: 1.6; }
+.steps { display: flex; flex-wrap: wrap; gap: 2px var(--s4); margin: var(--s2) 0; padding: 0; counter-reset: step; list-style: none; font-size: 16px; }
+.steps li { counter-increment: step; }
+.help .steps li { border: 0; padding: 0; }
+.steps li::before { content: counter(step) " "; font: 500 13px/1 var(--mono); color: var(--cobalt); }
+.phrases { border-top: var(--hair); margin-top: var(--s3); }
+.phrases summary { display: flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 520; cursor: pointer; }
+.phrases dl div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s4); padding: 6px 0; font-size: 16px; line-height: 1.45; }
+.phrases dd { color: var(--ink-2); }
+.help :not(:lang(en)) { line-height: 1.6; }
 @media (max-height: 640px) { .help { max-height: 24svh; } }

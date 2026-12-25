@@ -60,11 +60,11 @@ State management is `useReducer` plus context. No state library, animation libra
 
 ## Modes
 
-A plain request always runs on fixtures. A request is live only when it asks for it, with the header `x-ananta-mode: live`, and passes every condition below. The page never sends that header today.
+A plain request always runs on fixtures. A request is live only when it asks for it, with the header `x-ananta-mode: live`, and passes every condition below. The page sends it only in a conversation or Voice Lab run started with live access.
 
-1. `LIVE_APPROVED` is true in `src/providers/registry.ts`. **It is false**, so nothing below is reached.
+1. `LIVE_SCOPE` in `src/providers/registry.ts` allows this place: `"none"`, `"local"` (this machine only, refused on Vercel and in CI) or `"all"`. **It is `"none"`**, so nothing below is reached.
 2. Every setting in `.env.example` is present and well formed.
-3. A shared, durable usage store is connected. **None exists.**
+3. A durable usage store is connected: PostgreSQL shared by every server, or a file on this machine for local work. **No shared database exists.**
 4. Same origin, a valid signed cookie, a new request ID, a known price and room in every budget.
 
 A live request that fails is refused. It is **never** answered with a fixture. Every response carries `source`, and the interface labels fixtures from it.
@@ -77,11 +77,11 @@ A live request that fails is refused. It is **never** answered with a fixture. E
 | Model | Bulbul v4 Flash | Sarvam's latest TTS model |
 | Good for | Replies that must come quickly | Lines where delivery matters, and the Voice Lab |
 | Delivery | Not applied. The text is spoken as written | Mapped on the server from the private configuration |
-| Status | Written, never run | Written, never run. Private settings are missing |
+| Status | Written, never run | Written against its private documentation, never run |
 
-**Decision:** a conversation chooses one voice at the start and keeps it. We will not mix them inside one conversation, and we will not use one when the other fails. Each clip records its voice, and the server names the voice that spoke in `x-ananta-voice`. The page refuses audio from any other voice, so a comparison cannot be mislabelled.
+**Decision:** a conversation keeps the voice chosen in setup until the person changes it. We never use one when the other fails. Each clip records its voice, and the server names the voice that spoke in `x-ananta-voice`. The page refuses audio from any other voice, so a comparison cannot be mislabelled.
 
-**Still open:** whether the expressive voice is quick enough for a live conversation. If the first real measurements say no, it stays in the Voice Lab and on replay. Setup does not offer the choice yet.
+**Still open:** whether the expressive voice is quick enough for a live conversation. If the first real measurements say no, it stays in the Voice Lab and on replay. Setup offers both, with Fast conversation chosen, and says that the other may be slower.
 
 ## Delivery without markup in the text
 

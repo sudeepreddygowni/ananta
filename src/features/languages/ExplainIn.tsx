@@ -1,12 +1,12 @@
 "use client";
 import type { Language } from "@/schemas";
-import { EXPLAINED_IN, htmlLang, nativeName } from "./registry";
+import { EXPLAINED_IN, htmlLang, LANGUAGE_CODES, nativeName } from "./registry";
 import s from "./ExplainIn.module.css";
 
 /** Which language hints and feedback are written in. It never changes the conversation itself. */
-export const ExplainIn = ({ value, onChange }: { value: Language; onChange: (l: Language) => void }) => (
+export const ExplainIn = ({ value, onChange, live = false, label = "Explain things in" }: { value: Language; onChange: (l: Language) => void; /** A live model can explain in every language. Written explanations exist in three. */ live?: boolean; label?: string }) => (
   <label className={s.explain}>
-    <span>Explain things in</span>
-    <select value={value} onChange={(e) => onChange(e.target.value as Language)}>{EXPLAINED_IN.map((l) => <option key={l} value={l} lang={htmlLang(l)}>{nativeName(l)}</option>)}</select>
+    <span>{label}</span>
+    <select value={value} onChange={(e) => onChange(e.target.value as Language)}>{(live ? LANGUAGE_CODES : EXPLAINED_IN).map((l) => <option key={l} value={l} lang={htmlLang(l)}>{nativeName(l)}</option>)}</select>
   </label>
 );

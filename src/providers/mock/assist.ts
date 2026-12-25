@@ -2,6 +2,7 @@ import { placeholders } from "@/features/assist/placeholders";
 import { stageOf, type Stage } from "@/features/assist/stage";
 import { isExplained, isPlayable, resolveLanguages, type ExplainedLanguage, type PlayableLanguage } from "@/features/languages/registry";
 import { ProviderError } from "@/lib/http";
+import { phrasesFor, STEPS } from "./coaching";
 import type { AnswerAssistant } from "../types";
 
 /** Written by hand. Hindi, mixed and Telugu lines are drafts that a fluent reader has not checked. */
@@ -93,7 +94,8 @@ export const mockAssistant: AnswerAssistant = {
     if (!isExplained(explainIn) || !isPlayable(input)) throw new ProviderError("unsupported_language");
     const stage = stageOf(settings.scenarioId, state), [hint, why] = HINTS[explainIn][stage];
     return {
-      hint, why, explainedIn: explainIn,
+      hint, why, explainedIn: explainIn, steps: STEPS[explainIn][stage], phrases: phrasesFor(settings.scenarioId, input, explainIn),
+      rewrites: [], // rules cannot reword someone's own sentence
       suggestions: EXAMPLES[input][stage].map((text, i) => ({ id: `${stage}-${i + 1}`, approach: APPROACH[explainIn][i]![0], text, why: APPROACH[explainIn][i]![1], needs: placeholders(text) })),
     };
   },

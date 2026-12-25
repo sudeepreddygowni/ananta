@@ -1,2 +1,4 @@
 .source { display: inline-flex; align-items: center; gap: 7px; color: var(--caution); font: 500 13px/1.3 var(--mono); }
 .source::before { content: ""; width: 8px; height: 8px; box-shadow: inset 0 0 0 2px var(--caution); flex: none; }
+.source[data-source="live"] { color: var(--cobalt); }
+.source[data-source="live"]::before { box-shadow: none; background: var(--cobalt); }

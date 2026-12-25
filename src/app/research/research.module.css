@@ -23,6 +23,11 @@
 .try a { display: inline-flex; align-items: center; min-height: 60px; padding: 0 28px; background: var(--paper); color: var(--ink); font-size: 19px; font-weight: 520; text-decoration: none; }
 .try a:hover { background: var(--ink); color: var(--paper); }
 .try a:focus-visible { outline-color: var(--paper); }
+.table { overflow-x: auto; }
+.table table { width: 100%; min-width: 640px; font-size: 16px; line-height: 1.4; }
+.table th, .table td { text-align: left; font-weight: 400; vertical-align: baseline; padding: 10px var(--s4) 10px 0; border-top: var(--hair); }
+.table thead th { font-size: 14px; color: var(--ink-2); border-top: 0; }
+.table tbody th { font-weight: 540; font-size: 18px; }
 @media (max-width: 899px) {
   .status, .split { grid-template-columns: 1fr; }
   .status p { grid-column: 1; }

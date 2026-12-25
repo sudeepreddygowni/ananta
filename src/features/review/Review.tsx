@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button, ButtonLink, Confirm, Message, Notice, SourceLabel, TextButton } from "@/components/ui";
 import { ConversationGraph, GraphOutline } from "@/features/graph/ConversationGraph";
 import { ExplainIn } from "@/features/languages/ExplainIn";
-import { htmlLang, isExplained, resolveLanguages } from "@/features/languages/registry";
+import { htmlLang, isExplained, languageName, resolveLanguages } from "@/features/languages/registry";
 import { characterOf, DIMENSIONS, SCENARIOS } from "@/features/scenarios/data";
 import { explainQuestion } from "@/features/scenarios/explanations";
 import { hiddenLimits } from "@/features/simulation/engine/reducer";
@@ -15,9 +15,11 @@ import { download } from "@/lib/download";
 import { player } from "@/lib/player";
 import { getStore } from "@/lib/storage";
 import type { ConversationNode, Judgement } from "@/schemas";
+import { Another } from "./Another";
 import { Compare } from "./Compare";
 import { normalise } from "./evidence";
 import { lakh, outcomeSentence } from "./outcome";
+import { summarisePath, type Point } from "./summary";
 import s from "./Review.module.css";
 
 export function Review({ id }: { id: string }) {
@@ -47,7 +49,10 @@ function Loaded({ session, nodes, audioFor, assess, explainIn }: Loaded & Omit<R
   const path = pathTo(nodes, end.id);
   const said = path.filter((n) => n.user);
   const limits = hiddenLimits(session.scenarioId, session.seed);
-  const branches = leaves(nodes);
+  const branches = leaves(nodes), live = session.source === "live";
+  const sum = summarisePath(said, scenario.questions, session.difficulty);
+  // Challenge keeps its promise: no help until the conversation is over.
+  const helpOpen = session.mode !== "challenge" || end.state.outcome !== "open";
 
   useEffect(() => () => { run.current++; player.stop(); }, []);
   const choose = (id: string) => { setQuote(null); setSelected(id); };
@@ -65,7 +70,8 @@ function Loaded({ session, nodes, audioFor, assess, explainIn }: Loaded & Omit<R
     step(0);
   };
   const remove = async () => { stop(); await (await getStore()).deleteSession(session.id); router.push("/scenarios"); };
-  const saveText = () => download(`ananta-${session.scenarioId}.txt`, [`${scenario.title} with ${who.name}. Simulated conversation, fixture data.`, "", ...path.flatMap((n) => [...(n.user ? [`You: ${n.user.text}`] : []), `${first}: ${n.character.text}`, ""])].join("\n"), "text/plain");
+  const lines = (title: string, points: Point[]) => (points.length ? [title, ...points.map((p) => `- ${explainQuestion(p.question, "en-IN").label} ${p.yes} of ${p.of}. “${p.quote}”`), ""] : []);
+  const saveText = () => download(`ananta-${session.scenarioId}.txt`, [`${scenario.title} with ${who.name}. Simulated conversation, ${live ? "written by Sarvam models" : "fixture data"}.`, "", ...path.flatMap((n) => [...(n.user ? [`You: ${n.user.text}`] : []), `${first}: ${n.character.text}`, ""]), outcomeSentence(session.scenarioId, end.state), "", ...lines("What worked", sum.strengths), ...lines("Work on next", sum.improve)].join("\n"), "text/plain");
 
   return (
     <main id="main" tabIndex={-1} className={s.page}>
@@ -82,6 +88,23 @@ function Loaded({ session, nodes, audioFor, assess, explainIn }: Loaded & Omit<R
         {problem && <Notice tone="error">{problem}</Notice>}
       </div>
 
+      <section className={s.sum} aria-label="Summary of this path">
+        <div>
+          <h2>What worked</h2>
+          {sum.strengths.length ? <ul>{sum.strengths.map((p) => <li key={p.question.id}><h3 lang={explained}>{explainQuestion(p.question, learnIn).label}</h3><p>Yes, {p.yes} of {p.of}. <q lang={mine}>{p.quote}</q></p></li>)}</ul> : <p>{sum.waiting ? "Feedback is still arriving." : "No question got a clear yes every time. That's what practice is for."}</p>}
+        </div>
+        <div>
+          <h2>Work on next</h2>
+          {sum.improve.length ? <ul>{sum.improve.map((p) => <li key={p.question.id}><h3 lang={explained}>{explainQuestion(p.question, learnIn).label}</h3><p>Yes, {p.yes} of {p.of}. <span lang={explained}>{explainQuestion(p.question, learnIn).tip}</span></p></li>)}</ul> : <p>{sum.waiting ? "Feedback is still arriving." : "Nothing was missing from these replies."}</p>}
+        </div>
+        <div>
+          <h2>Try this</h2>
+          {sum.next?.kind === "retry" ? <><p>Give your answer at {turnName(nodes, sum.next.nodeId)} again, and change one thing: <span lang={explained}>{explainQuestion(scenario.questions.find((q) => q.id === (sum.next as { questionId: string }).questionId)!, learnIn).tip}</span></p><ButtonLink kind="secondary" href={`/simulation/${session.id}?retry=${sum.next.nodeId}`}>Answer {turnName(nodes, sum.next.nodeId)} again</ButtonLink></>
+            : sum.next ? <><p>{sum.next.kind === "harder" ? "Hold the same conversation with someone less patient." : "Take these habits into a different conversation."}</p><ButtonLink kind="secondary" href={`/scenarios?scenario=${sum.next.kind === "harder" ? session.scenarioId : session.scenarioId === "offer" ? "interview" : "offer"}`}>Set it up</ButtonLink></>
+            : <p>Come back when there is feedback to build on.</p>}
+        </div>
+      </section>
+
       <div className={s.body}>
         <div className={s.map}>
           <ConversationGraph nodes={nodes} focusId={selected} onSelect={(id) => { stop(); choose(id); }} label="Conversation map" level={player.level} className={s.graph} />
@@ -93,7 +116,8 @@ function Loaded({ session, nodes, audioFor, assess, explainIn }: Loaded & Omit<R
             {node.parentId && <blockquote className={s.asked} lang={lang}>{byId(nodes, node.parentId).character.text}</blockquote>}
             {node.user && <p className={s.reply} lang={mine}><Marked text={node.user.text} quote={quote} /></p>}
             <blockquote className={s.answered} lang={lang}>{node.character.text}</blockquote>
-            {node.user?.transcript && <p className="quiet">Spoken, {node.user.transcript.durationSec} s. {node.user.transcript.source === "fixture" ? "The words came from an example transcript" : "Transcribed"}{node.user.transcript.edited ? ", then edited by you." : "."}</p>}
+            {node.user?.transcript && <p className="quiet">Spoken, {node.user.transcript.durationSec} s. {node.user.transcript.source === "fixture" ? "The words came from an example transcript" : "Written down by a model"}{node.user.transcript.edited ? ", then edited by you." : "."}</p>}
+            {live && node.replyMs !== undefined && <p className="data quiet">{[node.user?.transcript?.hearMs !== undefined && `Heard in ${(node.user.transcript.hearMs / 1000).toFixed(1)} s`, `Answered in ${(node.replyMs / 1000).toFixed(1)} s`, node.speech[0] && `Voiced in ${(node.speech[0].latencyMs / 1000).toFixed(1)} s`].filter(Boolean).join(". ")}.</p>}
             {node.user?.helped && <p className="quiet">Started from a suggestion.</p>}
             {node.user && <ButtonLink href={`/simulation/${session.id}?retry=${node.id}`}>Try {turnName(nodes, node.id)} again</ButtonLink>}
           </section>
@@ -101,9 +125,10 @@ function Loaded({ session, nodes, audioFor, assess, explainIn }: Loaded & Omit<R
           {node.user && (
             <section className={s.feedback} aria-labelledby="fb">
               <h2 id="fb">What your answer did</h2>
-              <p className={s.note}><SourceLabel source={node.source}>Fixture feedback</SourceLabel> Pattern rules wrote this, with fixed percentages. No model read your answer.</p>
+              <p className={s.note}><SourceLabel source={node.source}>{node.source === "live" ? "Judged by a model" : "Fixture feedback"}</SourceLabel> {node.source === "live" ? "A Sarvam model answered each question. The percentage is how sure it was, not a mark. It can be wrong." : "Pattern rules wrote this, with fixed percentages. No model read your answer."}</p>
+              {learnIn !== spoken.explanation && <p className={s.note}>These questions are not written in {languageName(spoken.explanation)} yet, so they are in English.</p>}
               <ExplainIn value={learnIn} onChange={(l) => void explainIn(l)} />
-              {node.judgements.length === 0 ? <Notice action={<Button kind="secondary" onClick={() => void assess(node.id).catch(() => setProblem("Feedback didn't load. Try again in a moment."))}>Get feedback</Button>}>Feedback for this turn hasn&apos;t arrived.</Notice> : (
+              {node.judgements.length === 0 ? <Notice action={<Button kind="secondary" onClick={() => void assess(node.id).catch(() => setProblem(session.source === "live" ? "Feedback didn't load. Your live access may have ended." : "Feedback didn't load. Try again in a moment."))}>Get feedback</Button>}>Feedback for this turn hasn&apos;t arrived.</Notice> : (
                 <ul>
                   {node.judgements.map((j) => {
                     const q = scenario.questions.find((x) => x.id === j.questionId), e = j.evidence[0]!, whole = normalise(node.user!.text) === e.quote;
@@ -127,6 +152,8 @@ function Loaded({ session, nodes, audioFor, assess, explainIn }: Loaded & Omit<R
               </details>
             </section>
           )}
+
+          {node.user && node.parentId && helpOpen && <Another key={`${node.id}:${spoken.explanation}`} session={session} node={node} parent={byId(nodes, node.parentId)} explainIn={spoken.explanation} />}
 
           <section className={s.glance} aria-labelledby="glance">
             <h2 id="glance">This path, turn by turn</h2>

@@ -15,7 +15,7 @@
 .them { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s3); align-items: start; }
 .them blockquote { margin: 0; font-size: 18px; line-height: 1.42; color: var(--ink-2); }
 .script li[data-now] .them blockquote { font-size: clamp(25px, 2.75vw, 44px); font-weight: 500; line-height: 1.16; letter-spacing: -0.028em; color: var(--ink); text-wrap: pretty; }
-.script li[data-now] .them blockquote:lang(hi) { letter-spacing: 0; line-height: 1.42; font-size: clamp(23px, 2.45vw, 38px); }
+.script li[data-now] .them blockquote:not(:lang(en)) { letter-spacing: 0; line-height: 1.42; font-size: clamp(23px, 2.45vw, 38px); }
 .thinking { font-size: clamp(22px, 2.2vw, 34px); font-weight: 500; letter-spacing: -0.02em; color: var(--ink-3); }
 .thinking::after { content: ""; display: inline-block; width: 0.5em; height: 0.12em; margin-left: 0.2em; background: var(--cobalt); animation: wait 1s steps(3, jump-none) infinite; transform-origin: left; }
 @keyframes wait { from { transform: scaleX(1); } to { transform: scaleX(4); } }
@@ -30,6 +30,9 @@
 .facts dd { margin: 0; font-size: 23px; font-weight: 540; letter-spacing: -0.03em; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .graph { flex: 1; min-height: 200px; }
 .session { padding: var(--s3) var(--s4); border-top: var(--rule); font-size: 15px; line-height: 1.4; display: grid; gap: 4px; }
+.setting { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); align-items: center; gap: var(--s3); min-height: 44px; }
+.setting select { min-height: 44px; min-width: 0; border: 0; border-bottom: var(--hair); border-radius: 0; background: none; color: var(--ink); font-weight: 520; }
+.setting input { width: 100%; accent-color: var(--cobalt); }
 .session div { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); min-height: 48px; }
 .sheet { border: 0; padding: 0; margin: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; background: var(--paper); color: var(--ink); overflow-y: auto; }
 .sheetHead { display: flex; justify-content: space-between; align-items: center; padding: var(--s3) var(--side); border-bottom: var(--rule); }
@@ -50,5 +53,5 @@
   .dock { padding-block: var(--s3) var(--s1); gap: var(--s2); }
   .script { padding-block: var(--s4); }
 }
-@media (max-width: 480px) { .bar :global(.quiet) { display: block; font-size: 14px; } .bar p { line-height: 1.25; min-width: 0; } .compact .facts { gap: var(--s3); } }
+@media (max-width: 480px) { .bar :global(.quiet) { display: block; font-size: 14px; } .bar p { line-height: 1.25; min-width: 0; font-size: 15px; overflow-wrap: normal; } .compact .facts { gap: var(--s3); } }
 @media (max-height: 640px) { .script li[data-now] .them blockquote { font-size: 22px; } .script { padding-block: var(--s3); } }

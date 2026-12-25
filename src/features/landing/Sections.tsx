@@ -25,7 +25,7 @@ export function LabBand() {
   const box = useRef<HTMLElement>(null);
   const [clips, setClips] = useState<Partial<Record<VoiceKey, ArrayBuffer>>>({});
   const waiting = useRef<Partial<Record<VoiceKey, Promise<ArrayBuffer>>>>({});
-  const need = useCallback((voice: VoiceKey) => (waiting.current[voice] ??= import("@/lib/api").then((api) => api.askSpeech({ text: LINE, language: "en-IN", voice, delivery: "firm", settings: {} })).then((r) => { setClips((c) => ({ ...c, [voice]: r.bytes })); return r.bytes; }).catch((e) => { delete waiting.current[voice]; throw e; })), []);
+  const need = useCallback((voice: VoiceKey) => (waiting.current[voice] ??= import("@/lib/api").then((api) => api.askSpeech({ text: LINE, language: "en-IN", voice, delivery: "firm", settings: {} }, api.FIXTURE)).then((r) => { setClips((c) => ({ ...c, [voice]: r.bytes })); return r.bytes; }).catch((e) => { delete waiting.current[voice]; throw e; })), []);
   useEffect(() => {
     if (!box.current) return;
     const seen = new IntersectionObserver(([e]) => { if (!e!.isIntersecting) return; seen.disconnect(); for (const v of ["stable", "latest"] as const) need(v).catch(() => {}); }, { rootMargin: "300px" });

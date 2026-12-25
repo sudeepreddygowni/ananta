@@ -4,18 +4,27 @@
 
 **Documented means Sarvam's pages say so. Nothing here is verified:** no live call has been made and nobody on this project has heard these voices in the app.
 
-| Languages | Speech to text | Dialogue | Released voice | Latest TTS model | Conversation in the app today |
+| Languages | Speech to text | Dialogue | Released voice | Latest TTS model | In the app today |
 | --- | --- | --- | --- | --- | --- |
-| English, Hindi | Documented | Documented | Documented | Private | Yes, on fixtures |
-| Hindi and English mixed | Documented | Documented | Documented, sent as Hindi | Private | Yes, on fixtures |
-| Telugu, Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia | Documented | Documented | Documented | Private | No. The server refuses, and setup says why |
-| Assamese, Urdu, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili, Dogri | Documented | Not documented | Not documented | Private | No. Transcription only, even with live mode |
+| English, Hindi, Telugu | Documented | Documented | Documented | Private | Complete on fixtures, ready for live |
+| Hindi and English mixed | Documented | Documented | Documented, sent as Hindi | Private | Complete on fixtures, ready for live |
+| Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia | Documented | Documented | Documented | Private | Opening lines and adapters only. Offered in live mode, never on fixtures |
+| Assamese, Urdu, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili, Dogri | Documented | Not documented | Not documented | Private | No |
+
+## Validation matrix
+
+| Languages | Documented | Implemented | Smoke-tested | Human-evaluated |
+| --- | --- | --- | --- | --- |
+| English, Hindi, Telugu, Hindi and English | Yes | Yes | **No** | **No** |
+| Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia | Yes | Live path only | **No** | **No** |
+
+The Research page shows the same table from the registry. `SMOKE_TESTED` and `HUMAN_EVALUATED` change only with a record.
 
 **Private** means the documentation is not public, so this page and the code do not say. The server reads the languages from its private configuration, and refuses any that is not listed with a named voice.
 
 **An assumption:** the dialogue model's page says it covers the ten most-spoken Indian languages and English, without naming them. We take these to be the ten the released voices support.
 
-**Hints and feedback** are written in English, Hindi and Telugu. The Hindi and Telugu text is a draft that no fluent reader has checked.
+**Hints and feedback on fixtures** are written in English, Hindi and Telugu. The Hindi and Telugu text is a draft that no fluent reader has checked.
 
 ## Four separate choices
 

@@ -1,16 +1,19 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { askJudgements, askTurn, CallError } from "@/lib/api";
+import { askJudgements, askTurn, CallError, type Via } from "@/lib/api";
 import { lineAudio } from "@/lib/speech";
 import { getStore } from "@/lib/storage";
-import type { ConversationNode, Language, Session, UserReply } from "@/schemas";
+import type { ConversationNode, Language, Session, UserReply, VoiceKey } from "@/schemas";
 import { byId, forkFrom, pathTo } from "./engine/tree";
 import { newId, settingsOf } from "./session";
 import { resolveLanguages } from "@/features/languages/registry";
-import { modeOf } from "@/features/scenarios/data";
+import { characterOf, modeOf } from "@/features/scenarios/data";
 
 export type Loaded = { session: Session; nodes: ConversationNode[] };
 type View = { status: "loading" } | { status: "missing" } | { status: "broken"; message: string } | ({ status: "ready" } & Loaded);
+
+/** A live conversation makes live calls for as long as it lasts. It never turns into a fixture one. */
+export const viaOf = (s: Session, key?: string): Via => (s.source === "live" ? { source: "live", conversation: s.id, key } : { source: "fixture" });
 
 /** Loads one session and offers the only ways to change it. Screens never write to storage themselves. */
 export function useSession(id: string) {
@@ -44,6 +47,12 @@ export function useSession(id: string) {
     await (await getStore()).updateSession(id, { explanationLanguage }).catch(() => {}); // still applies on this page
   }, [id, update]);
 
+  /** Changes the voice of the character from here on. Clips already made stay as they are. */
+  const speakWith = useCallback(async (voice: VoiceKey) => {
+    update((l) => ({ ...l, session: { ...l.session, voice } }));
+    await (await getStore()).updateSession(id, { voice }).catch(() => {});
+  }, [id, update]);
+
   const replaceNode = useCallback((node: ConversationNode) => update((l) => ({ ...l, nodes: l.nodes.map((n) => (n.id === node.id ? node : n)) })), [update]);
 
   /** Sends a reply. `retry` is the turn being answered again; the new turn becomes its sibling. */
@@ -51,18 +60,19 @@ export function useSession(id: string) {
     const { session, nodes } = latest.current!;
     const place = retry ? forkFrom(nodes, retry) : { parentId: session.currentNodeId, branch: { kind: "main" as const, forkedFrom: null } };
     const parent = byId(nodes, place.parentId);
-    const nodeId = newId();
+    const nodeId = newId(), asked = performance.now();
     const answer = await askTurn({
       settings: settingsOf(session), nodeId, state: parent.state, reply: user.text,
       history: pathTo(nodes, parent.id).map((n) => ({ user: n.user?.text ?? null, character: n.character.text })),
-    });
-    const node: ConversationNode = { id: nodeId, sessionId: session.id, createdAt: new Date().toISOString(), ...place, user, character: answer.character, state: answer.state, speech: [], judgements: [], source: answer.source, context: { mode: modeOf(session), languages: resolveLanguages(session) } };
+    }, viaOf(session, nodeId));
+    const replyMs = Math.round(performance.now() - asked);
+    const node: ConversationNode = { id: nodeId, sessionId: session.id, createdAt: new Date().toISOString(), ...place, user, character: answer.character, state: answer.state, speech: [], judgements: [], source: answer.source, context: { mode: modeOf(session), languages: resolveLanguages(session) }, replyMs };
     const store = await getStore();
     try { await store.addNode(node); }
     catch { throw new CallError("bad_input", "This browser is out of storage space. Export or delete an older conversation, then send again.", true); }
     update((l) => ({ ...l, nodes: [...l.nodes, node] }));
     await goTo(nodeId);
-    void askJudgements({ settings: settingsOf(session), nodeId, previousLine: parent.character.text, reply: user.text })
+    void askJudgements({ settings: settingsOf(session), nodeId, previousLine: parent.character.text, reply: user.text }, viaOf(session, `${nodeId}-judge`))
       .then(async ({ judgements }) => replaceNode(await store.attach(nodeId, { judgements })))
       .catch(() => {}); // review offers a retry
     return node;
@@ -70,16 +80,16 @@ export function useSession(id: string) {
 
   const audioFor = useCallback((nodeId: string) => async () => {
     const { session, nodes } = latest.current!;
-    return lineAudio(session.id, byId(nodes, nodeId), session.language, session.voice, async (v) => replaceNode(await (await getStore()).attach(nodeId, { speech: [v] })));
+    return lineAudio(session.id, byId(nodes, nodeId), session.language, session.voice, characterOf(session.scenarioId, session.characterId).speaker, viaOf(session), async (v) => replaceNode(await (await getStore()).attach(nodeId, { speech: [v] })));
   }, [replaceNode]);
 
   const assess = useCallback(async (nodeId: string) => {
     const { session, nodes } = latest.current!;
     const node = byId(nodes, nodeId);
     if (!node.user || !node.parentId) return;
-    const { judgements } = await askJudgements({ settings: settingsOf(session), nodeId, previousLine: byId(nodes, node.parentId).character.text, reply: node.user.text });
+    const { judgements } = await askJudgements({ settings: settingsOf(session), nodeId, previousLine: byId(nodes, node.parentId).character.text, reply: node.user.text }, viaOf(session));
     replaceNode(await (await getStore()).attach(nodeId, { judgements }));
   }, [replaceNode]);
 
-  return { view, goTo, reply, audioFor, assess, explainIn };
+  return { view, goTo, reply, audioFor, assess, explainIn, speakWith };
 }

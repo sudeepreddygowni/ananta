@@ -19,7 +19,8 @@ export async function connectStore(env: Record<string, string | undefined> = pro
   if (url === "local") return env.VERCEL ? null : (await import("./usage/local")).localStore();
   if (!/^postgres(?:ql)?:\/\//.test(url)) return null;
   shared ??= import("pg").then(({ default: { Pool } }) => {
-    const pool = new Pool({ connectionString: url, max: 5, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 5_000, statement_timeout: 5_000 });
+    const pool = new Pool({ connectionString: url, max: 5, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 5_000, query_timeout: 5_000 });
+    // query_timeout is kept on our side: a pooled Neon address may refuse settings sent while connecting.
     pool.on("error", () => {}); // an idle connection was closed; the next query opens another
     return postgresStore(pool as unknown as Parameters<typeof postgresStore>[0]);
   });

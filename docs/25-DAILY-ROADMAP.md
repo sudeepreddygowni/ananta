@@ -9,8 +9,12 @@ All times IST. Status words: **Planned, In progress, Implemented, Verified, Bloc
 | Phase 00 documents | Claude | Verified, approved |
 | Phases 01 and 02 | Claude | Verified on mock providers |
 | Public repository, CI, live site | Claude | Verified |
+| Complete screens for live conversations, coaching, review and Voice Lab | Claude | Verified on fixtures and written answers |
+| First real Sarvam request | Owner approves, Claude runs | Blocked: price and approval |
 | Connect GitHub to Vercel ([22](22-DEPLOYMENT-PLAN.md)) | Owner | Planned |
 | Read Discord `#rules`; check the leaderboard entry | Owner | Planned |
+
+**Summary for the checkpoint.** Not posted anywhere. Built today: rehearse an interview or a salary talk in English, Hindi, Telugu or a Hindi and English mix; go back to any turn and answer differently; get help that leaves gaps for your own facts; read a review that points at your words; compare two voices blind. Everything runs on labelled fixtures. No Sarvam model has been called and no credits are spent. Next: the first real voice.
 
 ## 26 December: real voices
 

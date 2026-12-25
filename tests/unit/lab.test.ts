@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answersCsv, answerTrial, newTest, summarise, testExport, trialsOf } from "@/features/lab/blind";
+import { answersCsv, answerTrial, newTest, ratingsOf, summarise, testExport, trialsOf } from "@/features/lab/blind";
 import { SCRIPTS } from "@/features/lab/scripts";
 import { ListeningTest, type Condition } from "@/schemas";
 import { encodeWav, matchLoudness, parseWav } from "@/lib/wav";
@@ -40,7 +40,7 @@ describe("blind test (L1)", () => {
     const t = answerTrial(newTest(ids, a, b, 3), 0, reply);
     const rows = answersCsv(t).trim().split("\r\n");
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toBe("test,listener,trial,script,first,preferred,clarity_a,clarity_b,replays,answered_at,source");
+    expect(rows[0]).toBe("test,listener,trial,script,first,preferred,clarity_a,clarity_b,natural_a,natural_b,words_a,words_b,heard_a,heard_b,comment,replays,answered_at,source");
     expect(rows[1]).toContain(",fixture");
     expect(answersCsv({ ...t, listenerId: "=1+1" })).toContain("'=1+1");
     expect(testExport(t)).toMatchObject({ format: "ananta.listening-test", version: 1, notice: expect.stringContaining("not a finding") });
@@ -66,5 +66,23 @@ describe("loudness matching", () => {
     const silent = encodeWav(new Float32Array(100), 16000), loud = tone(0.5);
     expect(matchLoudness(silent, loud)).toEqual([silent, loud]);
     expect(matchLoudness(new ArrayBuffer(3), loud)[1]).toBe(loud);
+  });
+});
+
+describe("ratings and sources", () => {
+  const run = (source?: "live" | "fixture") => newTest(["EN-1"], { voice: "stable", speaker: "one", delivery: "warm", settings: {} }, { voice: "latest", speaker: "one", delivery: "warm", settings: {} }, 5, source);
+  const reply = { preferred: "first", clarityFirst: 4, claritySecond: 2, naturalFirst: 5, naturalSecond: 1, wordsFirst: 3, wordsSecond: 4, heardFirst: "warm", heardSecond: "unsure", comment: "=SUM(A1)", replays: 0 } as const;
+  it("turns every rating back into A and B, whichever played first", () => {
+    const t = answerTrial(run(), 0, reply), x = t.answers[0]!, first = x.firstIs, other = first === "a" ? "b" : "a";
+    expect(ratingsOf(x)[first]).toEqual({ clarity: 4, natural: 5, words: 3, heard: "warm" }); expect(ratingsOf(x)[other]).toEqual({ clarity: 2, natural: 1, words: 4, heard: "unsure" });
+  });
+  it("exports them with a safe comment, and still reads an older answer without them", () => {
+    const rows = answersCsv(answerTrial(run(), 0, reply)).trim().split("\r\n");
+    expect(rows[0]).toContain("natural_a,natural_b,words_a,words_b,heard_a,heard_b,comment"); expect(rows[1]).toContain("'=SUM(A1)");
+    expect(answersCsv(answerTrial(run(), 0, { preferred: "none", clarityFirst: 3, claritySecond: 3, replays: 0 }))).toContain(",,,,,,");
+  });
+  it("says in the export whether real voices were heard, and never calls one listener a finding", () => {
+    expect(testExport(run()).notice).toMatch(/Fixture tones/); expect(testExport(run("live"))).toMatchObject({ test: { source: "live" }, notice: expect.stringMatching(/not a finding/) });
+    expect(testExport(run("live")).notice).not.toMatch(/Fixture/);
   });
 });

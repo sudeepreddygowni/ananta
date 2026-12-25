@@ -1,5 +1,5 @@
 import type { PlayableLanguage } from "@/features/languages/registry";
-import type { Difficulty, InterviewKind, Mode, ScenarioId, Speaker } from "@/schemas";
+import type { Difficulty, InterviewKind, Mode, ScenarioId, Speaker, VoiceKey } from "@/schemas";
 
 export { htmlLang } from "@/features/languages/registry";
 export { openingLine } from "./openings";
@@ -61,6 +61,12 @@ export const LANGUAGES: { id: PlayableLanguage; label: string; native: string; n
   { id: "hi-IN", label: "Hindi", native: "हिन्दी", note: "Devanagari" },
   { id: "hi-en", label: "Hindi and English", native: "हिन्दी + English", note: "Mixed, as people speak" },
   { id: "te-IN", label: "Telugu", native: "తెలుగు", note: "Telugu script" },
+];
+
+/** Which voice model speaks for the character. Both can be changed during a conversation. */
+export const VOICE_MODES: { id: VoiceKey; label: string; note: string }[] = [
+  { id: "stable", label: "Fast conversation", note: "Bulbul. Made for quick back and forth" },
+  { id: "latest", label: "Expressive simulation", note: "Sarvam's latest TTS model. You may wait longer for each line" },
 ];
 
 /** How much help there is. The difficulty is where each one starts; it can still be changed for Guided and Practice. */

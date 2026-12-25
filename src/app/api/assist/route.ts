@@ -9,7 +9,7 @@ export const POST = route({
   read: (bytes) => {
     const input = json(AssistRequest)(bytes);
     if (input.state.outcome !== "open") throw badInput();
-    if (modeOf(input.settings) === "challenge") throw new ProviderError("help_off"); // the rule holds here, not only in the page
+    if (modeOf(input.settings) === "challenge" && !input.after) throw new ProviderError("help_off"); // the rule holds here, not only in the page
     return input;
   },
   estimate: ({ previousLine, draft, state }) => { const tokens = guessTokens([previousLine, draft, state]); return { milli: chatCost(tokens, MAX_ASSIST_TOKENS), units: tokens + MAX_ASSIST_TOKENS }; },

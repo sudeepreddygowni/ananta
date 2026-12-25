@@ -126,6 +126,7 @@ describe("answer help", () => {
     const h = AssistResponse.parse(await (await help()).json());
     expect(h).toMatchObject({ source: "fixture", explainedIn: "en-IN" }); expect(new Set(h.suggestions.map((s) => s.approach)).size).toBe(2);
     expect(h.suggestions.every((s) => s.needs.length > 0 && s.why.length > 0)).toBe(true);
+    expect([h.steps.length > 1, h.phrases.length > 1, h.rewrites]).toEqual([true, true, []]);
   });
   it("is the same every time, and moves on with the conversation", async () => {
     const one = await (await help()).text(); expect(await (await help()).text()).toBe(one);
@@ -133,6 +134,7 @@ describe("answer help", () => {
   });
   it("is withheld by the server in Challenge mode", async () => {
     const res = await help({ settings: { ...settings, mode: "challenge" } }); expect([res.status, (await res.json()).error.code]).toEqual([403, "help_off"]);
+    expect((await help({ settings: { ...settings, mode: "challenge" }, after: true })).status).toBe(200); // the review may ask, once the answer is given
   });
   it("refuses a language nobody has written", async () => expect((await help({ explainIn: "ta-IN" })).status).toBe(422));
 });

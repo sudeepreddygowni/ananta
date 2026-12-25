@@ -9,6 +9,7 @@ import { audioKey, speak } from "@/lib/speech";
 import { getStore } from "@/lib/storage";
 import { matchLoudness } from "@/lib/wav";
 import type { ListeningTest } from "@/schemas";
+import { labVia } from "./Bench";
 import { answerTrial, trialsOf, type Reply } from "./blind";
 import { scriptById } from "./scripts";
 import s from "./Listen.module.css";
@@ -25,8 +26,8 @@ export function Listen() {
   if (test.completedAt) return <Message title="That was the last one"><p>All {test.answers.length} answers are saved in this browser. Now you can see which voice was which.</p><ButtonLink href={`/lab?tab=results&test=${test.id}`}>See the answer key</ButtonLink></Message>;
   if (!begun) return (
     <Message title={test.answers.length ? "Pick up where you stopped" : "A short listening test"}>
-      <p>You&apos;ll hear {test.scriptIds.length - test.answers.length} short lines, each one twice. Say which version you prefer, and how clear each one was. Use headphones if you can.</p>
-      <p><SourceLabel>Fixture tones</SourceLabel> This rehearsal plays generated tones, not voices.</p>
+      <p>You&apos;ll hear {test.scriptIds.length - test.answers.length} short lines, each one twice. Say which version you prefer, then rate each one. Use headphones if you can.</p>
+      <p><SourceLabel source={test.source}>{test.source === "live" ? "AI voices" : "Fixture tones"}</SourceLabel> {test.source === "live" ? "Both versions are made by AI. No person recorded them." : "This rehearsal plays generated tones, not voices."}</p>
       <p>Your answers are saved in this browser with a random code, and never with your name. You can stop at any time by closing the page.</p>
       <Button onClick={() => setBegun(true)}>{test.answers.length ? "Continue" : "I agree, start"}</Button>
     </Message>
@@ -39,13 +40,23 @@ export function Listen() {
   return <TrialView key={trial.trial} test={test} trial={trial} onDone={save} failed={failed} />;
 }
 
-const CLARITY = ["Unclear", "", "", "", "Clear"];
+type Which = "first" | "second";
+/** Each is about the clip, never about the person listening. */
+const SCALES = [
+  { id: "clarity", name: "clear", ask: (w: Which) => `How clear was the ${w} one?`, low: "Unclear", high: "Clear" },
+  { id: "natural", name: "natural", ask: (w: Which) => `How natural did the ${w} one sound?`, low: "Like a machine", high: "Like a person" },
+  { id: "words", name: "words", ask: (w: Which) => `Were the words in the ${w} one said correctly?`, low: "Many wrong", high: "All correct" },
+] as const;
+const HEARD = [["neutral", "Neutral"], ["warm", "Warm"], ["firm", "Firm"], ["curious", "Curious"], ["hesitant", "Hesitant"], ["unsure", "Can't tell"]] as const;
+type Marks = Record<(typeof SCALES)[number]["id"], Record<Which, number | null>>;
 
 function TrialView({ test, trial, onDone, failed }: { test: ListeningTest; trial: ReturnType<typeof trialsOf>[number]; onDone: (r: Reply) => Promise<void>; failed: boolean }) {
   const script = scriptById(trial.scriptId)!;
   const [heard, setHeard] = useState({ first: 0, second: 0 });
   const [preferred, setPreferred] = useState<Reply["preferred"] | null>(null);
-  const [clarity, setClarity] = useState<{ first: number | null; second: number | null }>({ first: null, second: null });
+  const [marks, setMarks] = useState<Marks>({ clarity: { first: null, second: null }, natural: { first: null, second: null }, words: { first: null, second: null } });
+  const [sounded, setSounded] = useState<Partial<Record<Which, Reply["heardFirst"]>>>({});
+  const [comment, setComment] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const now = usePlayer();
@@ -57,10 +68,10 @@ function TrialView({ test, trial, onDone, failed }: { test: ListeningTest; trial
   const clips = useCallback(() => {
     pair.current ??= Promise.all(conditions.map(async (c) => {
       const line = { text: script.text, language: script.language, ...c };
-      return (await (await getStore()).getAudio(audioKey(test.id, line))) ?? (await speak(test.id, line)).bytes;
+      return (await (await getStore()).getAudio(audioKey(test.id, line))) ?? (await speak(test.id, line, labVia(test.source))).bytes;
     })).then(([x, y]) => matchLoudness(x!, y!)).catch((e) => { pair.current = null; throw e; });
     return pair.current;
-  }, [conditions, script, test.id]);
+  }, [conditions, script, test.id, test.source]);
 
   const key = (w: "first" | "second") => `${test.id}:${trial.trial}:${w}`;
   const play = (w: "first" | "second") => {
@@ -69,11 +80,14 @@ function TrialView({ test, trial, onDone, failed }: { test: ListeningTest; trial
     void player.play(key(w), async () => (await clips())[w === "first" ? 0 : 1], { onEnd: () => setHeard((h) => ({ ...h, [w]: h[w] + 1 })) })
       .catch((e) => setError(e instanceof CallError ? e.message : "The clip didn't load. Press play to try again."));
   };
-  const both = heard.first > 0 && heard.second > 0, ready = both && preferred && clarity.first && clarity.second;
+  const both = heard.first > 0 && heard.second > 0, ready = both && preferred && SCALES.every((x) => marks[x.id].first && marks[x.id].second);
   const done = async () => {
     if (!ready || saving) return;
     setSaving(true);
-    await onDone({ preferred, clarityFirst: clarity.first!, claritySecond: clarity.second!, replays: heard.first + heard.second - 2 });
+    await onDone({
+      preferred, clarityFirst: marks.clarity.first!, claritySecond: marks.clarity.second!, naturalFirst: marks.natural.first!, naturalSecond: marks.natural.second!, wordsFirst: marks.words.first!, wordsSecond: marks.words.second!,
+      heardFirst: sounded.first, heardSecond: sounded.second, ...(comment.trim() && { comment: comment.trim() }), replays: heard.first + heard.second - 2,
+    });
     setSaving(false);
   };
 
@@ -98,13 +112,19 @@ function TrialView({ test, trial, onDone, failed }: { test: ListeningTest; trial
         <div className={s.prefer}>{([["first", "First"], ["none", "No difference"], ["second", "Second"]] as const).map(([v, label]) => <label key={v}><input type="radio" name="prefer" checked={preferred === v} onChange={() => setPreferred(v)} /><span>{label}</span></label>)}</div>
       </fieldset>
       <div className={s.clarity}>
-        {(["first", "second"] as const).map((w) => (
-          <fieldset key={w} className={s.ask} disabled={!both}>
-            <legend>How clear was the {w} one?</legend>
-            <div className={s.scale}>{[1, 2, 3, 4, 5].map((n) => <label key={n}><input type="radio" name={`clear-${w}`} checked={clarity[w] === n} onChange={() => setClarity((c) => ({ ...c, [w]: n }))} aria-label={`${n} of 5${CLARITY[n - 1] ? `, ${CLARITY[n - 1]!.toLowerCase()}` : ""}`} /><span>{n}</span></label>)}</div>
-            <p className={s.ends}><span>Unclear</span><span>Clear</span></p>
+        {SCALES.flatMap((x) => (["first", "second"] as const).map((w) => (
+          <fieldset key={`${x.id}-${w}`} className={s.ask} disabled={!both}>
+            <legend>{x.ask(w)}</legend>
+            <div className={s.scale}>{[1, 2, 3, 4, 5].map((n) => <label key={n}><input type="radio" name={`${x.id}-${w}`} checked={marks[x.id][w] === n} onChange={() => setMarks((m) => ({ ...m, [x.id]: { ...m[x.id], [w]: n } }))} aria-label={`${n} of 5${n === 1 ? `, ${x.low.toLowerCase()}` : n === 5 ? `, ${x.high.toLowerCase()}` : ""}`} /><span>{n}</span></label>)}</div>
+            <p className={s.ends}><span>{x.low}</span><span>{x.high}</span></p>
           </fieldset>
+        )))}
+        {(["first", "second"] as const).map((w) => (
+          <label key={w} className={s.heard}><span>How did the {w} one come across? Optional</span>
+            <select disabled={!both} value={sounded[w] ?? ""} onChange={(e) => setSounded((x) => ({ ...x, [w]: (e.target.value || undefined) as Reply["heardFirst"] }))}><option value="">Choose one</option>{HEARD.map(([v, label]) => <option key={v} value={v}>{label}</option>)}</select>
+          </label>
         ))}
+        <label className={s.comment}><span>Anything else you noticed? Optional</span><textarea rows={2} maxLength={500} disabled={!both} value={comment} onChange={(e) => setComment(e.target.value)} /></label>
       </div>
       {failed && <Notice tone="error">That answer couldn&apos;t be saved. Press the button to try again.</Notice>}
       <div className={s.next}><Button onClick={done} disabled={!ready || saving}>{trial.trial + 1 === test.scriptIds.length ? "Finish" : "Next line"}</Button>{!both && <p className="quiet">Listen to both all the way through to answer.</p>}</div>

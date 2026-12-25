@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EXPLAINED_IN, htmlLang, INDIAN_LANGUAGES, plan, PLAYABLE, resolveLanguages, supportLevel } from "@/features/languages/registry";
+import { EXPLAINED_IN, htmlLang, INDIAN_LANGUAGES, LANGUAGE_CODES, languageStatus, plan, PLAYABLE, resolveLanguages, supportLevel } from "@/features/languages/registry";
 import { Language } from "@/schemas";
 
 const TARGET = ["en-IN", "hi-IN", "te-IN", "ta-IN", "kn-IN", "ml-IN", "bn-IN", "mr-IN", "gu-IN", "pa-IN", "od-IN"] as const;
@@ -33,6 +33,14 @@ describe("independent preferences", () => {
   });
   it("fills older conversations from the language they had", () => {
     expect(resolveLanguages({ language: "hi-IN" })).toEqual({ interface: "en-IN", input: "hi-IN", character: "hi-IN", explanation: "en-IN" });
+  });
+});
+
+describe("what is claimed about each language", () => {
+  it("keeps documented, built, tried and judged apart, and claims no trial that has no record", () => {
+    for (const code of LANGUAGE_CODES) expect(languageStatus(code)).toMatchObject({ documented: true, smokeTested: [], humanEvaluated: null });
+    expect(LANGUAGE_CODES).toHaveLength(12); expect(new Set(LANGUAGE_CODES).size).toBe(12);
+    expect([languageStatus("te-IN").implemented, languageStatus("ta-IN").implemented]).toEqual(["without a model", "live only"]);
   });
 });
 

@@ -20,10 +20,12 @@ Everything below was tested **on mock providers**. Verified means the criterion 
 | P0-10 | Verified, with generated tones | U12 checks in `lab.test.ts`, E7 |
 | P0-11 | Verified | E9. Needs our own server, but no outside service |
 | P0-12 | Verified | I5, E8 |
-| P0-13 | Implemented | Limits, reservations, access and the kill switch pass their tests, including the real SQL in an embedded database. No shared database exists, so it has never run in production |
-| P0-14 | Verified on fixtures | E14, E15, E16 and `scenarios.test.ts` |
-| P0-15 | Verified on fixtures | E14, E17 and `languages.test.ts`. Hindi and Telugu wording is unchecked |
+| P0-13 | Implemented | Limits, reservations, access and the kill switch pass their tests on real SQL. CI repeats the race on PostgreSQL with separate connections. No shared database exists, so it has never run in production |
+| P0-14 | Verified on fixtures | E14, E15, E16 and `scenarios.test.ts`. Interviews also have four kinds: general, first job, internship, behavioural |
+| P0-15 | Verified on fixtures | E14, E17, E18 and `languages.test.ts`. Hindi and Telugu wording is unchecked |
 | P0-16 | Verified on fixtures | E14, E15, E16 and the answer help tests in `api.test.ts` |
+| P0-17 | Verified on fixtures | `summary.test.ts`, E14 |
+| P0-18 | Verified with written answers | L1 to L4. The server answers are written in the test. **No Sarvam model has answered yet** |
 | P1-1 | Verified | U5, E6 |
 | P1-2 | Not built | |
 | P1-3 | Implemented | U8 passes. Needs real probabilities |
@@ -51,6 +53,8 @@ Everything below was tested **on mock providers**. Verified means the criterion 
 | P0-14 | Guided, Practice and Challenge | One engine and one configuration; Challenge asks harder questions, and the server refuses help; all three branch and end in a review |
 | P0-15 | Separate languages for the conversation and its explanations | A person can practise in English and read hints and feedback in Telugu; a language that is not ready is refused, never replaced |
 | P0-16 | Help with an answer | Suggestions are never sent for the person, contain no invented fact, and leave a marked gap where one is needed |
+| P0-17 | A useful end | The review names what worked, what to work on and one next exercise, each tied to a turn, with no overall score |
+| P0-18 | Live conversations | A code and a clear consent are needed; every call is marked live; when access ends the reply is kept and nothing turns into a fixture |
 
 ## P1: competitive strength, after P0 is verified
 
@@ -66,7 +70,7 @@ Everything below was tested **on mock providers**. Verified means the criterion 
 
 ## P2: drop without regret
 
-Streaming playback, long-dialogue consistency study, Telugu scenario text, printable report, pronunciation dictionary, round-trip transcription check, a third TTS condition.
+Streaming playback, more scenarios (workplace, customer service, academic), a translated interface, long-dialogue consistency study, printable report, pronunciation dictionary, round-trip transcription check, a third TTS condition.
 
 ## Out of scope
 

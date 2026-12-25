@@ -1,15 +1,16 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button, Notice, SourceLabel, TextButton } from "@/components/ui";
+import { Button, Notice, PlayButton, SourceLabel, TextButton } from "@/components/ui";
 import { askTranscript, CallError } from "@/lib/api";
 import { player } from "@/lib/player";
 import { MAX_SECONDS, PROBLEMS, RecorderError, startRecording, type Recording } from "@/lib/recorder";
 import { Help } from "@/features/assist/Help";
 import { placeholders } from "@/features/assist/placeholders";
-import { htmlLang, resolveLanguages } from "@/features/languages/registry";
+import { htmlLang, isPlayable, resolveLanguages } from "@/features/languages/registry";
 import { modeOf } from "@/features/scenarios/data";
 import { sampleReply } from "@/features/scenarios/samples";
 import type { Language, ScenarioState, Session, UserReply } from "@/schemas";
+import { viaOf } from "./useSession";
 import s from "./Composer.module.css";
 
 type Voice = { status: "idle" | "asking" | "recording" | "reading" } ;
@@ -27,6 +28,9 @@ export function Composer({ session, state, previousLine, busy, onSend, onExplain
   const [problem, setProblem] = useState<string | null>(null);
   const [seconds, setSeconds] = useState(0);
   const [retry, setRetry] = useState<ArrayBuffer | null>(null);
+  /** The last recording, kept in memory until the reply is sent, so the person can hear it. */
+  const [mine, setMine] = useState<{ id: string; bytes: ArrayBuffer } | null>(null);
+  const live = session.source === "live";
   const recording = useRef<Recording | null>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const meter = useRef<HTMLCanvasElement>(null);
@@ -38,14 +42,16 @@ export function Composer({ session, state, previousLine, busy, onSend, onExplain
 
   const read = useCallback(async (wav: ArrayBuffer) => {
     setVoice({ status: "reading" }); setProblem(null); setRetry(null);
+    const began = performance.now();
     try {
-      const t = await askTranscript(wav, { scenarioId: session.scenarioId, language: input, topics: state.topicsCovered, turn: state.turn });
-      setText(t.text); setFrom(null);
-      setHeard({ raw: t.text, edited: false, languageCode: t.languageCode, durationSec: t.durationSec, source: t.source });
+      const t = await askTranscript(wav, { scenarioId: session.scenarioId, language: input, topics: state.topicsCovered, turn: state.turn }, viaOf(session));
+      if (!t.text.trim()) { setProblem(PROBLEMS.silent); setVoice({ status: "idle" }); return; }
+      setText(t.text); setFrom(null); setMine({ id: `mine-${crypto.randomUUID()}`, bytes: wav });
+      setHeard({ raw: t.text, edited: false, languageCode: t.languageCode, durationSec: t.durationSec, source: t.source, hearMs: Math.round(performance.now() - began) });
       requestAnimationFrame(() => field.current?.focus());
     } catch (e) { setRetry(wav); setProblem(e instanceof CallError ? e.message : PROBLEMS.failed); }
     setVoice({ status: "idle" });
-  }, [input, session.scenarioId, state.topicsCovered, state.turn]);
+  }, [input, session, state.topicsCovered, state.turn]);
 
   const stop = useCallback(async () => {
     const r = recording.current;
@@ -56,15 +62,19 @@ export function Composer({ session, state, previousLine, busy, onSend, onExplain
     catch (e) { setVoice({ status: "idle" }); setProblem(PROBLEMS[e instanceof RecorderError ? e.problem : "failed"]); }
   }, [read]);
 
+  // If the microphone is unplugged, keep what was said up to then.
+  const stopRef = useRef(stop);
+  useEffect(() => { stopRef.current = stop; }, [stop]);
+
   const cancel = useCallback(() => { recording.current?.cancel(); recording.current = null; setVoice({ status: "idle" }); }, []);
 
   const start = useCallback(async () => {
     player.stop();
-    setProblem(null); setRetry(null); setVoice({ status: "asking" });
+    setProblem(null); setRetry(null); setMine(null); setVoice({ status: "asking" });
     try {
       const r = await startRecording();
       if (!here.current) { r.cancel(); return; } // the page was left while the browser was still asking
-      recording.current = r; canvasLevels.current = []; setSeconds(0); setVoice({ status: "recording" });
+      recording.current = r; r.onLost = () => void stopRef.current(); canvasLevels.current = []; setSeconds(0); setVoice({ status: "recording" });
     }
     catch (e) { setVoice({ status: "idle" }); setProblem(PROBLEMS[e instanceof RecorderError ? e.problem : "failed"]); field.current?.focus(); }
   }, []);
@@ -105,7 +115,7 @@ export function Composer({ session, state, previousLine, busy, onSend, onExplain
     if (!value || busy) return;
     if (from && placeholders(value).some((p) => from.gaps.includes(p))) { setUnfilled(true); field.current?.focus(); return; }
     const ok = await onSend({ text: value, input: heard ? "voice" : "text", ...(heard && { transcript: { ...heard, edited: heard.raw.trim() !== value } }), ...(from && { helped: true }) });
-    if (ok) { setText(""); setHeard(null); }
+    if (ok) { setText(""); setHeard(null); setMine(null); }
   };
   const startFrom = (value: string, gaps: string[]) => { setText(value); setHeard(null); setFrom({ gaps }); setUnfilled(false); field.current?.focus(); };
   const left = Math.ceil(MAX_SECONDS - seconds);
@@ -114,7 +124,7 @@ export function Composer({ session, state, previousLine, busy, onSend, onExplain
     <div className={s.composer}>
       {problem && <Notice tone="error" action={retry ? <Button kind="secondary" onClick={() => void read(retry)}>Try again</Button> : undefined}>{problem}</Notice>}
       {unfilled && <Notice tone="error">Fill in the parts in [brackets] first. Only you know them.</Notice>}
-      {helping && voice.status !== "recording" && <Help session={session} state={state} previousLine={previousLine} draft={text} onUse={startFrom} onExplain={onExplain} onExample={() => startFrom(sampleReply({ scenarioId: session.scenarioId, language: input }, state), [])} />}
+      {helping && voice.status !== "recording" && <Help session={session} state={state} previousLine={previousLine} draft={text} onUse={startFrom} onExplain={onExplain} onExample={isPlayable(input) ? () => startFrom(sampleReply({ scenarioId: session.scenarioId, language: input }, state), []) : undefined} />}
       {voice.status === "recording" ? (
         <div className={s.recording}>
           <button type="button" className={s.record} data-on onClick={() => void stop()} aria-label="Stop recording"><i /></button>
@@ -137,10 +147,10 @@ export function Composer({ session, state, previousLine, busy, onSend, onExplain
         </form>
       )}
       <div className={s.help}>
-        {heard ? <p><SourceLabel>Fixture transcript</SourceLabel> This is an example, not what you said. Edit it before you send.</p>
+        {heard ? <p><SourceLabel source={heard.source}>{live ? "Written down by a model" : "Fixture transcript"}</SourceLabel> {live ? "Check the words before you send." : "This is an example, not what you said. Edit it before you send."}{mine && <><PlayButton small id={mine.id} load={async () => mine.bytes} label="your recording" /> Hear yourself</>}</p>
           : mode === "challenge" ? <p>No help in Challenge. Your review comes after.</p>
           : <TextButton aria-expanded={helping} disabled={busy || voice.status !== "idle"} onClick={() => setHelping(!helping)}>{helping ? "Hide help" : "Help me answer"}</TextButton>}
-        {!heard && <SourceLabel />}
+        {!heard && <SourceLabel source={session.source} />}
       </div>
     </div>
   );

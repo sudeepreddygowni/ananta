@@ -10,11 +10,14 @@ test("E1 set up and start with the keyboard only", async ({ page }) => {
   await page.getByRole("radio", { name: /Job interview/ }).focus();
   await press("ArrowDown"); await expect(page.getByRole("radio", { name: /Salary offer/ })).toBeChecked();
   await press("Tab"); await press("ArrowRight", 2);
+  await press("Tab"); await expect(page.getByRole("combobox", { name: "Hints and feedback in" })).toBeFocused();
   await press("Tab"); await expect(page.getByRole("radio", { name: /^Practice/ })).toBeChecked();
   await press("Tab"); await press("Enter"); // opens the optional choices
   await press("Tab"); await press("ArrowRight"); await expect(page.getByRole("radio", { name: /Rohan/ })).toBeChecked();
   await press("Tab"); await press("ArrowRight"); await expect(page.getByRole("radio", { name: /Tough/ })).toBeChecked();
-  await press("Tab", 3); await press("Enter");
+  await press("Tab"); await press("ArrowRight"); await expect(page.getByRole("radio", { name: /Expressive/ })).toBeChecked();
+  await press("Tab", 2); await expect(page.getByRole("button", { name: "Check your microphone" })).toBeFocused();
+  await press("Tab"); await press("Enter");
   await expect(page).toHaveURL(/\/simulation\//);
   await expect(page.getByText(/Rohan/).first()).toBeVisible();
   await expect(page.getByText(/Hindi and English, tough/i)).toBeVisible();
@@ -48,9 +51,22 @@ test("E4 a recording becomes an editable transcript that is marked as a fixture"
   await expect(reply).not.toHaveValue("");
   await expect(page.getByText("Fixture transcript")).toBeVisible();
   const heard = await reply.inputValue();
+  // The person can hear their own recording until it is sent. It is never saved.
+  const hear = page.getByRole("button", { name: /^(Play|Pause) your recording/ });
+  await hear.click(); await expect(hear).toHaveAccessibleName("Pause your recording");
+  const before = (await saved(page)).audio;
   await say(page, `${heard} Please.`);
   const node = (await saved(page)).nodes.find((n) => n.user)!;
   expect(node.user!.transcript).toMatchObject({ raw: heard, edited: true });
+  await expect(hear).toHaveCount(0); expect(before).toBe(1); // only the character's line was ever kept
+});
+
+test("E4d the microphone can be checked before a conversation, and nothing is sent", async ({ page }) => {
+  const sent: string[] = []; page.on("request", (r) => { if (r.method() === "POST") sent.push(r.url()); });
+  await page.goto("/scenarios"); await page.getByRole("button", { name: "Check your microphone" }).click();
+  await expect(page.getByRole("meter", { name: "Microphone level" })).toBeVisible();
+  await expect(page.getByText("We heard you")).toBeVisible(); await page.getByRole("button", { name: "Play your recording" }).click();
+  expect(sent).toEqual([]);
 });
 
 test("E4b leaving while the browser is still asking never leaves the microphone on", async ({ page }) => {
@@ -146,13 +162,14 @@ test("E7 make a pair, finish a blind test, export both formats", async ({ page }
     await expect(page.getByRole("radio", { name: "First", exact: true })).toBeDisabled();
     for (const w of ["first", "second"]) { await page.getByRole("button", { name: `Play ${w} version` }).click(); await expect(page.getByRole("button", { name: `Play ${w} version` })).toContainText("Heard", { ignoreCase: false }); }
     await page.getByRole("radio", { name: i % 2 ? "First" : "Second", exact: true }).check();
-    await page.getByRole("radio", { name: /^4 of 5/ }).first().check(); await page.getByRole("radio", { name: /^2 of 5/ }).last().check();
+    for (const q of [/clear was the first/, /clear was the second/, /natural did the first/, /natural did the second/, /words in the first/, /words in the second/]) await page.getByRole("group", { name: q }).getByRole("radio", { name: "4 of 5" }).check();
+    if (i === 1) { await page.getByRole("combobox", { name: /first one come across/ }).selectOption("Warm"); await page.getByRole("textbox", { name: /Anything else/ }).fill("The first one was slower."); }
     await page.getByRole("button", { name: /Next line|Finish/ }).click();
   }
   await page.getByRole("link", { name: "See the answer key" }).click();
   await expect(page.getByText("Fixture test")).toBeVisible();
   const file = async (name: string) => { const [d] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name }).click()]); return readFile(await d.path(), "utf8"); };
-  const json = JSON.parse(await file("Export JSON")); expect(json.test.answers).toHaveLength(4); expect(json.notice).toContain("not a finding");
+  const json = JSON.parse(await file("Export JSON")); expect(json.test.answers).toHaveLength(4); expect(json.test.answers[0]).toMatchObject({ heardFirst: "warm", comment: "The first one was slower.", naturalFirst: 4 }); expect(json.notice).toContain("not a finding");
   expect((await file("Export CSV")).trim().split("\r\n")).toHaveLength(5);
 });
 
@@ -212,8 +229,7 @@ test.describe("help and modes", () => {
   test("E14 a first try: guided, explained in Telugu, and nothing is sent until the person sends it @phone", async ({ page }) => {
     await page.goto("/scenarios");
     await page.getByRole("radio", { name: /^Job interview/ }).check(); await page.getByRole("radio", { name: /^Guided/ }).check();
-    await page.getByText("More choices").click();
-    await page.getByRole("combobox", { name: "Explain things in" }).selectOption({ label: "తెలుగు" });
+    await page.getByRole("combobox", { name: "Hints and feedback in" }).selectOption({ label: "తెలుగు" });
     await page.getByRole("button", { name: "Begin conversation" }).click();
     await expect(help(page).locator("[lang=te-IN]").first()).toHaveText(/[\u0C00-\u0C7F]/); // open already, because this is Guided
     await help(page).getByRole("button", { name: /^Use and edit/ }).first().click();
@@ -227,10 +243,14 @@ test.describe("help and modes", () => {
     expect(node.context).toEqual({ mode: "guided", languages: { interface: "en-IN", input: "en-IN", character: "en-IN", explanation: "te-IN" } });
     await page.getByRole("link", { name: "Review", exact: true }).or(page.getByRole("button", { name: "Map" })).first().waitFor();
     await page.goto(page.url().replace("simulation", "review"));
-    await expect(page.getByRole("heading", { name: "మీరు స్వయంగా ఏం చేశారో చెప్పారా?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "మీరు స్వయంగా ఏం చేశారో చెప్పారా?" }).last()).toBeVisible();
     await expect(page.getByText("Started from a suggestion.")).toBeVisible();
+    const summary = page.getByRole("region", { name: "Summary of this path" });
+    await expect(summary.getByRole("heading", { name: "What worked" })).toBeVisible(); await expect(summary.locator("[lang=te-IN]").first()).toHaveText(/[\u0C00-\u0C7F]/);
+    await page.getByRole("button", { name: "Show me other ways" }).click();
+    await expect(page.getByRole("region", { name: "Another way to say it" }).locator("li").first()).toBeVisible();
     await page.getByRole("combobox", { name: "Explain things in" }).selectOption({ label: "English" });
-    await expect(page.getByRole("heading", { name: "Did you say what you did yourself?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Did you say what you did yourself?" }).last()).toBeVisible();
   });
 
   test("E15 practice helps only when asked, and follows the branch the person is on", async ({ page }) => {
@@ -266,6 +286,18 @@ test.describe("help and modes", () => {
   });
 });
 
+test("E18 an interview in Telugu, from the first question to the review @phone", async ({ page }) => {
+  await begin(page, "Job interview", "తెలుగు");
+  await expect(lines(page).first().locator("blockquote")).toHaveText(/[\u0C00-\u0C7F]/);
+  await say(page, "నేను బిల్లింగ్ రిపోర్ట్‌ని స్వయంగా మళ్లీ రాశాను. దాని వల్ల తప్పులు 40% తగ్గాయి.");
+  await expect(lines(page).last().locator("blockquote")).toHaveText(/[\u0C00-\u0C7F]/); await expect(lines(page).last().locator("blockquote")).toHaveAttribute("lang", "te-IN");
+  await say(page, "ప్రశ్న మళ్లీ చెప్పగలరా?");
+  await page.goto(page.url().replace("simulation", "review"));
+  await expect(page.getByRole("region", { name: "Summary of this path" })).toBeVisible();
+  await page.getByRole("button", { name: "Show me other ways" }).click();
+  await expect(page.getByRole("region", { name: "Another way to say it" }).locator("[lang=te-IN]").first()).toHaveText(/[\u0C00-\u0C7F]/);
+});
+
 test("E13 the browser cannot turn live mode on", async ({ page, request }) => {
   await page.goto("/lab?mode=live&live=true");
   for (const headers of [{}, { "x-provider-mode": "live", cookie: "mode=live" }] as Record<string, string>[]) {
@@ -281,5 +313,5 @@ test("E13 the browser cannot turn live mode on", async ({ page, request }) => {
   expect([asked.status(), (await asked.json()).error.code]).toEqual([503, "live_off"]);
   expect((await request.post("/api/speech", { headers: { origin: "https://elsewhere.example" }, data: line })).status()).toBe(403);
   expect((await request.post("/api/access", { headers: { origin }, data: { code: "anything" } })).status()).toBe(503);
-  expect(await (await request.get("/api/access")).json()).toEqual({ available: false, active: false, expiresAt: null });
+  expect(await (await request.get("/api/access")).json()).toEqual({ available: false, active: false, expiresAt: null, kind: null, creditsLeft: null });
 });

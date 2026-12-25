@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { htmlLang, LANGUAGE_CODES, languageName, languageStatus, nativeName } from "@/features/languages/registry";
 import s from "./research.module.css";
 
 export const metadata: Metadata = { title: "Research" };
@@ -22,7 +23,7 @@ const LIMITS = [
   "A small group of volunteers can show a direction. It can't speak for everyone.",
   "Whoever sets up the voices is not counted as a listener.",
   "No clip is rejected for sounding bad. Failures are results.",
-  "The Hindi and mixed lines are drafts until a fluent speaker has checked them.",
+  "The Hindi, Telugu and mixed lines are drafts until a fluent speaker has checked them.",
 ];
 const STATUS = [
   ["Protocol", "Written, before any clip was made"], ["Blind test tool", "Working, with fixture tones"], ["Real clips made", "0 of 66"], ["Listeners", "0"], ["Findings", "None yet"], ["Sarvam credits used", "0"],
@@ -57,6 +58,17 @@ export default function Research() {
       <section className={s.split} aria-labelledby="criteria">
         <h2 id="criteria">What counts</h2>
         <dl className={s.list}>{CRITERIA.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      </section>
+      <section className={s.split} aria-labelledby="languages">
+        <h2 id="languages">Languages, and how far each one has got</h2>
+        <div className={s.table} tabIndex={0} role="region" aria-labelledby="languages">
+          <table>
+            <thead><tr><th scope="col">Language</th><th scope="col">Documented by Sarvam</th><th scope="col">Built here</th><th scope="col">Tried with a real model</th><th scope="col">Judged by a fluent person</th></tr></thead>
+            <tbody>{LANGUAGE_CODES.map((code) => { const x = languageStatus(code); return (
+              <tr key={code}><th scope="row"><span lang={htmlLang(code)}>{nativeName(code)}</span> <span className="quiet">{languageName(code)}</span></th>
+                <td>{x.documented ? "Yes" : "No"}</td><td>{x.implemented === "without a model" ? "Yes, with fixtures too" : "For live models only"}</td><td>{x.smokeTested.length ? x.smokeTested.join(", ") : "Not yet"}</td><td>{x.humanEvaluated ?? "Not yet"}</td></tr>); })}</tbody>
+          </table>
+        </div>
       </section>
       <section className={s.split} aria-labelledby="limits">
         <h2 id="limits">What could mislead us</h2>

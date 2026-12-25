@@ -60,7 +60,7 @@ First production deployment: **25 December**, a day early.
 
 ## Rollback
 
-Use Instant Rollback to the last good deployment, then smoke test. Tag each good release `good-YYYYMMDD-HHMM`. For a credit or confidentiality incident, revoke the Sarvam key first and roll back second.
+Use Instant Rollback to the last good deployment (`vercel rollback <deployment address> --scope sudeepreddygowni`), then smoke test. Tag each good release `good-YYYYMMDD-HHMM`. For a credit or confidentiality incident: `npm run db -- off`, then revoke the Sarvam key, then roll back.
 
 ## If Vercel blocks something
 

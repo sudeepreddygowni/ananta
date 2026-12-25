@@ -4,6 +4,7 @@ import { initialState } from "@/features/simulation/engine/reducer";
 import { ProviderError } from "@/lib/http";
 import { encodeWav } from "@/lib/wav";
 import { createSarvamProviders } from "@/providers/sarvam";
+import { characterPrompt } from "@/providers/sarvam/chat";
 import { LatestTtsConfig } from "@/providers/sarvam/latestConfig";
 import type { CallContext } from "@/providers/types";
 import { turn } from "../helpers";
@@ -108,13 +109,34 @@ describe("provider failures", () => {
 
 describe("answer help", () => {
   const ask = { settings: { ...settings, language: "en-IN" as const }, state: initialState("interview"), previousLine: "What changed?", draft: "I cut errors by 40%", explainIn: "te-IN" as const };
-  const good = { hint: "h", why: "w", suggestions: [{ id: "a", approach: "Direct", text: "I cut errors by 40%, which meant [who it helped].", why: "w", needs: [] }] };
+  const good = { hint: "h", why: "w", suggestions: [{ id: "a", approach: "Direct", text: "I cut errors by 40%, which meant [who it helped].", why: "w", needs: [] }], steps: ["Say what changed"], phrases: [{ phrase: "As a result", meaning: "m" }], rewrites: [{ kind: "simpler", text: "Errors fell by 40%." }] };
   it("keeps figures the person gave and lists what is missing", async () => {
     const t = setup(CHAT(JSON.stringify(good))); expect(await t.p.assistant.suggest(ask, t.ctx)).toMatchObject({ explainedIn: "te-IN", suggestions: [{ needs: ["who it helped"] }] });
     expect((t.sent[0]!.body as { messages: { content: string }[] }).messages[0]!.content).toMatch(/Telugu/);
   });
+  it("rewords only what the person wrote, and never adds a figure to it", async () => {
+    const t = setup(CHAT(JSON.stringify(good))); expect((await t.p.assistant.suggest({ ...ask, draft: "" }, t.ctx).catch(() => ({ rewrites: null }))).rewrites).toBeNull(); // the 40% came from nowhere
+    const calm = { ...good, suggestions: [{ ...good.suggestions[0], text: "I [what you did]." }], rewrites: [{ kind: "simpler", text: "Errors fell." }] };
+    const u = setup(CHAT(JSON.stringify(calm))); expect((await u.p.assistant.suggest({ ...ask, draft: "" }, u.ctx)).rewrites).toEqual([]);
+    const v = setup(CHAT(JSON.stringify({ ...good, rewrites: [{ kind: "professional", text: "I reduced errors by 45%." }] }))); await expect(v.p.assistant.suggest(ask, v.ctx)).rejects.toMatchObject({ code: "model_invalid" });
+  });
   it("throws away a suggestion with a figure the person never gave", async () => {
     const t = setup(CHAT(JSON.stringify({ ...good, suggestions: [{ ...good.suggestions[0], text: "I saved ₹12 lakh and cut errors by 40%." }] })));
     await expect(t.p.assistant.suggest(ask, t.ctx)).rejects.toMatchObject({ code: "model_invalid" });
+  });
+});
+
+describe("what the character is told", () => {
+  const at = (over = {}, state = {}) => characterPrompt({ settings: { ...settings, ...over }, state: { ...initialState("interview"), ...state } });
+  it("changes with the kind of interview", () => {
+    expect(at({ kind: "first-job" })).toMatch(/first job/); expect(at({ kind: "internship" })).toMatch(/internship/); expect(at()).not.toMatch(/first job|internship/);
+  });
+  it("changes with the difficulty and the mode", () => {
+    const all = (["steady", "firm", "tough"] as const).map((difficulty) => at({ difficulty })); expect(new Set(all).size).toBe(3);
+    expect(at({ mode: "challenge" })).toMatch(/harder follow-up/); expect(at({ mode: "guided" })).not.toMatch(/harder follow-up/);
+  });
+  it("carries what the person already said, and how to handle a request to repeat", () => {
+    expect(at({}, { facts: [{ claim: "Led a migration", quote: "I led the billing migration", nodeId: "n1" }] })).toMatch(/They have told you: “I led the billing migration”/);
+    expect(at()).toMatch(/repeat or explain the question/); expect(at()).not.toMatch(/They have told you/);
   });
 });

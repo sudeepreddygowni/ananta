@@ -37,7 +37,7 @@ Do not symlink libraries, run `brew upgrade`, or edit shell profiles.
 - The model proposes, the engine decides. State changes go through the pure reducer in `src/features/simulation/engine/`, never straight from model output.
 - Every provider sits behind an interface in `src/providers/types.ts` and has a mock. UI code never imports from `src/providers/` or `src/server/`.
 - Every provider route is built with `route()` from `src/server/gateway.ts`. Never call a provider around it, and never add an automatic retry: it can spend credits twice.
-- `LIVE_APPROVED` in `src/providers/registry.ts` stays false until the owner approves live calls in chat.
+- `LIVE_SCOPE` in `src/providers/registry.ts` stays `"none"` until the owner approves live calls in chat.
 - What a language can do is stated only in `src/features/languages/registry.ts`. Never swap an unsupported language for another.
 - Speech markup is added only in `src/providers/sarvam/delivery.ts`, from the private configuration. Text from people or models never carries it, and no voice replaces another.
 - Suggested answers never invent facts. Missing facts are written as `[gaps]`, and nothing is sent for the person.

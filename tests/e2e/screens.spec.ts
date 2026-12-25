@@ -31,6 +31,7 @@ for (const [width, height] of SIZES) {
     await expect.poll(() => page.getByRole("region", { name: "Transcript" }).evaluate((x) => Math.round(x.scrollHeight - x.clientHeight - x.scrollTop))).toBeLessThanOrEqual(2);
     await page.screenshot({ path: `test-results/screens/help-${width}.png` });
     await page.goto(page.url().replace("simulation", "review")); await expect(page.getByText("What your answer did")).toBeVisible(); await fits(page, "review");
+    await page.screenshot({ path: `test-results/screens/review-${width}.png`, fullPage: true });
   });
 }
 

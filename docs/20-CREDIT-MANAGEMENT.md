@@ -35,7 +35,9 @@ A typical 10-turn session costs about ₹7. A 12-turn session at every ceiling c
 
 ## Limits enforced on the server
 
-Written and tested. Not active, because live mode does not exist yet.
+Written and tested. Not active, because live mode is off.
+
+**Hard ceiling in code: 800 credits.** `ANANTA_GLOBAL_BUDGET_CREDITS` above that is refused, which keeps 300 of the reported 1,100 in reserve. The balance has not been checked on the dashboard. Research access has its own code and its own pool inside the ceiling.
 
 | Limit | Default |
 | --- | --- |
@@ -47,7 +49,7 @@ Written and tested. Not active, because live mode does not exist yet.
 | Requests a minute | 40 for each access |
 | Turns on one path | 10 |
 | Recording, text to speech, reply | 28 s, 400 characters, 1,200 characters |
-| Output tokens | 600 for a turn, 900 for help |
+| Output tokens | 600 for a turn, 1,400 for help |
 | Automatic retries | None |
 
 Speech to text, chat, feedback, help and speech are counted separately.
@@ -70,8 +72,29 @@ If the server dies between steps 2 and 4, the reservation stays counted.
 
 - Neon PostgreSQL fits: one small table set, real transactions, no change to the app's design. The SQL is in `db/migrations/0001_usage.sql`.
 - The code refuses live mode with a store that is not durable, and there is a test for that.
-- **It has not been created.** It needs the owner's approval, plus one small driver package. Its free plan and limits have not been checked.
-- A local LIVE-00 run by the owner's side needs neither the public site nor Neon, but it does need a separate approval.
+- **It has not been created.** It needs the owner's approval. The driver (`pg`) is installed and the address goes in `ANANTA_DATABASE_URL`.
+- **The free plan is enough.** Read 25 December 2026 from [Neon's plans](https://neon.com/docs/introduction/plans): no monthly cost, 100 compute hours a month for each project, 1 GB of storage and 5 GB of outgoing traffic. It sleeps after 5 idle minutes, so the first live request after a pause is slower. Our tables hold counters, not conversations.
+- If the free allowance runs out, the database stops answering and live requests are refused. That fails safe.
+- Use the pooled address. Each reservation is a single statement, so it works with their transaction pooling.
+- Local work needs no Neon: `ANANTA_DATABASE_URL=local` counts in a file under `private/`. It is refused on Vercel.
+
+## Controls
+
+| Command | Effect |
+| --- | --- |
+| `npm run db -- status` | Spent, reserved, and whether live is on |
+| `npm run db -- migrate` | Applies new migrations to the database named in the settings |
+| `npm run db -- off` / `on` | The kill switch |
+| `npm run db -- revoke-all` | Ends every access already given out |
+
+## Dry runs, 25 December 2026
+
+Nothing was sent. `npm run smoke` and `npm run smoke:tts` print these figures.
+
+| Run | Requests | Estimate |
+| --- | --- | --- |
+| Speech, listening, replies, feedback and help in English, Hindi and Telugu | 11 | 0.938 credits |
+| One line from the latest TTS model, 72 characters | 1 | **Unknown price.** 1.944 credits if it costs ₹27 per 1,000 characters, the most that keeps the request under 2 |
 
 ## What this cannot promise
 

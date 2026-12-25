@@ -5,7 +5,7 @@ import type { Language, Languages, SessionSettings, Source, VoiceKey } from "@/s
  * documented: Sarvam's public pages say so (read 25 December 2026). Nobody here has tried it.
  * undocumented: the public pages we read do not list it.
  * private: the documentation is not public, so this file does not say. The server reads the languages from its private configuration.
- * There is no "verified" value yet. Add one only with evidence in experiments/.
+ * What has been tried is in SMOKE_TESTED and HUMAN_EVALUATED below, and nowhere else.
  */
 export type Claim = "documented" | "undocumented" | "private";
 type Entry = { code: string; name: string; native: string; html: string; speechToText: Claim; dialogue: Claim; stableVoice: Claim; latestVoice: Claim };
@@ -52,8 +52,22 @@ export const PLAYABLE = ["en-IN", "hi-IN", "hi-en", "te-IN"] as const satisfies 
 export const EXPLAINED_IN = ["en-IN", "hi-IN", "te-IN"] as const satisfies readonly Language[];
 export type PlayableLanguage = (typeof PLAYABLE)[number];
 export type ExplainedLanguage = (typeof EXPLAINED_IN)[number];
+/** Every language a live conversation can use, in the order people see them. */
+export const LANGUAGE_CODES: readonly Language[] = [...PLAYABLE, ...CONVERSATIONAL.map((l) => l.code).filter((c) => !(PLAYABLE as readonly Language[]).includes(c))];
 export const isPlayable = (l: Language): l is PlayableLanguage => (PLAYABLE as readonly Language[]).includes(l);
 export const isExplained = (l: Language): l is ExplainedLanguage => (EXPLAINED_IN as readonly Language[]).includes(l);
+
+/** Languages where one real request succeeded, per step. Add one only with its record named in docs/28-BUILD-LOG.md. */
+export const SMOKE_TESTED: Partial<Record<Language, ("speech to text" | "conversation" | "released voice" | "latest voice")[]>> = {};
+/** Languages where a fluent person has judged the text or the voices. Add one only with evidence in experiments/. */
+export const HUMAN_EVALUATED: Partial<Record<Language, string>> = {};
+/** Documented by the provider, built here, tried once for real, judged by a person: four different claims. */
+export const languageStatus = (code: Language) => ({
+  documented: supportLevel(code) === "voice" || code === "hi-en",
+  implemented: isPlayable(code) ? ("without a model" as const) : ("live only" as const),
+  smokeTested: SMOKE_TESTED[code] ?? [],
+  humanEvaluated: HUMAN_EVALUATED[code] ?? null,
+});
 
 type Preferences = Pick<SessionSettings, "language" | "inputLanguage" | "explanationLanguage" | "interfaceLanguage">;
 /** `language` is what the character speaks. The other three stand on their own. */

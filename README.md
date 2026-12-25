@@ -26,14 +26,14 @@ People prepare for interviews and pay talks by reading advice or rehearsing in t
 
 | Area | What you can do |
 | --- | --- |
-| Scenarios | Job interview or salary offer, in English, Hindi or both mixed, with two characters each and three levels of difficulty |
+| Scenarios | Job interview (general, first job, internship or behavioural) or salary offer, in English, Hindi, Telugu or Hindi and English mixed, with two characters each and three levels of difficulty |
 | Modes | Guided gives a hint at every turn, Practice helps when you ask, Challenge asks harder questions and gives no help |
-| Help | A hint, the reason behind it and two ways to answer, with gaps for facts only you know. Nothing is sent for you |
+| Help | A hint, the reason behind it, steps, useful phrases and two ways to answer, with gaps for facts only you know. Nothing is sent for you |
 | Languages | Practise in one language and read hints and feedback in another: English, Hindi or Telugu. [What each language can do](docs/30-LANGUAGE-CAPABILITIES.md) |
-| Conversation | Type or record a reply, edit the transcript, replay any line, recover from errors without losing your words |
+| Conversation | Check your microphone, type or record a reply, hear your recording, edit the transcript, replay any line, recover from errors without losing your words |
 | Map | Every turn is a point. Return to any of them, answer again, and move around by mouse, touch, keyboard or a plain text list |
-| Review | Feedback that quotes your own words, turn-by-turn replay, two branches compared, JSON and text export, deletion |
-| Voice Lab | Two voices on one line, measurements, a blind listening test with loudness matching and seeded order, results, JSON and CSV export |
+| Review | What worked, what to work on and one next exercise; feedback that quotes your own words, other ways to say an answer, turn-by-turn replay, two branches compared, JSON and text export, deletion |
+| Voice Lab | Two voices on one line, measurements, a blind listening test for preference, clarity, naturalness and pronunciation, with loudness matching and seeded order, results, JSON and CSV export |
 | Research | The questions, method and limits, with every result marked pending |
 
 Conversations stay in your browser. There are no accounts, no analytics and no database.
@@ -76,7 +76,7 @@ npm run dev
 
 Then open http://localhost:3000.
 
-**Mock mode** is all you can run. Live mode is off in code, and it also needs a shared store for its spending limits, which does not exist yet. No setting turns it on. All settings are described in [`.env.example`](.env.example).
+**Mock mode** is all you can run. Live mode is off in code, and it also needs a shared database for its spending limits, which does not exist yet. No setting turns it on. All settings are described in [`.env.example`](.env.example).
 
 | Command | Does |
 | --- | --- |

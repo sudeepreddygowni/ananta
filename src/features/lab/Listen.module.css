@@ -5,7 +5,7 @@
 .progress::-moz-progress-bar { background: var(--cobalt); }
 .line { font-size: clamp(24px, 3.2vw, 46px); font-weight: 480; line-height: 1.18; letter-spacing: -0.028em; padding: var(--s3) 0; }
 .line:focus { outline: none; }
-.line:lang(hi) { letter-spacing: 0; line-height: 1.45; font-size: clamp(22px, 2.7vw, 40px); }
+.line:not(:lang(en)) { letter-spacing: 0; line-height: 1.45; font-size: clamp(22px, 2.7vw, 40px); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
 .clip { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: var(--s4); padding: clamp(18px, 2.6vw, 36px); background: var(--ink); color: var(--paper); overflow: hidden; }
 .clip:hover, .clip[data-on] { background: var(--cobalt); }
@@ -27,5 +27,9 @@
 .prefer input:focus-visible + span, .scale input:focus-visible + span { outline: 3px solid var(--cobalt); outline-offset: 2px; position: relative; z-index: 1; }
 .clarity { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3) var(--s6); }
 .ends { display: flex; justify-content: space-between; font-size: 14px; color: var(--ink-2); padding-top: 4px; }
+.heard, .comment { display: grid; gap: var(--s2); padding-top: var(--s3); font-size: 17px; }
+.heard select { min-height: 48px; border: 0; border-bottom: var(--rule); border-radius: 0; background: none; color: var(--ink); font-size: 17px; font-weight: 520; }
+.comment { grid-column: 1 / -1; }
+.comment textarea { border: 0; border-bottom: var(--rule); border-radius: 0; background: none; color: var(--ink); font-size: 17px; line-height: 1.4; padding: 6px 0; }
 .next { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4); padding-top: var(--s4); }
 @media (max-width: 599px) { .clarity { grid-template-columns: 1fr; } .next button { width: 100%; } .scale span { min-height: 48px; } }

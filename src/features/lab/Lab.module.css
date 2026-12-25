@@ -12,7 +12,7 @@
 .pick select, .voice select { min-height: 44px; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; background: none; font-size: 16px; font-weight: 520; max-width: 100%; }
 .pick > span { margin-left: auto; }
 .script textarea { width: 100%; border: 0; border-radius: 0; background: none; resize: vertical; field-sizing: content; padding: var(--s4) 0; font-size: clamp(24px, 3.1vw, 50px); font-weight: 480; line-height: 1.16; letter-spacing: -0.03em; }
-.script textarea:lang(hi) { letter-spacing: 0; line-height: 1.45; font-size: clamp(22px, 2.6vw, 42px); }
+.script textarea:not(:lang(en)) { letter-spacing: 0; line-height: 1.45; font-size: clamp(22px, 2.6vw, 42px); }
 .small { font-size: 15px; line-height: 1.45; color: var(--ink-2); }
 .sides { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 64px); margin-top: var(--s5); }
 .side { border-top: 3px solid var(--cobalt); display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: var(--s4); align-content: start; }
