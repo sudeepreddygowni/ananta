@@ -1,4 +1,5 @@
 "use client";
+import { Decor } from "@/components/Decor";
 import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { SourceLabel } from "@/components/marks";
 import { ease, follow, still } from "@/features/art/motion";
@@ -119,7 +120,7 @@ export function Atlas() {
       <div className={s.field} role="group" aria-label="Sample conversation map. Use the arrow keys to move between turns."
         onPointerMove={(e) => { if (e.pointerType !== "mouse") return; const b = canvas.current!.getBoundingClientRect(); Object.assign(live.current, { x: e.clientX - b.left, y: e.clientY - b.top, want: 1 }); wake(); }}
         onPointerLeave={() => { live.current.want = 0; hover(null); }}>
-        <canvas ref={canvas} role="presentation" />
+        <Decor><canvas ref={canvas} /></Decor>
         {SAMPLE.map((n) => {
           const last = !childrenOf(SAMPLE, n.id).length, side = clearSide(target, n.id);
           return (

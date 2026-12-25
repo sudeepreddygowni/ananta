@@ -1,4 +1,5 @@
 "use client";
+import { Decor } from "@/components/Decor";
 import { useEffect, useRef } from "react";
 import { glyphField, type Inks } from "@/features/art/glyphField";
 import { ease, follow, still } from "@/features/art/motion";
@@ -128,7 +129,7 @@ export function EndlessNetwork({ tags, className, tagClassName, frame, start }: 
 
   return (
     <div className={className}>
-      <canvas ref={canvas} role="presentation" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", touchAction: "pan-y" }} />
+      <Decor><canvas ref={canvas} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", touchAction: "pan-y" }} /></Decor>
       {tags.map((t, i) => (
         <button key={t.text} type="button" ref={(el) => { tagRefs.current[i] = el; }} className={tagClassName} style={{ position: "absolute", left: 0, top: 0, visibility: "hidden" }} onClick={() => go(s.current.tags[i]!)}>{t.text}</button>
       ))}

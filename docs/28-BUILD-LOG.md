@@ -73,7 +73,7 @@ Nothing was sent and no credit was used. No clip was made. **Nobody has listened
 | Programs looked up by name in local scripts (4) | Fixed paths |
 | `Math.random` for the listening order | The browser's cryptographic generator |
 | Tab stops on regions that scroll (5) | One component. It takes a Tab stop only while something is out of view, which is also better for keyboard users |
-| `aria-hidden` on a canvas (4) | `role="presentation"`, which says the same. A canvas can't take focus, so nobody was affected |
+| `aria-hidden` on a canvas (4) | The canvas now sits in a hidden wrapper that takes no part in the layout. A canvas can't take focus, so nobody was affected |
 | Small faults (7): a style given twice, sums without a start value, unhandled promises, an old number function, a rejection without an error | Fixed |
 
 ## 25 December 2026: Phase 06, the pilot, the first real product tests and the release

@@ -1,4 +1,5 @@
 "use client";
+import { Decor } from "@/components/Decor";
 import { useEffect, useRef, useState } from "react";
 import { program, rgb } from "@/features/art/gl";
 import { ease, follow, reducedMotion, still } from "@/features/art/motion";
@@ -72,7 +73,7 @@ export function Fork() {
   return (
     <section ref={root} className={s.story} aria-labelledby="fork">
       <div className={s.stage}>
-        <canvas ref={canvas} role="presentation" />
+        <Decor><canvas ref={canvas} /></Decor>
         <h2 id="fork">Answer it twice.</h2>
         <div className={s.open}>
           <p className={s.who}>Kavya, HR partner</p>

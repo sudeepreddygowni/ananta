@@ -1,4 +1,5 @@
 "use client";
+import { Decor } from "@/components/Decor";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, Notice, PlayButton, SourceLabel, TextButton } from "@/components/ui";
 import { askTranscript, CallError } from "@/lib/api";
@@ -130,7 +131,7 @@ export function Composer({ session, state, previousLine, busy, onSend, onExplain
       <form className={s.surface} data-voice={voice.status} onSubmit={(e) => { e.preventDefault(); void send(); }}>
         {voice.status === "recording" ? (
           <div className={s.recording}>
-            <canvas ref={meter} className={s.meter} role="presentation" />
+            <Decor><canvas ref={meter} className={s.meter} /></Decor>
             <div className={s.row}>
               <button type="button" className={s.record} data-on onClick={() => void stop()} aria-label="Stop recording"><Icon name="stop" /><span>Stop</span></button>
               <span className="data" role="timer" aria-live={left <= 8 ? "polite" : "off"}>{left <= 8 ? `${left} s left` : `${Math.floor(seconds)} s`}</span>
