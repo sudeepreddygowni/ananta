@@ -147,7 +147,7 @@ export const Capabilities = z.object({
 /** What the server tells a visitor about live access. Never the code, and never what others have used. */
 export const AccessStatus = z.object({ available: z.boolean(), active: z.boolean(), expiresAt: z.iso.datetime().nullable(), kind: z.enum(["demo", "research"]).nullable(), creditsLeft: z.number().nullable() });
 
-export const ErrorCode = z.enum(["bad_input", "unauthorised", "budget", "live_off", "rate_limited", "timeout", "model_invalid", "refused", "provider_down", "no_credits", "forbidden", "too_large", "duplicate", "busy", "unsupported_language", "help_off", "voice_off", "not_recorded"]);
+export const ErrorCode = z.enum(["bad_input", "unauthorised", "budget", "live_off", "rate_limited", "timeout", "model_invalid", "refused", "provider_down", "no_credits", "forbidden", "too_large", "duplicate", "busy", "unsupported_language", "help_off", "voice_off", "research_only", "not_recorded"]);
 export const ApiError = z.object({ error: z.object({ code: ErrorCode, message: z.string(), retryable: z.boolean(), requestId: z.string() }) });
 
 /* Voice Lab */

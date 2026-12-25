@@ -7,7 +7,7 @@ The official format will be announced on Discord. Update this list when it appea
 - [ ] Final requirements read on Discord and copied into [04](04-HACKATHON-RULES.md)
 - [ ] Team form completed, if solo entrants need it
 - [ ] Main track confirmed: Beta Testers
-- [ ] Organiser's answer on showing the latest TTS model received, or all of it kept out
+- [ ] Organiser's answer on showing the latest checkpoint of Sarvam's TTS model received, or all of it kept out
 
 ## Repository
 

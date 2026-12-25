@@ -11,7 +11,7 @@ export async function sha256(data: string | ArrayBuffer): Promise<string> {
   return [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-export type Spec = { id: string; kind: BlindCorpus["kind"]; languages: Language[]; sides: { a: Condition; b: Condition }; singles: { scriptId: string; condition: Condition }[]; /** How a delivery is asked for. */ by: "wording" | "control" };
+export type Spec = { id: string; kind: BlindCorpus["kind"]; languages: Language[]; /** Only these lines are heard in pairs. Every line of the languages when left out. */ lines?: string[]; sides: { a: Condition; b: Condition }; singles: { scriptId: string; condition: Condition }[]; /** How a delivery is asked for. */ by: "wording" | "control" };
 export type Wanted = { id: string; scriptId: string; condition: Condition };
 const plain: Condition = { voice: "stable", speaker: "one", delivery: "neutral", settings: {} };
 
@@ -20,11 +20,15 @@ export const SAMPLE: Spec = {
   id: "sample-1", kind: "sample", languages: ["en-IN", "hi-IN", "hi-en", "te-IN"], sides: { a: plain, b: { ...plain, speaker: "two" } }, by: "wording",
   singles: ["EN-2", "EN-4", "HI-1", "HI-4", "MX-2", "MX-3", "TE-1", "TE-4"].map((scriptId) => ({ scriptId, condition: plain })),
 };
-/** Bulbul against Sarvam's latest TTS model, and four lines whose words suit any delivery, each spoken three ways. */
+/** Bulbul against the latest checkpoint of Sarvam's TTS model, and four lines whose words suit any delivery, each spoken three ways. */
 export const experimental = (id: string): Spec => ({
   id, kind: "experimental", languages: ["en-IN", "hi-IN", "hi-en"], sides: { a: plain, b: { ...plain, voice: "latest" } }, by: "control",
   singles: DELIVERY_SCRIPTS.flatMap(({ id: scriptId }) => (["neutral", "warm", "firm"] as const).map((delivery) => ({ scriptId, condition: { ...plain, voice: "latest", delivery } }))),
 });
+
+/** A small first set: one line with numbers or a switch of language in each of four languages, in both voices with the same speaker name. */
+export const pilot = (id: string): Spec => ({ id, kind: "experimental", languages: ["en-IN", "hi-IN", "hi-en", "te-IN"], lines: ["EN-2", "HI-2", "MX-4", "TE-2"], sides: { a: plain, b: { ...plain, voice: "latest" } }, by: "control", singles: [] });
+const pairLines = (spec: Spec) => SCRIPTS.filter((x) => spec.languages.includes(x.language) && (!spec.lines || spec.lines.includes(x.id)));
 
 /** An opaque name. It stands for one line in one condition of one corpus, and says none of it. */
 export const stimulusId = (corpus: string, scriptId: string, c: Condition) => { const t = canonical([corpus, scriptId, c]); return `s${hash(t).toString(36)}${hash(`${t}#`).toString(36)}`; };
@@ -32,9 +36,15 @@ export const stimulusId = (corpus: string, scriptId: string, c: Condition) => { 
 /** Every clip a corpus needs, once each, with the two voices taking turns so that both are made in the same conditions. */
 export function clipsOf(spec: Spec): Wanted[] {
   const want = (scriptId: string, condition: Condition): Wanted => ({ id: stimulusId(spec.id, scriptId, condition), scriptId, condition });
-  const all = [...SCRIPTS.filter((x) => spec.languages.includes(x.language)).flatMap((x) => [want(x.id, spec.sides.a), want(x.id, spec.sides.b)]), ...spec.singles.map((x) => want(x.scriptId, x.condition))];
+  const all = [...pairLines(spec).flatMap((x) => [want(x.id, spec.sides.a), want(x.id, spec.sides.b)]), ...spec.singles.map((x) => want(x.scriptId, x.condition))];
   return [...new Map(all.map((x) => [x.id, x])).values()];
 }
+
+/** Clips of an earlier set that say the same line in the same way. They are taken over, so nobody pays for them twice. */
+export const sameClips = (spec: Spec, earlier: Spec) => clipsOf(spec).flatMap(({ id, scriptId, condition }) => {
+  const from = clipsOf(earlier).find((w) => w.scriptId === scriptId && canonical(w.condition) === canonical(condition));
+  return from ? [{ id, scriptId, from: from.id }] : [];
+});
 
 export type Made = Pick<Stimulus, "file" | "sha256" | "bytes" | "durationSec"> & { generationMs: number | null };
 
@@ -43,7 +53,7 @@ export async function assemble(spec: Spec, made: ReadonlyMap<string, Made>, crea
   const wanted = clipsOf(spec), missing = wanted.filter((w) => !made.has(w.id));
   if (missing.length) throw new Error(`${missing.length} of ${wanted.length} clips are missing.`);
   const random = rng(hash(spec.id)), at = (scriptId: string, c: Condition) => stimulusId(spec.id, scriptId, c);
-  const pairs = spec.languages.flatMap((language) => shuffle(SCRIPTS.filter((x) => x.language === language), random).map(({ id: scriptId }, n) => {
+  const pairs = spec.languages.flatMap((language) => shuffle(pairLines(spec).filter((x) => x.language === language), random).map(({ id: scriptId }, n) => {
     const a = at(scriptId, spec.sides.a), b = at(scriptId, spec.sides.b);
     return n % 2 ? { scriptId, x: b, y: a } : { scriptId, x: a, y: b };
   }));

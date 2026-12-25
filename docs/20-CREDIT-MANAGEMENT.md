@@ -1,12 +1,22 @@
 # 20. Credit management
 
-**Spend so far: about 74.5 credits of the 100 approved,** worked out from the price list on 25 December 2026. About 25.5 remain. Nothing was spent in Phase 05. The dashboard was last read at 1,099.76, after the first four requests, so the real total still needs one look. Prices read 25 December 2026 from [Sarvam pricing](https://docs.sarvam.ai/api/getting-started/pricing), pay-as-you-go plan, excluding GST.
+**Spent: 72.65 credits. Left: 1,027.35.** Both come from the Sarvam dashboard on 25 December 2026, about 19:06 IST, and they add up to the 1,100 we were given. The app's own counter now shows the same 72.65. Nothing was spent in Phases 05 and 06A. Prices read 25 December 2026 from [Sarvam pricing](https://docs.sarvam.ai/api/getting-started/pricing), pay-as-you-go plan, excluding GST.
 
-**The owner's allocation:** 100 credits for development and integration, 100 more for TTS research (needs a separate yes), 600 for the product and demonstrations, 300 kept in reserve. Tell the owner at 25, 50, 75 and 90. Stop at 100. The local budget is set to 99 and `npm run db -- status` prints the notice.
+**Approved today:** up to 100 credits for development with released models, counted from the beginning. Tell the owner at 25, 50, 75 and 90. Stop at 100. The local limit is set to 90, so 17.35 can still be spent before it refuses.
+
+**Proposed, not approved:**
+
+| Part | Ceiling | Used |
+| --- | --- | --- |
+| Development and testing | 125 | 72.65 |
+| Research with the latest checkpoint of Sarvam's TTS model | 75 | 0 |
+| Reserve | 900 | 0 |
+
+These are ceilings, not targets. No personal money is spent, and credits are never bought.
 
 ## Is one credit one rupee?
 
-**Probably, but not confirmed.** The pricing page describes "₹100 worth of free credits", and the owner received 100 welcome credits. That suggests 1 credit = ₹1. No page we read says so directly, and we do not know whether GST is deducted from credits. The dashboard balance before and after LIVE-00 will settle it. Everything below assumes ₹1.
+**Yes, as our own account shows.** The dashboard lists ₹72.65 spent and 1,027.35 credits left out of 1,100. The pricing page describes "₹100 worth of free credits", and the owner received 100 welcome credits. Whether tax is taken from credits can't be told from this, because 5.668 of them can't be traced to a request.
 
 ## Cost of one turn
 
@@ -20,20 +30,7 @@
 
 A typical 10-turn session costs about ₹7. A 12-turn session at every ceiling costs about ₹13.5. **Speech output is roughly 70% of the cost**, so reply length is the main lever. Token counts are estimates.
 
-**The latest voice's price is unknown.** Until it is known, latest-voice calls are capped at 20 in total.
-
-## Budget (adjustable)
-
-| Purpose | Credits | Covers |
-| --- | --- | --- |
-| LIVE-00 smoke test | 10 | About 12 calls |
-| Integration and debugging | 150 | About 20 typical sessions |
-| Character and feedback tuning, text only | 40 | Over 400 turns without speech |
-| Voice Lab | 200 | Core set is about 8,300 characters: ₹17 at ₹2 per 1,000. If the latest voice cost ₹10 per 1,000, the set would cost about ₹63. The rest covers optional sets and mistakes |
-| Rehearsals and demo recording | 75 | About 10 sessions |
-| Judges and live demo | 300 | 20 sessions at the 15-credit cap; about 40 typical |
-| Reserve | 325 | Not touched without the owner's decision |
-| **Total** | **1,100** | |
+**The exact price of the latest checkpoint of Sarvam's TTS model is not confirmed.** Every request to it is refused until the owner approves a planning price and a research budget.
 
 ## Limits enforced on the server
 
@@ -55,6 +52,8 @@ Written and tested. Not active, because live mode is off.
 | Automatic retries | None |
 
 Speech to text, chat, feedback, help and speech are counted separately.
+
+**Paid scripts follow the same limits.** Recording, smoke tests and the clip builder reserve from the same counter before every request, through `scripts/meter.mjs`. Without a budget or a database they refuse to start. A test fails if a new script skips this.
 
 ## How spending is counted
 
@@ -84,6 +83,9 @@ If the server dies between steps 2 and 4, the reservation stays counted.
 
 | Command | Effect |
 | --- | --- |
+| `npm run credits` | One ledger: what the dashboard says, what the app recorded, what was worked out afterwards, what is held, and what may still be spent |
+| `npm run credits -- --balance=N` | Saves a dashboard reading in `private/` |
+| `npm run credits -- --import` | Adds spending from before the counter existed, from `db/history/`. Running it again adds nothing |
 | `npm run db -- status` | Spent, reserved, and whether live is on |
 | `npm run db -- migrate` | Applies new migrations to the database named in the settings |
 | `npm run db -- off` / `on` | The kill switch |
@@ -96,20 +98,26 @@ Nothing was sent. `npm run smoke` and `npm run smoke:tts` print these figures.
 | Run | Requests | Estimate |
 | --- | --- | --- |
 | Speech, listening, replies, feedback and help in English, Hindi and Telugu | 11 | 0.938 credits |
-| One line from the latest TTS model, 72 characters | 1 | **Unknown price.** 1.944 credits if it costs ₹27 per 1,000 characters, the most that keeps the request under 2 |
+| One line from the latest checkpoint of Sarvam's TTS model, 72 characters | 1 | **Unknown price.** 1.944 credits if it costs ₹27 per 1,000 characters, the most that keeps the request under 2 |
 
 ## Ledger
 
-| Date | Purpose | Credits, from list prices |
+| Kind | Credits | Where it comes from |
 | --- | --- | --- |
-| 25 Dec | Integration checks, recordings of real voices, live checks of the scenarios. Detail in the [build log](28-BUILD-LOG.md) | about 74.5 |
-| 25 Dec, Phase 05 | None | 0 |
+| Recorded one by one | 8.145 | The app's counter |
+| Added afterwards: written down at the time | 53.982 | Records of recording runs and checks |
+| Added afterwards: measured from the audio | 3.945 | Lengths and characters of files we still have |
+| Added afterwards: estimated | 0.910 | Requests known to have happened, at list prices |
+| Added afterwards: cannot be traced to a request | 5.668 | The dashboard total minus everything above |
+| **Total** | **72.65** | Equal to the dashboard |
 
-The study's own clips are not included. English, Hindi and mixed need 36 clips and 2,806 characters: 12 clips from Bulbul (about 2.45 credits) and 24 from the latest model (1,580 characters before any delivery directions, at a price we don't know). `npm run corpus` prints the plan, and prints no total until the price is known.
+The entries are in `db/history/2026-12-25.json`. An earlier version of this page said about 74.5, which was about 1.9 too high.
+
+The study's own clips are not included. English, Hindi and mixed need 36 clips and 2,806 characters: 12 clips from Bulbul (about 2.45 credits) and 24 from the latest model (1,580 characters before any delivery directions, at a price that isn't confirmed). `npm run corpus` prints the plan, and prints no total until the price is known.
 
 ## What this cannot promise
 
-- **Not an exact cap.** Prices are read from a web page, tax is excluded, and 1 credit = ₹1 is assumed. Set the project budget well below the dashboard balance.
+- **Not an exact cap.** Prices are read from a web page, and tax is excluded. Set the project budget well below the dashboard balance.
 - It cannot see spending from other keys, other tools or the Sarvam playground.
 - Someone with the demo code can spend up to their limit. The project budget is what bounds the loss.
 - Outside controls still matter: a separate key for the deployment, no automatic top-up, and a look at the balance morning and evening. **The fastest stop is revoking the key on the Sarvam dashboard.**

@@ -4,7 +4,7 @@ import { DeliveryIntent, Language } from "@/schemas";
 const Delivery = z.strictObject({ before: z.string().max(80).default(""), after: z.string().max(80).default(""), controls: z.record(z.string(), z.number()).default({}) });
 
 /**
- * The private description of Sarvam's latest TTS model. Only this shape is public. Real values live in SARVAM_LATEST_TTS_CONFIG,
+ * The private description of the latest checkpoint of Sarvam's TTS model. Only this shape is public. Real values live in SARVAM_LATEST_TTS_CONFIG,
  * and nothing here says what they are.
  */
 const Shape = z.strictObject({
@@ -25,6 +25,8 @@ const Shape = z.strictObject({
   maxChars: z.number().int().positive(),
   /** Null means unknown: no call can be budgeted, so none is made. Zero means the provider confirmed that it is free. */
   creditsPer1000Chars: z.number().nonnegative().nullable(),
+  /** False when the figure above is our own careful guess, used only to set credits aside. */
+  priceConfirmed: z.boolean().default(false),
 }).refine((c) => Object.values(c.delivery).every((d) => Object.entries(d.controls).every(([id, v]) => c.controls.some((k) => k.id === id && v >= k.min && v <= k.max))), "A delivery uses a control that is not listed, or a value out of its range.");
 export type LatestTtsConfig = z.infer<typeof Shape>;
 export const LatestTtsConfig = {

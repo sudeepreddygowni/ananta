@@ -60,7 +60,7 @@ First production deployment: **25 December**, a day early.
 
 ## Live access on the public site: prepared, not active
 
-Nothing below is on Vercel. `private/production.env` (ignored by Git) holds separate secrets, a separate database user and small limits: 120 credits in total, counting what development already used, 6 for each access, 4 for each conversation, 1 for each request. The database user can count and stop spending. It cannot delete records, change tables or create anything.
+Nothing below is on Vercel. `private/production.env` (ignored by Git) holds separate secrets, a separate database user and small limits: 120 credits in total, counting the 72.65 already used, which must be reviewed first, 6 for each access, 4 for each conversation, 1 for each request. The database user can count and stop spending. It cannot delete records, change tables or create anything.
 
 `npm run production -- check` lists what is ready and what blocks it. Two things block it on purpose: a separate Sarvam key, and `LIVE_SCOPE`.
 

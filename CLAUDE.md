@@ -6,8 +6,8 @@ ANANTA is a voice simulator for rehearsing important conversations, plus a Voice
 
 ## Hard rules
 
-1. **No live Sarvam call without the owner's explicit approval in chat.** Default is `ANANTA_PROVIDER_MODE=mock`. Approved on 25 December 2026: development and integration requests to released models, up to 100 credits in total. Tell the owner at 25, 50, 75 and 90, and stop at 100. The latest TTS model stays unsent until its price is verified. Log actual spend in `docs/28-BUILD-LOG.md`.
-2. **Latest TTS model.** Never write its identifier, documentation URL, parameter names or endpoint in code, docs, commits, logs, fixtures, screenshots or posts. Publicly it is "Sarvam's latest TTS model". It is configured only through `SARVAM_LATEST_TTS_CONFIG`. Notes about it go in `private/` (ignored by Git).
+1. **No live Sarvam call without the owner's explicit approval in chat.** Default is `ANANTA_PROVIDER_MODE=mock`. Approved on 25 December 2026: development and integration requests to released models, up to 100 credits in total. Tell the owner at 25, 50, 75 and 90, and stop at 100. The latest checkpoint of Sarvam's TTS model stays unsent until the owner approves each request in chat, and its audio stays private. Log actual spend in `docs/28-BUILD-LOG.md`. `npm run credits` shows the ledger.
+2. **Latest TTS model.** Never write its identifier, documentation URL, parameter names or endpoint in code, docs, commits, logs, fixtures, screenshots or posts. Publicly it is "the latest checkpoint of Sarvam's TTS model". It is configured only through `SARVAM_LATEST_TTS_CONFIG`. Notes about it go in `private/` (ignored by Git).
 3. **Fixtures are labelled.** Mock output always shows the "Fixture" label in the UI and `source: "fixture"` in data. Never present it as model output. The sample version's voices are real Bulbul recordings, labelled "Prerecorded" with `source: "recorded"`. **Never play a generated tone, or another voice, where speech is expected:** a line without a recording stays silent and says why. After changing a sample line, run `npm run record`.
 4. **No fabricated results.** Findings come only from files in `experiments/`. Untested means "untested".
 5. **Approval.** Pushing to `sudeepreddygowni/ananta` and deploying its one Vercel project in mock mode were approved on 25 December 2026. Anything else that publishes, creates accounts, provisions services or costs money needs explicit approval.
@@ -36,7 +36,7 @@ Do not symlink libraries, run `brew upgrade`, or edit shell profiles.
 - Next.js App Router, TypeScript strict, CSS Modules with custom properties. One deployable app; no database.
 - The model proposes, the engine decides. State changes go through the pure reducer in `src/features/simulation/engine/`, never straight from model output.
 - Every provider sits behind an interface in `src/providers/types.ts` and has a mock. UI code never imports from `src/providers/` or `src/server/`.
-- Every provider route is built with `route()` from `src/server/gateway.ts`. Never call a provider around it, and never add an automatic retry: it can spend credits twice.
+- Every provider route is built with `route()` from `src/server/gateway.ts`. Never call a provider around it, and never add an automatic retry: it can spend credits twice. A script that sends paid requests goes through `scripts/meter.mjs`.
 - `LIVE_SCOPE` in `src/providers/registry.ts` is `"local"`: the owner approved live calls on this machine only. `"all"` needs a separate yes.
 - A scenario is data: `src/features/scenarios/` (`more.ts`, `samplesMore.ts`, `briefs.ts`, `questions.ts`). Never add a second engine. `sampledIn()` says which languages its sample has.
 - The landing page is the brand and stays as it is. Everything else sits inside `AppShell` and follows "Two environments" in `docs/12-DESIGN-SYSTEM.md`.

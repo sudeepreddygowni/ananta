@@ -7,7 +7,7 @@ import { speechEstimate, speechTimeout } from "@/server/speechLimits";
 export const maxDuration = 120;
 export const POST = route({
   name: "speech", service: "tts", maxBytes: 8_000, timeoutMs: speechTimeout, read: (bytes) => json(SpeechRequest)(bytes),
-  estimate: speechEstimate,
+  estimate: speechEstimate, researchOnly: ({ voice }) => voice === "latest",
   run: async (input, { providers: { synth, source }, ctx }) => {
     const voice = synth.capabilities().find((v) => v.key === input.voice);
     if (!voice) throw badInput();

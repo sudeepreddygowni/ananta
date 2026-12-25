@@ -18,14 +18,15 @@ Sources, read 25 December 2026: [main page](https://www.sarvam.ai/year-end-hacka
 
 ## Leaderboard points (no maximum)
 
-The rules changed during 25 December. Read again that evening (M, F): "There is no maximum: every point you earn adds up." An earlier version of this file listed a maximum of 100, which no longer holds.
+Read again on the evening of 25 December (M, F), including the page's own source, which holds the exact points: "There is no maximum: every point you earn adds up." An earlier version of this file listed a maximum of 100, which no longer holds.
 
 | Category | What the site says | Points stated on the page |
 | --- | --- | --- |
-| Progress | The stage your project has reached | Not shown in the text we could read |
-| Sarvam products | Each product the code in the public repo actually uses | Not shown |
-| Build streak | Each day with a commit to the public repo | Not shown |
-| Also counted | Indian languages, a live link, a demo video, a README, the project score | Not shown |
+| Progress | The stage your project has reached. Building means "the live link does its main job, or a demo clip shows it" | Started 10, Building 30, Shipped 50 |
+| Sarvam products | Each product the code in the public repo actually uses | 10 each for the first three, then 5 each |
+| Build streak | Each day with a commit to the public repo | 5 a day, and 15 for all five days |
+| Also counted | Indian languages, a live link, a demo video, a README | 2 for each language up to 10, then 10, 10 and 5 |
+| Project score | Their review: does it work, depth of Sarvam use, usefulness, originality, polish | 0 to 50 |
 | Social posts | Tag @SarvamAI and @SarvamForDevs, add #SarvamYearEndHackathon, then add each post's link on the site. Up to 5 a day, counted from 12 AM IST | 4 each |
 | Product feedback | The product feedback form, with the registered email | 10, once |
 
@@ -35,8 +36,8 @@ Points appear after a person approves the update or post. **Same points: whoever
 
 1. The 10 feedback points are **not** discretionary community points. They come from one feedback form.
 2. Commits count by day, so each of the five days matters.
-3. **Token Factory and Sarvam Prism are each listed as separate products.** Several open-weight models would still count once, as Token Factory.
-4. The form does not list the latest TTS model. Bulbul is listed, and the Voice Lab uses it as the baseline, so three products are covered without relying on it.
+3. **Token Factory and Sarvam Prism are each listed as separate products.** The page describes Token Factory as open-weight models. On the public leaderboard, most projects credited with Sarvam 105B are not credited with Token Factory, so using 105B or Prism does not earn it. ANANTA does not use it.
+4. The form does not list the latest checkpoint of Sarvam's TTS model. ANANTA uses four listed products without relying on it: Saaras, Sarvam 105B, Bulbul and Sarvam Prism.
 
 ## Open questions for the owner to settle
 
@@ -46,7 +47,7 @@ Points appear after a person approves the update or post. **Same points: whoever
 | Q2 | May we reuse code, artwork or designs made before 25 December? | `#rules` | Reuse nothing; write new code and artwork |
 | Q3 | Are AI coding assistants allowed, and must we disclose them? | `#rules` | Disclose in the README |
 | Q4 | What are the judging criteria? | `#rules` | Optimise for usefulness, depth of Sarvam use, craft and honesty |
-| Q5 | May a public video or site play audio from the latest TTS model? May the repo show its request fields? | Organiser email | Neither, except in private feedback |
-| Q6 | Does the latest TTS model count as Bulbul or separately? | Organiser | Do not claim it as an extra product |
+| Q5 | May a public video or site play audio from the latest checkpoint of Sarvam's TTS model? May the repo show its request fields? | Organiser email | Neither, except in private feedback |
+| Q6 | Does the latest checkpoint of Sarvam's TTS model count as Bulbul or separately? | Organiser | Do not claim it as an extra product |
 | Q7 | In which timezone are commit days counted, and does an unpushed commit count once pushed? | Discord | Commit and push before 11 PM IST |
 | Q8 | Is the owner's registered email on the leaderboard? Luma shows registration as closed | Leaderboard page | Check today; updates are refused otherwise |

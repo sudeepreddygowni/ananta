@@ -1,0 +1,9 @@
+[
+ { "id": "2026-12-25-first-four", "at": "2026-12-25T08:49:21.000Z", "service": "tts", "milli": 250, "calls": 4, "basis": "recorded", "what": "First four requests: speech 0.174, speech to text 0.066, a reply 0.009, feedback 0.001. One record for each in private/smoke." },
+ { "id": "2026-12-25-recordings", "at": "2026-12-25T10:35:37.000Z", "service": "tts", "milli": 53732, "calls": 407, "basis": "recorded", "what": "Sample recordings. One line for each request in private/recordings/spent.jsonl." },
+ { "id": "2026-12-25-listening-back", "at": "2026-12-25T10:36:00.000Z", "service": "stt", "milli": 3945, "calls": 92, "basis": "measured", "what": "Clips sent back through speech to text, worked out from the length of each clip in private/recordings/heard*.jsonl." },
+ { "id": "2026-12-25-broken-replies", "at": "2026-12-25T09:20:00.000Z", "service": "chat", "milli": 910, "calls": 57, "basis": "estimated", "what": "57 replies looking for broken answers. Total from the build log. No record for each request was kept." },
+ { "id": "2026-12-25-remainder-tts", "at": "2026-12-25T09:10:00.000Z", "service": "tts", "milli": 3204, "calls": 0, "basis": "remainder", "what": "Integration checks run by hand. Sarvam's usage page for speech, 63.92, less everything above and what the app counted." },
+ { "id": "2026-12-25-remainder-stt", "at": "2026-12-25T09:10:00.000Z", "service": "stt", "milli": 553, "calls": 0, "basis": "remainder", "what": "Integration checks run by hand. Sarvam's usage page for speech to text, 5.23, less everything above and what the app counted." },
+ { "id": "2026-12-25-remainder-models", "at": "2026-12-25T09:10:00.000Z", "service": "chat", "milli": 1911, "calls": 0, "basis": "remainder", "what": "Integration checks run by hand. Sarvam's total of 72.65 less its two speech lines, less everything above and what the app counted." }
+]

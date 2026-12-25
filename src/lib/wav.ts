@@ -18,12 +18,17 @@ export function parseWav(buffer: ArrayBuffer): ParsedWav | null {
   if (buffer.byteLength < 44) return null;
   const v = new DataView(buffer);
   const tag = (at: number) => String.fromCharCode(v.getUint8(at), v.getUint8(at + 1), v.getUint8(at + 2), v.getUint8(at + 3));
-  if (tag(0) !== "RIFF" || tag(8) !== "WAVE" || tag(12) !== "fmt " || tag(36) !== "data") return null;
+  if (tag(0) !== "RIFF" || tag(8) !== "WAVE" || tag(12) !== "fmt ") return null;
   if (v.getUint16(20, true) !== 1 || v.getUint16(22, true) !== 1 || v.getUint16(34, true) !== 16) return null;
-  const sampleRate = v.getUint32(24, true);
-  const bytes = v.getUint32(40, true);
-  if (!sampleRate || bytes % 2 || 44 + bytes > buffer.byteLength) return null;
-  const samples = Float32Array.from({ length: bytes / 2 }, (_, i) => v.getInt16(44 + i * 2, true) / 32767);
+  // Some encoders write a block of notes before the sound.
+  let at = 20 + v.getUint32(16, true);
+  while (at + 8 <= buffer.byteLength && tag(at) !== "data") at += 8 + v.getUint32(at + 4, true) + (v.getUint32(at + 4, true) % 2);
+  if (at + 8 > buffer.byteLength) return null;
+  const sampleRate = v.getUint32(24, true), said = v.getUint32(at + 4, true), start = at + 8;
+  // An encoder that did not know the length in advance writes the largest number there is.
+  const bytes = said === 0xffffffff ? (buffer.byteLength - start) & ~1 : said;
+  if (!sampleRate || bytes % 2 || start + bytes > buffer.byteLength) return null;
+  const samples = Float32Array.from({ length: bytes / 2 }, (_, i) => v.getInt16(start + i * 2, true) / 32767);
   return { sampleRate, durationSec: samples.length / sampleRate, samples };
 }
 

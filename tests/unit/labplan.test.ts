@@ -13,7 +13,7 @@ describe("a controlled comparison", () => {
     const text = SCRIPTS[0]!.text.length;
     expect(planRun([SCRIPTS[0]!], stable, { ...stable, settings: { pace: 1.2 } }, null)).toMatchObject({ clips: 2, credits: (text * 2 * 2) / 1000, problems: [] });
     const unknown = planRun([SCRIPTS[0]!], stable, latest, null);
-    expect(unknown.credits).toBeNull(); expect(unknown.problems).toContain("The price of Sarvam's latest TTS model is not known, so this run cannot be costed.");
+    expect(unknown.credits).toBeNull(); expect(unknown.problems).toContain("The price of the latest checkpoint of Sarvam's TTS model is not known, so this run cannot be costed.");
   });
   it("names languages whose voice nobody has confirmed", () => {
     expect(planRun(SCRIPTS, stable, latest, 5, ["en-IN", "hi-IN"]).unconfirmed).toEqual(["Hindi and English", "Telugu"]);

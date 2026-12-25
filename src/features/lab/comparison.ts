@@ -10,7 +10,7 @@ export const RATINGS = [
   { id: "expressive", label: "Expressiveness", low: "Flat", high: "Expressive" },
 ] as const;
 
-const modelOf = (c: Condition) => (c.voice === "stable" ? "Bulbul" : "Sarvam's latest TTS model");
+const modelOf = (c: Condition) => (c.voice === "stable" ? "Bulbul" : "The latest checkpoint of Sarvam's TTS model");
 /** Sarvam publishes the names of Bulbul's speakers. The latest model's are private, so they are only counted. */
 export const nameOf = (c: Condition, language: Language) => (c.voice === "stable" ? speakerOf(language, c.speaker).name : c.speaker === "two" ? "second" : "first");
 

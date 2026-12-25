@@ -22,17 +22,19 @@
 | Compare two voices, rate, export | Verified | E7, E19, V tests |
 | Listening study: shared clips, blind list, checks, resume, export | Verified with scripted runs | E22 to E25, `corpus.test.ts`, `corpusFiles.test.ts`. **No person has taken part** |
 | Analysis | Verified with made-up files | `corpus.test.ts`: versions, duplicates, damage, rehearsals and missing answers |
-| Test of delivery | Implemented | Screen and analysis work. Its own clips need the latest model |
+| Test of delivery | Implemented | Screen and analysis work. Its own clips are not made |
 | S3, value inside a simulation | Missing | Put aside. See [16](16-TTS-EXPERIMENT-PROTOCOL.md) |
 | Findings | Missing | No listeners yet |
 
-## Sarvam's latest TTS model
+## The latest checkpoint of Sarvam's TTS model
 
 | Feature | Status | Evidence, or what is missing |
 | --- | --- | --- |
 | Adapter, validation, errors, privacy | Implemented | `sarvam.test.ts`, `delivery.test.ts`, `smoke.test.ts`, against a stand-in that answers in the documented shape |
 | Smoke command and clip builder | Verified without sending | `smoke.test.ts`, `corpusBuild.test.ts`, and a full rehearsal |
-| First real request | Blocked | Price or free allowance, access for this account, and the owner's yes |
+| Every paid script counts against the shared budget | Verified | `metered.test.ts` |
+| Only research sessions can reach it | Verified | `gateway.test.ts`, `access-route.test.ts` |
+| First real request | Blocked | The owner's yes. It will also show whether this account has access |
 
 ## Live mode and security
 

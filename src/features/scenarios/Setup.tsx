@@ -100,7 +100,7 @@ export function Setup({ scenarioId }: { scenarioId: ScenarioId }) {
           <details className={s.more}>
             <summary>More choices</summary>
             <Choice name="difficulty" legend="How patient they are" value={difficulty} onChange={setDifficulty} options={DIFFICULTIES} />
-            <Choice name="voice" legend="Voice model" value={voice} onChange={stopFirst(setVoice)} options={latest.closed ? VOICE_MODES.map((v) => (v.id === "latest" ? { ...v, note: `Sarvam's latest TTS model. ${latest.closed}` } : v)) : VOICE_MODES} />
+            <Choice name="voice" legend="Voice model" value={voice} onChange={stopFirst(setVoice)} options={latest.closed ? VOICE_MODES.map((v) => (v.id === "latest" ? { ...v, note: `The latest checkpoint of Sarvam's TTS model. ${latest.closed}` } : v)) : VOICE_MODES} />
             <div className={s.group}>
               <h2>Your language</h2>
               <div className={s.inline}><label><span>You answer in</span><select value={answers} onChange={(e) => setAnswerIn(e.target.value as Language)}>{LANGUAGE_CODES.filter(open).map((l) => <option key={l} value={l} lang={htmlLang(l)}>{nativeName(l)}</option>)}</select></label><p>You can answer in another language than the one they speak.</p></div>

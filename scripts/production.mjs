@@ -26,7 +26,7 @@ const needs = status.ready ? [] : status.missing;
 say(!needs.length, "settings", `missing or malformed: ${needs.join(", ")}`);
 say(["ANANTA_SESSION_SECRET", "ANANTA_DEMO_CODE"].every((k) => env[k] && env[k] !== local[k]), "secrets differ from this machine's", "make new ones");
 say(!env.SARVAM_API_KEY || env.SARVAM_API_KEY !== local.SARVAM_API_KEY, "Sarvam key is not the development key", "create a separate key");
-say(!env.SARVAM_LATEST_TTS_CONFIG, "the latest TTS model is left out", "remove it until its price and public use are confirmed");
+say(!env.SARVAM_LATEST_TTS_CONFIG, "the latest checkpoint of Sarvam's TTS model is left out", "remove it until its price and public use are confirmed");
 try {
   const own = new URL(env.ANANTA_DATABASE_URL ?? ""); say(own.username === "ananta_app", "the site has its own limited database user", "run npm run db -- app-role");
   const store = await connectStore({ ANANTA_DATABASE_URL: env.ANANTA_DATABASE_URL }), s = await store.summary();

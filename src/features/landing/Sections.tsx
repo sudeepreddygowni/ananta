@@ -44,7 +44,7 @@ export function LabBand() {
       <Voice voice="one" name="A" label="Bulbul, first speaker" bytes={clips.one ?? null} onNeed={() => need("one")} onTrouble={setFailed} />
       <Voice voice="two" name="B" label="Bulbul, second speaker" bytes={clips.two ?? null} onNeed={() => need("two")} onTrouble={setFailed} />
       {failed && <p className={s.labNote} role="alert">The recording didn&apos;t load. Press play to try again.</p>}
-      <p className={s.labNote}>Prerecorded with Sarvam&apos;s Bulbul: one model, two speakers. Sarvam&apos;s latest TTS model isn&apos;t open here yet, so it isn&apos;t played.</p>
+      <p className={s.labNote}>Prerecorded with Sarvam&apos;s Bulbul: one model, two speakers. The latest checkpoint of Sarvam&apos;s TTS model isn&apos;t open here yet, so it isn&apos;t played.</p>
     </section>
   );
 }

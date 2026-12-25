@@ -4,6 +4,7 @@
 // Each case is one request and is never repeated on its own. Records go to private/smoke/, which Git ignores.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { meter } from "./meter.mjs";
 import { flag, root } from "./ts-loader.mjs";
 
 const { CASES, runCase } = await import("../src/server/matrix.ts");
@@ -15,6 +16,7 @@ if (send && !only) stop("Name the approved cases with --only.");
 if (send && !(balance > 0)) stop("Give the balance the dashboard shows now, as --balance=NUMBER.");
 if (send && !(Number(flag("max-credits")) > 0)) stop("Give the approved limit, as --max-credits=NUMBER.");
 if (send) mkdirSync(out, { recursive: true });
+const permit = send ? await meter("smoke", "demo", Number(flag("max-credits"))) : null;
 
 const wavOf = (id) => resolve(out, `${id}.wav`);
 const audio = (id) => { if (!existsSync(wavOf(id))) return null; const b = readFileSync(wavOf(id)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
@@ -25,7 +27,7 @@ for (const c of chosen) {
   if (send && existsSync(record) && !process.argv.includes("--again")) { rows.push({ case: c.id, outcome: "skipped, already run once" }); continue; }
   const at = new Date().toISOString();
   if (send) writeFileSync(record, JSON.stringify({ at, ...c, outcome: "started" }, null, 2));
-  const { audio: wav, ...r } = await runCase(c, { apiKey: process.env.SARVAM_API_KEY?.trim() ?? "", latest: null, fetch, send, maxMilli: left, audio });
+  const { audio: wav, ...r } = await runCase(c, { apiKey: process.env.SARVAM_API_KEY?.trim() ?? "", latest: null, fetch, send, maxMilli: left, audio, ...(permit && { spend: permit.spend }) });
   if (send) { writeFileSync(record, JSON.stringify({ at, ...r }, null, 2)); if (wav) writeFileSync(wavOf(c.id), Buffer.from(wav)); }
   if (r.outcome === "ok" || r.outcome === "failed") left -= r.reportedMilli ?? r.estimateMilli; // a failure may have been billed
   total += r.estimateMilli;
@@ -34,3 +36,4 @@ for (const c of chosen) {
 }
 console.table(rows);
 console.log(`Estimated total ${(total / 1000).toFixed(3)} credits. ${send ? "Now read the balance on the dashboard. That is the only real figure for the cost." : "Nothing was sent."}`);
+await permit?.close(); process.exit();

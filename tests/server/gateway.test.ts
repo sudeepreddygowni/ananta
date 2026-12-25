@@ -30,6 +30,14 @@ async function setup(run: (i: In, ctx: CallContext) => Promise<unknown> = async 
 }
 afterEach(() => vi.restoreAllMocks());
 
+describe("work that belongs to research", () => {
+  it("is refused with an ordinary code, before anything is counted or sent", async () => {
+    const t = await setup(undefined, { researchOnly: ({ text }) => text === "latest" });
+    expect(await t.code(await t.send({ live: true, body: JSON.stringify({ text: "latest" }) }))).toEqual([403, "research_only"]); expect(t.calls.live).toBe(0); expect((await t.store.summary()).usedMilli).toBe(0);
+    expect((await t.send({ live: true })).status).toBe(200);
+  });
+});
+
 describe("every request", () => {
   it("is answered by fixtures unless it asks for live", async () => {
     const t = await setup(); expect((await t.send()).status).toBe(200);

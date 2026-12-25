@@ -94,7 +94,7 @@ export async function analyse(files: { name: string; data: unknown }[], corpora:
 
 const table = (head: string[], rows: (string | number)[][]) => [head, head.map(() => "---"), ...rows].map((r) => `| ${r.map((c) => String(c).replaceAll("|", "\\|").replace(/\s+/g, " ")).join(" | ")} |`).join("\n");
 const many = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
-const side = (c: Condition) => `${c.voice === "stable" ? "Bulbul" : "Sarvam's latest TTS model"}, ${c.speaker === "two" ? "second" : "first"} speaker, ${c.delivery} delivery${Object.entries(c.settings).map(([k, v]) => `, ${k} ${v}`).join("")}`;
+const side = (c: Condition) => `${c.voice === "stable" ? "Bulbul" : "The latest checkpoint of Sarvam's TTS model"}, ${c.speaker === "two" ? "second" : "first"} speaker, ${c.delivery} delivery${Object.entries(c.settings).map(([k, v]) => `, ${k} ${v}`).join("")}`;
 const sum = (c: Counts) => c.a + c.b + c.none;
 /** A share is shown only when there are at least twenty answers behind it. */
 export const share = (n: number, of: number) => (of >= 20 ? `${n} of ${of} (${(n / of).toFixed(2)})` : `${n} of ${of}`);

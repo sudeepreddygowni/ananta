@@ -52,7 +52,7 @@ State management is `useReducer` plus context. No state library, animation libra
 | --- | --- | --- | --- | --- |
 | `POST /api/transcribe` | WAV | Transcript | 1 MB, 28.5 s | 20 s |
 | `POST /api/turn` | Settings, path, state, reply | Character's line and new state | 120 KB | 30 s |
-| `POST /api/speech` | Text, language, voice, delivery, controls | WAV | 8 KB | 30 s, or 60 s for the latest TTS model |
+| `POST /api/speech` | Text, language, voice, delivery, controls | WAV | 8 KB | 30 s, or 60 s for the latest checkpoint of Sarvam's TTS model |
 | `POST /api/assess` | One reply | Judgements | 12 KB | 15 s |
 | `POST /api/assist` | State, last line, draft, explanation language | Hint and suggestions | 60 KB | 30 s |
 | `GET, POST, DELETE /api/access` | Demo code | Whether live access is open | 1 KB | None |
@@ -74,7 +74,7 @@ A live request that fails is refused. It is **never** answered with a fixture. E
 | | Fast conversation | Expressive simulation |
 | --- | --- | --- |
 | Key in code | `stable` | `latest` |
-| Model | Bulbul v4 Flash | Sarvam's latest TTS model |
+| Model | Bulbul v4 Flash | The latest checkpoint of Sarvam's TTS model |
 | Good for | Replies that must come quickly | Lines where delivery matters, and the Voice Lab |
 | Delivery | Not applied. The text is spoken as written | Mapped on the server from the private configuration |
 | Status | Written, never run | Written against its private documentation, never run |

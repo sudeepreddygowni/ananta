@@ -11,7 +11,7 @@ How does expressive synthetic speech affect the perceived realism and usefulness
 | | S1. System comparison | S2. Intended vs perceived delivery | S3. Value inside a simulation |
 | --- | --- | --- | --- |
 | Asks | Which voice do listeners prefer for the same line? | Do listeners hear the delivery we intended? | Does voice, and contextual delivery, add realism and usefulness over text? |
-| Conditions | **A** `bulbul:v4-flash`, **B** Sarvam's latest TTS model | Neutral, warm, firm; same words, same voice | Text only; neutral voice; contextual delivery |
+| Conditions | **A** `bulbul:v4-flash`, **B** the latest checkpoint of Sarvam's TTS model | Neutral, warm, firm; same words, same voice | Text only; neutral voice; contextual delivery |
 | Material | 12 scripts | 4 lines whose words suit any delivery | 3 dialogue excerpts |
 | Clips | 12 × 2 systems = 24 | 4 × 3 = 12 | Not built |
 | Listener task | Blind pair: prefer the first, the second or no difference, then rate each clip | Name the delivery heard, or "can't tell", and rate naturalness, warmth and firmness | Rate realism and usefulness for practice, 1 to 7 |
@@ -35,7 +35,7 @@ Expectations stated in advance: B is preferred more often than A; firm and neutr
 ## Known confounds
 
 - **Voice identity.** The two systems may not share a speaker. S1 then compares *system plus voice*, never "the model" alone. Choose voices matched for apparent gender and age before listening to the test scripts, and record the reason.
-- **Delivery control.** S2 depends on what the latest TTS model really offers. A delivery asked for through the model's documented controls is marked `control` in the answer key. One suggested only by the words is marked `wording`, and the two are never added together. We do not call either an emotion setting. Because the API ignores unknown fields silently, first prove that a control changes the audio: same text, extreme values, compare duration and waveform.
+- **Delivery control.** S2 depends on what the latest checkpoint of Sarvam's TTS model really offers. A delivery asked for through the model's documented controls is marked `control` in the answer key. One suggested only by the words is marked `wording`, and the two are never added together. We do not call either an emotion setting. Because the API ignores unknown fields silently, first prove that a control changes the audio: same text, extreme values, compare duration and waveform.
 - **Repeat variation.** Synthesis is not guaranteed to be identical between calls. We make each clip once, so we can't say how much one take differs from the next. That is a limit of every result.
 
 ## Objective measures
@@ -57,13 +57,13 @@ Optional (P2): transcribe each clip with Saaras and compare it with the script. 
 2. Owner approves the run after seeing clip count, characters and estimated credits.
 3. Generate S1, then S2, then S3. Stop if failures exceed 20% or spend passes the approved figure.
 4. One person checks that files play, without judging quality.
-5. Pilot with one person, who is not counted in the results. Fix instructions only.
+5. Try it with one person, who is not counted in the results. Fix instructions only.
 6. Listeners complete the study at `/lab/study` with headphones.
 7. Collect the files, run `npm run study`, publish the output unchanged.
 
 ## Stop rules and minimum result
 
-If the latest TTS model is unavailable by 27 December, 6 PM IST, run S1 between two Bulbul voices or settings, describe it exactly as that, and tell the organisers in the feedback form. The submission is still valid with S1 alone and five listeners.
+If the latest checkpoint of Sarvam's TTS model is unavailable by 27 December, 6 PM IST, run S1 between two Bulbul voices or settings, describe it exactly as that, and tell the organisers in the feedback form. The submission is still valid with S1 alone and five listeners.
 
 ## The shared clips
 
@@ -72,7 +72,7 @@ Everybody hears the same files. Nothing is synthesised while a listener waits.
 | Part | What it is |
 | --- | --- |
 | Sample set | `sample-1`: 32 real Bulbul recordings from two speakers. Already published with the site, free to use, for rehearsing the study and for people to try it |
-| Experimental set | `exp-1`: Bulbul against Sarvam's latest TTS model, 36 clips. **Not made.** It will stay in `private/corpora/`, is served only by this machine to this machine, and answers 404 on the public site |
+| Experimental set | `exp-1`: Bulbul against the latest checkpoint of Sarvam's TTS model, 36 clips. **Not made.** It will stay in `private/corpora/`, is served only by this machine to this machine, and answers 404 on the public site |
 | Blind list | What the listener's page loads: opaque clip names, the text, language, length, size and SHA-256 of each clip, and one checksum over the whole list |
 | Answer key | A separate file: which voice and delivery made each clip, how the delivery was asked for, and how long the provider took to make it. The listener's page never loads it. The key for an experimental set never leaves this machine |
 
@@ -94,20 +94,22 @@ It does not stop a listener from recognising a voice they know. For `sample-1`, 
 
 ## Runbook
 
-Nothing in steps 1 to 4 has happened yet.
+Nothing below has happened yet. Steps 2, 3 and 5 each need the owner's yes in chat.
 
-1. **Price first.** The owner gets the latest model's price or free allowance from Sarvam and records it: `npm run latest -- --price=N --source="..."`, or `--free`. Until then every request to it is refused.
-2. **One request.** `npm run smoke:tts` shows the plan and sends nothing. The owner approves one request in chat, and it is sent with the balance, a limit and the words of approval. Listen to it. Read the balance again.
-3. **Freeze.** A fluent reader checks the Hindi and mixed lines. Check that the delivery controls change the sound.
-4. **Make the clips.** `npm run corpus` shows the cost: about 2.45 + 1.58 × P credits, with P as the latest model's price per 1,000 characters, plus any characters that direct the delivery. The owner approves that figure.
-5. **Pilot,** with one person who chooses "I'm only trying it out".
-6. **Listeners.** One person at a time on this machine, with headphones, in Chrome at `http://localhost:3200/lab/study?corpus=exp-1`. Each saves a file. Put it in `experiments/listeners/`, which Git ignores.
-7. **Count.** `npm run study -- --out=NAME` writes a JSON file and a Markdown summary into `experiments/runs/`, which Git also ignores. Publishing them is a separate decision.
+1. **Price.** The organiser gave an indication, not an exact figure. With the owner's approval, a planning price is set: `npm run latest -- --planning=N --source="..."`. It marks costs as estimates. The dashboard shows the real one.
+2. **One request.** `npm run smoke:tts` shows the plan and sends nothing. The request is line D-1, 33 characters, neutral, with nothing added. It is never repeated by itself. Listen to it, then read the balance.
+3. **Pilot clips.** `npm run corpus -- --pilot`: four lines in English, Hindi, mixed and Telugu, in both voices. 8 requests, 796 characters. It checks that both sides work before the larger spend. It cannot answer the study's question, and the two sides do not share a speaker.
+4. **Freeze.** A fluent reader checks the Hindi and mixed lines. Check that the delivery controls change the sound.
+5. **Make the clips.** `npm run corpus` shows the cost of all 36. The owner approves that figure.
+6. **Trial,** with one person who chooses "I'm only trying it out".
+7. **Listeners.** One person at a time on this machine, with headphones, in Chrome at `http://localhost:3200/lab/study?corpus=exp-1`. Each saves a file. Put it in `experiments/listeners/`, which Git ignores.
+8. **Count.** `npm run study -- --out=NAME` writes a JSON file and a Markdown summary into `experiments/runs/`, which Git also ignores. Publishing them is a separate decision.
 
-If the price doesn't arrive in time, run the same study with `sample-1` and describe it as what it is: two speakers of one released model.
+If the latest checkpoint of Sarvam's TTS model can't be used in time, run the same study with `sample-1` and describe it as what it is: two speakers of one released model.
 
 ## Change log
 
+- **25 December 2026, before any audio for the study.** Added 8 pilot clips before the full set. Three of its four lines are also in the full set. Those six clips are taken over, not made again, so the first good take is still the one used. If the private settings change in between, they are made again under a new name.
 - **25 December 2026, before any audio for the study.** Added a runbook and `npm run study`, so the way of counting is fixed before there are answers.
 - **25 December 2026, version 2, still before any listener.** One shared set of clips instead of new clips for each listener. One take of each line instead of two, to halve the cost. One preference question instead of two, because the page asked only one. S2 has a screen, two attention checks are built, and S3 is put aside: it needs its own screen and more listeners than we can expect.
 - Scripted rehearsals were run by the automatic tests. They are marked synthetic in the file, and `npm run study` leaves them out.

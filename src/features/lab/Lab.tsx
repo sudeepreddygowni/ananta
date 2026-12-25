@@ -42,7 +42,7 @@ export function Lab() {
         <div><h1 className={p.title}>Voice Lab</h1><p className={p.lead}>Same words, two voices, one difference at a time.</p></div>
         <div className={s.state}>
           {source === "live" ? <p><SourceLabel source="live">Live voices</SourceLabel> Each clip is made by a Sarvam model and uses credits. Playing it again is free.</p>
-            : <p><SourceLabel source="recorded">Prerecorded voices</SourceLabel> Real speech, made earlier with Sarvam&apos;s Bulbul. Sarvam&apos;s latest TTS model isn&apos;t open yet, so it has no sound here.</p>}
+            : <p><SourceLabel source="recorded">Prerecorded voices</SourceLabel> Real speech, made earlier with Sarvam&apos;s Bulbul. The latest checkpoint of Sarvam&apos;s TTS model isn&apos;t open yet, so it has no sound here.</p>}
           {source === "live" ? <LiveAccess access={access} /> : access.available && <details><summary>Use live voices</summary><LiveAccess access={access} /></details>}
         </div>
       </div>

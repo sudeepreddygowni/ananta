@@ -2,7 +2,7 @@ import type { VoiceKey } from "@/schemas";
 import type { LatestTtsConfig } from "@/providers/sarvam/latestConfig";
 
 /**
- * Published pay-as-you-go prices, read 25 December 2026, in milli-credits. We assume 1 credit = ₹1; that is not confirmed.
+ * Published pay-as-you-go prices, read 25 December 2026, in milli-credits. 1 credit is ₹1: the dashboard's balance and spending agree on 25 December 2026.
  * Prices can change and exclude tax, so these are estimates. The Sarvam dashboard is the only real figure.
  */
 const PER_TOKEN_IN = 10 / 1000, PER_TOKEN_OUT = 25 / 1000, PER_JUDGE_TOKEN = 4 / 1000, PER_SECOND = 490 / 60, PER_CHARACTER = 2;

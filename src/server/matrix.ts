@@ -7,12 +7,13 @@ import { openingLine } from "@/features/scenarios/data";
 import { initialState } from "@/features/simulation/engine/reducer";
 import type { Language, SessionSettings } from "@/schemas";
 import { chatCost, guessTokens, judgeCost, listenCost, MAX_ASSIST_TOKENS, MAX_REPLY_TOKENS, speakCost } from "./prices";
+import { Refused, unmetered, type Spend } from "./usage/metered";
 import type { Service } from "./usage/types";
 
 /** First real requests to Sarvam's released models, run by hand on the owner's machine. One case is one request, once. */
 export type Case = { id: string; service: Service; language: Language; purpose: string };
 type Answer = { valid: boolean; /** Kept in private/smoke only. */ text?: string; audio?: ArrayBuffer };
-export type MatrixInput = { apiKey: string; latest: LatestTtsConfig | null; fetch: typeof fetch; send: boolean; maxMilli: number; /** Audio made by an earlier case. */ audio(id: string): ArrayBuffer | null };
+export type MatrixInput = { apiKey: string; latest: LatestTtsConfig | null; fetch: typeof fetch; send: boolean; maxMilli: number; /** Audio made by an earlier case. */ audio(id: string): ArrayBuffer | null; /** Permission from the shared counter. */ spend?: Spend };
 export type CaseResult = Case & {
   outcome: "dry-run" | "refused" | "ok" | "failed"; estimateMilli: number; reason?: string; status?: number | null; latencyMs?: number; reportedMilli?: number | null; valid?: boolean; text?: string; audio?: ArrayBuffer;
 };
@@ -46,7 +47,7 @@ function plan(c: Case, audio: MatrixInput["audio"]): { milli: number; run(p: Pro
   return { milli: chatCost(tokens, MAX_ASSIST_TOKENS), run: async ({ assistant }, ctx) => { const h = await assistant.suggest({ settings, state, previousLine: asked, draft: "", explainIn: c.language }, ctx); return { valid: h.suggestions.length > 0, text: JSON.stringify(h) }; } };
 }
 
-export async function runCase(c: Case, { apiKey, latest, fetch, send, maxMilli, audio }: MatrixInput): Promise<CaseResult> {
+export async function runCase(c: Case, { apiKey, latest, fetch, send, maxMilli, audio, spend = unmetered }: MatrixInput): Promise<CaseResult> {
   const work = plan(c, audio)!, base = { ...c, estimateMilli: work.milli };
   if (!send) return { ...base, outcome: "dry-run" };
   if (!apiKey) return { ...base, outcome: "refused", reason: "The API key is missing." };
@@ -56,7 +57,10 @@ export async function runCase(c: Case, { apiKey, latest, fetch, send, maxMilli, 
   const once = (async (url: string, init: RequestInit) => { if (calls++) throw new Error("Only one request is allowed."); const res = await fetch(url, init); status = res.status; return res; }) as typeof globalThis.fetch;
   const started = performance.now(), took = () => Math.round(performance.now() - started);
   try {
-    const answer = await work.run(createSarvamProviders({ apiKey, latest, fetch: once }), { signal: AbortSignal.timeout(60_000), sending() {}, report: (u) => { reportedMilli = u.milli; } });
+    const answer = await spend({ service: c.service, milli: work.milli, units: 1 }, (t) => work.run(createSarvamProviders({ apiKey, latest, fetch: once }), { signal: AbortSignal.timeout(60_000), sending: t.sending, report: (u) => { reportedMilli = u.milli; t.report(u); } }));
     return { ...base, outcome: "ok", status, latencyMs: took(), reportedMilli, ...answer };
-  } catch (e) { return { ...base, outcome: "failed", status, latencyMs: took(), reportedMilli, valid: false, reason: e instanceof ProviderError ? e.code : "unexpected" }; }
+  } catch (e) {
+    if (e instanceof Refused) return { ...base, outcome: "refused", reason: e.message };
+    return { ...base, outcome: "failed", status, latencyMs: took(), reportedMilli, valid: false, reason: e instanceof ProviderError ? e.code : "unexpected" };
+  }
 }

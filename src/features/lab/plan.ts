@@ -38,7 +38,7 @@ export function planRun(scripts: Script[], a: Condition, b: Condition, latestPer
     problems: [
       ...(differs.length === 0 ? ["Both sides are the same, so there is nothing to compare."] : []),
       ...(differs.length > 1 ? [`More than one thing changes: ${differs.join(", ")}. A difference could not be traced to either.`] : []),
-      ...(known.length < 2 ? ["The price of Sarvam's latest TTS model is not known, so this run cannot be costed."] : []),
+      ...(known.length < 2 ? ["The price of the latest checkpoint of Sarvam's TTS model is not known, so this run cannot be costed."] : []),
     ],
   };
 }

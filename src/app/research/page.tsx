@@ -29,7 +29,7 @@ const LIMITS = [
   "The Hindi, Telugu and mixed lines are drafts until a fluent speaker has checked them.",
 ];
 const STATUS = [
-  ["Protocol and questions", "Written, before any clip was made"], ["Listening study", "Working, with 32 prerecorded Bulbul clips"], ["Clips for the test of Sarvam's latest TTS model", "0 of 36 made"], ["Listeners", "0"], ["Findings", "None yet"], ["Credits used on the study", "0"],
+  ["Protocol and questions", "Written, before any clip was made"], ["Listening study", "Working, with 32 prerecorded Bulbul clips"], ["Clips for the test of the latest checkpoint of Sarvam's TTS model", "0 of 36 made"], ["Listeners", "0"], ["Findings", "None yet"], ["Credits used on the study", "0"],
 ];
 
 export default function Research() {
@@ -56,7 +56,7 @@ export default function Research() {
       </section>
       <section className={s.split} aria-labelledby="expect">
         <h2 id="expect">What we expect, written first</h2>
-        <div className={s.big}><p>Listeners will more often choose Sarvam&apos;s latest TTS model over Bulbul. Firm and neutral will be mixed up more than warm. A voice that fits the moment will feel more real than text, and only a little more useful.</p><p className="quiet">Being wrong about any of these is a finding.</p></div>
+        <div className={s.big}><p>Listeners will more often choose the latest checkpoint of Sarvam&apos;s TTS model over Bulbul. Firm and neutral will be mixed up more than warm. A voice that fits the moment will feel more real than text, and only a little more useful.</p><p className="quiet">Being wrong about any of these is a finding.</p></div>
       </section>
       <section className={s.split} aria-labelledby="criteria">
         <h2 id="criteria">What counts</h2>

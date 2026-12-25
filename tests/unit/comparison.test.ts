@@ -26,7 +26,7 @@ describe("a comparison and what the listener thought of it", () => {
   it("gives no waiting time or cost for a recording, because no model was asked", () => { for (const r of rows(comparisonCsv([pair("recorded")]))) expect(r).toMatchObject({ latency_ms: "", credits: "", source: "recorded" }); });
   it("never names the latest model or its speaker", () => {
     const x = pair("live"); x.b = { ...x.b, condition: { ...x.b.condition, voice: "latest" } };
-    expect(rows(comparisonCsv([x]))[1]).toMatchObject({ model: "Sarvam's latest TTS model", speaker: "second" });
+    expect(rows(comparisonCsv([x]))[1]).toMatchObject({ model: "The latest checkpoint of Sarvam's TTS model", speaker: "second" });
   });
   it("says in the file what it is and is not", () => {
     expect(comparisonExport([pair("live", rating)])).toMatchObject({ format: "ananta.comparison", version: 2, notice: expect.stringContaining("not blind") });

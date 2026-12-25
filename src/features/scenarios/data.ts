@@ -77,7 +77,7 @@ export const LANGUAGES: { id: PlayableLanguage; label: string; native: string; n
 /** Which voice model speaks for the character. Both can be changed during a conversation. */
 export const VOICE_MODES: { id: VoiceKey; label: string; note: string }[] = [
   { id: "stable", label: "Fast conversation", note: "Bulbul. Made for quick back and forth" },
-  { id: "latest", label: "Expressive simulation", note: "Sarvam's latest TTS model. You may wait longer for each line" },
+  { id: "latest", label: "Expressive simulation", note: "The latest checkpoint of Sarvam's TTS model. You may wait longer for each line" },
 ];
 
 /** How much help there is. The difficulty is where each one starts; it can still be changed for Guided and Practice. */

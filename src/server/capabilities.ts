@@ -11,5 +11,6 @@ export const capabilitiesHandler = (deps: Deps) => (req: Request) =>
     if (!live?.store.durable) throw new ProviderError("live_off");
     const access = readToken(live.config, cookieFrom(req), now);
     if (!access || !(await live.store.accessActive(access.id, now))) throw new ProviderError("unauthorised");
-    return Response.json({ source: live.providers.source, voices: live.providers.synth.capabilities() });
+    const voices = live.providers.synth.capabilities().map((v) => (v.key === "latest" && !v.closed && access.kind !== "research" ? { ...v, closed: "It is open only for research sessions." } : v));
+    return Response.json({ source: live.providers.source, voices });
   });

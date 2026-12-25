@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { assemble, clipsOf, experimental } from "@/features/lab/corpus";
+import { assemble, clipsOf, experimental, itemsOf, pilot, sameClips } from "@/features/lab/corpus";
 import { fakeLatest } from "@/providers/mock/latestFake";
 import { encodeWav } from "@/lib/wav";
 import { createSarvamProviders } from "@/providers/sarvam";
 import { LatestTtsConfig } from "@/providers/sarvam/latestConfig";
-import { buildCorpus, planBuild, type Entry } from "@/server/corpusBuild";
+import { Refused } from "@/server/usage/metered";
+import { buildCorpus, planBuild, setupOf, type Entry } from "@/server/corpusBuild";
 
 const latest = LatestTtsConfig.schema.parse({
   url: "https://tts.example/v0", model: "secret-name", fields: { text: "t", language: "l", voice: "v", model: "m" }, audioPath: "out.0", requestIdPath: "id", warningsPath: "notes",
-  voices: { "en-IN": ["one"], "hi-IN": ["one"], "hi-en": ["one"] }, controls: [], maxChars: 400, creditsPer1000Chars: 5, delivery: { neutral: {}, warm: { before: "~w~ " }, firm: { before: "~f~ " }, curious: {}, hesitant: {} },
+  voices: { "en-IN": ["one"], "hi-IN": ["one"], "hi-en": ["one"], "te-IN": ["one"] }, controls: [], maxChars: 400, creditsPer1000Chars: 5, delivery: { neutral: {}, warm: { before: "~w~ " }, firm: { before: "~f~ " }, curious: {}, hesitant: {} },
 });
 const spec = experimental("exp-1"), all = clipsOf(spec).length;
 function run(over: Partial<Parameters<typeof buildCorpus>[0]> = {}, broken: (body: string) => number | null = () => null) {
@@ -35,6 +36,25 @@ describe("making the study's clips", () => {
     let bad = true; const t = run({}, (b) => (bad && b.includes("~w~") && b.includes("what happened after that") ? 500 : null)), r = await t.go();
     expect(r).toMatchObject({ outcome: "incomplete", failed: 1, sent: all }); expect(t.journal.filter((e) => e.outcome === "failed")).toHaveLength(1);
     bad = false; expect(await t.go()).toMatchObject({ outcome: "incomplete", sent: 0 }); expect(await t.go({ again: true })).toMatchObject({ outcome: "complete", sent: 1 });
+  });
+  it("stops when the shared counter refuses, and does not note a request that never left", async () => {
+    let left = 3; const t = run({ spend: async (_, work) => { if (!left--) throw new Refused("pool_limit"); return work({ sending() {}, report() {} }); } });
+    expect(await t.go()).toMatchObject({ outcome: "stopped", sent: 3, failed: 0, reason: expect.stringMatching(/research/) }); expect(t.journal.filter((e) => e.outcome === "sent")).toHaveLength(3);
+  });
+  it("can make a small pilot first: one line in each of four languages, in both voices", async () => {
+    const four = clipsOf(pilot("pilot-1")); expect(four).toHaveLength(8); expect(new Set(four.map((w) => w.scriptId))).toEqual(new Set(["EN-2", "HI-2", "TE-2", "MX-4"])); expect(four.every((w) => w.condition.delivery === "neutral" && w.condition.speaker === "one")).toBe(true);
+    const t = run({ spec: pilot("pilot-1") }), r = await t.go(); expect(r).toMatchObject({ outcome: "complete", sent: 8 });
+    const { blind } = await assemble(pilot("pilot-1"), r.made, "2026-12-25T10:00:00.000Z"); expect(blind.pairs).toHaveLength(4); expect(itemsOf(blind, ["en-IN"], 1).length).toBe(3);
+  });
+  it("takes the pilot's clips into the whole set instead of paying for them again", async () => {
+    const shared = sameClips(spec, pilot("pilot-1")); expect(shared).toHaveLength(6); expect(new Set(shared.map((c) => c.scriptId))).toEqual(new Set(["EN-2", "HI-2", "MX-4"]));
+    const own = new Map(clipsOf(spec).map((w) => [w.id, w])), first = new Map(clipsOf(pilot("pilot-1")).map((w) => [w.id, w]));
+    for (const c of shared) { expect(own.get(c.id)).toMatchObject({ scriptId: c.scriptId, condition: first.get(c.from)!.condition }); expect(first.get(c.from)!.scriptId).toBe(c.scriptId); }
+    const t = run(); expect(await t.go({ have: new Set(shared.map((c) => c.id)) })).toMatchObject({ outcome: "complete", sent: all - 6 });
+  });
+  it("knows when the private settings have changed since a clip was made, but not when only its price has", async () => {
+    const before = await setupOf(latest); expect(before).toMatch(/^[0-9a-f]{64}$/); expect(await setupOf({ ...latest, creditsPer1000Chars: 9, priceConfirmed: true })).toBe(before);
+    expect(await setupOf({ ...latest, voices: { ...latest.voices, "en-IN": ["two"] } })).not.toBe(before);
   });
   it("stops at once when the account can't use the model, and when more than one in five fail", async () => {
     const off = run({}, (b) => (b.includes("secret-name") ? 422 : null)); expect(await off.go()).toMatchObject({ outcome: "stopped", reason: "voice_off", sent: 2 });

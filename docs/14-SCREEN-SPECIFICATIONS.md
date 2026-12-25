@@ -71,4 +71,4 @@
 - **Order:** question, method, what we found, limits, data.
 - **Until results exist:** "No results yet. This page describes the method." Never use placeholder charts.
 - Every figure states the number of listeners and trials beside it. Charts have a table alternative.
-- Nothing about the latest TTS model beyond what the organiser approves.
+- Nothing about the latest checkpoint of Sarvam's TTS model beyond what the organiser approves.

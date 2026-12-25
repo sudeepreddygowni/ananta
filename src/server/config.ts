@@ -10,6 +10,15 @@ const credits = (value: string | undefined): number | null => { const n = Number
 /** The owner set aside 800 of the 1,100 credits for this project on 25 December 2026. No setting can raise the total above it. */
 export const PROJECT_CEILING_CREDITS = 800;
 
+export type Budgets = { totalMilli: number; developmentMilli: number; /** For the latest checkpoint of Sarvam's TTS model and the study's clips. */ researchMilli: number; requestMilli: number };
+/** How the total is shared. Research has nothing until it is given a share, and the share always comes out of development's. */
+export function budgets(env: Env = process.env): Budgets | null {
+  const totalMilli = credits(env.ANANTA_GLOBAL_BUDGET_CREDITS), researchMilli = env.ANANTA_RESEARCH_BUDGET_CREDITS?.trim() ? credits(env.ANANTA_RESEARCH_BUDGET_CREDITS) : 0;
+  const requestMilli = env.ANANTA_REQUEST_BUDGET_CREDITS?.trim() ? credits(env.ANANTA_REQUEST_BUDGET_CREDITS) : 2000;
+  if (totalMilli === null || researchMilli === null || requestMilli === null || totalMilli > PROJECT_CEILING_CREDITS * 1000 || researchMilli >= totalMilli) return null;
+  return { totalMilli, developmentMilli: totalMilli - researchMilli, researchMilli, requestMilli };
+}
+
 /** The limits for one kind of access. Demo and research each have a share of the total, and cannot touch the other's. */
 export const limitsFor = ({ limits, research }: Pick<LiveConfig, "limits" | "research">, kind: AccessKind): Limits =>
   kind === "demo" ? limits : { ...limits, conversationMilli: research?.budgetMilli ?? 0, accessMilli: research?.budgetMilli ?? 0, poolMilli: research?.budgetMilli ?? 0 };
@@ -43,7 +52,10 @@ export function liveConfig(env: Env = process.env): LiveStatus {
     // Research takes its share out of the total, so the total must be larger.
     config.research = { code, budgetMilli: need("ANANTA_RESEARCH_BUDGET_CREDITS", budget !== null && budget < config.limits.globalMilli && budget) };
   }
-  config.limits.poolMilli = config.limits.globalMilli - (config.research?.budgetMilli ?? 0);
+  // The research share is kept apart even when no research code is given out.
+  const share = env.ANANTA_RESEARCH_BUDGET_CREDITS?.trim() ? credits(env.ANANTA_RESEARCH_BUDGET_CREDITS) : 0;
+  if (share === null || share >= config.limits.globalMilli) { if (!missing.length) missing.push("ANANTA_RESEARCH_BUDGET_CREDITS"); }
+  config.limits.poolMilli = config.limits.globalMilli - (share ?? 0);
   if (env.SARVAM_LATEST_TTS_CONFIG?.trim()) config.latestTts = need("SARVAM_LATEST_TTS_CONFIG", LatestTtsConfig.fromEnv(env.SARVAM_LATEST_TTS_CONFIG));
   return missing.length ? { ready: false, missing } : { ready: true, config };
 }

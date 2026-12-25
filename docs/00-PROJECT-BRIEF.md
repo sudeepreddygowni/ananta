@@ -19,7 +19,7 @@ Word forks are the practice product. Voice forks are the research instrument. Th
 
 ## Who it is for
 
-Primary: early-career job seekers in India who will interview or negotiate in English, Hindi or a mix. Secondary: the Sarvam speech team, who receive structured findings on the latest TTS model.
+Primary: early-career job seekers in India who will interview or negotiate in English, Hindi or a mix. Secondary: the Sarvam speech team, who receive structured findings on the latest checkpoint of Sarvam's TTS model.
 
 ## The two MVP scenarios
 

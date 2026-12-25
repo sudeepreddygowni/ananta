@@ -23,6 +23,7 @@
     "smoke": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/smoke.mjs",
     "db": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/db.mjs",
     "study": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/study.mjs",
+    "credits": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/credits.mjs",
     "corpus": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/corpus.mjs",
     "smoke:tts": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/smoke-tts.mjs",
     "check": "npm run typecheck && npm run lint && npm run test && npm run scan"

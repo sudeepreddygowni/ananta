@@ -60,6 +60,11 @@ describe("what the voices can do", () => {
     expect(await (await get(ask("", false))).json()).toMatchObject({ source: "fixture" });
     expect((await capabilitiesHandler({ now: () => T0, live: async () => null })(ask())).status).toBe(503);
   });
+  it("opens the latest voice only to research access", async () => {
+    const c = config(), store = durableFake(), synth = { ...mockProviders.synth, capabilities: () => [{ key: "latest" as const, label: "The latest checkpoint of Sarvam's TTS model", note: "", controls: [] }] };
+    const get = capabilitiesHandler({ now: () => T0, live: async () => ({ config: c, store, providers: { ...mockProviders, synth, source: "live" as const } }) });
+    for (const [kind, closed] of [["demo", expect.stringMatching(/research/)], ["research", undefined]] as const) { const { token, id, expiresAt } = issueToken(c, kind, T0); await store.openAccess({ id, kind, expiresAt, now: T0 }); expect((await (await get(ask(`${COOKIE}=${token}`))).json()).voices[0].closed).toEqual(closed); }
+  });
 });
 
 describe("in this release", () => {

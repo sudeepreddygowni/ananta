@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { encodeWav } from "@/lib/wav";
 import { LatestTtsConfig } from "@/providers/sarvam/latestConfig";
 import { fakeLatest } from "@/providers/mock/latestFake";
+import { Refused } from "@/server/usage/metered";
 import { sanitised, smoke } from "@/server/smoke";
 
 const latest = LatestTtsConfig.schema.parse({
@@ -24,9 +25,20 @@ describe("one-request smoke test", () => {
     const t = run(over); expect((await t.result).outcome).toBe("refused"); expect(t.sent).toHaveLength(0);
   });
   it("refuses when the estimate is above the limit", async () => { const t = run({ maxCredits: 0.001 }); expect(await t.result).toMatchObject({ outcome: "refused", reason: expect.stringMatching(/limit/) }); expect(t.sent).toHaveLength(0); });
-  it("records one expressive request", async () => {
+  it("sends one neutral line from the study, with nothing added to it", async () => {
+    const t = run(); await t.result; expect(t.sent).toHaveLength(1);
+    expect(JSON.parse(t.sent[0]!)).toEqual({ t: "Tell me what happened after that.", l: "en-IN", v: "one", m: "secret-name" });
+  });
+  it("records what the sound is, and whether the answer says anything about billing", async () => {
+    const t = run({}, async () => Response.json({ ...good, credits_used: 1 }, { headers: { "x-usage-note": "1" } })), r = await t.result;
+    expect(r.sound).toEqual({ format: "WAV, 16-bit mono", sampleRate: 16000, peak: 0, clipped: 0 }); expect(r.seen).toEqual({ fields: ["credits_used", "id", "notes", "out"], headers: expect.arrayContaining(["x-usage-note"]) });
+    expect(sanitised(r)).toMatchObject({ billingFacts: true, silent: true }); expect(JSON.stringify(sanitised(r))).not.toMatch(/credits_used|x-usage/);
+  });
+  it("asks the shared counter first, and sends nothing when it refuses", async () => {
+    const t = run({ spend: async () => { throw new Refused("pool_limit"); } }); expect(await t.result).toMatchObject({ outcome: "refused", reason: expect.stringMatching(/research/) }); expect(t.sent).toHaveLength(0);
+  });
+  it("records the request", async () => {
     const t = run(), r = await t.result;
-    expect(t.sent).toHaveLength(1); expect(t.sent[0]).toContain("~w~");
     expect(r).toMatchObject({ outcome: "ok", status: 200, providerRequestId: "req-1", warnings: ["secret-name said something"], audioSec: 1, actualCredits: null });
     expect(r.latencyMs).toBeGreaterThanOrEqual(0); expect(r.audio!.byteLength).toBeGreaterThan(44);
   });

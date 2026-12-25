@@ -21,7 +21,7 @@ async function pretend(page: Page) {
     return answer(r);
   });
   await page.route("**/api/access", async (r) => { const m = r.request().method(); if (m === "POST") { if (JSON.parse(r.request().postData()!).code !== "the-right-code") return refuse(r, 401, "unauthorised", "No."); state.access = open; state.ended = false; } if (m === "DELETE") state.access = closed; return r.fulfill({ json: state.access }); });
-  await live("capabilities", (r) => r.fulfill({ json: { source: "live", voices: [{ key: "stable", label: "Bulbul", note: "n", controls: [] }, { key: "latest", label: "Sarvam's latest TTS model", note: "n", controls: [], languages: ["en-IN", "te-IN"] }] } }));
+  await live("capabilities", (r) => r.fulfill({ json: { source: "live", voices: [{ key: "stable", label: "Bulbul", note: "n", controls: [] }, { key: "latest", label: "The latest checkpoint of Sarvam's TTS model", note: "n", controls: [], languages: ["en-IN", "te-IN"] }] } }));
   await live("speech", (r) => r.fulfill({ body: wav, contentType: "audio/wav", headers: { "x-ananta-source": "live", "x-ananta-voice": JSON.parse(r.request().postData()!).voice, "x-ananta-cost": "100" } }));
   await live("turn", (r) => { const b = JSON.parse(r.request().postData()!); return r.fulfill({ headers: { "x-ananta-cost": "40" }, json: { source: "live", character: { text: "சரி. நீங்கள் என்ன செய்தீர்கள்?", delivery: "warm" }, state: { ...b.state, turn: b.state.turn + 1, phase: "probe" } } }); });
   await live("assess", (r) => r.fulfill({ json: { source: "live", judgements: [] } }));
@@ -68,12 +68,12 @@ test("L2 when access ends, the reply is kept, nothing turns into a fixture, and 
 
 test("L5 a voice without a confirmed price is shown as closed, and cannot be chosen", async ({ page }) => {
   const { seen, state } = await pretend(page); state.access = open;
-  await page.route("**/api/capabilities*", (r) => r.fulfill({ json: { source: "live", voices: [{ key: "stable", label: "Bulbul", note: "n", controls: [] }, { key: "latest", label: "Sarvam's latest TTS model", note: "n", closed: "Its price is not confirmed, so it is not open yet.", controls: [], languages: ["en-IN"] }] } }));
+  await page.route("**/api/capabilities*", (r) => r.fulfill({ json: { source: "live", voices: [{ key: "stable", label: "Bulbul", note: "n", controls: [] }, { key: "latest", label: "The latest checkpoint of Sarvam's TTS model", note: "n", closed: "Its price is not confirmed, so it is not open yet.", controls: [], languages: ["en-IN"] }] } }));
   await page.goto("/scenarios/interview"); await page.getByText("More choices").click(); await page.getByRole("checkbox", { name: /I agree/ }).check();
   await page.getByRole("radio", { name: /Expressive/ }).check(); await expect(page.getByText(/isn't open yet/)).toBeVisible(); await expect(page.getByRole("button", { name: "Begin conversation" })).toBeDisabled();
   await page.getByRole("radio", { name: /Fast conversation/ }).check(); await page.getByRole("button", { name: "Begin conversation" }).click();
   await expect(page.getByRole("option", { name: /Expressive/ }).first()).toBeDisabled();
-  await page.goto("/lab"); await expect(page.getByRole("combobox", { name: "Voice B" }).getByRole("option", { name: /latest TTS model/ })).toBeDisabled(); await page.getByRole("button", { name: "Make both clips" }).click();
+  await page.goto("/lab"); await expect(page.getByRole("combobox", { name: "Voice B" }).getByRole("option", { name: /latest checkpoint/ })).toBeDisabled(); await page.getByRole("button", { name: "Make both clips" }).click();
   await expect.poll(() => seen.filter((c) => c.path === "speech" && c.body!.includes("\"two\"")).length).toBe(1); expect(seen.filter((c) => c.path === "speech" && c.body!.includes("latest"))).toEqual([]);
 });
 

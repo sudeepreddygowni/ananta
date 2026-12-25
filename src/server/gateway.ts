@@ -13,6 +13,8 @@ export type RouteSpec<I> = {
   read(bytes: ArrayBuffer, req: Request): I;
   /** The most this call should cost. Null when the price is unknown, which refuses the call. */
   estimate(i: I, c: LiveConfig): { milli: number; units: number } | null;
+  /** Work that only a research access may ask for, because it is paid for from the research share. */
+  researchOnly?(i: I): boolean;
   run(i: I, x: { providers: Providers; ctx: CallContext }): Promise<Response>;
 };
 
@@ -91,6 +93,7 @@ async function runLive<I>(spec: RouteSpec<I>, deps: Deps, req: Request, input: I
   const { config, store, providers } = live;
   const now = deps.now(), access = readToken(config, cookieFrom(req), now);
   if (!access) throw new ProviderError("unauthorised");
+  if (spec.researchOnly?.(input) && access.kind !== "research") throw new ProviderError("research_only");
   const requestKey = req.headers.get("idempotency-key") ?? "", conversationId = req.headers.get("x-ananta-conversation") ?? "";
   if (!KEY.test(requestKey) || !/^[A-Za-z0-9-]{1,80}$/.test(conversationId)) throw badInput();
   if (!(await store.hit(`calls:${access.id}`, 60, CALLS_PER_MINUTE, now))) throw new ProviderError("rate_limited");

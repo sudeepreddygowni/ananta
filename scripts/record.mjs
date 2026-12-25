@@ -4,6 +4,7 @@
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
+import { meter } from "./meter.mjs";
 import { flag, root } from "./ts-loader.mjs";
 
 const { everythingSpoken } = await import("../src/providers/mock/spoken.ts"), { clipId } = await import("../src/lib/recordings.ts"), { parseWav, peaks } = await import("../src/lib/wav.ts");
@@ -21,6 +22,7 @@ let held = 0, failed = 0, stop = false;
 const queue = [...missing];
 /** One request for each line, and none is sent twice. A failure is counted as paid for. */
 async function worker() {
+  const { spend, close } = await meter("record", "demo", max / 1000); // one for each worker, because an access runs one request at a time
   for (let x; !stop && (x = queue.shift());) {
     if (held + cost(x) > max) { stop = true; break; }
     held += cost(x);
@@ -28,15 +30,18 @@ async function worker() {
     try {
       if (existsSync(wavFile)) held -= cost(x); // paid for already
       else {
-        appendFileSync(log, `${JSON.stringify({ id, milli: cost(x), at: new Date().toISOString() })}\n`);
-        writeFileSync(wavFile, Buffer.from(await synth.synthesize({ ...x, voice: "stable", delivery: "neutral", settings: {} }, { signal: AbortSignal.timeout(30_000), sending() {}, report() {} })));
+        writeFileSync(wavFile, Buffer.from(await spend({ service: "tts", milli: cost(x), units: x.text.length }, (t) => {
+          appendFileSync(log, `${JSON.stringify({ id, milli: cost(x), at: new Date().toISOString() })}\n`);
+          return synth.synthesize({ ...x, voice: "stable", delivery: "neutral", settings: {} }, { signal: AbortSignal.timeout(30_000), ...t });
+        })));
       }
       const bytes = readFileSync(wavFile), wav = parseWav(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
       if (Math.max(...peaks(wav.samples, 50)) < 0.05) throw new Error("silent");
       if (spawnSync("lame", ["--silent", "-m", "m", "-b", "48", wavFile, resolve(voice, `${id}.mp3`)]).status !== 0) throw new Error("mp3");
       made.clips[id] = Math.round(wav.durationSec * 100) / 100;
-    } catch (e) { failed++; if (["no_credits", "forbidden", "unauthorised"].includes(e.code)) stop = true; console.error(`failed: ${id} ${e.code ?? e.message}`); }
+    } catch (e) { failed++; if (e.limit || ["no_credits", "forbidden", "unauthorised"].includes(e.code)) stop = true; console.error(`failed: ${id} ${e.code ?? e.message}`); }
   }
+  await close();
 }
 await Promise.all([worker(), worker(), worker()]);
 const wanted = new Set(lines.map(clipId));
@@ -44,3 +49,4 @@ made.clips = Object.fromEntries(Object.entries(made.clips).filter(([id]) => want
 for (const f of readdirSync(voice)) if (f.endsWith(".mp3") && !wanted.has(f.slice(0, -4))) unlinkSync(resolve(voice, f)); // lines nobody says any more; the masters stay
 writeFileSync(index, `${JSON.stringify(made, null, 1)}\n`);
 console.log(JSON.stringify({ recordedNow: Object.keys(made.clips).length, failed, creditsAtMost: held / 1000, stopped: stop }));
+process.exit();

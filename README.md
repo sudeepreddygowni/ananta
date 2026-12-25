@@ -4,7 +4,7 @@
 
 Ananta is a multilingual conversation simulator with a speech experiment lab. You practise a hard conversation with a character who has their own goals. When a moment goes badly, you go back to that turn, say something else, and see where it leads. Both versions stay on the map, so you can compare them.
 
-> **Status, 25 December 2026.** The public site runs on **mock providers**: fixed rules play the characters and the voices are real speech, recorded earlier with Sarvam's Bulbul. On the development machine the same interface holds real conversations with Sarvam's released models, tried in 12 languages ([record](experiments/integration/2026-12-25.md)). Sarvam's latest TTS model has not been called. The listening study is built, and nobody has taken part yet. [What is verified and what isn't](docs/31-COMPLETION-MATRIX.md).
+> **Status, 25 December 2026.** The public site runs on **mock providers**: fixed rules play the characters and the voices are real speech, recorded earlier with Sarvam's Bulbul. On the development machine the same interface holds real conversations with Sarvam's released models, tried in 12 languages ([record](experiments/integration/2026-12-25.md)). The latest checkpoint of Sarvam's TTS model has not been called. The listening study is built, and nobody has taken part yet. [What is verified and what isn't](docs/31-COMPLETION-MATRIX.md).
 
 **Live, in mock mode:** [ananta-two.vercel.app](https://ananta-two.vercel.app) · [![CI](https://github.com/sudeepreddygowni/ananta/actions/workflows/ci.yml/badge.svg)](https://github.com/sudeepreddygowni/ananta/actions/workflows/ci.yml)
 
@@ -68,7 +68,7 @@ The four released products run live on the development machine, and Bulbul's rec
 | Sarvam 105B | The character and the help with an answer | Used live |
 | Bulbul | The voices, and the baseline in experiments | Used live, and recorded for the public site |
 | Sarvam Prism | Narrow feedback questions, answered with a probability | Used live |
-| Sarvam's latest TTS model | Expressive speech, the subject of the Voice Lab | Adapter tested against a stand-in. **Never called** |
+| The latest checkpoint of Sarvam's TTS model | Expressive speech, the subject of the Voice Lab | Adapter tested against a stand-in. **Never called** |
 
 ## How the research works
 
@@ -143,7 +143,7 @@ Ananta is for practice. It does not predict what a real person will do, assess y
 ## Next
 
 1. Open live mode to judges behind a code and a shared spending limit. It works on the development machine today.
-2. Make the study's clips with Sarvam's latest TTS model, once its price is known.
+2. Make the study's clips with the latest checkpoint of Sarvam's TTS model, once its price is known.
 3. Run the listening study with real people and publish what it shows, whichever way it goes.
 
 Plans and decisions are in [`docs/`](docs/). Start with the [handoff](docs/29-HANDOFF.md).

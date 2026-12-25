@@ -1,4 +1,4 @@
-import { clipsOf, sha256, type Made, type Spec, type Wanted } from "@/features/lab/corpus";
+import { canonical, clipsOf, sha256, type Made, type Spec, type Wanted } from "@/features/lab/corpus";
 import { scriptById } from "@/features/lab/scripts";
 import { ProviderError } from "@/lib/http";
 import { parseWav, peaks } from "@/lib/wav";
@@ -6,6 +6,7 @@ import type { LatestTtsConfig } from "@/providers/sarvam/latestConfig";
 import type { SpeechSynth } from "@/providers/types";
 import type { SpeechRequest } from "@/schemas";
 import { speechEstimate } from "./speechLimits";
+import { Refused, unmetered, type Spend } from "./usage/metered";
 
 const lineOf = ({ scriptId, condition }: Wanted): SpeechRequest => { const s = scriptById(scriptId)!; return { text: s.text, language: s.language, ...condition }; };
 
@@ -16,10 +17,13 @@ export function planBuild(spec: Spec, have: ReadonlySet<string>, latest: LatestT
   return { clips: wanted.length, requests: missing.length, characters: missing.reduce((n, w) => n + lineOf(w).text.length, 0), credits: sum === null ? null : sum / 1000, missing };
 }
 
+/** A fingerprint of the private settings that shape the sound. Clips made with other settings do not belong in one set. */
+export const setupOf = (latest: LatestTtsConfig) => sha256(canonical({ ...latest, creditsPer1000Chars: null, priceConfirmed: false }));
+
 export type Entry = { id: string; at: string; outcome: "sent" | "made" | "failed"; milli?: number; reason?: string; generationMs?: number };
 type Options = {
   spec: Spec; synth: SpeechSynth; latest: LatestTtsConfig | null; maxCredits: number; /** The owner's own words of approval, kept with the record. */ approved: string;
-  /** Clips already made, and requests already sent, from earlier runs. */ have: ReadonlySet<string>; journal: readonly Entry[]; /** Ask again for clips whose request failed. Each may be paid for twice, so the owner says so. */ again?: boolean;
+  /** Clips already made, and requests already sent, from earlier runs. */ have: ReadonlySet<string>; journal: readonly Entry[]; /** Ask again for clips whose request failed. Each may be paid for twice, so the owner says so. */ again?: boolean; /** Permission from the shared counter, asked for before each request. */ spend?: Spend;
   record: (e: Entry) => void; save: (id: string, wav: ArrayBuffer) => string; now?: () => string;
 };
 
@@ -35,15 +39,19 @@ export async function buildCorpus(o: Options): Promise<{ outcome: "refused" | "s
   const tried = new Set(o.journal.filter((e) => e.outcome === "sent").map((e) => e.id));
   for (const w of plan.missing) {
     if (tried.has(w.id) && !o.again) { failed++; continue; }
-    const line = lineOf(w), milli = speechEstimate(line, { latestTts: o.latest })!.milli, started = performance.now();
-    o.record({ id: w.id, at: now(), outcome: "sent", milli });
-    sent++; spent += milli;
+    const line = lineOf(w), cost = speechEstimate(line, { latestTts: o.latest })!;
+    let started = 0;
     try {
-      const wav = await o.synth.synthesize(line, { signal: AbortSignal.timeout(100_000), sending() {}, report() {} }), generationMs = Math.round(performance.now() - started), sound = parseWav(wav)!;
+      const wav = await (o.spend ?? unmetered)({ service: "tts", ...cost }, (t) => {
+        o.record({ id: w.id, at: now(), outcome: "sent", milli: cost.milli });
+        sent++; spent += cost.milli; started = performance.now();
+        return o.synth.synthesize(line, { signal: AbortSignal.timeout(100_000), ...t });
+      }), generationMs = Math.round(performance.now() - started), sound = parseWav(wav)!;
       if (Math.max(...peaks(sound.samples, 50)) < 0.02) throw new ProviderError("model_invalid");
       made.set(w.id, { file: o.save(w.id, wav), sha256: await sha256(wav), bytes: wav.byteLength, durationSec: Math.round(sound.durationSec * 100) / 100, generationMs });
       o.record({ id: w.id, at: now(), outcome: "made", generationMs });
     } catch (e) {
+      if (e instanceof Refused) return end("stopped", e.message);
       failed++;
       const reason = e instanceof ProviderError ? e.code : "unexpected";
       o.record({ id: w.id, at: now(), outcome: "failed", reason });

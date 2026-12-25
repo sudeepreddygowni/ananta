@@ -43,7 +43,7 @@ export function combine(files: unknown[]): Study {
 
 const table = (head: string[], rows: (string | number)[][]) => [head, head.map(() => "---"), ...rows].map((r) => `| ${r.join(" | ")} |`).join("\n");
 const many = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
-const side = (c: Condition) => `${c.voice === "stable" ? "Bulbul" : "Sarvam's latest TTS model"}, ${c.speaker === "two" ? "second" : "first"} speaker, ${c.delivery}${Object.entries(c.settings).map(([k, v]) => `, ${k} ${v}`).join("")}`;
+const side = (c: Condition) => `${c.voice === "stable" ? "Bulbul" : "The latest checkpoint of Sarvam's TTS model"}, ${c.speaker === "two" ? "second" : "first"} speaker, ${c.delivery}${Object.entries(c.settings).map(([k, v]) => `, ${k} ${v}`).join("")}`;
 
 /** Plain counts, with their limits beside them. */
 export function report(s: Study): string {

@@ -1,6 +1,6 @@
 # 29. Handoff
 
-**Updated:** 25 December 2026, after Phase 05. **Phase:** the product is functionally complete in sample mode and works live on the development machine. What is left needs people, a price or the owner's yes. **Credits used:** about 74.5 of the 100 approved for development. None in Phase 05.
+**Updated:** 25 December 2026, after the preparation in Phase 06A. **Phase:** the product is functionally complete in sample mode and works live on the development machine. Everything is ready for one request to the latest checkpoint of Sarvam's TTS model, which waits for the owner's yes. **Credits:** 72.65 spent, 1,027.35 left, read from the dashboard. See [20](20-CREDIT-MANAGEMENT.md).
 
 ## State
 
@@ -8,7 +8,7 @@
 | --- | --- |
 | Repository | https://github.com/sudeepreddygowni/ananta, public, branch `main` |
 | Live site | https://ananta-two.vercel.app, mock mode, with prerecorded Bulbul voices |
-| Stable release | Phase 05, commit in the [build log](28-BUILD-LOG.md) |
+| Stable release | Phase 05, `6c122aa` |
 | Roll back to | `1f9ad26`, Phase 04.6. Saved browser data still opens there |
 | Deployment | Automatic on every push to `main`, without waiting for CI ([22](22-DEPLOYMENT-PLAN.md)) |
 | What is verified | [31](31-COMPLETION-MATRIX.md) |
@@ -33,16 +33,16 @@ Requirement status is in [02](02-PRODUCT-REQUIREMENTS.md), evidence is in the [b
 
 | # | Decision | Needed for |
 | --- | --- | --- |
-| 1 | The latest TTS model's price or free allowance, from Sarvam or the organiser | First request to it, and the TTS study |
-| 2 | Read the dashboard balance again and compare it with the ledger | Real cost |
+| 1 | One request to the latest checkpoint of Sarvam's TTS model, at most 2 credits | The first real sound from it |
+| 2 | The budget of 125 for development, 75 for research and 900 in reserve | Anything after that request |
 | 3 | Approve live access on the public site | Judges trying it live |
 | 4 | Find a fluent reader for Hindi and Telugu | Submission |
-| 5 | Ask the organiser whether latest TTS audio may be shown in public | Public demo |
+| 5 | Ask the organiser for the exact price, and whether its audio may be shown in public | Exact cost, public demo |
 | 6 | Choose a licence | Submission |
 
 ## Biggest risks
 
-1. The latest TTS model has no published price, and access for this account is unconfirmed. The hackathon track depends on it.
+1. The latest checkpoint of Sarvam's TTS model has no confirmed price, and only a request can show whether this account has access. The hackathon track depends on it.
 2. The words and voices have not been judged by fluent people.
 3. A public site with a key can be drained by strangers. The protection is written, but it works only with a shared database. The database exists. **No key goes to Vercel until the owner approves public live access.**
 
@@ -74,7 +74,7 @@ Use Chrome. Press Ctrl+C in the first terminal to stop, or run `npm run live -- 
 
 ## Next task
 
-1. **The price.** The owner gets the latest TTS model's price or free allowance, and confirms that this account has access. Then follow the runbook in [16](16-TTS-EXPERIMENT-PROTOCOL.md).
+1. **The first request.** After the owner's yes, follow the runbook in [16](16-TTS-EXPERIMENT-PROTOCOL.md): one request, then the pilot, then all 36 clips, with a separate yes for each.
 2. **Listeners.** Find 5 to 12, among them people fluent in Hindi. They can try `/lab/study` today on the sample clips.
 3. **Hands on.** A real microphone, a real phone, Safari.
 4. **Public live access** stays off until the owner approves it. The checklist is in [22](22-DEPLOYMENT-PLAN.md).

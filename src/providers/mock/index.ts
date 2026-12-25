@@ -20,7 +20,7 @@ export const mockProviders: Providers = {
   synth: {
     capabilities: () => [
       { key: "stable", label: "Bulbul", note: "Sarvam's released speech model. These lines were recorded with it earlier.", controls: [] },
-      { key: "latest", label: "Sarvam's latest TTS model", note: "Not open here, so it has no sound.", controls: [], closed: "Not open yet. Nothing is played in its place." },
+      { key: "latest", label: "The latest checkpoint of Sarvam's TTS model", note: "Not open here, so it has no sound.", controls: [], closed: "Not open yet. Nothing is played in its place." },
     ],
     // The browser plays the recordings itself (src/lib/recordings.ts). There is no made-up voice to fall back on.
     synthesize: async () => { throw new ProviderError("not_recorded", "no"); },

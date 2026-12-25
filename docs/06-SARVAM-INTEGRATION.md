@@ -62,7 +62,7 @@ The baseline is **v4 Flash**, because comparing the latest model with a much old
 Traps: unknown fields are ignored without an error; speaker names are not shared between models; romanised Hindi lowers quality.
 [REST](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/rest-api) · [Bulbul](https://docs.sarvam.ai/api/api-guides-tutorials/models/bulbul)
 
-## Sarvam's latest TTS model: contract to be filled
+## The latest checkpoint of Sarvam's TTS model: contract to be filled
 
 Everything about it is **unverified**. The adapter reads a private JSON object from `SARVAM_LATEST_TTS_CONFIG`:
 
@@ -112,13 +112,13 @@ Adapters are in `src/providers/sarvam/`, tested in `tests/server/sarvam.test.ts`
 - Whether mixed speech works with `codemix` and language `unknown`.
 - How each chosen voice sounds. The names were checked against the API file, not by ear.
 
-## First request to the latest TTS model
+## First request to the latest checkpoint of Sarvam's TTS model
 
 `npm run smoke:tts` checks the private settings and shows the estimate. It sends nothing. With `--send --max-credits=N --balance=N` it sends exactly one short expressive line, records the status, time, warnings and request identifier in `private/smoke/`, and refuses to run again without `--again`. The owner approves the send in chat, and reads the balance before and after, because only the dashboard knows the real cost.
 
 ## Smoke test LIVE-00 (needs approval)
 
-About 12 calls, estimated under 5 credits plus the latest TTS model's unknown price:
+About 12 calls, estimated under 5 credits plus the unknown price of the latest checkpoint of Sarvam's TTS model:
 
 1. One TTS call on `bulbul:v4-flash`, then transcribe that audio with Saaras (WAV accepted, word timestamps present).
 2. Two structured turns on the conversations variant, in English and mixed Hindi-English (schema obeyed).
