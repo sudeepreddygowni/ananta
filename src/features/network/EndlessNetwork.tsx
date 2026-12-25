@@ -1,150 +1,137 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { distance, geodesic, multiply, translation, type Point } from "./hyperbolic";
-import { endlessTree, onMainPath, position, rebase, ROOT, type Place } from "./endless";
-import type { Segment } from "./raster";
-import type { Palette } from "./surface";
-import { reducedMotion, useSurface } from "./useSurface";
+import { glyphField, type Inks } from "@/features/art/glyphField";
+import { ease, follow, still } from "@/features/art/motion";
+import { DRIFT, REST, useArt } from "@/features/art/useArt";
+import { apply, inverse, multiply, translation, type Move, type Point } from "./hyperbolic";
+import { NETWORK_FIELD, NETWORK_GLYPHS } from "./networkShader";
+import { hubNear, LINKS, settle } from "./tiling";
 
-export const PAPER: Palette = { background: "#f2f1eb", dots: "#a9b0ee", tones: ["#7f8dfb", "#1535ff", "#111111"] };
-export const COBALT: Palette = { background: "#1535ff", dots: "#5a71ff", tones: ["#8fa0ff", "#f2f1eb", "#ffffff"] };
-export const DEEP: Palette = { background: "#101b70", dots: "#33409a", tones: ["#5f6fd6", "#f2f1eb", "#8fa0ff"] };
+const INKS: Inks = { background: "#f2f1eb", light: "#6f80ff", main: "#1535ff", deep: "#101b70" };
+const O: Point = [0, 0];
 
-type Tag = { word: string; text: string };
-type Props = { palette?: Palette; tags?: readonly Tag[]; className?: string; tagClassName?: string; centre: (w: number, h: number) => { x: number; y: number; r: number; turn: number } };
+/** `route` walks from the first hub: each number is one of its seven links. */
+export type Tag = { route: readonly number[]; text: string };
+export type Framing = { x: number; y: number; r: number };
+type Props = { tags: readonly Tag[]; className?: string; tagClassName?: string; frame: (w: number, h: number) => Framing; start: Move };
+type Wave = { from: Point; t: number; power: number };
 
-const EDGE_STEPS = 6;
-const ORIGIN: Point = [0, 0];
-const turnBack = ([x, y]: Point, turn: number): Point => [x * Math.cos(turn) + y * Math.sin(turn), y * Math.cos(turn) - x * Math.sin(turn)];
+const hubOf = (route: readonly number[]): Point => apply(route.reduce<Move>((m, k) => multiply(m, LINKS[k]!), [1, 0, 0, 0]), O);
+const length = (p: Point) => Math.hypot(p[0], p[1]);
+const GROW = 1900;
 
-/** The landing artwork: a conversation that never runs out of turns. Drag to travel, or choose a turn to stand on. */
-export function EndlessNetwork({ palette = PAPER, tags = [], className, tagClassName, centre }: Props) {
+/** The landing artwork: a network with no edge, where every hub can be the centre. Drag to travel, or choose a hub to stand on it. */
+export function EndlessNetwork({ tags, className, tagClassName, frame, start }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const tagRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const s = useRef({ base: ROOT as Place, wave: null as { from: Place; t: number } | null, trip: null as { from: Place; to: Point; t: number } | null, born: 0, auto: 0, drawn: null as { base: Place; version: number; at: number; moving: boolean } | null });
+  const s = useRef({
+    view: start, tags: tags.map((t) => hubOf(t.route)), waves: [] as Wave[], goal: null as Point | null, speed: [0, 0] as Point,
+    touch: { at: O, on: 0, want: 0 }, held: false, born: 0, clock: 0, auto: 0, size: [1, 1] as Point,
+  });
 
-  const paint = useSurface(canvas, (surface, now) => {
-    const st = s.current, still = reducedMotion();
-    st.born ||= now;
-    const { x: cx, y: cy, r, turn } = centre(surface.width, surface.height);
-    const cos = Math.cos(turn), sin = Math.sin(turn);
-    if (st.trip) {
-      const t = still ? 1 : Math.min(1, (now - st.trip.t) / 1100);
-      const e = 1 - (1 - t) ** 3;
-      const d = Math.hypot(...st.trip.to), k = d ? Math.tanh(Math.atanh(Math.min(d, 0.999)) * e) / d : 0;
-      st.base = { ...st.trip.from, at: multiply(translation([-st.trip.to[0] * k, -st.trip.to[1] * k]), st.trip.from.at) };
-      if (t === 1) { st.trip = null; st.base = rebase(st.base); }
-    }
-    // Left alone, the conversation takes its own next turn now and then.
-    if (!still && !st.trip && now - Math.max(st.auto, st.born) > 5200) { st.auto = now; st.wave = { from: st.base, t: now }; }
-
-    // Draw only what changed: nothing while it rests, and 30 pictures a second while a reply travels through it.
-    const moving = now - st.born < 1700 || !!st.wave, last = st.drawn;
-    if (last && last.version === surface.version && last.base === st.base && (moving ? now - last.at < 30 : !last.moving)) return !still;
-    st.drawn = { base: st.base, version: surface.version, at: now, moving };
-
-    const small = r < 260;
-    const places = endlessTree(st.base, small ? 7 : 8, (p) => Math.hypot(...position(p)) < 0.985);
-    const at = new Map(places.map((p) => [p.word, position(p)]));
-    const grown = still ? 9 : ((now - st.born) / 1500) * 9;
-    const front = st.wave ? ((now - st.wave.t) / 1000) * 3.1 : 0;
-    const waveAt = st.wave ? (at.get(st.wave.from.word) ?? ORIGIN) : ORIGIN;
-    if (front > 9) st.wave = null;
-
-    const px = (p: Point): Point => [cx + (p[0] * cos - p[1] * sin) * r, cy + (p[0] * sin + p[1] * cos) * r];
-    const segments: Segment[] = [];
-    // Faint links between answers to the same line: the choices that were open at that moment.
-    for (const [word, p] of at) {
-      const options = [0, 1, 2].filter((k) => k || !word).map((k) => at.get(word + k)).filter((x) => x !== undefined);
-      if (word) options.push(at.get(word.slice(0, -1)) ?? p);
-      options.forEach((from, i) => {
-        const to = options[(i + 1) % options.length]!;
-        const pts = geodesic(from, to, 5);
-        for (let j = 0; j < 5; j++) {
-          const a = pts[j]!, b = pts[j + 1]!, mid: Point = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-          const d = distance(ORIGIN, mid);
-          if (d > grown) continue;
-          const pulse = st.wave ? Math.exp(-((distance(waveAt, mid) - front) ** 2) * 5) : 0;
-          segments.push({ a: px(a), b: px(b), width: r * 0.012 * (0.3 + 0.7 * (1 - mid[0] ** 2 - mid[1] ** 2)), tone: 0, level: 0.4 + pulse * 0.5 });
+  const wake = useArt(canvas, "webgl2", (gl, calm) => {
+    const field = glyphField(gl, { glyphs: NETWORK_GLYPHS, cell: [7, 11], small: [5.5, 8.5], font: getComputedStyle(document.documentElement).getPropertyValue("--font-mono"), weight: 800, inks: INKS, field: NETWORK_FIELD });
+    return {
+      resize(size) { s.current.size = [size.width, size.height]; field.resize(size); },
+      draw(now, dt) {
+        const st = s.current, quiet = still(), [w, h] = st.size;
+        st.born ||= now;
+        const age = now - st.born;
+        const shift = (d: Point) => { st.view = multiply(translation(d), st.view); };
+        // Travel: towards the chosen hub, or on from the last push, or a slow sway while nobody is steering.
+        if (st.goal) {
+          const p = apply(st.view, st.goal), far = length(p);
+          if (far < 1e-3) st.goal = null;
+          else { const step = quiet ? 1 : 1 - Math.exp(-dt * 4.6), k = Math.tanh(Math.atanh(Math.min(far, 0.999)) * step) / far; shift([-p[0] * k, -p[1] * k]); }
+        } else if (!st.held && length(st.speed) > 0.004) {
+          shift([st.speed[0] * dt, st.speed[1] * dt]);
+          const k = Math.exp(-dt * 2.6); st.speed = [st.speed[0] * k, st.speed[1] * k];
+        } else if (!quiet && !st.held && !calm()) {
+          st.clock += dt;
+          shift([0.02 * Math.cos(st.clock * 0.23) * dt, 0.014 * Math.sin(st.clock * 0.19) * dt]);
+          if (now - Math.max(st.auto, st.born) > 5600) { st.auto = now; st.waves.push({ from: hubNear(apply(inverse(st.view), O)), t: now, power: 0.8 }); }
         }
-      });
-    }
-    for (const [word, b] of at) {
-      if (!word) continue;
-      const a = at.get(word.slice(0, -1));
-      if (!a) continue;
-      const main = onMainPath(word);
-      const points = geodesic(a, b, EDGE_STEPS);
-      for (let i = 0; i < EDGE_STEPS; i++) {
-        const p = points[i]!, q = points[i + 1]!;
-        const mid: Point = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-        const from = distance(ORIGIN, mid);
-        if (from > grown) continue;
-        const shrink = 1 - mid[0] ** 2 - mid[1] ** 2; // things get smaller towards the horizon
-        const pulse = st.wave ? Math.exp(-((distance(waveAt, mid) - front) ** 2) * 5) : 0;
-        segments.push({ a: px(p), b: px(q), width: r * (main ? 0.056 : 0.03) * (0.24 + shrink * 0.76) * (1 + pulse * 0.9), tone: main ? 1 : pulse > 0.3 ? 1 : 0, level: main ? 1 : 0.72 + pulse * 0.28 });
-      }
-      if (distance(ORIGIN, b) < grown) {
-        const shrink = 1 - b[0] ** 2 - b[1] ** 2, c = px(b);
-        if (shrink > 0.12) segments.push({ a: c, b: [c[0] + 0.01, c[1]], width: r * (main ? 0.1 : 0.075) * (0.2 + shrink * 0.8), tone: main ? 1 : 0, level: 1 });
-      }
-    }
-    surface.draw({ segments, disc: { x: cx, y: cy, rx: r, ry: r }, palette });
+        const settled = settle(st.view);
+        if (settled.step) {
+          const back = inverse(settled.step);
+          st.view = settled.view; st.tags = st.tags.map((p) => apply(back, p)); if (st.goal) st.goal = apply(back, st.goal);
+          st.waves = st.waves.map((v) => ({ ...v, from: apply(back, v.from) }));
+        }
+        st.waves = quiet ? [] : st.waves.filter((v) => now - v.t < 2600).slice(-2);
+        st.touch.on = quiet ? 0 : follow(st.touch.on, st.touch.want, dt, 7);
 
-    tags.forEach((tag, i) => {
-      const el = tagRefs.current[i], p = at.get(tag.word);
-      if (!el) return;
-      const show = !!p && Math.hypot(...p) < 0.8 && grown > 2;
-      el.style.visibility = show ? "visible" : "hidden";
-      if (p && show) { const c = px(p); el.style.transform = `translate(${c[0]}px, ${c[1]}px) translate(-50%, -50%)`; }
-    });
-    return !still;
-  }, [6, 11]);
+        const box = frame(w, h), gone = quiet ? 0 : ease(-canvas.current!.getBoundingClientRect().top / h);
+        const wave = (v?: Wave) => { if (!v) return [0, 0, 0, 0]; const t = (now - v.t) / 1000; return [...v.from, 0.2 + t * 2.3, v.power * ease(t, 0, 0.12) * (1 - ease(t, 1.5, 2.6))]; };
+        const grown = quiet ? 99 : age > GROW ? 99 : 0.35 + ease(age, 0, GROW) * 7;
+        field.draw({ DISC: [box.x, box.y, box.r * (1 + gone * 0.22)], BACK: inverse(st.view), WAVE_A: wave(st.waves[0]), WAVE_B: wave(st.waves[1]), TOUCH: [...st.touch.at, st.touch.on], GROWN: grown, TIME: (now / 1000) % 1000 });
 
-  const travel = (to: Point) => {
-    const st = s.current, now = performance.now();
-    st.trip = { from: st.base, to, t: now };
-    st.wave = { from: st.base, t: now };
-    paint();
+        const placed: { x: number; y: number; wide: number }[] = [];
+        st.tags.forEach((hub, i) => {
+          const el = tagRefs.current[i], p = apply(st.view, hub);
+          if (!el) return;
+          const x = box.x + p[0] * box.r * (1 + gone * 0.22), y = box.y + p[1] * box.r * (1 + gone * 0.22), wide = el.offsetWidth / 2 + 8;
+          const show = length(p) < 0.82 && grown > 2.4 && x > wide && x < w - wide && y > 70 && y < h && !placed.some((o) => Math.abs(o.x - x) < o.wide + wide && Math.abs(o.y - y) < 48);
+          if (show) placed.push({ x, y, wide });
+          el.style.visibility = show ? "visible" : "hidden"; el.style.opacity = show ? "1" : "0";
+          el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
+        });
+        const busy = st.held || st.goal || st.waves.length > 0 || length(st.speed) > 0.004 || Math.abs(st.touch.on - st.touch.want) > 0.02 || (!quiet && age < GROW + 100);
+        return busy ? 0 : quiet || calm() ? REST : DRIFT;
+      },
+    };
+  });
+
+  const go = (hub: Point) => {
+    const st = s.current;
+    st.waves.push({ from: hubNear(apply(inverse(st.view), O)), t: performance.now(), power: 1 });
+    st.speed = O; st.goal = hub;
+    wake();
   };
-  const nearest = (p: Point) => endlessTree(s.current.base, 6).map(position).reduce((a, b) => (distance(a, p) <= distance(b, p) ? a : b));
 
   useEffect(() => {
     const el = canvas.current;
     if (!el) return;
-    let grab: { x: number; y: number; moved: number } | null = null;
+    const st = s.current;
+    let grab: { x: number; y: number; moved: number; t: number } | null = null;
     const disc = (e: PointerEvent): Point | null => {
-      const box = el.getBoundingClientRect(), c = centre(box.width, box.height);
-      const p = turnBack([(e.clientX - box.left - c.x) / c.r, (e.clientY - box.top - c.y) / c.r], c.turn);
-      return Math.hypot(...p) < 0.95 ? p : null;
+      const b = el.getBoundingClientRect(), c = frame(b.width, b.height), p: Point = [(e.clientX - b.left - c.x) / c.r, (e.clientY - b.top - c.y) / c.r];
+      return length(p) < 0.95 ? p : null;
     };
-    const down = (e: PointerEvent) => { if (e.button || !disc(e)) return; grab = { x: e.clientX, y: e.clientY, moved: 0 }; if (e.pointerType === "mouse") el.setPointerCapture(e.pointerId); };
+    const down = (e: PointerEvent) => {
+      if (e.button || !disc(e)) return;
+      grab = { x: e.clientX, y: e.clientY, moved: 0, t: performance.now() };
+      st.held = true; st.goal = null; st.speed = O;
+      if (e.pointerType === "mouse") el.setPointerCapture(e.pointerId);
+      wake();
+    };
     const move = (e: PointerEvent) => {
-      if (!grab) { el.style.cursor = disc(e) ? "grab" : ""; return; }
-      const c = centre(el.clientWidth, el.clientHeight);
-      const [dx, dy] = turnBack([(e.clientX - grab.x) / c.r, (e.clientY - grab.y) / c.r], c.turn);
-      grab = { x: e.clientX, y: e.clientY, moved: grab.moved + Math.abs(dx) + Math.abs(dy) };
-      const d = Math.min(1, 0.4 / (Math.hypot(dx, dy) || 1));
-      s.current.trip = null;
-      s.current.base = rebase({ ...s.current.base, at: multiply(translation([dx * d, dy * d]), s.current.base.at) });
-      paint();
+      const p = disc(e);
+      if (p && (grab || e.pointerType === "mouse")) { st.touch.at = p; st.touch.want = 1; } else st.touch.want = 0;
+      el.style.cursor = grab ? "grabbing" : p ? "grab" : "";
+      if (grab) {
+        const r = frame(el.clientWidth, el.clientHeight).r, now = performance.now(), dt = Math.max(8, now - grab.t) / 1000;
+        const dx = (e.clientX - grab.x) / r, dy = (e.clientY - grab.y) / r, k = Math.min(1, 0.3 / (Math.hypot(dx, dy) || 1));
+        grab = { x: e.clientX, y: e.clientY, moved: grab.moved + Math.hypot(dx, dy), t: now };
+        st.view = multiply(translation([dx * k, dy * k]), st.view);
+        const cap = Math.min(1, 1.4 / (Math.hypot(dx, dy) / dt || 1));
+        st.speed = [follow(st.speed[0], (dx / dt) * cap, dt, 14), follow(st.speed[1], (dy / dt) * cap, dt, 14)];
+      }
+      wake();
     };
-    const up = (e: PointerEvent) => { const p = disc(e); if (grab && grab.moved < 0.02 && p) travel(nearest(p)); grab = null; };
-    const cancel = () => { grab = null; };
-    el.addEventListener("pointerdown", down); el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", cancel);
-    return () => { el.removeEventListener("pointerdown", down); el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", cancel); };
+    const release = () => { if (grab && (still() || performance.now() - grab.t > 90)) st.speed = O; grab = null; st.held = false; };
+    const up = (e: PointerEvent) => { const p = disc(e), tap = grab && grab.moved < 0.012; release(); if (e.pointerType !== "mouse") st.touch.want = 0; if (tap && p) go(hubNear(apply(inverse(st.view), p))); wake(); };
+    const leave = () => { release(); st.touch.want = 0; wake(); };
+    const scroll = () => { if (el.getBoundingClientRect().bottom > 0) wake(); };
+    el.addEventListener("pointerdown", down); el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", leave); el.addEventListener("pointerleave", leave); addEventListener("scroll", scroll, { passive: true });
+    return () => { el.removeEventListener("pointerdown", down); el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", leave); el.removeEventListener("pointerleave", leave); removeEventListener("scroll", scroll); };
   });
 
   return (
     <div className={className}>
       <canvas ref={canvas} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", touchAction: "pan-y" }} />
       {tags.map((t, i) => (
-        <button key={t.word} ref={(el) => { tagRefs.current[i] = el; }} className={tagClassName} style={{ position: "absolute", left: 0, top: 0, visibility: "hidden" }}
-          onClick={() => { const p = endlessTree(s.current.base, 8).find((x) => x.word === t.word); if (p) travel(position(p)); }}>
-          {t.text}
-        </button>
+        <button key={t.text} type="button" ref={(el) => { tagRefs.current[i] = el; }} className={tagClassName} style={{ position: "absolute", left: 0, top: 0, visibility: "hidden" }} onClick={() => go(s.current.tags[i]!)}>{t.text}</button>
       ))}
     </div>
   );
 }
-

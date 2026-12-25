@@ -1,37 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { PlayIcon, SourceLabel } from "@/components/ui";
-import { ConversationGraph } from "@/features/graph/ConversationGraph";
-import { lakh } from "@/features/review/outcome";
-import { turnName } from "@/features/simulation/engine/tree";
-import { askSpeech } from "@/lib/api";
+import { PlayIcon } from "@/components/marks";
 import { player, useClip } from "@/lib/player";
 import { parseWav, peaks } from "@/lib/wav";
 import type { VoiceKey } from "@/schemas";
-import { SAMPLE, sampleNode } from "./sample";
 import s from "./Sections.module.css";
-
-/** The real map component, holding the sample conversation. */
-export function MapDemo() {
-  const [id, setId] = useState("b2");
-  const node = sampleNode(id);
-  return (
-    <section className={s.map} aria-labelledby="map">
-      <ConversationGraph nodes={SAMPLE} focusId={id} onSelect={setId} label="Sample conversation map" className={s.graph} />
-      <div className={s.beside}>
-        <h2 id="map">Nothing you say is lost.</h2>
-        <p className={s.lead}>Go back to any turn and answer it another way. The first answer stays, and so does everything after it.</p>
-        <div className={s.turn} aria-live="polite">
-          <p className="data">{turnName(SAMPLE, id)}{node.state.offer && `, offer ${lakh(node.state.offer.currentLpa)}`}</p>
-          {node.user && <p className={s.you}>{node.user.text}</p>}
-          <blockquote>{node.character.text}</blockquote>
-        </div>
-        <p className={s.small}><SourceLabel>Fixture</SourceLabel> A sample made by the app&apos;s own rules. Choose any turn.</p>
-      </div>
-    </section>
-  );
-}
 
 const LINE = "Tell me what happened after that.";
 function Voice({ voice, name, label, bytes, onNeed }: { voice: VoiceKey; name: string; label: string; bytes: ArrayBuffer | null; onNeed: () => Promise<ArrayBuffer> }) {
@@ -51,7 +25,7 @@ export function LabBand() {
   const box = useRef<HTMLElement>(null);
   const [clips, setClips] = useState<Partial<Record<VoiceKey, ArrayBuffer>>>({});
   const waiting = useRef<Partial<Record<VoiceKey, Promise<ArrayBuffer>>>>({});
-  const need = useCallback((voice: VoiceKey) => (waiting.current[voice] ??= askSpeech({ text: LINE, language: "en-IN", voice, delivery: "firm", settings: {} }).then((r) => { setClips((c) => ({ ...c, [voice]: r.bytes })); return r.bytes; }).catch((e) => { delete waiting.current[voice]; throw e; })), []);
+  const need = useCallback((voice: VoiceKey) => (waiting.current[voice] ??= import("@/lib/api").then((api) => api.askSpeech({ text: LINE, language: "en-IN", voice, delivery: "firm", settings: {} })).then((r) => { setClips((c) => ({ ...c, [voice]: r.bytes })); return r.bytes; }).catch((e) => { delete waiting.current[voice]; throw e; })), []);
   useEffect(() => {
     if (!box.current) return;
     const seen = new IntersectionObserver(([e]) => { if (!e!.isIntersecting) return; seen.disconnect(); for (const v of ["stable", "latest"] as const) need(v).catch(() => {}); }, { rootMargin: "300px" });

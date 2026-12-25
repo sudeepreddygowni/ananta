@@ -61,22 +61,68 @@ test("reduced motion shows the whole story without scrolling effects", async ({ 
   await expect(page.getByText("Same person. Same budget. One sentence changed.")).toHaveCSS("opacity", "1");
 });
 
+/** Counts pictures drawn by every canvas on the page, whichever way it draws. */
+const countDraws = () => {
+  const w = window as unknown as { draws: number }; w.draws = 0;
+  for (const [proto, name] of [[WebGL2RenderingContext.prototype, "drawArrays"], [WebGL2RenderingContext.prototype, "drawArraysInstanced"], [CanvasRenderingContext2D.prototype, "fillRect"]] as const) {
+    const o = (proto as unknown as Record<string, (...a: unknown[]) => unknown>)[name]!;
+    (proto as unknown as Record<string, unknown>)[name] = function (this: unknown, ...a: unknown[]) { w.draws++; return o.apply(this, a); };
+  }
+};
+const drawsIn = async (page: Page, ms: number) => {
+  const read = () => page.evaluate(() => (window as unknown as { draws: number }).draws);
+  const from = await read(); await page.waitForTimeout(ms); return (await read()) - from;
+};
+/** How many blue pixels the reader can actually see in the artwork. */
+const blue = async (page: Page, selector: string) => {
+  const png = (await page.locator(selector).first().screenshot()).toString("base64");
+  return page.evaluate(async (d) => { const i = new Image(); i.src = `data:image/png;base64,${d}`; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const g = c.getContext("2d")!; g.drawImage(i, 0, 0); const p = g.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let k = 0; k < p.length; k += 28) if (p[k + 2]! - p[k]! > 60) n++; return n; }, png);
+};
+
 test("the artwork is drawn, survives a resize, and stops when it is off screen", async ({ page }) => {
+  await page.addInitScript(countDraws);
   await page.goto("/");
-  const ink = () => page.evaluate(() => { const c = document.querySelector("canvas")!, g = c.getContext("2d")!, d = g.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 28) if (d[i + 2]! - d[i]! > 60) n++; return n; });
-  await expect.poll(ink).toBeGreaterThan(100);
+  await expect.poll(() => blue(page, "canvas")).toBeGreaterThan(5000);
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect.poll(ink).toBeGreaterThan(50);
-  await page.evaluate(() => { const o = CanvasRenderingContext2D.prototype.fillRect; (window as unknown as { draws: number }).draws = 0; CanvasRenderingContext2D.prototype.fillRect = function (...a) { (window as unknown as { draws: number }).draws++; return o.apply(this, a); }; scrollTo(0, document.body.scrollHeight); });
-  await page.waitForTimeout(600);
-  const draws = () => page.evaluate(() => (window as unknown as { draws: number }).draws), first = await draws();
-  await page.waitForTimeout(600);
-  expect(await draws()).toBe(first);
+  await expect.poll(() => blue(page, "canvas")).toBeGreaterThan(2000);
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); await page.waitForTimeout(600);
+  expect(await drawsIn(page, 600)).toBe(0);
 });
 
-test("the artwork rests between movements instead of redrawing the same picture", async ({ page }) => {
-  await page.addInitScript(() => { const o = CanvasRenderingContext2D.prototype.fillRect, w = window as unknown as { at: number[] }; w.at = []; CanvasRenderingContext2D.prototype.fillRect = function (...a) { w.at.push(performance.now()); return o.apply(this, a); }; });
-  await page.goto("/"); await page.waitForTimeout(6500);
-  const longest = await page.evaluate(() => { const a = (window as unknown as { at: number[] }).at; return Math.max(...a.slice(1).map((t, i) => t - a[i]!)); });
-  expect(longest).toBeGreaterThan(1500);
+test("the artwork can be paused, and holds still for people who ask their system for less motion", async ({ page }) => {
+  await page.addInitScript(countDraws);
+  await page.goto("/");
+  await expect.poll(() => drawsIn(page, 300)).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Pause motion" }).click();
+  await page.waitForTimeout(300);
+  expect(await drawsIn(page, 700)).toBe(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/"); await page.waitForTimeout(1200);
+  expect(await drawsIn(page, 700)).toBe(0);
+  expect(await blue(page, "canvas")).toBeGreaterThan(5000);
+});
+
+test("without WebGL the artwork becomes a still picture and nothing breaks", async ({ page }) => {
+  await page.addInitScript(() => { const o = HTMLCanvasElement.prototype.getContext as (...a: unknown[]) => unknown; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...a: unknown[]) { return a[0] === "webgl2" ? null : o.apply(this, a); } as never; });
+  await page.goto("/");
+  await expect.poll(() => blue(page, "canvas")).toBeGreaterThan(5000);
+  await expect(page.getByRole("link", { name: "Start a conversation" })).toBeVisible();
+});
+
+test("the conversation map answers to pointer, keyboard and list", async ({ page }) => {
+  await page.goto("/");
+  const map = page.getByRole("group", { name: /Sample conversation map/ }), route = page.getByRole("list", { name: "Path to this turn" });
+  await map.scrollIntoViewIfNeeded();
+  await expect(map.getByRole("button")).toHaveCount(21);
+  await map.getByRole("button", { name: /^A2\b/ }).click();
+  await expect(route.getByRole("button")).toHaveText(["Start", "A1", "A2"]);
+  await expect(page.getByText("Help me make the case.")).toBeVisible();
+  await expect(map.getByRole("button", { name: /^B1\b/ })).toHaveAttribute("data-seen", "true"); // where you were stays marked
+  await page.keyboard.press("ArrowUp");
+  await expect(map.getByRole("button", { name: /^A1\b/ })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(route.getByRole("button")).toHaveText(["Start", "B1"]);
+  await page.getByText("Read the map as a list").click();
+  await page.getByRole("listitem").getByRole("button", { name: /I'd be leading a team of six/ }).click();
+  await expect(route.getByRole("button")).toHaveText(["Start", "H1"]);
 });

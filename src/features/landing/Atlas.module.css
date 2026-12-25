@@ -1,0 +1,62 @@
+.atlas { position: relative; display: grid; grid-template-columns: minmax(0, 33fr) minmax(0, 67fr); grid-template-rows: auto 1fr auto; min-height: max(100svh, 760px); border-bottom: var(--rule); overflow-x: clip; }
+.words { grid-area: 1 / 1; padding: clamp(28px, 6svh, 64px) 0 0 var(--side); position: relative; z-index: 2; pointer-events: none; }
+.words h2 { font-size: min(8vw, 17svh); font-weight: 580; letter-spacing: -0.06em; line-height: 0.86; }
+.lead { margin-top: clamp(18px, 3svh, 30px); max-width: 21em; font-size: clamp(17px, 1.3vw, 21px); line-height: 1.36; letter-spacing: -0.012em; }
+.field { grid-area: 1 / 2 / 3 / 3; position: relative; min-height: 600px; }
+.field canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.field > button { position: absolute; left: -20px; top: -20px; width: 40px; height: 40px; border-radius: 50%; } /* bigger than the dot, so a thumb can hit it */
+.field > button::before { content: ""; position: absolute; left: 13px; top: 13px; width: 14px; height: 14px; border-radius: 50%; background: var(--paper); border: 1.5px solid #7d88d6; transition: transform 0.35s var(--ease), background 0.25s, border-color 0.25s; }
+.field > button[data-seen]::before { border-color: var(--ink); background: var(--ink); }
+.field > button[data-on]::before { border-color: var(--cobalt); background: var(--cobalt); }
+.field > button[aria-current]::before { transform: scale(1.3); box-shadow: 0 0 0 3px var(--paper), 0 0 0 4.6px var(--cobalt); }
+.field > button:hover::before { transform: scale(1.45); border-color: var(--cobalt); }
+.field > button:focus-visible { outline: none; z-index: 5; }
+.field > button:focus-visible::before { outline: 2px solid var(--cobalt); outline-offset: 5px; }
+.field > button[aria-current] > .label { --gap: 30px; }
+.field > button:first-of-type > .label { --gap: 24px; }
+.field > button:hover, .field > button[aria-current] { z-index: 4; }
+/* --c and --s point to the clear side of the dot, so the label sits outside the threads whatever the angle. */
+.label { position: absolute; left: 20px; top: 20px; --gap: 17px; transform: translate(calc(-50% + var(--c) * (50% + var(--gap))), calc(-50% + var(--s) * (50% + var(--gap)))); display: grid; font-size: clamp(15px, 1.05vw, 20px); line-height: 1.15; white-space: nowrap; letter-spacing: -0.015em; color: var(--ink-2); pointer-events: none; text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 5px var(--paper); transition: color 0.25s; }
+.field > button[data-left] > .label { text-align: right; }
+.label b { font: 500 clamp(13px, 0.92vw, 17px)/1.2 var(--mono); }
+.label span { font-size: clamp(18px, 1.28vw, 25px); font-weight: 540; }
+.label i { display: block; font-size: clamp(14px, 0.98vw, 18px); font-style: normal; font-weight: 400; letter-spacing: 0; }
+[data-seen] > .label { color: var(--ink); }
+[data-on] > .label { color: var(--cobalt); }
+.peek { position: absolute; left: 20px; bottom: 42px; transform: translate(calc(-50% - var(--x) * 46%), 6px); width: max-content; max-width: 250px; padding: 9px 13px; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 520; line-height: 1.25; opacity: 0; pointer-events: none; transition: opacity 0.18s, transform 0.3s var(--ease); }
+.field > button[data-low] > .peek { bottom: auto; top: 42px; }
+.field > button:not([aria-current]):focus-visible > .peek { opacity: 1; transform: translate(calc(-50% - var(--x) * 46%), 0); }
+@media (hover: hover) { .field > button:not([aria-current]):hover > .peek { opacity: 1; transform: translate(calc(-50% - var(--x) * 46%), 0); } }
+.preview { grid-area: 2 / 1; align-self: end; padding: var(--s6) 0 clamp(20px, 3.4svh, 36px) var(--side); position: relative; z-index: 2; }
+.route { display: flex; flex-wrap: wrap; font: 500 clamp(14px, 1vw, 18px)/1 var(--mono); }
+.route li { display: flex; align-items: center; }
+.route li + li::before { content: ""; width: 14px; height: 1px; background: var(--ink); margin: 0 2px; }
+.route button { min-height: 32px; padding: 0 6px; }
+.route li:first-child button { margin-left: -6px; }
+.route button:hover { color: var(--cobalt); }
+.route button[aria-current] { color: var(--cobalt); }
+.turn { min-height: 190px; padding-top: var(--s3); animation: arrive 0.5s var(--ease); }
+.you { font-size: clamp(17px, 1.2vw, 21px); line-height: 1.4; padding-left: var(--s4); border-left: 2px solid var(--cobalt); margin-bottom: var(--s3); }
+.turn blockquote { margin: 0; font-size: clamp(20px, 1.6vw, 27px); font-weight: 500; line-height: 1.2; letter-spacing: -0.025em; text-wrap: pretty; }
+.offer { margin-top: var(--s3); font-size: 17px; font-weight: 520; color: var(--cobalt); }
+.small { margin-top: var(--s4); font-size: 15px; color: var(--ink-2); }
+.list { grid-area: 3 / 1 / 4 / 3; border-top: var(--hair); padding: 0 var(--side); }
+.list summary { display: flex; align-items: center; min-height: 48px; font-size: 16px; cursor: pointer; list-style: none; }
+.list summary::-webkit-details-marker { display: none; }
+.list ol { columns: 2; padding-bottom: var(--s5); }
+@keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
+@media (max-width: 899px) {
+  .atlas { display: flex; flex-direction: column; min-height: 0; }
+  .words { padding: var(--s7) var(--side) 0; }
+  .words h2 { font-size: min(15.4vw, 96px); }
+  .lead { font-size: 18px; }
+  .field { height: clamp(440px, 126vw, 760px); min-height: 0; margin-top: var(--s4); }
+  .field > button > .label { --gap: 13px; }
+  .field > button[data-end] > .label { transform: translate(-50%, calc(-50% + var(--v) * (50% + var(--gap)))); text-align: center; }
+  .label b { font-size: 12px; }
+  .label span { font-size: 14px; }
+  .label i { display: none; }
+  .preview { padding: var(--s4) var(--side) var(--s5); }
+  .turn { min-height: 240px; }
+  .list ol { columns: 1; }
+}

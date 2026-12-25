@@ -1,3 +1,6 @@
+/* ₹ on its own, so one character does not fetch a 90 KB file. See fonts/README.md. */
+@font-face { font-family: Rupee; src: url("./fonts/rupee.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+20B9; }
+@font-face { font-family: Devanagari; src: url("./fonts/anek-devanagari.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+900-97F, U+200C-200D, U+25CC; }
 :root {
   --paper: #f2f1eb; --stone: #dadbd5; --ink: #111111; --ink-2: #55554f; --ink-3: #6e6e68;
   --cobalt: #1535ff; --deep: #101b70; --alert: #b3261e; --caution: #8a4b00;
@@ -7,9 +10,9 @@
   --hair: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
   --header: 60px;
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
-  --sans: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+  --sans: Rupee, var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   --mono: var(--font-mono), ui-monospace, Menlo, monospace;
-  --indic: var(--font-deva), var(--font-sans), "Kohinoor Devanagari", sans-serif;
+  --indic: Rupee, Devanagari, var(--font-sans), "Kohinoor Devanagari", sans-serif;
 }
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }

@@ -9,6 +9,8 @@ import type { ConversationNode } from "@/schemas";
 import { layoutConversation } from "./layout";
 import s from "./ConversationGraph.module.css";
 
+export { GraphOutline } from "./GraphOutline";
+
 const PALETTE: Palette = { background: "#f2f1eb", dots: "#c3c6e4", tones: ["#8d99f7", "#1535ff", "#111111", "#c6caf0"] };
 /** Two faint ways on from an unfinished turn: what has not been said yet. */
 const AHEAD: { a: Point; b: Point }[] = [Math.PI / 2 - 0.62, Math.PI / 2 + 0.62].flatMap((turn) => {
@@ -96,21 +98,5 @@ export function ConversationGraph({ nodes, focusId, onSelect, label, otherId, le
         </button>
       ))}
     </div>
-  );
-}
-
-/** The same graph as text. Every turn is listed once, with its branch and who it answers. */
-export function GraphOutline({ nodes, focusId, onSelect }: Pick<Props, "nodes" | "focusId" | "onSelect">) {
-  return (
-    <ol className={s.outline}>
-      {outline(nodes).map(({ node, name, indent }) => (
-        <li key={node.id} style={{ paddingLeft: Math.min(indent, 4) * 18 }}>
-          <button type="button" aria-current={node.id === focusId || undefined} onClick={() => onSelect(node.id)}>
-            <span className="data">{name}</span>
-            <span className={s.said}>{node.user?.text ?? node.character.text}</span>
-          </button>
-        </li>
-      ))}
-    </ol>
   );
 }

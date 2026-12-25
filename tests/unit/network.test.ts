@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { apply, distance, geodesic, inverse, moveToCentre, multiply, translation, type Point } from "@/features/network/hyperbolic";
-import { endlessTree, neighbour, onMainPath, rebase, ROOT } from "@/features/network/endless";
+import { EDGE, hubNear, LINKS, settle } from "@/features/network/tiling";
 import { layoutConversation } from "@/features/graph/layout";
 import { rasterise } from "@/features/network/raster";
 import { node } from "../helpers";
@@ -27,31 +27,29 @@ describe("shortest path", () => {
 });
 
 describe("endless network", () => {
-  it("returns to the same point after going there and back", () => {
-    const there = neighbour(ROOT, 1);
-    const back = neighbour(there, 0);
-    expect(back.word).toBe("");
-    near(apply(back.at, [0, 0]), [0, 0]);
+  const O: Point = [0, 0], hubs = LINKS.map((m) => apply(m, O));
+  it("gives every hub seven links of one length", () => {
+    expect(hubs).toHaveLength(7);
+    hubs.forEach((h) => expect(distance(O, h)).toBeCloseTo(EDGE, 6));
   });
-  it("never repeats a point, and stays inside the disc", () => {
-    const t = endlessTree(ROOT, 6);
-    expect(new Set(t.map((n) => n.word)).size).toBe(t.length);
-    t.forEach((n) => expect(size(apply(n.at, [0, 0]))).toBeLessThan(1));
+  it("closes every pair of neighbours into a triangle", () => hubs.forEach((h, i) => expect(distance(h, hubs[(i + 1) % 7]!)).toBeCloseTo(EDGE, 6)));
+  it("leads back to where you came from", () => {
+    for (const m of LINKS) expect(Math.min(...LINKS.map((n) => size(apply(multiply(m, n), O))))).toBeCloseTo(0, 6);
   });
-  it("looks the same from wherever you stand", () => {
-    let base = ROOT;
-    for (const k of [1, 2, 1, 1, 2]) base = neighbour(base, k);
-    const moved = { ...base, at: multiply(moveToCentre(apply(base.at, [0, 0])), base.at) };
-    expect(endlessTree(moved, 5).length).toBe(endlessTree(ROOT, 5).length);
+  it("finds the hub nearest to any point", () => {
+    near(hubNear([0.05, -0.03]), O);
+    near(hubNear([hubs[3]![0] * 1.05, hubs[3]![1] * 1.05]), hubs[3]!);
+    const far = apply(multiply(multiply(LINKS[1]!, LINKS[3]!), LINKS[4]!), O);
+    near(hubNear(far), far);
   });
-  it("hands over to the nearest point as you travel", () => {
-    const n = neighbour(ROOT, 2);
-    const view = moveToCentre(apply(n.at, [0, 0]));
-    expect(rebase({ ...ROOT, at: multiply(view, ROOT.at) }).word).toBe(n.word);
-  });
-  it("marks one continuous path", () => {
-    const path = endlessTree(ROOT, 5).filter((n) => onMainPath(n.word));
-    expect(path.length).toBe(11); // the centre and five turns each way
+  it("shows the same picture after it hands over to a nearer hub", () => {
+    const view = multiply(moveToCentre(hubs[2]!), translation([0.02, 0.01]));
+    const { view: next, step } = settle(view);
+    expect(step).not.toBeNull();
+    expect(size(apply(next, O))).toBeLessThan(size(apply(view, O)));
+    near(apply(next, apply(inverse(step!), [0.1, 0.2])), apply(view, [0.1, 0.2]));
+const seen = apply(inverse(view), apply(next, hubs[5]!));
+    near(hubNear(seen), seen);
   });
 });
 

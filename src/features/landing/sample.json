@@ -99,10 +99,44 @@
   "source": "fixture"
  },
  {
+  "id": "a3",
+  "sessionId": "sample",
+  "parentId": "a2",
+  "createdAt": "2026-12-25T10:03:00.000Z",
+  "branch": {
+   "kind": "main",
+   "forkedFrom": null
+  },
+  "user": {
+   "text": "All right. I accept.",
+   "input": "text"
+  },
+  "speech": [],
+  "judgements": [],
+  "character": {
+   "text": "I'm really pleased. You'll have the letter at ₹9 lakh today.",
+   "delivery": "warm"
+  },
+  "state": {
+   "turn": 3,
+   "patience": 5,
+   "trust": 6,
+   "topicsCovered": [],
+   "facts": [],
+   "offer": {
+    "currentLpa": 9,
+    "movesUsed": 0
+   },
+   "outcome": "accepted",
+   "phase": "ended"
+  },
+  "source": "fixture"
+ },
+ {
   "id": "b1",
   "sessionId": "sample",
   "parentId": "start",
-  "createdAt": "2026-12-25T10:03:00.000Z",
+  "createdAt": "2026-12-25T10:04:00.000Z",
   "branch": {
    "kind": "word-fork",
    "forkedFrom": "a1"
@@ -139,7 +173,7 @@
   "id": "b2",
   "sessionId": "sample",
   "parentId": "b1",
-  "createdAt": "2026-12-25T10:04:00.000Z",
+  "createdAt": "2026-12-25T10:05:00.000Z",
   "branch": {
    "kind": "main",
    "forkedFrom": null
@@ -176,7 +210,7 @@
   "id": "b3",
   "sessionId": "sample",
   "parentId": "b2",
-  "createdAt": "2026-12-25T10:05:00.000Z",
+  "createdAt": "2026-12-25T10:06:00.000Z",
   "branch": {
    "kind": "main",
    "forkedFrom": null
@@ -213,7 +247,7 @@
   "id": "c1",
   "sessionId": "sample",
   "parentId": "start",
-  "createdAt": "2026-12-25T10:06:00.000Z",
+  "createdAt": "2026-12-25T10:07:00.000Z",
   "branch": {
    "kind": "word-fork",
    "forkedFrom": "a1"
@@ -242,6 +276,485 @@
    },
    "outcome": "open",
    "phase": "probe"
+  },
+  "source": "fixture"
+ },
+ {
+  "id": "c2",
+  "sessionId": "sample",
+  "parentId": "c1",
+  "createdAt": "2026-12-25T10:08:00.000Z",
+  "branch": {
+   "kind": "main",
+   "forkedFrom": null
+  },
+  "user": {
+   "text": "Could I work from home two days a week?",
+   "input": "text"
+  },
+  "speech": [],
+  "judgements": [],
+  "character": {
+   "text": "Of course. Take until Friday. What would help you decide?",
+   "delivery": "warm"
+  },
+  "state": {
+   "turn": 2,
+   "patience": 7,
+   "trust": 5,
+   "topicsCovered": [
+    "timeline"
+   ],
+   "facts": [],
+   "offer": {
+    "currentLpa": 9,
+    "movesUsed": 0
+   },
+   "outcome": "open",
+   "phase": "probe"
+  },
+  "source": "fixture"
+ },
+ {
+  "id": "d1",
+  "sessionId": "sample",
+  "parentId": "a1",
+  "createdAt": "2026-12-25T10:09:00.000Z",
+  "branch": {
+   "kind": "word-fork",
+   "forkedFrom": "a2"
+  },
+  "user": {
+   "text": "I have another offer at ₹10.2 lakh.",
+   "input": "text"
+  },
+  "speech": [],
+  "judgements": [],
+  "character": {
+   "text": "Thank you for telling me about the other offer. I can put ₹9.31 lakh in writing today. How does that sit with you?",
+   "delivery": "warm"
+  },
+  "state": {
+   "turn": 2,
+   "patience": 7,
+   "trust": 6,
+   "topicsCovered": [
+    "salary",
+    "reason"
+   ],
+   "facts": [],
+   "offer": {
+    "currentLpa": 9.31,
+    "movesUsed": 1
+   },
+   "outcome": "open",
+   "phase": "probe"
+  },
+  "source": "fixture"
+ },
+ {
+  "id": "d2",
+  "sessionId": "sample",
+  "parentId": "d1",
+  "createdAt": "2026-12-25T10:10:00.000Z",
+  "branch": {
+   "kind": "main",
+   "forkedFrom": null
+  },
+  "user": {
+   "text": "The market rate for this role is nearer ₹10.5 lakh.",
+   "input": "text"
+  },
+  "speech": [],
+  "judgements": [],
+  "character": {
+   "text": "That matches what we see for this role. I can put ₹9.63 lakh in writing today. How does that sit with you?",
+   "delivery": "warm"
+  },
+  "state": {
+   "turn": 3,
+   "patience": 8,
+   "trust": 7,
+   "topicsCovered": [
+    "salary",
+    "reason"
+   ],
+   "facts": [],
+   "offer": {
+    "currentLpa": 9.63,
+    "movesUsed": 2
+   },
+   "outcome": "open",
+   "phase": "probe"
+  },
+  "source": "fixture"
+ },
+ {
+  "id": "e1",
+  "sessionId": "sample",
+  "parentId": "b1",
+  "createdAt": "2026-12-25T10:11:00.000Z",
+  "branch": {
+   "kind": "word-fork",
+   "forkedFrom": "b2"
+  },
+  "user": {
+   "text": "Could we add a joining bonus instead?",
+   "input": "text"
+  },
+  "speech": [],
+  "judgements": [],
+  "character": {
+   "text": "I have some room on the joining date and on leave. Which one matters more to you?",
+   "delivery": "warm"
+  },
+  "state": {
+   "turn": 2,
+   "patience": 8,
+   "trust": 6,
+   "topicsCovered": [
+    "salary",
+    "reason",
+    "terms"
+   ],
+   "facts": [],
+   "offer": {
+    "currentLpa": 9.31,
+    "movesUsed": 1
+   },
+   "outcome": "open",
+   "phase": "close"
+  },
+  "source": "fixture"
+ },
+ {
+  "id": "e2",
+  "sessionId": "sample",
+  "parentId": "e1",
+  "createdAt": "2026-12-25T10:12:00.000Z",
+  "branch": {
+   "kind": "main",
+   "forkedFrom": null
+  },
+  "user": {
+   "text": "More leave would settle it. I accept.",
+   "input": "text"
+  },
+  "speech": [],
+  "judgements": [],
+  "character": {
+   "text": "I'm really pleased. You'll have the letter at ₹9.31 lakh today.",
+   "delivery": "warm"
+  },
+  "state": {
+   "turn": 3,
+   "patience": 8,
+   "trust": 7,
+   "topicsCovered": [
+    "salary",
+    "reason",
+    "terms"
+   ],
+   "facts": [],
+   "offer": {
+    "currentLpa": 9.31,
+    "movesUsed": 1
+   },
+   "outcome": "accepted",
+   "phase": "ended"
+  },
+  "source": "fixture"
+ },
+ {
+  "id": "f1",
+  "sessionId": "sample",
+  "parentId": "b2",
+  "createdAt": "2026-12-25T10:13:00.000Z",
+  "branch": {
+   "kind": "word-fork",
+   "forkedFrom": "b3"
+  },
+  "user": {
+   "text": "I also have an offer from another company at ₹10.4 lakh.",
+   "input": "text"
+  },
+  "speech": [],
+  "judgements": [],
+  "character": {
+   "text": "Thank you for telling me about the other offer. I can put ₹9.96 lakh in writing today. How does that sit with you?",
+   "delivery": "warm"
+  },
+  "state": {
+   "turn": 3,
+   "patience": 10,
+   "trust": 8,
+   "topicsCovered": [
+    "salary",
+    "reason"
+   ],
+   "facts": [],
+   "offer": {
+    "currentLpa": 9.96,
+    "movesUsed": 3
+   },
+   "outcome": "open",
+   "phase": "probe"
+  },
+  "source": "fixture"
+ },
+ {
+  "id": "f2",
+  "sessionId": "sample",
+  "parentId": "f1",
+  "createdAt": "2026-12-25T10:14:00.000Z",
+  "branch": {
+   "kind": "main",
+   "forkedFrom": null
+  },
+  "user": {
+   "text": "That works for me. I accept.",
+   "input": "text"
+  },
+  "speech": [],
+  "judgements": [],
+  "character": {
+   "text": "Wonderful. ₹9.96 lakh it is. I'll send the revised letter this evening. Welcome aboard.",
+   "delivery": "warm"
+  },
+  "state": {
+   "turn": 4,
+   "patience": 10,
+   "trust": 9,
+   "topicsCovered": [
+    "salary",
+    "reason"
+   ],
+   "facts": [],
+   "offer": {
+    "currentLpa": 9.96,
+    "movesUsed": 3
+   },
+   "outcome": "accepted",
+   "phase": "ended"
+  },
+  "source": "fixture"
+ },
+ {
+  "id": "g1",
+  "sessionId": "sample",
+  "parentId": "c1",
+  "createdAt": "2026-12-25T10:15:00.000Z",
+  "branch": {
+   "kind": "word-fork",
+   "forkedFrom": "c2"
+  },
+  "user": {
+   "text": "No, thank you. I'll decline.",
+   "input": "text"
+  },
+  "speech": [],
+  "judgements": [],
+  "character": {
+   "text": "I'm sorry it didn't work out, and thank you for being straightforward. The door stays open.",
+   "delivery": "neutral"
+  },
+  "state": {
+   "turn": 2,
+   "patience": 7,
+   "trust": 5,
+   "topicsCovered": [
+    "timeline"
+   ],
+   "facts": [],
+   "offer": {
+    "currentLpa": 9,
+    "movesUsed": 0
+   },
+   "outcome": "declined",
+   "phase": "ended"
+  },
+  "source": "fixture"
+ },
+ {
+  "id": "h1",
+  "sessionId": "sample",
+  "parentId": "start",
+  "createdAt": "2026-12-25T10:16:00.000Z",
+  "branch": {
+   "kind": "word-fork",
+   "forkedFrom": "a1"
+  },
+  "user": {
+   "text": "I'd be leading a team of six. Does the offer reflect that responsibility?",
+   "input": "text"
+  },
+  "speech": [],
+  "judgements": [],
+  "character": {
+   "text": "You're right, the role has grown since we wrote it. I can move to ₹9.31 lakh. Does that get us closer?",
+   "delivery": "warm"
+  },
+  "state": {
+   "turn": 1,
+   "patience": 8,
+   "trust": 6,
+   "topicsCovered": [
+    "reason"
+   ],
+   "facts": [],
+   "offer": {
+    "currentLpa": 9.31,
+    "movesUsed": 1
+   },
+   "outcome": "open",
+   "phase": "probe"
+  },
+  "source": "fixture"
+ },
+ {
+  "id": "h2",
+  "sessionId": "sample",
+  "parentId": "h1",
+  "createdAt": "2026-12-25T10:17:00.000Z",
+  "branch": {
+   "kind": "main",
+   "forkedFrom": null
+  },
+  "user": {
+   "text": "In my last role I cut release time by 40%. Could that count?",
+   "input": "text"
+  },
+  "speech": [],
+  "judgements": [],
+  "character": {
+   "text": "That's a result I can take to finance. I can put ₹9.63 lakh in writing today. How does that sit with you?",
+   "delivery": "warm"
+  },
+  "state": {
+   "turn": 2,
+   "patience": 9,
+   "trust": 7,
+   "topicsCovered": [
+    "reason"
+   ],
+   "facts": [],
+   "offer": {
+    "currentLpa": 9.63,
+    "movesUsed": 2
+   },
+   "outcome": "open",
+   "phase": "probe"
+  },
+  "source": "fixture"
+ },
+ {
+  "id": "h3",
+  "sessionId": "sample",
+  "parentId": "h2",
+  "createdAt": "2026-12-25T10:18:00.000Z",
+  "branch": {
+   "kind": "main",
+   "forkedFrom": null
+  },
+  "user": {
+   "text": "Good. I accept.",
+   "input": "text"
+  },
+  "speech": [],
+  "judgements": [],
+  "character": {
+   "text": "I'm really pleased. You'll have the letter at ₹9.63 lakh today.",
+   "delivery": "warm"
+  },
+  "state": {
+   "turn": 3,
+   "patience": 9,
+   "trust": 8,
+   "topicsCovered": [
+    "reason"
+   ],
+   "facts": [],
+   "offer": {
+    "currentLpa": 9.63,
+    "movesUsed": 2
+   },
+   "outcome": "accepted",
+   "phase": "ended"
+  },
+  "source": "fixture"
+ },
+ {
+  "id": "i1",
+  "sessionId": "sample",
+  "parentId": "h1",
+  "createdAt": "2026-12-25T10:19:00.000Z",
+  "branch": {
+   "kind": "word-fork",
+   "forkedFrom": "h2"
+  },
+  "user": {
+   "text": "What about more leave in the first year?",
+   "input": "text"
+  },
+  "speech": [],
+  "judgements": [],
+  "character": {
+   "text": "I have some room on the joining date and on leave. Which one matters more to you?",
+   "delivery": "warm"
+  },
+  "state": {
+   "turn": 2,
+   "patience": 8,
+   "trust": 6,
+   "topicsCovered": [
+    "reason",
+    "terms"
+   ],
+   "facts": [],
+   "offer": {
+    "currentLpa": 9.31,
+    "movesUsed": 1
+   },
+   "outcome": "open",
+   "phase": "probe"
+  },
+  "source": "fixture"
+ },
+ {
+  "id": "i2",
+  "sessionId": "sample",
+  "parentId": "i1",
+  "createdAt": "2026-12-25T10:20:00.000Z",
+  "branch": {
+   "kind": "main",
+   "forkedFrom": null
+  },
+  "user": {
+   "text": "I need to think about it over the weekend.",
+   "input": "text"
+  },
+  "speech": [],
+  "judgements": [],
+  "character": {
+   "text": "That's reasonable. Is it the number you're thinking about, or something else?",
+   "delivery": "warm"
+  },
+  "state": {
+   "turn": 3,
+   "patience": 8,
+   "trust": 6,
+   "topicsCovered": [
+    "reason",
+    "terms",
+    "timeline"
+   ],
+   "facts": [],
+   "offer": {
+    "currentLpa": 9.31,
+    "movesUsed": 1
+   },
+   "outcome": "open",
+   "phase": "close"
   },
   "source": "fixture"
  }

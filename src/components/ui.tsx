@@ -2,9 +2,11 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { player, useClip } from "@/lib/player";
-import { getStore } from "@/lib/storage";
 import { parseWav, peaks } from "@/lib/wav";
+import { PlayIcon, SourceLabel } from "./marks";
 import s from "./ui.module.css";
+
+export { PlayIcon, SourceLabel };
 
 type Kind = "primary" | "secondary" | "danger";
 export const Button = ({ kind = "primary", ...p }: ComponentProps<"button"> & { kind?: Kind }) => <button type="button" {...p} data-kind={kind} className={`${s.button} ${p.className ?? ""}`} />;
@@ -16,12 +18,8 @@ export function Notice({ tone = "info", children, action }: { tone?: "info" | "e
 }
 
 /** Shown wherever content did not come from a real model. */
-export const SourceLabel = ({ source = "fixture", children }: { source?: "live" | "fixture"; children?: ReactNode }) =>
-  source === "fixture" ? <span className={s.source}>{children ?? "Fixture"}</span> : null;
-
 export const Message = ({ title, children }: { title: string; children: ReactNode }) => <main id="main" tabIndex={-1} className={s.center}><h1>{title}</h1>{children}</main>;
 
-export const PlayIcon = ({ on }: { on: boolean }) => <svg viewBox="0 0 16 16" aria-hidden="true">{on ? <path d="M3 2h4v12H3zM9 2h4v12H9z" /> : <path d="M3 1.5v13L14 8z" />}</svg>;
 
 const BARS = 72;
 /** Peaks of a stored clip, measured from its samples. Null until there is audio to measure. */
@@ -29,7 +27,7 @@ export function useWave(key: string | null, bars = BARS) {
   const [wave, setWave] = useState<{ key: string; bars: number[]; seconds: number } | null>(null);
   useEffect(() => {
     let live = true;
-    if (key) void getStore().then((st) => st.getAudio(key)).then((bytes) => {
+    if (key) void import("@/lib/storage").then((m) => m.getStore()).then((st) => st.getAudio(key)).then((bytes) => {
       const wav = bytes && parseWav(bytes);
       if (live && wav) setWave({ key, bars: peaks(wav.samples, bars), seconds: wav.durationSec });
     }).catch(() => {});
