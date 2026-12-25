@@ -29,9 +29,9 @@ function Choice<T extends string>({ name, legend, options, value, onChange }: { 
   );
 }
 
-export function Setup() {
+export function Setup({ initial }: { initial: ScenarioId }) {
   const router = useRouter();
-  const [scenarioId, setScenario] = useState<ScenarioId>("interview");
+  const [scenarioId, setScenario] = useState<ScenarioId>(initial);
   const [language, setLanguage] = useState<Language>("en-IN");
   const [difficulty, setDifficulty] = useState<Difficulty>("firm");
   const [chosen, setChosen] = useState<Record<ScenarioId, string>>({ interview: "meera", offer: "kavya" });
