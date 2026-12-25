@@ -1,0 +1,93 @@
+import { hash } from "@/lib/rng";
+import { hiddenLimits, MAX_MOVES, MAX_STEP, MAX_TURNS, TOPICS } from "@/features/simulation/engine/reducer";
+import type { ModelTurn, Reason } from "@/schemas";
+import type { CharacterModel, RespondInput } from "../types";
+import { analyse, type Analysis } from "./analyse";
+import { INTERVIEW, OFFER, type InterviewLines } from "./lines";
+
+type Topic = keyof InterviewLines["ask"];
+const RAISE = { steady: 0.045, firm: 0.035, tough: 0.022 };
+
+/** Rule-based stand-in for the character model. Same input, same turn. */
+export const mockCharacter: CharacterModel = {
+  respond: async (i) => (i.settings.scenarioId === "interview" ? interview(i, analyse(i.reply)) : offer(i, analyse(i.reply))),
+};
+
+/** Picks a line not yet used on this path, starting from a point fixed by the seed and turn. */
+function picker(i: RespondInput) {
+  const used = i.history.map((h) => h.character).join("\n");
+  const start = hash(`${i.settings.seed}|${i.state.turn}|${i.settings.characterId}`);
+  return (...pools: string[][]) => {
+    for (const pool of pools) for (let k = 0; k < pool.length; k++) {
+      const line = pool[(start + k) % pool.length]!;
+      if (!used.includes(line.split("{")[0]!.length > 12 ? line.split("{")[0]! : line)) return line;
+    }
+    return pools[0]![start % pools[0]!.length]!;
+  };
+}
+
+const none: ModelTurn["proposal"] = { patienceDelta: 0, trustDelta: 0, topicsCovered: [], newFacts: [], offerLpa: null, reasonGiven: null, userDecision: "none", wantsToEnd: false };
+
+function interview(i: RespondInput, a: Analysis): ModelTurn {
+  const L = INTERVIEW[i.settings.language];
+  const pick = picker(i);
+  const { state, settings } = i;
+  const left = TOPICS.interview.filter((t) => !state.topicsCovered.includes(t)) as Topic[];
+  const topic = left[0] ?? "reflection";
+  const answered = !a.vague && {
+    ownership: a.owns, action: a.words >= (a.owns ? 8 : 12), result: a.result, reflection: a.reflects || a.words >= 10,
+  }[topic];
+
+  const loss = settings.difficulty === "steady" ? -1 : settings.difficulty === "firm" ? (a.vague ? -2 : -1) : -2;
+  const patienceDelta = answered ? 1 : loss;
+  const proposal = {
+    ...none, patienceDelta, trustDelta: answered ? (a.number ? 2 : 1) : a.vague ? -1 : 0, topicsCovered: answered ? [topic] : [],
+    newFacts: answered && a.number ? [{ claim: `Gave a figure: ${a.number}`, quote: a.number }] : [],
+  };
+
+  if (answered && left.length === 1) return { dialogue: pick(L.completed), delivery: "warm", followUpIntent: "close", proposal: { ...proposal, wantsToEnd: true } };
+  if (state.patience + patienceDelta <= 0) return { dialogue: pick(L.early), delivery: "firm", followUpIntent: "close", proposal: { ...proposal, wantsToEnd: true } };
+  if (state.turn + 1 >= MAX_TURNS) return { dialogue: pick(L.limit), delivery: "neutral", followUpIntent: "close", proposal: { ...proposal, wantsToEnd: true } };
+
+  if (answered) {
+    const ack = a.number ? pick(L.echo).replace("{n}", a.number) : pick(L.ack[topic]);
+    return { dialogue: `${ack} ${pick(L.ask[left[1]!])}`, delivery: a.number ? "curious" : "warm", followUpIntent: "probe", proposal };
+  }
+  return { dialogue: pick(L.push[topic], L.stall, L.ask[topic], ...TOPICS.interview.map((t) => L.push[t as Topic])), delivery: a.vague ? "firm" : "curious", followUpIntent: "challenge", proposal };
+}
+
+function offer(i: RespondInput, a: Analysis): ModelTurn {
+  const L = OFFER[i.settings.language];
+  const pick = picker(i);
+  const { state, settings } = i;
+  const { currentLpa, movesUsed } = state.offer!;
+  const say = (line: string, lpa = currentLpa) => line.replace("{o}", String(lpa));
+  const make = (dialogue: string, delivery: ModelTurn["delivery"], followUpIntent: ModelTurn["followUpIntent"], p: Partial<ModelTurn["proposal"]> = {}): ModelTurn =>
+    ({ dialogue, delivery, followUpIntent, proposal: { ...none, topicsCovered: covered(a), ...p } });
+
+  if (a.decision === "accepted") return make(say(pick(L.accepted)), "warm", "close", { trustDelta: 1, userDecision: "accepted", wantsToEnd: true });
+  if (a.decision === "declined") return make(say(pick(L.declined)), "neutral", "close", { userDecision: "declined", wantsToEnd: true });
+
+  const spent = new Set(i.history.flatMap((h) => (h.user ? analyse(h.user).reasons : [])));
+  const fresh = a.reasons.find((r) => !spent.has(r)) as Exclude<Reason, "none"> | undefined;
+  const ceiling = hiddenLimits("offer", settings.seed)!.ceilingLpa;
+  const target = Math.floor(Math.min(currentLpa * (1 + RAISE[settings.difficulty]), currentLpa * (1 + MAX_STEP), ceiling) * 100) / 100;
+  const canMove = fresh && movesUsed < MAX_MOVES && target > currentLpa;
+
+  const asksForMore = a.money !== null || /\b(?:more|higher|increase|better|raise)\b|ज़्यादा|बढ़ा/i.test(i.reply);
+  const patienceDelta = a.hostile ? -2 : fresh ? 1 : a.terms || a.time ? 0 : settings.difficulty === "tough" ? -2 : -1;
+  const reached = state.turn + 1 >= MAX_TURNS;
+  const mood = { patienceDelta, trustDelta: a.hostile ? -2 : fresh ? 1 : 0, reasonGiven: a.reason };
+
+  if (state.patience + patienceDelta <= 0) return make(say(pick(L.early)), "firm", "close", { ...mood, wantsToEnd: true });
+  if (reached) return make(say(pick(L.limit)), "neutral", "close", { ...mood, wantsToEnd: true });
+  if (a.hostile) return make(say(pick(L.hostile, L.probe)), "firm", "hold", mood);
+  if (canMove) return make(`${L.because[fresh][0]} ${say(pick(L.raise), target)}`, "warm", "concede", { ...mood, offerLpa: target, reasonGiven: fresh });
+  if (fresh) return make(say(pick(L.full, L.probe)), "hesitant", "hold", mood);
+  if (a.reasons.length) return make(say(pick(L.same, L.full, L.probe)), "firm", "hold", mood);
+  if (a.terms) return make(say(pick(L.terms, L.probe)), "warm", "clarify", mood);
+  if (a.time) return make(say(pick(L.time, L.probe)), "warm", "clarify", mood);
+  return make(say(pick(asksForMore ? L.noReason : L.probe, L.probe, L.noReason)), asksForMore ? "hesitant" : "curious", asksForMore ? "hold" : "probe", mood);
+}
+
+const covered = (a: Analysis) => [a.money && "salary", a.reasons.length && "reason", a.terms && "terms", a.time && "timeline"].filter((t): t is string => typeof t === "string");

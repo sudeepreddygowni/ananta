@@ -1,0 +1,164 @@
+import { z } from "zod";
+
+const id = z.string().min(1).max(80);
+
+export const Language = z.enum(["en-IN", "hi-IN", "hi-en"]);
+export const ScenarioId = z.enum(["interview", "offer"]);
+export const Difficulty = z.enum(["steady", "firm", "tough"]);
+export const VoiceKey = z.enum(["stable", "latest"]);
+export const Source = z.enum(["live", "fixture"]);
+export const DeliveryIntent = z.enum(["neutral", "warm", "firm", "curious", "hesitant"]);
+export const Reason = z.enum(["none", "market", "competing-offer", "scope", "evidence"]);
+export const Outcome = z.enum(["open", "completed", "accepted", "declined", "ended-early", "turn-limit"]);
+export const Phase = z.enum(["opening", "probe", "challenge", "close", "ended"]);
+
+/** What a character model may return. `dialogue` is spoken; `proposal` only reaches the reducer. */
+export const ModelTurn = z.strictObject({
+  dialogue: z.string().trim().min(1).max(400),
+  delivery: DeliveryIntent,
+  followUpIntent: z.enum(["probe", "challenge", "clarify", "concede", "hold", "close"]),
+  proposal: z.strictObject({
+    patienceDelta: z.number().int().min(-2).max(2),
+    trustDelta: z.number().int().min(-2).max(2),
+    topicsCovered: z.array(z.string()).max(4),
+    newFacts: z.array(z.strictObject({ claim: z.string().max(160), quote: z.string().max(200) })).max(3),
+    offerLpa: z.number().positive().nullable(),
+    reasonGiven: Reason.nullable(),
+    userDecision: z.enum(["none", "accepted", "declined"]),
+    wantsToEnd: z.boolean(),
+  }),
+});
+
+export const Fact = z.object({ claim: z.string(), quote: z.string(), nodeId: id });
+
+export const ScenarioState = z.object({
+  turn: z.number().int().min(0),
+  phase: Phase,
+  patience: z.number().min(0).max(10),
+  trust: z.number().min(0).max(10),
+  topicsCovered: z.array(z.string()),
+  facts: z.array(Fact),
+  offer: z.object({ currentLpa: z.number().positive(), movesUsed: z.number().int().min(0).max(3) }).nullable(),
+  outcome: Outcome,
+});
+
+export const Settings = z.record(z.string(), z.union([z.string(), z.number()]));
+
+export const SpeechVariant = z.object({
+  id, voice: VoiceKey, delivery: DeliveryIntent, settings: Settings, audioKey: id,
+  chars: z.number().int(), audioSec: z.number(), latencyMs: z.number(), source: Source,
+});
+
+export const Evidence = z.object({ nodeId: id, quote: z.string().min(1), start: z.number().int().min(0), end: z.number().int().min(1) });
+
+export const Judgement = z.object({
+  questionId: id,
+  kind: z.enum(["yes-no", "choice", "level"]),
+  answer: z.string(),
+  probability: z.number().min(0).max(1),
+  status: z.enum(["clear", "unclear"]),
+  evidence: z.array(Evidence).min(1),
+});
+
+export const UserReply = z.object({
+  text: z.string().trim().min(1).max(1200),
+  input: z.enum(["voice", "text"]),
+  transcript: z.object({
+    raw: z.string(), edited: z.boolean(), languageCode: z.string().nullable(), durationSec: z.number(),
+    source: Source,
+  }).optional(),
+});
+
+export const ConversationNode = z.object({
+  id, sessionId: id, parentId: id.nullable(), createdAt: z.iso.datetime(),
+  branch: z.object({ kind: z.enum(["main", "word-fork"]), forkedFrom: id.nullable() }),
+  user: UserReply.nullable(),
+  character: z.object({ text: z.string().min(1).max(400), delivery: DeliveryIntent }),
+  state: ScenarioState,
+  speech: z.array(SpeechVariant),
+  judgements: z.array(Judgement),
+  source: Source,
+});
+
+export const Session = z.object({
+  schemaVersion: z.literal(1), id, createdAt: z.iso.datetime(), updatedAt: z.iso.datetime(),
+  scenarioId: ScenarioId, scenarioVersion: z.number().int(), language: Language, characterId: id,
+  difficulty: Difficulty, voice: VoiceKey, seed: z.number().int().min(0), rootNodeId: id, currentNodeId: id, source: Source,
+});
+
+export const SessionExport = z.object({
+  format: z.literal("ananta.session"), exportedAt: z.iso.datetime(), notice: z.string(),
+  session: Session, nodes: z.array(ConversationNode).min(1),
+});
+
+/* API contracts */
+export const SessionSettings = Session.pick({ scenarioId: true, language: true, characterId: true, difficulty: true, seed: true });
+export const TurnRequest = z.object({
+  settings: SessionSettings,
+  history: z.array(z.object({ user: z.string().max(1200).nullable(), character: z.string().max(400) })).min(1).max(12),
+  state: ScenarioState, reply: z.string().trim().min(1).max(1200), nodeId: id,
+});
+export const TurnResponse = z.object({ character: ConversationNode.shape.character, state: ScenarioState, source: Source });
+export const SpeechRequest = z.object({
+  text: z.string().trim().min(1).max(400), language: Language, voice: VoiceKey, delivery: DeliveryIntent, settings: Settings,
+});
+export const AssessRequest = z.object({ settings: SessionSettings, nodeId: id, previousLine: z.string().max(400), reply: z.string().min(1).max(1200) });
+export const AssessResponse = z.object({ judgements: z.array(Judgement), source: Source });
+export const TranscribeResponse = z.object({ text: z.string(), languageCode: z.string().nullable(), durationSec: z.number(), source: Source });
+
+export const Control = z.object({ id, label: z.string(), min: z.number(), max: z.number(), step: z.number(), default: z.number(), note: z.string() });
+export const Capabilities = z.object({
+  source: Source,
+  voices: z.array(z.object({ key: VoiceKey, label: z.string(), note: z.string(), controls: z.array(Control) })),
+});
+
+export const ErrorCode = z.enum(["bad_input", "unauthorised", "budget", "live_off", "rate_limited", "timeout", "model_invalid", "refused", "provider_down", "no_credits"]);
+export const ApiError = z.object({ error: z.object({ code: ErrorCode, message: z.string(), retryable: z.boolean(), requestId: z.string() }) });
+
+/* Voice Lab */
+export const Condition = z.object({ voice: VoiceKey, delivery: DeliveryIntent, settings: Settings });
+export const Clip = z.object({
+  id, condition: Condition, audioKey: id, chars: z.number().int(), latencyMs: z.number(), audioSec: z.number(),
+  bytes: z.number().int(), creditsEstimated: z.number(), source: Source,
+});
+export const Experiment = z.object({
+  id, createdAt: z.iso.datetime(), scriptId: id, text: z.string().min(1).max(400), language: Language, a: Clip, b: Clip,
+});
+export const TrialAnswer = z.object({
+  trial: z.number().int(), scriptId: id, firstIs: z.enum(["a", "b"]),
+  preferred: z.enum(["first", "second", "none"]), clarityFirst: z.number().int().min(1).max(5), claritySecond: z.number().int().min(1).max(5),
+  replays: z.number().int(), answeredAt: z.iso.datetime(),
+});
+export const ListeningTest = z.object({
+  id, createdAt: z.iso.datetime(), seed: z.number().int(), listenerId: id, scriptIds: z.array(id).min(1),
+  a: Condition, b: Condition, answers: z.array(TrialAnswer), completedAt: z.iso.datetime().nullable(), source: Source,
+});
+
+export type Language = z.infer<typeof Language>;
+export type ScenarioId = z.infer<typeof ScenarioId>;
+export type Difficulty = z.infer<typeof Difficulty>;
+export type VoiceKey = z.infer<typeof VoiceKey>;
+export type Source = z.infer<typeof Source>;
+export type DeliveryIntent = z.infer<typeof DeliveryIntent>;
+export type Reason = z.infer<typeof Reason>;
+export type ModelTurn = z.infer<typeof ModelTurn>;
+export type ScenarioState = z.infer<typeof ScenarioState>;
+export type SpeechVariant = z.infer<typeof SpeechVariant>;
+export type Judgement = z.infer<typeof Judgement>;
+export type Evidence = z.infer<typeof Evidence>;
+export type UserReply = z.infer<typeof UserReply>;
+export type ConversationNode = z.infer<typeof ConversationNode>;
+export type Session = z.infer<typeof Session>;
+export type SessionSettings = z.infer<typeof SessionSettings>;
+export type SessionExport = z.infer<typeof SessionExport>;
+export type TurnRequest = z.infer<typeof TurnRequest>;
+export type SpeechRequest = z.infer<typeof SpeechRequest>;
+export type AssessRequest = z.infer<typeof AssessRequest>;
+export type Capabilities = z.infer<typeof Capabilities>;
+export type ErrorCode = z.infer<typeof ErrorCode>;
+export type Settings = z.infer<typeof Settings>;
+export type Condition = z.infer<typeof Condition>;
+export type Clip = z.infer<typeof Clip>;
+export type Experiment = z.infer<typeof Experiment>;
+export type TrialAnswer = z.infer<typeof TrialAnswer>;
+export type ListeningTest = z.infer<typeof ListeningTest>;
