@@ -53,6 +53,8 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 | Eight screen sizes, 320 to 1920 | No sideways scrolling |
 | axe, on fixture and live screens | No violations |
 | Confidentiality scan with 19 private terms | 0 problems |
+| Released to https://ananta-two.vercel.app | `97bc02c`, `dpl_6X2oUNiVcsFo3jfLQBVUpAp3u6PE`, mock mode. Staged first, then promoted. 9 key journeys passed on the live site, and a request for live was refused |
+| To roll back | `vercel rollback ananta-gfo9lj3kj-sudeepreddygowni.vercel.app` |
 | Sarvam requests | 0 |
 
 **Found and fixed on the way**
