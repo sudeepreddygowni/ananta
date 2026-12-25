@@ -2,7 +2,9 @@ import { z } from "zod";
 
 const id = z.string().min(1).max(80);
 
-export const Language = z.enum(["en-IN", "hi-IN", "hi-en"]);
+/** Languages a conversation may name. What each one can really do is in src/features/languages/registry.ts. */
+export const Language = z.enum(["en-IN", "hi-IN", "hi-en", "te-IN", "ta-IN", "kn-IN", "ml-IN", "bn-IN", "mr-IN", "gu-IN", "pa-IN", "od-IN"]);
+export const Mode = z.enum(["guided", "practice", "challenge"]);
 export const ScenarioId = z.enum(["interview", "offer"]);
 export const Difficulty = z.enum(["steady", "firm", "tough"]);
 export const VoiceKey = z.enum(["stable", "latest"]);
@@ -67,7 +69,11 @@ export const UserReply = z.object({
     raw: z.string(), edited: z.boolean(), languageCode: z.string().nullable(), durationSec: z.number(),
     source: Source,
   }).optional(),
+  /** The person opened a suggestion before sending this. */
+  helped: z.boolean().optional(),
 });
+
+export const Languages = z.object({ interface: Language, input: Language, character: Language, explanation: Language });
 
 export const ConversationNode = z.object({
   id, sessionId: id, parentId: id.nullable(), createdAt: z.iso.datetime(),
@@ -78,12 +84,16 @@ export const ConversationNode = z.object({
   speech: z.array(SpeechVariant),
   judgements: z.array(Judgement),
   source: Source,
+  /** How this turn was played. Kept per turn, so a branch never depends on what the session says later. */
+  context: z.object({ mode: Mode, languages: Languages }).optional(),
 });
 
 export const Session = z.object({
   schemaVersion: z.literal(1), id, createdAt: z.iso.datetime(), updatedAt: z.iso.datetime(),
   scenarioId: ScenarioId, scenarioVersion: z.number().int(), language: Language, characterId: id,
   difficulty: Difficulty, voice: VoiceKey, seed: z.number().int().min(0), rootNodeId: id, currentNodeId: id, source: Source,
+  // Optional, so conversations saved before these existed still open. resolveLanguages() and modeOf() fill them in.
+  mode: Mode.optional(), inputLanguage: Language.optional(), explanationLanguage: Language.optional(), interfaceLanguage: Language.optional(),
 });
 
 export const SessionExport = z.object({
@@ -92,7 +102,7 @@ export const SessionExport = z.object({
 });
 
 /* API contracts */
-export const SessionSettings = Session.pick({ scenarioId: true, language: true, characterId: true, difficulty: true, seed: true });
+export const SessionSettings = Session.pick({ scenarioId: true, language: true, characterId: true, difficulty: true, seed: true, mode: true, inputLanguage: true, explanationLanguage: true, interfaceLanguage: true });
 export const TurnRequest = z.object({
   settings: SessionSettings,
   history: z.array(z.object({ user: z.string().max(1200).nullable(), character: z.string().max(400) })).min(1).max(12),
@@ -106,13 +116,20 @@ export const AssessRequest = z.object({ settings: SessionSettings, nodeId: id, p
 export const AssessResponse = z.object({ judgements: z.array(Judgement), source: Source });
 export const TranscribeResponse = z.object({ text: z.string(), languageCode: z.string().nullable(), durationSec: z.number(), source: Source });
 
+/* Answer help. Placeholders such as [your result] mark facts only the person can supply. */
+export const AssistRequest = z.object({
+  settings: SessionSettings, state: ScenarioState, previousLine: z.string().min(1).max(400), draft: z.string().max(1200).default(""), explainIn: Language,
+});
+export const Suggestion = z.object({ id, approach: z.string().max(80), text: z.string().min(1).max(500), why: z.string().min(1).max(400), needs: z.array(z.string().max(80)).max(8) });
+export const AssistResponse = z.object({ hint: z.string().min(1).max(400), why: z.string().min(1).max(500), explainedIn: Language, suggestions: z.array(Suggestion).min(1).max(3), source: Source });
+
 export const Control = z.object({ id, label: z.string(), min: z.number(), max: z.number(), step: z.number(), default: z.number(), note: z.string() });
 export const Capabilities = z.object({
   source: Source,
   voices: z.array(z.object({ key: VoiceKey, label: z.string(), note: z.string(), controls: z.array(Control) })),
 });
 
-export const ErrorCode = z.enum(["bad_input", "unauthorised", "budget", "live_off", "rate_limited", "timeout", "model_invalid", "refused", "provider_down", "no_credits"]);
+export const ErrorCode = z.enum(["bad_input", "unauthorised", "budget", "live_off", "rate_limited", "timeout", "model_invalid", "refused", "provider_down", "no_credits", "forbidden", "too_large", "duplicate", "busy", "unsupported_language", "help_off"]);
 export const ApiError = z.object({ error: z.object({ code: ErrorCode, message: z.string(), retryable: z.boolean(), requestId: z.string() }) });
 
 /* Voice Lab */
@@ -135,6 +152,11 @@ export const ListeningTest = z.object({
 });
 
 export type Language = z.infer<typeof Language>;
+export type Mode = z.infer<typeof Mode>;
+export type Languages = z.infer<typeof Languages>;
+export type AssistRequest = z.infer<typeof AssistRequest>;
+export type AssistResponse = z.infer<typeof AssistResponse>;
+export type Suggestion = z.infer<typeof Suggestion>;
 export type ScenarioId = z.infer<typeof ScenarioId>;
 export type Difficulty = z.infer<typeof Difficulty>;
 export type VoiceKey = z.infer<typeof VoiceKey>;

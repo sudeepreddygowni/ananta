@@ -1,10 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, AssessResponse, Capabilities, ErrorCode, TranscribeResponse, TurnResponse } from "@/schemas";
+import { ApiError, AssessResponse, AssistResponse, Capabilities, ErrorCode, TranscribeResponse, TurnResponse } from "@/schemas";
 import { SCENARIOS, openingLine } from "@/features/scenarios/data";
 import { initialState } from "@/features/simulation/engine/reducer";
 import { encodeWav, parseWav } from "@/lib/wav";
 import { handle, ProviderError } from "@/lib/http";
-import { getProviders, providerMode } from "@/providers/registry";
+import { fixtureProviders, LIVE_APPROVED, liveProviders } from "@/providers/registry";
+import * as assistRoute from "@/app/api/assist/route";
+import { defaultDeps } from "@/server/deps";
+import { liveConfig } from "@/server/config";
+import { LIVE_ENV } from "../server/fakes";
 import * as turnRoute from "@/app/api/turn/route";
 import * as speechRoute from "@/app/api/speech/route";
 import * as assessRoute from "@/app/api/assess/route";
@@ -14,6 +18,7 @@ import * as capabilitiesRoute from "@/app/api/capabilities/route";
 const settings = { scenarioId: "interview", language: "en-IN", characterId: SCENARIOS.interview.characters[0]!.id, difficulty: "firm", seed: 3 } as const;
 const post = (body: unknown) => new Request("http://localhost/api", { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json" } });
 const turnBody = { settings, history: [{ user: null, character: openingLine(settings) }], state: initialState("interview"), reply: "I rewrote the importer and cut errors by 40%.", nodeId: "n1" };
+const assistBody = { settings, state: initialState("interview"), previousLine: openingLine(settings), draft: "", explainIn: "en-IN" };
 afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 
 describe("one full turn through the API (I1)", () => {
@@ -64,12 +69,25 @@ describe("errors (I2)", () => {
 });
 
 describe("live mode cannot start (I4)", () => {
-  it("defaults to fixtures", () => expect(providerMode()).toBe("fixture"));
-  it("refuses live calls even with every switch and a key set, and opens no connection", async () => {
-    vi.stubEnv("ANANTA_PROVIDER_MODE", "live"); vi.stubEnv("ANANTA_LIVE_ENABLED", "true"); vi.stubEnv("SARVAM_API_KEY", "test-only");
-    expect(() => getProviders()).toThrow(ProviderError);
-    const res = await turnRoute.POST(post(turnBody));
-    expect([res.status, ApiError.parse(await res.json()).error.code]).toEqual([503, "live_off"]);
+  const everySwitch = () => {
+    for (const [k, v] of Object.entries(LIVE_ENV)) vi.stubEnv(k, v);
+  };
+  it("is not approved in code, and has no shared store", async () => {
+    everySwitch();
+    const status = liveConfig(); expect(status.ready).toBe(true);
+    expect(LIVE_APPROVED).toBe(false);
+    if (status.ready) expect(liveProviders(status.config)).toBeNull();
+    expect(await defaultDeps.live()).toBeNull();
+    expect(fixtureProviders().source).toBe("fixture");
+  });
+  it("refuses a live request even with every switch set, and opens no connection", async () => {
+    everySwitch();
+    const ask = (route: { POST(r: Request): Promise<Response> }, body: unknown) => route.POST(new Request("http://localhost/api", { method: "POST", body: JSON.stringify(body), headers: { host: "localhost", origin: "http://localhost", "x-ananta-mode": "live", "idempotency-key": "k-12345678", "x-ananta-conversation": "c1" } }));
+    for (const res of [await ask(turnRoute, turnBody), await ask(speechRoute, { text: "Hi", language: "en-IN", voice: "stable", delivery: "neutral", settings: {} }), await ask(assistRoute, assistBody)])
+      expect([res.status, ApiError.parse(await res.json()).error.code]).toEqual([503, "live_off"]);
+  });
+  it("keeps the public fixtures running whatever the live settings say", async () => {
+    everySwitch(); expect((await (await turnRoute.POST(post(turnBody))).json()).source).toBe("fixture");
   });
   it("ignores a request that asks for live", async () => {
     const res = await turnRoute.POST(post({ ...turnBody, mode: "live", source: "live" }));
@@ -86,4 +104,35 @@ describe("logs (I6)", () => {
     expect(out.length).toBeGreaterThan(0);
     expect(out.join("\n")).not.toMatch(/zebra|Tuesday/);
   });
+});
+
+describe("languages stay independent", () => {
+  it("runs an English interview answered in mixed Hindi and explained in Telugu", async () => {
+    const mine = { ...settings, inputLanguage: "hi-en", explanationLanguage: "te-IN" };
+    const turn = TurnResponse.parse(await (await turnRoute.POST(post({ ...turnBody, settings: mine, reply: "मैंने reporting tool ख़ुद बनाया और 6 घंटे बचाए" }))).json());
+    expect(turn.character.text).not.toMatch(/[\u0900-\u097F]/); expect(turn.state.topicsCovered).toEqual(["ownership"]);
+    const help = AssistResponse.parse(await (await assistRoute.POST(post({ ...assistBody, settings: mine, explainIn: "te-IN" }))).json());
+    expect(help.hint).toMatch(/[\u0C00-\u0C7F]/); expect(help.suggestions[0]!.text).toMatch(/[\u0900-\u097F]/);
+  });
+  it.each([["the character's", { language: "te-IN" }], ["the person's", { inputLanguage: "ta-IN" }], ["the explanation", { explanationLanguage: "bn-IN" }]])("refuses when %s language is not ready, and does not swap it", async (_, change) => {
+    const res = await turnRoute.POST(post({ ...turnBody, settings: { ...settings, ...change } }));
+    expect([res.status, (await res.json()).error.code]).toEqual([422, "unsupported_language"]);
+  });
+});
+
+describe("answer help", () => {
+  const help = async (over = {}) => assistRoute.POST(post({ ...assistBody, ...over }));
+  it("gives a hint, a reason, and two approaches with gaps to fill", async () => {
+    const h = AssistResponse.parse(await (await help()).json());
+    expect(h).toMatchObject({ source: "fixture", explainedIn: "en-IN" }); expect(new Set(h.suggestions.map((s) => s.approach)).size).toBe(2);
+    expect(h.suggestions.every((s) => s.needs.length > 0 && s.why.length > 0)).toBe(true);
+  });
+  it("is the same every time, and moves on with the conversation", async () => {
+    const one = await (await help()).text(); expect(await (await help()).text()).toBe(one);
+    expect(await (await help({ state: { ...initialState("interview"), topicsCovered: ["ownership"] } })).text()).not.toBe(one);
+  });
+  it("is withheld by the server in Challenge mode", async () => {
+    const res = await help({ settings: { ...settings, mode: "challenge" } }); expect([res.status, (await res.json()).error.code]).toEqual([403, "help_off"]);
+  });
+  it("refuses a language nobody has written", async () => expect((await help({ explainIn: "ta-IN" })).status).toBe(422));
 });

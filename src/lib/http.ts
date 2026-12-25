@@ -1,4 +1,3 @@
-import type { z } from "zod";
 import type { ErrorCode } from "@/schemas";
 
 const ERRORS: Record<ErrorCode, { status: number; message: string; retryable: boolean }> = {
@@ -12,28 +11,29 @@ const ERRORS: Record<ErrorCode, { status: number; message: string; retryable: bo
   refused: { status: 422, message: "The character can't respond to that. Try another reply.", retryable: false },
   provider_down: { status: 502, message: "The voice service is not answering. Try again in a moment.", retryable: true },
   no_credits: { status: 503, message: "Live voices are not available right now. Use the sample version.", retryable: false },
+  forbidden: { status: 403, message: "That request came from somewhere else and was refused.", retryable: false },
+  too_large: { status: 413, message: "That is too large to send. Shorten it and try again.", retryable: false },
+  duplicate: { status: 409, message: "That was already sent. Reload the page to see where the conversation is.", retryable: false },
+  busy: { status: 429, message: "Your last request is still running. Wait for it to finish.", retryable: true },
+  unsupported_language: { status: 422, message: "This version can't run a conversation in that language yet. Choose another one.", retryable: false },
+  help_off: { status: 403, message: "Challenge mode has no help during the conversation. Your review has it afterwards.", retryable: false },
 };
 
 export class ProviderError extends Error {
-  constructor(readonly code: ErrorCode) { super(code); }
+  /** `billed` is "no" only when the provider certainly did no work. It decides whether held credits are given back. */
+  constructor(readonly code: ErrorCode, readonly billed: "no" | "maybe" = "maybe") { super(code); }
 }
 
 export const badInput = () => new ProviderError("bad_input");
 
-/** Parses a JSON body. Unknown fields are dropped, so a request cannot ask for anything the schema does not name. */
-export async function readJson<T extends z.ZodType>(req: Request, schema: T): Promise<z.output<T>> {
-  const parsed = schema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) throw badInput();
-  return parsed.data;
-}
-
 /** Runs a route. Logs facts about the call, never what was said. */
-export async function handle(route: string, run: () => Promise<Response>): Promise<Response> {
+export async function handle(route: string, run: (note: (facts: Record<string, unknown>) => void) => Promise<Response>): Promise<Response> {
   const requestId = crypto.randomUUID();
   const started = performance.now();
   let status = 500, code: string | undefined;
+  const facts: Record<string, unknown> = {};
   try {
-    const res = await run();
+    const res = await run((x) => Object.assign(facts, x));
     status = res.status;
     res.headers.set("x-request-id", requestId);
     res.headers.set("cache-control", "no-store");
@@ -44,6 +44,6 @@ export async function handle(route: string, run: () => Promise<Response>): Promi
     status = known.status;
     return Response.json({ error: { code, message: known.message, retryable: known.retryable, requestId } }, { status, headers: { "cache-control": "no-store" } });
   } finally {
-    console.info(JSON.stringify({ requestId, route, status, ms: Math.round(performance.now() - started), ...(code && { code }) }));
+    console.info(JSON.stringify({ requestId, route, status, ms: Math.round(performance.now() - started), ...(code && { code }), ...facts }));
   }
 }

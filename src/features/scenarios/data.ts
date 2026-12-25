@@ -1,7 +1,14 @@
-import type { Difficulty, Language, ScenarioId } from "@/schemas";
+import { isPlayable, type PlayableLanguage } from "@/features/languages/registry";
+import type { Difficulty, Language, Mode, ScenarioId } from "@/schemas";
+
+export { htmlLang } from "@/features/languages/registry";
 
 export type Character = { id: string; name: string; role: string; manner: string };
-export type Question = { id: string; label: string; tip: string };
+/** What feedback looks at. None of these is about feelings, confidence or personality, and nothing is judged from the voice. */
+export type Dimension = "clarity" | "relevance" | "specificity" | "professional" | "reasoning";
+export const DIMENSIONS: Record<Dimension, string> = { clarity: "Clarity", relevance: "Relevance", specificity: "Specificity", professional: "Professional tone", reasoning: "Reasoning" };
+/** `test` is the exact yes-or-no question put to the judge, and is shown to the person. */
+export type Question = { id: string; dimension: Dimension; label: string; test: string; tip: string };
 export type Scenario = {
   id: ScenarioId; version: number; title: string; summary: string; setting: string; goal: string;
   characters: Character[]; questions: Question[];
@@ -20,9 +27,11 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
       { id: "arvind", name: "Arvind Rao", role: "Product lead", manner: "Friendly, and hard to distract from the point." },
     ],
     questions: [
-      { id: "own", label: "Did you say what you did yourself?", tip: "Swap one “we” for “I”, followed by what you did." },
-      { id: "specific", label: "Did you give a concrete number?", tip: "Add one figure: time saved, people served, errors removed." },
-      { id: "direct", label: "Did you answer the question asked?", tip: "Answer in your first sentence, then explain." },
+      { id: "own", dimension: "reasoning", label: "Did you say what you did yourself?", test: "Does the reply name something the speaker did personally, not only what a team did?", tip: "Swap one “we” for “I”, followed by what you did." },
+      { id: "specific", dimension: "specificity", label: "Did you give a concrete number?", test: "Does the reply contain a figure with a unit, such as a time, amount or count?", tip: "Add one figure: time saved, people served, errors removed." },
+      { id: "direct", dimension: "relevance", label: "Did you answer the question asked?", test: "Does the reply answer what was just asked?", tip: "Answer in your first sentence, then explain." },
+      { id: "clear", dimension: "clarity", label: "Was it easy to follow?", test: "Is every sentence short enough to follow in one hearing, at about 22 words or fewer?", tip: "Keep one idea in each sentence. Stop, then start the next." },
+      { id: "polite", dimension: "professional", label: "Was it professional?", test: "Is the reply free of insults and blame aimed at a person?", tip: "Describe the problem, not the person." },
     ],
     hiddenGoals: ["Hear what you did yourself, apart from the team", "Hear one action in detail", "Hear a result that can be checked", "Hear what you would do differently"],
   },
@@ -36,19 +45,29 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
       { id: "rohan", name: "Rohan Bhatia", role: "Hiring manager", manner: "Wants you to join, and guards the budget." },
     ],
     questions: [
-      { id: "figure", label: "Did you name a figure?", tip: "Say the number you want. A range invites the lower end." },
-      { id: "reason", label: "Did you give a reason?", tip: "Tie the number to market data, scope, results or another offer." },
-      { id: "open", label: "Did you keep the conversation open?", tip: "End with a question they can say yes to." },
+      { id: "figure", dimension: "specificity", label: "Did you name a figure?", test: "Does the reply state an amount of money?", tip: "Say the number you want. A range invites the lower end." },
+      { id: "reason", dimension: "reasoning", label: "Did you give a reason?", test: "Does the reply support the request with market data, scope, results or another offer?", tip: "Tie the number to market data, scope, results or another offer." },
+      { id: "open", dimension: "professional", label: "Did you keep the conversation open?", test: "Is the reply polite, and does it leave the other person something to answer?", tip: "End with a question they can say yes to." },
+      { id: "direct", dimension: "relevance", label: "Did you respond to what they said?", test: "Does the reply respond to what was just said?", tip: "Pick up one thing they said before you ask for yours." },
+      { id: "clear", dimension: "clarity", label: "Was it easy to follow?", test: "Is every sentence short enough to follow in one hearing, at about 22 words or fewer?", tip: "Make one request at a time." },
     ],
     hiddenGoals: ["Fill the role this month", "Stay under a fixed ceiling", "Move only for a reason, and never twice for the same one"],
   },
 };
 
-export const LANGUAGES: { id: Language; label: string; native: string; note: string }[] = [
+export const LANGUAGES: { id: PlayableLanguage; label: string; native: string; note: string }[] = [
   { id: "en-IN", label: "English", native: "English", note: "Indian English" },
   { id: "hi-IN", label: "Hindi", native: "हिन्दी", note: "Devanagari" },
   { id: "hi-en", label: "Hindi and English", native: "हिन्दी + English", note: "Mixed, as people speak" },
 ];
+
+/** How much help there is. The difficulty is where each one starts; it can still be changed for Guided and Practice. */
+export const MODES: { id: Mode; label: string; note: string; difficulty: Difficulty }[] = [
+  { id: "guided", label: "Guided", note: "A hint and an example with every question. Good for a first try", difficulty: "steady" },
+  { id: "practice", label: "Practice", note: "On your own, with help if you ask", difficulty: "firm" },
+  { id: "challenge", label: "Challenge", note: "Harder questions, and no help until the review", difficulty: "tough" },
+];
+export const modeOf = (s: { mode?: Mode }): Mode => s.mode ?? "practice";
 
 export const DIFFICULTIES: { id: Difficulty; label: string; note: string }[] = [
   { id: "steady", label: "Steady", note: "Patient with a vague answer" },
@@ -56,7 +75,7 @@ export const DIFFICULTIES: { id: Difficulty; label: string; note: string }[] = [
   { id: "tough", label: "Tough", note: "Loses patience quickly" },
 ];
 
-const OPENINGS: Record<string, Record<Language, string>> = {
+const OPENINGS: Record<string, Record<PlayableLanguage, string>> = {
   meera: {
     "en-IN": "Thanks for joining. Let's skip your résumé. Pick one project you worked on and tell me what it was for.",
     "hi-IN": "आने के लिए धन्यवाद। बायोडेटा को अभी रहने देते हैं। अपना कोई एक प्रोजेक्ट चुनिए और बताइए कि वह किसलिए था।",
@@ -80,7 +99,7 @@ const OPENINGS: Record<string, Record<Language, string>> = {
 };
 
 export const openingLine = (s: { characterId: string; language: Language }): string => {
-  const line = OPENINGS[s.characterId]?.[s.language];
+  const line = isPlayable(s.language) ? OPENINGS[s.characterId]?.[s.language] : undefined;
   if (!line) throw new Error(`No opening for ${s.characterId}`);
   return line;
 };
@@ -91,5 +110,3 @@ export const characterOf = (scenarioId: ScenarioId, id: string): Character => {
   return found;
 };
 
-/** BCP 47 tag for the text itself, so browsers and screen readers pick the right font and voice. */
-export const htmlLang = (l: Language) => (l === "en-IN" ? "en-IN" : "hi-IN");

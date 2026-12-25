@@ -8,7 +8,7 @@ const config = [
   {
     // The browser talks to our own API only. Providers stay on the server.
     files: ["src/app/**/*.tsx", "src/components/**", "src/features/**"],
-    rules: { "no-restricted-imports": ["error", { patterns: [{ group: ["@/providers/*"], message: "UI code must not import providers." }] }] },
+    rules: { "no-restricted-imports": ["error", { patterns: [{ group: ["@/providers/*", "@/server/*"], message: "UI code must not import providers or server code." }] }] },
   },
 ];
 export default config;

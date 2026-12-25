@@ -1,4 +1,5 @@
 import type { Providers } from "../types";
+import { mockAssistant } from "./assist";
 import { mockCharacter } from "./character";
 import { mockJudge } from "./judge";
 import { sampleReply } from "@/features/scenarios/samples";
@@ -15,6 +16,7 @@ export const mockProviders: Providers = {
   recognizer: { transcribe: async (i) => { await pause(); return { text: sampleReply(i.settings, i.state), languageCode: i.settings.language }; } },
   character: { respond: async (i) => { await pause(); return mockCharacter.respond(i); } },
   judge: mockJudge,
+  assistant: { suggest: async (i) => { await pause(); return mockAssistant.suggest(i); } },
   synth: {
     capabilities: () => [
       { key: "stable", label: "Bulbul", note: "Sarvam's released speech model. Fixture tones stand in for it here.",

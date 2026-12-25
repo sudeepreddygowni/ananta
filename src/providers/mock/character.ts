@@ -1,16 +1,23 @@
 import { hash } from "@/lib/rng";
 import { hiddenLimits, MAX_MOVES, MAX_STEP, MAX_TURNS, TOPICS } from "@/features/simulation/engine/reducer";
+import { modeOf } from "@/features/scenarios/data";
 import type { ModelTurn, Reason } from "@/schemas";
 import type { CharacterModel, RespondInput } from "../types";
+import { isPlayable } from "@/features/languages/registry";
+import { ProviderError } from "@/lib/http";
 import { analyse, type Analysis } from "./analyse";
-import { INTERVIEW, OFFER, type InterviewLines } from "./lines";
+import { INTERVIEW, OFFER, type InterviewLines, type OfferLines } from "./lines";
 
 type Topic = keyof InterviewLines["ask"];
 const RAISE = { steady: 0.045, firm: 0.035, tough: 0.022 };
 
 /** Rule-based stand-in for the character model. Same input, same turn. */
 export const mockCharacter: CharacterModel = {
-  respond: async (i) => (i.settings.scenarioId === "interview" ? interview(i, analyse(i.reply)) : offer(i, analyse(i.reply))),
+  respond: async (i) => {
+    const { language } = i.settings;
+    if (!isPlayable(language)) throw new ProviderError("unsupported_language");
+    return i.settings.scenarioId === "interview" ? interview(i, INTERVIEW[language], analyse(i.reply)) : offer(i, OFFER[language], analyse(i.reply));
+  },
 };
 
 /** Picks a line not yet used on this path, starting from a point fixed by the seed and turn. */
@@ -28,10 +35,10 @@ function picker(i: RespondInput) {
 
 const none: ModelTurn["proposal"] = { patienceDelta: 0, trustDelta: 0, topicsCovered: [], newFacts: [], offerLpa: null, reasonGiven: null, userDecision: "none", wantsToEnd: false };
 
-function interview(i: RespondInput, a: Analysis): ModelTurn {
-  const L = INTERVIEW[i.settings.language];
+function interview(i: RespondInput, L: InterviewLines, a: Analysis): ModelTurn {
   const pick = picker(i);
   const { state, settings } = i;
+  const hard = modeOf(settings) === "challenge";
   const left = TOPICS.interview.filter((t) => !state.topicsCovered.includes(t)) as Topic[];
   const topic = left[0] ?? "reflection";
   const answered = !a.vague && {
@@ -50,14 +57,15 @@ function interview(i: RespondInput, a: Analysis): ModelTurn {
   if (state.turn + 1 >= MAX_TURNS) return { dialogue: pick(L.limit), delivery: "neutral", followUpIntent: "close", proposal: { ...proposal, wantsToEnd: true } };
 
   if (answered) {
-    const ack = a.number ? pick(L.echo).replace("{n}", a.number) : pick(L.ack[topic]);
-    return { dialogue: `${ack} ${pick(L.ask[left[1]!])}`, delivery: a.number ? "curious" : "warm", followUpIntent: "probe", proposal };
+    // An English-speaking character does not read back a figure the person gave in Hindi.
+    const sayable = a.number && (settings.language !== "en-IN" || !/\p{Script=Devanagari}/u.test(a.number));
+    const ack = a.number && sayable ? pick(L.echo).replace("{n}", a.number) : pick(L.ack[topic]);
+    return { dialogue: `${ack} ${hard ? pick(L.hard[left[1]!]) : pick(L.ask[left[1]!])}`, delivery: a.number ? "curious" : "warm", followUpIntent: "probe", proposal };
   }
   return { dialogue: pick(L.push[topic], L.stall, L.ask[topic], ...TOPICS.interview.map((t) => L.push[t as Topic])), delivery: a.vague ? "firm" : "curious", followUpIntent: "challenge", proposal };
 }
 
-function offer(i: RespondInput, a: Analysis): ModelTurn {
-  const L = OFFER[i.settings.language];
+function offer(i: RespondInput, L: OfferLines, a: Analysis): ModelTurn {
   const pick = picker(i);
   const { state, settings } = i;
   const { currentLpa, movesUsed } = state.offer!;
@@ -87,7 +95,7 @@ function offer(i: RespondInput, a: Analysis): ModelTurn {
   if (a.reasons.length) return make(say(pick(L.same, L.full, L.probe)), "firm", "hold", mood);
   if (a.terms) return make(say(pick(L.terms, L.probe)), "warm", "clarify", mood);
   if (a.time) return make(say(pick(L.time, L.probe)), "warm", "clarify", mood);
-  return make(say(pick(asksForMore ? L.noReason : L.probe, L.probe, L.noReason)), asksForMore ? "hesitant" : "curious", asksForMore ? "hold" : "probe", mood);
+  return make(say(pick(...(modeOf(settings) === "challenge" ? [L.hard] : []), asksForMore ? L.noReason : L.probe, L.probe, L.noReason)), asksForMore ? "hesitant" : "curious", asksForMore ? "hold" : "probe", mood);
 }
 
 const covered = (a: Analysis) => [a.money && "salary", a.reasons.length && "reason", a.terms && "terms", a.time && "timeline"].filter((t): t is string => typeof t === "string");

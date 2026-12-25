@@ -1,7 +1,8 @@
-import type { Language, ScenarioState, SessionSettings } from "@/schemas";
+import { isPlayable, type PlayableLanguage } from "@/features/languages/registry";
+import type { Language, ScenarioId, ScenarioState } from "@/schemas";
 
 /** Example replies. Also returned by the fixture transcriber, which does not listen to the recording. */
-const INTERVIEW: Record<Language, Record<string, string>> = {
+const INTERVIEW: Record<PlayableLanguage, Record<string, string>> = {
   "en-IN": {
     ownership: "It was a reporting tool for our support team. I rewrote the part that collected the data, because nobody else knew where it came from.",
     action: "I sat with two agents for a morning and wrote down every step. Then I dropped half the fields, because nobody ever read them.",
@@ -22,7 +23,7 @@ const INTERVIEW: Record<Language, Record<string, string>> = {
   },
 };
 
-const OFFER: Record<Language, string[]> = {
+const OFFER: Record<PlayableLanguage, string[]> = {
   "en-IN": [
     "Thank you, I'm excited about this. Similar roles in Pune are closer to 10.5 lakh. Could we look at that?",
     "In my last role I cut the reporting time by 80%. I'd bring that here. Is there room to go further?",
@@ -46,7 +47,9 @@ const OFFER: Record<Language, string[]> = {
   ],
 };
 
-export function sampleReply(s: Pick<SessionSettings, "scenarioId" | "language">, state: Pick<ScenarioState, "turn" | "topicsCovered">): string {
+/** `language` is the one the person replies in, which need not be the character's. */
+export function sampleReply(s: { scenarioId: ScenarioId; language: Language }, state: Pick<ScenarioState, "turn" | "topicsCovered">): string {
+  if (!isPlayable(s.language)) throw new Error("No sample in this language");
   if (s.scenarioId === "offer") return OFFER[s.language][Math.min(state.turn, OFFER[s.language].length - 1)]!;
   const next = ["ownership", "action", "result", "reflection"].find((t) => !state.topicsCovered.includes(t)) ?? "reflection";
   return INTERVIEW[s.language][next]!;

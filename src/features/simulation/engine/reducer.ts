@@ -1,14 +1,10 @@
+import { RULES, type ScenarioRules } from "@/features/scenarios/rules";
 import { rng } from "@/lib/rng";
 import type { ModelTurn, ScenarioId, ScenarioState } from "@/schemas";
 
-export const MAX_TURNS = 10;
-export const MAX_MOVES = 3;
-export const MAX_STEP = 0.05;
-export const OPENING_LPA = 9;
-export const TOPICS: Record<ScenarioId, readonly string[]> = {
-  interview: ["ownership", "action", "result", "reflection"],
-  offer: ["salary", "reason", "terms", "timeline"],
-};
+export const TOPICS: Record<ScenarioId, readonly string[]> = { interview: RULES.interview.topics, offer: RULES.offer.topics };
+export const MAX_TURNS = RULES.interview.maxTurns;
+export const { openingLpa: OPENING_LPA, maxMoves: MAX_MOVES, maxStep: MAX_STEP } = RULES.offer.bargain!;
 
 export type Violation = "ended" | "no-reason" | "step" | "lowered" | "moves" | "ceiling";
 export type TurnContext = { scenarioId: ScenarioId; seed: number; nodeId: string; userText: string };
@@ -19,64 +15,67 @@ const clamp = (n: number) => Math.min(10, Math.max(0, n));
 const plain = (s: string) => s.normalize("NFC").replace(/\s+/g, " ").trim();
 
 /** Values the person never sees during a session. Fixed by the seed, so every branch shares them. */
-export function hiddenLimits(scenarioId: ScenarioId, seed: number): { ceilingLpa: number } | null {
-  if (scenarioId !== "offer") return null;
-  const raise = 0.08 + rng(seed)() * 0.07;
-  const cents = Math.ceil(OPENING_LPA * 108 - EPS); // never rounds below 8%
-  return { ceilingLpa: Math.max(cents, Math.floor(OPENING_LPA * (1 + raise) * 100)) / 100 };
+export function limitsOf(rules: ScenarioRules, seed: number): { ceilingLpa: number } | null {
+  if (!rules.bargain) return null;
+  const { openingLpa, ceiling: [low, high] } = rules.bargain;
+  const raise = low + rng(seed)() * (high - low);
+  const cents = Math.ceil(openingLpa * 100 * (1 + low) - EPS); // never rounds below the lowest ceiling
+  return { ceilingLpa: Math.max(cents, Math.floor(openingLpa * (1 + raise) * 100)) / 100 };
 }
+export const hiddenLimits = (scenarioId: ScenarioId, seed: number) => limitsOf(RULES[scenarioId], seed);
 
-export function initialState(scenarioId: ScenarioId): ScenarioState {
-  return {
-    turn: 0, phase: "opening", patience: 7, trust: 5, topicsCovered: [], facts: [],
-    offer: scenarioId === "offer" ? { currentLpa: OPENING_LPA, movesUsed: 0 } : null, outcome: "open",
-  };
-}
+export const startOf = (rules: ScenarioRules): ScenarioState => ({
+  turn: 0, phase: "opening", ...rules.start, topicsCovered: [], facts: [],
+  offer: rules.bargain ? { currentLpa: rules.bargain.openingLpa, movesUsed: 0 } : null, outcome: "open",
+});
+export const initialState = (scenarioId: ScenarioId) => startOf(RULES[scenarioId]);
 
 /** The model proposes, the engine decides. Pure: no clock, no randomness, no mutation. */
-export function applyTurn(prev: ScenarioState, turn: ModelTurn, ctx: TurnContext): TurnResult {
+export const applyTurn = (prev: ScenarioState, turn: ModelTurn, { scenarioId, ...ctx }: TurnContext) => applyRules(RULES[scenarioId], prev, turn, ctx);
+
+export function applyRules(rules: ScenarioRules, prev: ScenarioState, turn: ModelTurn, ctx: Omit<TurnContext, "scenarioId">): TurnResult {
   if (prev.outcome !== "open") return { ok: false, violation: "ended" };
   const p = turn.proposal;
 
   let offer = prev.offer;
   if (offer && p.offerLpa !== null && p.offerLpa !== offer.currentLpa) {
-    const violation = checkOffer(offer, p.offerLpa, p.reasonGiven, ctx);
+    const violation = checkOffer(rules, offer, p.offerLpa, p.reasonGiven, ctx.seed);
     if (violation) return { ok: false, violation };
     offer = { currentLpa: p.offerLpa, movesUsed: offer.movesUsed + 1 };
   }
 
-  const known = TOPICS[ctx.scenarioId];
-  const topicsCovered = known.filter((t) => prev.topicsCovered.includes(t) || p.topicsCovered.includes(t));
+  const topicsCovered = rules.topics.filter((t) => prev.topicsCovered.includes(t) || p.topicsCovered.includes(t));
   const said = plain(ctx.userText);
   const facts = [
     ...prev.facts,
     ...p.newFacts.filter((f) => plain(f.quote) && said.includes(plain(f.quote))).map((f) => ({ ...f, nodeId: ctx.nodeId })),
   ];
   const next = { turn: prev.turn + 1, patience: clamp(prev.patience + p.patienceDelta), trust: clamp(prev.trust + p.trustDelta), topicsCovered, facts, offer };
-  const outcome = decideOutcome(ctx.scenarioId, next, p);
-  return { ok: true, state: { ...next, outcome, phase: decidePhase(next, outcome) } };
+  const outcome = decideOutcome(rules, next, p);
+  return { ok: true, state: { ...next, outcome, phase: decidePhase(rules, next, outcome) } };
 }
 
-function checkOffer(offer: NonNullable<ScenarioState["offer"]>, to: number, reason: ModelTurn["proposal"]["reasonGiven"], ctx: TurnContext): Violation | null {
+function checkOffer(rules: ScenarioRules, offer: NonNullable<ScenarioState["offer"]>, to: number, reason: ModelTurn["proposal"]["reasonGiven"], seed: number): Violation | null {
+  const { maxMoves, maxStep } = rules.bargain!;
   if (to < offer.currentLpa) return "lowered";
   if (!reason || reason === "none") return "no-reason";
-  if (offer.movesUsed >= MAX_MOVES) return "moves";
-  if (to > offer.currentLpa * (1 + MAX_STEP) + EPS) return "step";
-  if (to > hiddenLimits("offer", ctx.seed)!.ceilingLpa + EPS) return "ceiling";
+  if (offer.movesUsed >= maxMoves) return "moves";
+  if (to > offer.currentLpa * (1 + maxStep) + EPS) return "step";
+  if (to > limitsOf(rules, seed)!.ceilingLpa + EPS) return "ceiling";
   return null;
 }
 
 type Next = Omit<ScenarioState, "outcome" | "phase">;
 
-function decideOutcome(scenarioId: ScenarioId, s: Next, p: ModelTurn["proposal"]): ScenarioState["outcome"] {
-  if (scenarioId === "offer" && p.userDecision !== "none") return p.userDecision;
-  if (scenarioId === "interview" && s.topicsCovered.length === TOPICS.interview.length) return "completed";
+function decideOutcome(rules: ScenarioRules, s: Next, p: ModelTurn["proposal"]): ScenarioState["outcome"] {
+  if (rules.bargain && p.userDecision !== "none") return p.userDecision;
+  if (rules.completesWhenCovered && s.topicsCovered.length === rules.topics.length) return "completed";
   if (s.patience === 0) return "ended-early";
-  return s.turn >= MAX_TURNS ? "turn-limit" : "open";
+  return s.turn >= rules.maxTurns ? "turn-limit" : "open";
 }
 
-function decidePhase(s: Next, outcome: ScenarioState["outcome"]): ScenarioState["phase"] {
+function decidePhase(rules: ScenarioRules, s: Next, outcome: ScenarioState["outcome"]): ScenarioState["phase"] {
   if (outcome !== "open") return "ended";
-  if (s.turn >= MAX_TURNS - 2 || s.topicsCovered.length === 3) return "close";
+  if (s.turn >= rules.maxTurns - 2 || s.topicsCovered.length === rules.topics.length - 1) return "close";
   return s.patience <= 4 ? "challenge" : "probe";
 }

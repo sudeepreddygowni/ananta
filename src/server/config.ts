@@ -1,0 +1,34 @@
+import { LatestTtsConfig } from "@/providers/sarvam/latestConfig";
+import type { Limits } from "./usage/types";
+
+export type LiveConfig = { apiKey: string; sessionSecret: string; demoCode: string; generation: number; limits: Limits; latestTts: LatestTtsConfig | null };
+export type LiveStatus = { ready: true; config: LiveConfig } | { ready: false; missing: string[] };
+type Env = Record<string, string | undefined>;
+
+const credits = (value: string | undefined): number | null => { const n = Number(value); return value?.trim() && Number.isFinite(n) && n > 0 && n <= 100_000 ? Math.floor(n * 1000) : null; };
+
+/** Reads the live settings. Anything missing or malformed keeps live mode off. Returns names only, never values. */
+export function liveConfig(env: Env = process.env): LiveStatus {
+  const missing: string[] = [];
+  const need = <T>(name: string, value: T | null | undefined | false): T => { if (!value) missing.push(name); return value as T; };
+  const optional = (name: string, fallback: number) => (env[name]?.trim() ? need(name, credits(env[name])) : fallback * 1000);
+
+  need("ANANTA_PROVIDER_MODE", env.ANANTA_PROVIDER_MODE === "live");
+  need("ANANTA_LIVE_ENABLED", env.ANANTA_LIVE_ENABLED === "true");
+  const config: LiveConfig = {
+    apiKey: need("SARVAM_API_KEY", env.SARVAM_API_KEY?.trim()),
+    sessionSecret: need("ANANTA_SESSION_SECRET", (env.ANANTA_SESSION_SECRET ?? "").length >= 32 && env.ANANTA_SESSION_SECRET),
+    demoCode: need("ANANTA_DEMO_CODE", (env.ANANTA_DEMO_CODE ?? "").length >= 12 && env.ANANTA_DEMO_CODE),
+    generation: need("ANANTA_ACCESS_GENERATION", Math.max(0, Math.floor(Number(env.ANANTA_ACCESS_GENERATION?.trim() || 1)) || 0)),
+    limits: {
+      globalMilli: need("ANANTA_GLOBAL_BUDGET_CREDITS", credits(env.ANANTA_GLOBAL_BUDGET_CREDITS)),
+      accessMilli: optional("ANANTA_ACCESS_BUDGET_CREDITS", 30),
+      conversationMilli: optional("ANANTA_SESSION_BUDGET_CREDITS", 15),
+      requestMilli: optional("ANANTA_REQUEST_BUDGET_CREDITS", 2),
+      inFlight: 8,
+    },
+    latestTts: null,
+  };
+  if (env.SARVAM_LATEST_TTS_CONFIG?.trim()) config.latestTts = need("SARVAM_LATEST_TTS_CONFIG", LatestTtsConfig.fromEnv(env.SARVAM_LATEST_TTS_CONFIG));
+  return missing.length ? { ready: false, missing } : { ready: true, config };
+}

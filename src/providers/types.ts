@@ -1,11 +1,24 @@
-import type { AssessRequest, Capabilities, Judgement, Language, ModelTurn, ScenarioState, SessionSettings, SpeechRequest } from "@/schemas";
+import type { AssessRequest, AssistRequest, AssistResponse, Capabilities, Judgement, Language, ModelTurn, ScenarioState, SessionSettings, SpeechRequest } from "@/schemas";
+
+/** What the gateway gives a provider call, and what it must hear back so credits are counted correctly. */
+export type CallContext = {
+  /** Aborts when the time limit passes or the visitor leaves. */
+  signal: AbortSignal;
+  /** Call this just before the request leaves. Before it, nothing can have been billed. */
+  sending(): void;
+  /** The cost worked out from the provider's own usage figures. */
+  report(usage: { milli: number }): void;
+};
 
 export type RespondInput = { settings: SessionSettings; history: { user: string | null; character: string }[]; state: ScenarioState; reply: string };
-export type TranscribeInput = { wav: ArrayBuffer; settings: Pick<SessionSettings, "scenarioId" | "language">; state: Pick<ScenarioState, "turn" | "topicsCovered"> };
+/** `language` is the one the person speaks. */
+export type TranscribeInput = { wav: ArrayBuffer; durationSec: number; settings: Pick<SessionSettings, "scenarioId" | "language">; state: Pick<ScenarioState, "turn" | "topicsCovered"> };
 
-export interface SpeechRecognizer { transcribe(i: TranscribeInput): Promise<{ text: string; languageCode: Language | null }> }
-export interface CharacterModel { respond(i: RespondInput): Promise<ModelTurn> }
-export interface Judge { assess(i: AssessRequest): Promise<Judgement[]> }
-export interface SpeechSynth { capabilities(): Capabilities["voices"]; synthesize(i: SpeechRequest): Promise<ArrayBuffer> }
+export interface SpeechRecognizer { transcribe(i: TranscribeInput, ctx?: CallContext): Promise<{ text: string; languageCode: Language | null }> }
+export interface CharacterModel { respond(i: RespondInput, ctx?: CallContext): Promise<ModelTurn> }
+export interface Judge { assess(i: AssessRequest, ctx?: CallContext): Promise<Judgement[]> }
+export interface SpeechSynth { capabilities(): Capabilities["voices"]; synthesize(i: SpeechRequest, ctx?: CallContext): Promise<ArrayBuffer> }
+/** Suggests how to answer. It never sends anything, and never states a fact about the person that they did not give. */
+export interface AnswerAssistant { suggest(i: AssistRequest, ctx?: CallContext): Promise<Omit<AssistResponse, "source">> }
 
-export type Providers = { source: "live" | "fixture"; recognizer: SpeechRecognizer; character: CharacterModel; judge: Judge; synth: SpeechSynth };
+export type Providers = { source: "live" | "fixture"; recognizer: SpeechRecognizer; character: CharacterModel; judge: Judge; synth: SpeechSynth; assistant: AnswerAssistant };

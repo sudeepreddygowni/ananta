@@ -204,10 +204,18 @@ test.describe("failures", () => {
 
 test("E13 the browser cannot turn live mode on", async ({ page, request }) => {
   await page.goto("/lab?mode=live&live=true");
-  for (const headers of [{}, { "x-ananta-mode": "live", "x-provider-mode": "live", cookie: "mode=live" }] as Record<string, string>[]) {
+  for (const headers of [{}, { "x-provider-mode": "live", cookie: "mode=live" }] as Record<string, string>[]) {
     const cap = await request.get("/api/capabilities?mode=live", { headers }); expect((await cap.json()).source).toBe("fixture");
     const speech = await request.post("/api/speech?mode=live", { headers, data: { text: "Hello there.", language: "en-IN", voice: "latest", delivery: "neutral", settings: {}, mode: "live", source: "live" } });
     expect(speech.headers()["x-ananta-source"]).toBe("fixture");
   }
-  expect((await request.post("/api/speech", { data: { text: "Hi.", language: "en-IN", voice: "latest", delivery: "neutral", settings: { model: "x" } } })).status()).toBe(400);
+  const line = { text: "Hi.", language: "en-IN", voice: "latest", delivery: "neutral", settings: {} };
+  expect((await request.post("/api/speech", { data: { ...line, settings: { model: "x" } } })).status()).toBe(400);
+  // Asking for live by name is refused, not answered with a fixture that could be mistaken for it.
+  const origin = new URL(page.url()).origin;
+  const asked = await request.post("/api/speech", { headers: { origin, "x-ananta-mode": "live", "idempotency-key": "k-12345678", "x-ananta-conversation": "c1" }, data: line });
+  expect([asked.status(), (await asked.json()).error.code]).toEqual([503, "live_off"]);
+  expect((await request.post("/api/speech", { headers: { origin: "https://elsewhere.example" }, data: line })).status()).toBe(403);
+  expect((await request.post("/api/access", { headers: { origin }, data: { code: "anything" } })).status()).toBe(503);
+  expect(await (await request.get("/api/access")).json()).toEqual({ available: false, active: false, expiresAt: null });
 });

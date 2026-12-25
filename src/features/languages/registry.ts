@@ -1,0 +1,74 @@
+import type { Language, Languages, SessionSettings, Source, VoiceKey } from "@/schemas";
+
+/**
+ * One place that says what each language can do.
+ * documented: Sarvam's public pages say so (read 25 December 2026). Nobody here has tried it.
+ * undocumented: the public pages we read do not list it.
+ * unknown: we have no documentation to read.
+ * There is no "verified" value yet. Add one only with evidence in experiments/.
+ */
+export type Claim = "documented" | "undocumented" | "unknown";
+type Entry = { code: string; name: string; native: string; html: string; speechToText: Claim; dialogue: Claim; stableVoice: Claim; latestVoice: Claim };
+
+const full = (code: Language, name: string, native: string, html: string = code): Entry & { code: Language } =>
+  ({ code, name, native, html, speechToText: "documented", dialogue: "documented", stableVoice: "documented", latestVoice: "unknown" });
+const heardOnly = (code: string, name: string, native: string): Entry =>
+  ({ code, name, native, html: code, speechToText: "documented", dialogue: "undocumented", stableVoice: "undocumented", latestVoice: "unknown" });
+
+/** Dialogue: the model page says "10 most-spoken Indian languages + English" without naming them. We take them to be the ten the voices support. */
+const CONVERSATIONAL = [
+  full("en-IN", "English", "English"), full("hi-IN", "Hindi", "हिन्दी"), full("te-IN", "Telugu", "తెలుగు"), full("ta-IN", "Tamil", "தமிழ்"),
+  full("kn-IN", "Kannada", "ಕನ್ನಡ"), full("ml-IN", "Malayalam", "മലയാളം"), full("bn-IN", "Bengali", "বাংলা"), full("mr-IN", "Marathi", "मराठी"),
+  full("gu-IN", "Gujarati", "ગુજરાતી"), full("pa-IN", "Punjabi", "ਪੰਜਾਬੀ"), full("od-IN", "Odia", "ଓଡ଼ିଆ", "or-IN"),
+];
+export const INDIAN_LANGUAGES: Entry[] = [
+  ...CONVERSATIONAL,
+  heardOnly("as-IN", "Assamese", "অসমীয়া"), heardOnly("ur-IN", "Urdu", "اردو"), heardOnly("ne-IN", "Nepali", "नेपाली"), heardOnly("kok-IN", "Konkani", "कोंकणी"),
+  heardOnly("ks-IN", "Kashmiri", "کٲشُر"), heardOnly("sd-IN", "Sindhi", "سنڌي"), heardOnly("sa-IN", "Sanskrit", "संस्कृतम्"), heardOnly("sat-IN", "Santali", "ᱥᱟᱱᱛᱟᱲᱤ"),
+  heardOnly("mni-IN", "Manipuri", "ꯃꯤꯇꯩꯂꯣꯟ"), heardOnly("brx-IN", "Bodo", "बड़ो"), heardOnly("mai-IN", "Maithili", "मैथिली"), heardOnly("doi-IN", "Dogri", "डोगरी"),
+];
+/** Mixed Hindi and English is a way of speaking, not a separate language. Sarvam documents it for all three steps. */
+const MIXED = { ...full("hi-en", "Hindi and English", "हिन्दी + English", "hi-IN") };
+
+const entryOf = (code: string) => (code === "hi-en" ? MIXED : INDIAN_LANGUAGES.find((l) => l.code === code));
+export const languageName = (code: Language) => entryOf(code)!.name;
+export const nativeName = (code: Language) => entryOf(code)!.native;
+/** The tag browsers and screen readers need. Sarvam writes Odia as od-IN, the web writes or-IN. */
+export const htmlLang = (code: Language) => entryOf(code)!.html;
+
+export function supportLevel(code: string): "voice" | "text" | "transcription-only" | "none" {
+  const l = entryOf(code);
+  if (!l) return "none";
+  if (l.dialogue !== "documented") return l.speechToText === "documented" ? "transcription-only" : "none";
+  return l.speechToText === "documented" && l.stableVoice === "documented" ? "voice" : "text";
+}
+
+/** Languages with hand-written fixture lines, so a conversation can run without a model. */
+export const PLAYABLE = ["en-IN", "hi-IN", "hi-en"] as const satisfies readonly Language[];
+/** Languages with written hints and feedback. Hindi and Telugu are drafts that a fluent reader has not checked. */
+export const EXPLAINED_IN = ["en-IN", "hi-IN", "te-IN"] as const satisfies readonly Language[];
+export type PlayableLanguage = (typeof PLAYABLE)[number];
+export type ExplainedLanguage = (typeof EXPLAINED_IN)[number];
+export const isPlayable = (l: Language): l is PlayableLanguage => (PLAYABLE as readonly Language[]).includes(l);
+export const isExplained = (l: Language): l is ExplainedLanguage => (EXPLAINED_IN as readonly Language[]).includes(l);
+
+type Preferences = Pick<SessionSettings, "language" | "inputLanguage" | "explanationLanguage" | "interfaceLanguage">;
+/** `language` is what the character speaks. The other three stand on their own. */
+export const resolveLanguages = (s: Preferences): Languages => ({
+  interface: s.interfaceLanguage ?? "en-IN", input: s.inputLanguage ?? s.language, character: s.language, explanation: s.explanationLanguage ?? "en-IN",
+});
+
+export type Plan = { ok: true; voiceInput: boolean; voiceOutput: boolean; note?: string } | { ok: false; language: Language; reason: string };
+/** Whether a conversation can run as asked. It refuses rather than quietly using another language. */
+export function plan(s: Preferences, source: Source, voice: VoiceKey = "stable"): Plan {
+  const l = resolveLanguages(s);
+  const no = (language: Language, reason: string): Plan => ({ ok: false, language, reason });
+  if (source === "fixture") {
+    for (const code of [l.character, l.input]) if (!isPlayable(code)) return no(code, `${languageName(code)} conversations need a live model, which this version does not use.`);
+    if (!isExplained(l.explanation)) return no(l.explanation, `Explanations are not written in ${languageName(l.explanation)} yet.`);
+    return { ok: true, voiceInput: true, voiceOutput: true };
+  }
+  for (const code of [l.character, l.input, l.explanation]) if (entryOf(code)?.dialogue !== "documented") return no(code, `Sarvam does not document conversation in ${languageName(code)}.`);
+  const speaks = entryOf(l.character)![voice === "latest" ? "latestVoice" : "stableVoice"] === "documented";
+  return { ok: true, voiceInput: entryOf(l.input)!.speechToText === "documented", voiceOutput: speaks, ...(!speaks && { note: `You can read the replies. This voice is not confirmed for ${languageName(l.character)}.` }) };
+}
