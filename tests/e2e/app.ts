@@ -40,3 +40,9 @@ export const saved = (page: Page) => page.evaluate(async () => {
   db.close();
   return out;
 });
+
+/** Opens the review once every reply has its feedback. A full page load would cancel a request still on its way, and the app never asks twice by itself. */
+export const review = async (page: Page) => {
+  await expect.poll(async () => (await saved(page)).nodes.filter((n) => n.user && !n.judgements.length).length).toBe(0);
+  await page.goto(page.url().replace("simulation", "review"));
+};

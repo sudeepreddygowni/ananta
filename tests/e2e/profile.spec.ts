@@ -2,15 +2,13 @@ import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page, Route } from "@playwright/test";
 import { pdf } from "../server/files";
-import { begin, expect, lines, saved, say, test } from "./app";
+import { begin, expect, lines, review, saved, say, test } from "./app";
 
 /** Everyone in these files is invented. */
 const cv = (pages = 1) => ({ name: "cv.pdf", mimeType: "application/pdf", buffer: Buffer.from(pdf(pages)) });
 const JOB = "We need someone who can write SQL queries for weekly reports. You will explain results to people who are not analysts. Write to jobs@example.com or 98765 43210.";
 const about = async (page: Page) => { await page.goto("/scenarios/interview"); await page.getByRole("radio", { name: /About your own work/ }).check(); await expect(page.getByRole("heading", { name: "What you want to be asked about" })).toBeVisible(); };
 const file = (page: Page) => page.getByLabel("Choose your CV"), write = (page: Page) => page.getByRole("button", { name: "Write my questions" }), right = (page: Page) => page.getByRole("checkbox", { name: /I've checked these details/ }), go = (page: Page) => page.getByRole("button", { name: "Begin conversation" });
-/** Opens the review once every reply has its feedback. A full page load would cancel a request still on its way, and the app never asks twice by itself. */
-const review = async (page: Page) => { await expect.poll(async () => (await saved(page)).nodes.filter((n) => n.user && !n.judgements.length).length).toBe(0); await page.goto(page.url().replace("simulation", "review")); };
 const detail = (page: Page, n: number) => page.getByRole("textbox", { name: `Detail ${n}`, exact: true });
 
 test("P1 a CV becomes details to check, then questions, an interview and a review of what the job asked for @phone", async ({ page }) => {

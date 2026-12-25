@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { begin, expect, say, test } from "./app";
+import { begin, expect, review, say, test } from "./app";
 
 const SIZES = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]] as const;
 const PAGES = ["/", "/scenarios", "/scenarios/interview", "/scenarios/pitch", "/sessions", "/settings", "/help", "/lab", "/lab?tab=listen", "/lab?tab=results", "/lab/study", "/research"];
@@ -30,7 +30,7 @@ for (const [width, height] of SIZES) {
     // Opening help must not push the question out of sight: the transcript stays at its last line.
     await expect.poll(() => page.getByRole("region", { name: "Transcript" }).evaluate((x) => Math.round(x.scrollHeight - x.clientHeight - x.scrollTop))).toBeLessThanOrEqual(2);
     await page.screenshot({ path: `test-results/screens/help-${width}.png` });
-    await page.goto(page.url().replace("simulation", "review")); await expect(page.getByText("What your answer did")).toBeVisible(); await fits(page, "review");
+    await review(page); await expect(page.getByText("What your answer did")).toBeVisible(); await fits(page, "review");
     await page.screenshot({ path: `test-results/screens/review-${width}.png`, fullPage: true });
   });
 }
@@ -45,7 +45,7 @@ for (const [name, size] of [["wide", { width: 1440, height: 900 }], ["phone", { 
     await begin(page); await say(page, "I was hoping for more."); await page.getByRole("button", { name: "Answer differently, turn A1" }).click();
     await say(page, "Similar roles in Pune are closer to ₹10.5 lakh. Could we look at that?"); await axe(page, "simulation");
     await page.getByRole("button", { name: "Help me answer" }).click(); await expect(page.getByRole("region", { name: "Help with your answer" })).toContainText("Use and edit"); await axe(page, "help");
-    await page.goto(page.url().replace("simulation", "review")); await expect(page.getByText("What your answer did")).toBeVisible(); await axe(page, "review");
+    await review(page); await expect(page.getByText("What your answer did")).toBeVisible(); await axe(page, "review");
   });
 }
 

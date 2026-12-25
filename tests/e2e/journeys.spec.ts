@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
-import { begin, expect, lines, saved, say, test, type SavedNode } from "./app";
+import { begin, expect, lines, review, saved, say, test, type SavedNode } from "./app";
 
 const MARKET = "Similar roles in Pune are closer to ₹10.5 lakh. Could we look at that?";
 
@@ -165,7 +165,7 @@ test("E6 branches are compared and evidence points at the words", async ({ page 
 
 test("E26 the review of a branch reads its own words, says what is still open, and goes back to that branch", async ({ page }) => {
   await begin(page); await say(page, "I was hoping for more."); await page.getByRole("button", { name: "Answer differently, turn A1" }).click(); await say(page, MARKET);
-  await page.goto(page.url().replace("simulation", "review")); const summary = page.getByRole("region", { name: "Summary of this path" });
+  await review(page); const summary = page.getByRole("region", { name: "Summary of this path" });
   await expect(page.getByText(/with Kavya Menon, branch B/)).toBeVisible(); await expect(summary).toContainText("Yes, in your only reply so far. At B1 you said"); await expect(summary).toContainText("Still to cover"); await expect(summary).not.toContainText("I was hoping for more");
   await page.getByRole("button", { name: /^(Turn )?A1/ }).first().click(); await expect(page.getByText(/with Kavya Menon, branch A/)).toBeVisible(); await expect(summary).toContainText("Not in your only reply so far. At A1 you said"); await expect(summary).not.toContainText(/Yes, 0|Pune/);
   await page.getByRole("link", { name: "Back to the conversation" }).click(); await expect(page).toHaveURL(/simulation/); await expect(lines(page).last()).toContainText("I was hoping for more."); await expect(page.getByRole("region", { name: "Transcript" })).not.toContainText("Pune");
@@ -200,7 +200,7 @@ test("E7 make a pair, finish a blind test, export both formats", async ({ page }
 test("E8 export opens as JSON, and a deleted conversation is gone with its audio @phone", async ({ page }) => {
   await begin(page); await say(page, MARKET);
   await expect.poll(async () => (await saved(page)).audio).toBeGreaterThan(0);
-  await page.goto(page.url().replace("simulation", "review"));
+  await review(page);
   const [d] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export data" }).click()]);
   expect(JSON.parse(await readFile(await d.path(), "utf8"))).toMatchObject({ format: "ananta.session", nodes: [{}, {}] });
   await page.getByRole("button", { name: "Delete", exact: true }).click();
@@ -237,7 +237,7 @@ test("E20 the catalogue opens a new kind of conversation that runs, branches and
   await page.getByRole("button", { name: "Begin conversation" }).click();
   await say(page, "What happens today when a patient books, and who has to touch it?"); await say(page, "How often does that go wrong, and what does it cost you?");
   await page.getByRole("button", { name: "Answer differently, turn A2" }).click(); await say(page, "We can build you a great app with many features.");
-  await page.goto(page.url().replace("simulation", "review"));
+  await review(page);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("of 4 topics in 2 turns"); await expect(page.getByRole("heading", { name: "Same moment, two answers" })).toBeVisible();
   await page.goto("/sessions"); await expect(page.getByRole("main")).toContainText("Client discovery call");
 });
@@ -298,7 +298,7 @@ test.describe("help and modes", () => {
     expect(node.user!.helped).toBe(true);
     expect(node.context).toEqual({ mode: "guided", languages: { interface: "en-IN", input: "en-IN", character: "en-IN", explanation: "te-IN" } });
     await page.getByRole("link", { name: "Review", exact: true }).or(page.getByRole("button", { name: "Map" })).first().waitFor();
-    await page.goto(page.url().replace("simulation", "review"));
+    await review(page);
     await expect(page.getByRole("heading", { name: "మీరు స్వయంగా ఏం చేశారో చెప్పారా?" }).last()).toBeVisible();
     await expect(page.getByText("Started from a suggestion.")).toBeVisible();
     const summary = page.getByRole("region", { name: "Summary of this path" });
@@ -347,7 +347,7 @@ test("E18 an interview in Telugu, from the first question to the review @phone",
   await say(page, "నేను బిల్లింగ్ రిపోర్ట్‌ని స్వయంగా మళ్లీ రాశాను. దాని వల్ల తప్పులు 40% తగ్గాయి.");
   await expect(lines(page).last().locator("blockquote")).toHaveText(/[\u0C00-\u0C7F]/); await expect(lines(page).last().locator("blockquote")).toHaveAttribute("lang", "te-IN");
   await say(page, "ప్రశ్న మళ్లీ చెప్పగలరా?");
-  await page.goto(page.url().replace("simulation", "review"));
+  await review(page);
   await expect(page.getByRole("region", { name: "Summary of this path" })).toBeVisible();
   await page.getByRole("button", { name: "Show me other ways" }).click();
   await expect(page.getByRole("region", { name: "Another way to say it" }).locator("[lang=te-IN]").first()).toHaveText(/[\u0C00-\u0C7F]/);

@@ -48,6 +48,8 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 
 At the owner's request. It was never part of this repository: no configuration, dependency, script, workflow, secret or required check belonged to it. Everything it led us to fix stays. Checks are the ones in CI: types, ESLint, unit tests, browser tests, the PostgreSQL tests and the confidentiality scan. No credit was used.
 
+The browser tests now wait for the last feedback before they open the review, in every file. One test (E14) had failed once because it didn't.
+
 ## 25 December 2026: Phase 07, ready for the owner's review and for listeners
 
 Nothing was sent and no credit was used. No clip was made. **Nobody has listened, chosen or read a script yet.**

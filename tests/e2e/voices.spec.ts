@@ -1,4 +1,4 @@
-import { begin, expect, lines, say, test } from "./app";
+import { begin, expect, lines, review, say, test } from "./app";
 import type { Page } from "@playwright/test";
 
 /** Keeps every sound the page plays, so a test can look inside it. */
@@ -36,7 +36,7 @@ test("V2 a character without recordings stays silent and says why", async ({ pag
   await expect(page.getByText(/This line has no recorded voice/)).toBeVisible();
   await expect(page.getByRole("button", { name: /^Play Arvind's line/ })).toBeDisabled();
   await say(page, "I built the export tool."); await expect(lines(page)).toHaveCount(2);
-  await page.goto(page.url().replace("simulation", "review")); await expect(page.getByRole("button", { name: "Replay this path" })).toBeDisabled(); await expect(page.getByText(/this path can only be read/)).toBeVisible();
+  await review(page); await expect(page.getByRole("button", { name: "Replay this path" })).toBeDisabled(); await expect(page.getByText(/this path can only be read/)).toBeVisible();
   expect(await heard(page)).toEqual([]);
 });
 
