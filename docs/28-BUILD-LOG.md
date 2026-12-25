@@ -49,6 +49,7 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 | --- | --- |
 | Unit and integration | 405 passed |
 | Browser tests, local production build | 50 passed: 45 in Chromium, 5 in WebKit |
+| Spending race on PostgreSQL in CI, over 20 separate connections | 8 passed: limits never oversold, duplicates let through once, settlements counted once |
 | Eight screen sizes, 320 to 1920 | No sideways scrolling |
 | axe, on fixture and live screens | No violations |
 | Confidentiality scan with 19 private terms | 0 problems |
