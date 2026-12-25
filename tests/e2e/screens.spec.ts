@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { begin, expect, say, test } from "./app";
 
 const SIZES = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]] as const;
-const PAGES = ["/", "/scenarios", "/scenarios/interview", "/scenarios/pitch", "/sessions", "/settings", "/help", "/lab", "/lab?tab=listen", "/lab?tab=results", "/research"];
+const PAGES = ["/", "/scenarios", "/scenarios/interview", "/scenarios/pitch", "/sessions", "/settings", "/help", "/lab", "/lab?tab=listen", "/lab?tab=results", "/lab/study", "/research"];
 
 const fits = async (page: Page, where: string) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${where} scrolls sideways`).toBeLessThanOrEqual(0);
 const axe = async (page: Page, where: string) => {

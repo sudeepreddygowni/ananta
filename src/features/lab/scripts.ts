@@ -1,8 +1,9 @@
-import type { Language } from "@/schemas";
+import type { DeliveryIntent, Language } from "@/schemas";
 
 /** Original, fictional lines written for this study (docs/18). `draft` means a fluent speaker has not checked the wording yet. */
-export type Script = { id: string; language: Language; tests: string; text: string; draft: boolean };
-const make = (language: Language, draft: boolean) => ([id, tests, text]: [string, string, string]): Script => ({ id, language, tests, text, draft });
+export type Script = { id: string; language: Language; tests: string; text: string; draft: boolean; /** The delivery its wording suggests. Written down before anybody heard it. */ intended: DeliveryIntent };
+const INTENDED: Partial<Record<string, DeliveryIntent>> = { "EN-1": "firm", "EN-4": "hesitant", "HI-1": "firm", "HI-4": "warm", "MX-2": "firm", "MX-3": "curious", "MX-4": "hesitant", "TE-1": "firm", "TE-4": "warm" };
+const make = (language: Language, draft: boolean) => ([id, tests, text]: [string, string, string]): Script => ({ id, language, tests, text, draft, intended: INTENDED[id] ?? "neutral" });
 
 export const SCRIPTS: Script[] = [
   ...([

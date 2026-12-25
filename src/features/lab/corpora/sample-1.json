@@ -1,0 +1,440 @@
+{
+ "format": "ananta.corpus",
+ "version": 1,
+ "id": "sample-1",
+ "kind": "sample",
+ "createdAt": "2026-12-25T12:08:37.330Z",
+ "stimuli": [
+  {
+   "id": "s17dseir1i5gc80",
+   "scriptId": "HI-2",
+   "language": "hi-IN",
+   "text": "हमारा प्रस्ताव सालाना नौ लाख चालीस हज़ार रुपये का है। इसमें पचास हज़ार रुपये का जॉइनिंग बोनस अलग से है।",
+   "file": "/voice/1tvcl7u-yxjzfe.mp3",
+   "sha256": "e3c1258631dc6e1d62da3028e79d6de0ff6830e85d1f025d211b3fc7415d454d",
+   "bytes": 39744,
+   "durationSec": 6.56
+  },
+  {
+   "id": "s1im1s9bj7uq6c",
+   "scriptId": "MX-4",
+   "language": "hi-en",
+   "text": "That's a fair point, लेकिन मुझे finance team से approval लेना पड़ेगा, so give me one day.",
+   "file": "/voice/1fto19k-1pdt854.mp3",
+   "sha256": "72b73e088d5fd9458936cc36120fdc1a623ff830c06b983eb317810258112927",
+   "bytes": 34416,
+   "durationSec": 5.68
+  },
+  {
+   "id": "sitktcmz0xgq7",
+   "scriptId": "HI-3",
+   "language": "hi-IN",
+   "text": "आपका दृष्टिकोण स्पष्ट है, लेकिन निर्णय लेने से पहले मुझे आपके पिछले अनुभव का एक ठोस उदाहरण चाहिए।",
+   "file": "/voice/14or5gm-garxiq.mp3",
+   "sha256": "5fb8911c1cd938cf8b305c4aa462d317c5052d7c95409445412a414432c1aeb2",
+   "bytes": 44496,
+   "durationSec": 7.36
+  },
+  {
+   "id": "ssb206t1uog5eq",
+   "scriptId": "MX-4",
+   "language": "hi-en",
+   "text": "That's a fair point, लेकिन मुझे finance team से approval लेना पड़ेगा, so give me one day.",
+   "file": "/voice/6y1y6e-zg6ysa.mp3",
+   "sha256": "e8c21f73d6718cd5313e708a9b6a062ba845ecca58f5524ea3d02169374eb9bc",
+   "bytes": 35856,
+   "durationSec": 5.92
+  },
+  {
+   "id": "s14cf1hrmwdjpg",
+   "scriptId": "EN-4",
+   "language": "en-IN",
+   "text": "I hear you. Honestly, I'm not sure I can go higher. Let me think about what else might be possible.",
+   "file": "/voice/wv4cvf-8cmkin.mp3",
+   "sha256": "b57bd4a4de29f3ca70c9dd3c07533b1d89f8490c49d217de5476ab742747be16",
+   "bytes": 41184,
+   "durationSec": 6.8
+  },
+  {
+   "id": "s1ura8ra1ep814f",
+   "scriptId": "TE-1",
+   "language": "te-IN",
+   "text": "టీమ్ పనిని సమయానికి పూర్తి చేసిందని చెప్పారు. అందులో మీ సొంత పాత్ర ఏమిటో తెలుసుకోవాలనుకుంటున్నాను.",
+   "file": "/voice/1ldvbl3-gk6245.mp3",
+   "sha256": "a54ebba2fc149d8f06bf87efee99d110e43cbea873a4d2609087f616eb2fce69",
+   "bytes": 37728,
+   "durationSec": 6.24
+  },
+  {
+   "id": "s1lw1evrafqpgc",
+   "scriptId": "TE-4",
+   "language": "te-IN",
+   "text": "కంగారు పడకండి, నిదానంగా ఆలోచించి చెప్పండి. తప్పు సమాధానం అంటూ ఏదీ లేదు.",
+   "file": "/voice/16bjx0b-106w8iv.mp3",
+   "sha256": "42ab605c6aaa7ac27e9764681d97984d54e8b29dee8779e60ccd86f0f897416e",
+   "bytes": 36864,
+   "durationSec": 6.08
+  },
+  {
+   "id": "s12ecq5aomi8xz",
+   "scriptId": "TE-3",
+   "language": "te-IN",
+   "text": "మీ దృక్పథం స్పష్టంగా ఉంది. నిర్ణయం తీసుకునే ముందు, మీ అనుభవం నుంచి ఒక కచ్చితమైన ఉదాహరణ కావాలి.",
+   "file": "/voice/1jnxncp-ekw4c7.mp3",
+   "sha256": "41f42e34adf4fb94fed1aec3304c9a77014af9f1ac67ba784f7d5aab7f098042",
+   "bytes": 49248,
+   "durationSec": 8.16
+  },
+  {
+   "id": "s13emslg1xhwcv9",
+   "scriptId": "HI-3",
+   "language": "hi-IN",
+   "text": "आपका दृष्टिकोण स्पष्ट है, लेकिन निर्णय लेने से पहले मुझे आपके पिछले अनुभव का एक ठोस उदाहरण चाहिए।",
+   "file": "/voice/tgmfzw-z23hpc.mp3",
+   "sha256": "6245b84dc08f5c46960c8d46d8d9a08230482a5fe483286d81f8a1a0970fbda2",
+   "bytes": 43056,
+   "durationSec": 7.12
+  },
+  {
+   "id": "s1i3oyyl1mgg41m",
+   "scriptId": "MX-2",
+   "language": "hi-en",
+   "text": "देखिए, इस role के लिए budget fixed है। Salary में ज़्यादा flexibility नहीं है, पर joining bonus पर बात हो सकती है।",
+   "file": "/voice/eghjzn-1wah53h.mp3",
+   "sha256": "a1635182d2c3ec092fe819044953e3b8790ccb5447b9e2ab4622130bf678f797",
+   "bytes": 42624,
+   "durationSec": 7.04
+  },
+  {
+   "id": "s1ksr1dk1ownk01",
+   "scriptId": "MX-3",
+   "language": "hi-en",
+   "text": "जब production में bug आया, तब आपने rollback किया या hotfix deploy किया? और customer को किसने inform किया?",
+   "file": "/voice/1a6sygl-1rzu25.mp3",
+   "sha256": "1a193c45f34bca1e10da24a2ac295cef56a158bb117ce4b65b6e8c30b6065d66",
+   "bytes": 44064,
+   "durationSec": 7.28
+  },
+  {
+   "id": "s19en4d715qza08",
+   "scriptId": "TE-2",
+   "language": "te-IN",
+   "text": "మా ఆఫర్ ఏడాదికి తొమ్మిది లక్షల నలభై వేల రూపాయలు. జాయినింగ్ బోనస్ యాభై వేలు వేరుగా ఉంటుంది.",
+   "file": "/voice/nl2zey-ohqexs.mp3",
+   "sha256": "e8fde2e8ea07a2015c4dde4a3fdedc8720a236dcd712ed26ce1cfd870e2b3de7",
+   "bytes": 42624,
+   "durationSec": 7.04
+  },
+  {
+   "id": "sl86dxg15njt5x",
+   "scriptId": "EN-3",
+   "language": "en-IN",
+   "text": "Ms. Raghunathan from HR will share the CTC breakup, including PF and ESOPs, by 4:30 PM on Friday.",
+   "file": "/voice/mpt9rm-1yeo5ca.mp3",
+   "sha256": "e21dbec16a9679f24ce3744a88c63777f9cd344c49b59335c2235202e34703a3",
+   "bytes": 44928,
+   "durationSec": 7.44
+  },
+  {
+   "id": "sxvgtht18ydmye",
+   "scriptId": "TE-4",
+   "language": "te-IN",
+   "text": "కంగారు పడకండి, నిదానంగా ఆలోచించి చెప్పండి. తప్పు సమాధానం అంటూ ఏదీ లేదు.",
+   "file": "/voice/10y5xvh-19v0hl.mp3",
+   "sha256": "9f9bbe60de79181120c4dbe9eef1034ec19de158c8f7c50d592f4bde4698dc24",
+   "bytes": 32544,
+   "durationSec": 5.36
+  },
+  {
+   "id": "spv79y11xvd1zi",
+   "scriptId": "EN-4",
+   "language": "en-IN",
+   "text": "I hear you. Honestly, I'm not sure I can go higher. Let me think about what else might be possible.",
+   "file": "/voice/zb9ri5-7xds45.mp3",
+   "sha256": "bf8a2700808312e17766bbbce36c9536aa6d27094dda93a99630d23aa5378dc7",
+   "bytes": 35424,
+   "durationSec": 5.84
+  },
+  {
+   "id": "su3agpofj2b2",
+   "scriptId": "EN-2",
+   "language": "en-IN",
+   "text": "The offer is ₹9,40,000 a year, with a joining bonus of ₹50,000. That is 8% above where we started this conversation.",
+   "file": "/voice/1b25ob2-efwqvg.mp3",
+   "sha256": "bb620e7c191d2c59c8a3727d67a8c9a2b0f758fd41f0b06f2bc209662029d6f5",
+   "bytes": 62784,
+   "durationSec": 10.4
+  },
+  {
+   "id": "s1rdds68lsj75l",
+   "scriptId": "EN-1",
+   "language": "en-IN",
+   "text": "You said the team improved the process. I'd like to know what you did yourself. Which part would not have happened without you?",
+   "file": "/voice/1ejh2l5-kwobf5.mp3",
+   "sha256": "29ce66289a94877b08c88165aa46bd9137c762c9fe67f9125d788351297f0c62",
+   "bytes": 46944,
+   "durationSec": 7.76
+  },
+  {
+   "id": "s1lydi6bda1ogw",
+   "scriptId": "EN-2",
+   "language": "en-IN",
+   "text": "The offer is ₹9,40,000 a year, with a joining bonus of ₹50,000. That is 8% above where we started this conversation.",
+   "file": "/voice/rxcrv4-vk13ti.mp3",
+   "sha256": "b364fdb14b431470b3d33cda947ac3c531d8f7e6736bea6782b64d1763830352",
+   "bytes": 48384,
+   "durationSec": 8
+  },
+  {
+   "id": "s1bn2ne47csov1",
+   "scriptId": "MX-1",
+   "language": "hi-en",
+   "text": "आपका resume अच्छा है, लेकिन इस project में आपने exactly क्या किया, वो थोड़ा detail में बताइए।",
+   "file": "/voice/ednmmi-nnu1ui.mp3",
+   "sha256": "83c999be03a54b58786ade0c626a67c27bec80eba4c770f67e329b7174722fe4",
+   "bytes": 39168,
+   "durationSec": 6.48
+  },
+  {
+   "id": "sxuhtjy1lwshz",
+   "scriptId": "HI-1",
+   "language": "hi-IN",
+   "text": "आपने कहा कि टीम ने काम समय पर पूरा किया। मैं जानना चाहती हूँ कि उसमें आपकी अपनी भूमिका क्या थी?",
+   "file": "/voice/1hyc7fx-chet5l.mp3",
+   "sha256": "a1d9929d9697740ccb763e846649c8db23e28ffd14deebabe71d47ae7874b337",
+   "bytes": 38736,
+   "durationSec": 6.4
+  },
+  {
+   "id": "s1we5xoo1vs3oj5",
+   "scriptId": "TE-1",
+   "language": "te-IN",
+   "text": "టీమ్ పనిని సమయానికి పూర్తి చేసిందని చెప్పారు. అందులో మీ సొంత పాత్ర ఏమిటో తెలుసుకోవాలనుకుంటున్నాను.",
+   "file": "/voice/eycjhx-k0lkz.mp3",
+   "sha256": "f9a4692965edce205bbcfa14ab85f481411a55366e63bdee587193c9c7df9f95",
+   "bytes": 45504,
+   "durationSec": 7.52
+  },
+  {
+   "id": "srhwdfd1p1cylq",
+   "scriptId": "HI-2",
+   "language": "hi-IN",
+   "text": "हमारा प्रस्ताव सालाना नौ लाख चालीस हज़ार रुपये का है। इसमें पचास हज़ार रुपये का जॉइनिंग बोनस अलग से है।",
+   "file": "/voice/t81elw-1p2prto.mp3",
+   "sha256": "6b55a71362a0d9bf5abb64b735c820920de2b95f0c95ad0d363b151035c87cca",
+   "bytes": 43056,
+   "durationSec": 7.12
+  },
+  {
+   "id": "sa3ybbik7xkif",
+   "scriptId": "MX-1",
+   "language": "hi-en",
+   "text": "आपका resume अच्छा है, लेकिन इस project में आपने exactly क्या किया, वो थोड़ा detail में बताइए।",
+   "file": "/voice/15nh560-2y51es.mp3",
+   "sha256": "1834dd0663ec2a44b8b2f3d208bdd7e6d627176fd5280fa31fd139e5fa70475e",
+   "bytes": 43056,
+   "durationSec": 7.12
+  },
+  {
+   "id": "s14n2a1l3w4idq",
+   "scriptId": "HI-4",
+   "language": "hi-IN",
+   "text": "घबराइए मत, आराम से सोचकर बताइए। गलत जवाब जैसा कुछ नहीं है, मैं बस आपकी सोच समझना चाहती हूँ।",
+   "file": "/voice/2hk3ta-18k36um.mp3",
+   "sha256": "9b7d331f1f63a055c4762e259de085f978bd5216a899dbb96978b9755bae3726",
+   "bytes": 41616,
+   "durationSec": 6.88
+  },
+  {
+   "id": "s15zyxtf1o9oqeo",
+   "scriptId": "MX-2",
+   "language": "hi-en",
+   "text": "देखिए, इस role के लिए budget fixed है। Salary में ज़्यादा flexibility नहीं है, पर joining bonus पर बात हो सकती है।",
+   "file": "/voice/aotij5-k0jqaj.mp3",
+   "sha256": "50e570293caec5ac1555a55127f8b014594478e2036e6a177a1bd05025f62e7b",
+   "bytes": 46944,
+   "durationSec": 7.76
+  },
+  {
+   "id": "s1jyhybgp8mxal",
+   "scriptId": "TE-3",
+   "language": "te-IN",
+   "text": "మీ దృక్పథం స్పష్టంగా ఉంది. నిర్ణయం తీసుకునే ముందు, మీ అనుభవం నుంచి ఒక కచ్చితమైన ఉదాహరణ కావాలి.",
+   "file": "/voice/1bpggfj-yqi2rt.mp3",
+   "sha256": "a42e364fa7b35cbf66fb5f9f63ab2ef1be2336c932e9ab237870ec96da882469",
+   "bytes": 42624,
+   "durationSec": 7.04
+  },
+  {
+   "id": "sd7ch4x1kmo8na",
+   "scriptId": "TE-2",
+   "language": "te-IN",
+   "text": "మా ఆఫర్ ఏడాదికి తొమ్మిది లక్షల నలభై వేల రూపాయలు. జాయినింగ్ బోనస్ యాభై వేలు వేరుగా ఉంటుంది.",
+   "file": "/voice/o75qik-19jdsia.mp3",
+   "sha256": "47d2c62ae21187351aa166861429ec08f6d90e35edcf9aced0945542a39a800f",
+   "bytes": 46944,
+   "durationSec": 7.76
+  },
+  {
+   "id": "s16og29y1jyph33",
+   "scriptId": "MX-3",
+   "language": "hi-en",
+   "text": "जब production में bug आया, तब आपने rollback किया या hotfix deploy किया? और customer को किसने inform किया?",
+   "file": "/voice/18gs4mz-iw2vdz.mp3",
+   "sha256": "1fd67865c2b183b60bdfebf5f5f0d622e82d6cafe01efc2e1094eb72483338f9",
+   "bytes": 47808,
+   "durationSec": 7.92
+  },
+  {
+   "id": "slx8xhr41yhms",
+   "scriptId": "HI-4",
+   "language": "hi-IN",
+   "text": "घबराइए मत, आराम से सोचकर बताइए। गलत जवाब जैसा कुछ नहीं है, मैं बस आपकी सोच समझना चाहती हूँ।",
+   "file": "/voice/3d87sg-bqcf0g.mp3",
+   "sha256": "c80a7be236e9d7a3dc43da022698e5bdbe8d953be1e7b15cf44e2e92bcc3e084",
+   "bytes": 43488,
+   "durationSec": 7.2
+  },
+  {
+   "id": "s1cm5f86jwb2nj",
+   "scriptId": "EN-3",
+   "language": "en-IN",
+   "text": "Ms. Raghunathan from HR will share the CTC breakup, including PF and ESOPs, by 4:30 PM on Friday.",
+   "file": "/voice/17bm448-1fgusxc.mp3",
+   "sha256": "2e80d78809d11e03b42d16a40ddfd771e990841ff0fd69f42ffc265499c96c2e",
+   "bytes": 49248,
+   "durationSec": 8.16
+  },
+  {
+   "id": "sjhwom6ph8zuv",
+   "scriptId": "EN-1",
+   "language": "en-IN",
+   "text": "You said the team improved the process. I'd like to know what you did yourself. Which part would not have happened without you?",
+   "file": "/voice/130yd3-mz7izz.mp3",
+   "sha256": "5a60c3dcf8d61845ec6fa486fce8538d04e7526c25b0840d08162d85f7216da7",
+   "bytes": 38304,
+   "durationSec": 6.32
+  },
+  {
+   "id": "s1d58isg1nv1mex",
+   "scriptId": "HI-1",
+   "language": "hi-IN",
+   "text": "आपने कहा कि टीम ने काम समय पर पूरा किया। मैं जानना चाहती हूँ कि उसमें आपकी अपनी भूमिका क्या थी?",
+   "file": "/voice/2osqzr-pbw60v.mp3",
+   "sha256": "0a90d011c31609dc7eaad0e527203f4f95f182e5d653f5657353586785baf931",
+   "bytes": 46368,
+   "durationSec": 7.68
+  }
+ ],
+ "pairs": [
+  {
+   "scriptId": "EN-4",
+   "x": "s14cf1hrmwdjpg",
+   "y": "spv79y11xvd1zi"
+  },
+  {
+   "scriptId": "EN-2",
+   "x": "s1lydi6bda1ogw",
+   "y": "su3agpofj2b2"
+  },
+  {
+   "scriptId": "EN-1",
+   "x": "s1rdds68lsj75l",
+   "y": "sjhwom6ph8zuv"
+  },
+  {
+   "scriptId": "EN-3",
+   "x": "sl86dxg15njt5x",
+   "y": "s1cm5f86jwb2nj"
+  },
+  {
+   "scriptId": "HI-3",
+   "x": "sitktcmz0xgq7",
+   "y": "s13emslg1xhwcv9"
+  },
+  {
+   "scriptId": "HI-1",
+   "x": "sxuhtjy1lwshz",
+   "y": "s1d58isg1nv1mex"
+  },
+  {
+   "scriptId": "HI-2",
+   "x": "srhwdfd1p1cylq",
+   "y": "s17dseir1i5gc80"
+  },
+  {
+   "scriptId": "HI-4",
+   "x": "s14n2a1l3w4idq",
+   "y": "slx8xhr41yhms"
+  },
+  {
+   "scriptId": "MX-1",
+   "x": "sa3ybbik7xkif",
+   "y": "s1bn2ne47csov1"
+  },
+  {
+   "scriptId": "MX-3",
+   "x": "s16og29y1jyph33",
+   "y": "s1ksr1dk1ownk01"
+  },
+  {
+   "scriptId": "MX-4",
+   "x": "ssb206t1uog5eq",
+   "y": "s1im1s9bj7uq6c"
+  },
+  {
+   "scriptId": "MX-2",
+   "x": "s1i3oyyl1mgg41m",
+   "y": "s15zyxtf1o9oqeo"
+  },
+  {
+   "scriptId": "TE-4",
+   "x": "s1lw1evrafqpgc",
+   "y": "sxvgtht18ydmye"
+  },
+  {
+   "scriptId": "TE-2",
+   "x": "s19en4d715qza08",
+   "y": "sd7ch4x1kmo8na"
+  },
+  {
+   "scriptId": "TE-3",
+   "x": "s12ecq5aomi8xz",
+   "y": "s1jyhybgp8mxal"
+  },
+  {
+   "scriptId": "TE-1",
+   "x": "s1ura8ra1ep814f",
+   "y": "s1we5xoo1vs3oj5"
+  }
+ ],
+ "singles": [
+  "su3agpofj2b2",
+  "s14cf1hrmwdjpg",
+  "s1d58isg1nv1mex",
+  "slx8xhr41yhms",
+  "s15zyxtf1o9oqeo",
+  "s1ksr1dk1ownk01",
+  "s1we5xoo1vs3oj5",
+  "s1lw1evrafqpgc"
+ ],
+ "checks": [
+  {
+   "language": "en-IN",
+   "clip": "su3agpofj2b2"
+  },
+  {
+   "language": "hi-IN",
+   "clip": "srhwdfd1p1cylq"
+  },
+  {
+   "language": "hi-en",
+   "clip": "ssb206t1uog5eq"
+  },
+  {
+   "language": "te-IN",
+   "clip": "sd7ch4x1kmo8na"
+  }
+ ],
+ "checksum": "1135953925a20abcb92ee322af291b9f3babe40ee42153751ff8a863f635842b"
+}

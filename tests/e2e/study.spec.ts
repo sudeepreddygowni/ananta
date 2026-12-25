@@ -1,0 +1,44 @@
+import { readFile } from "node:fs/promises";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./app";
+
+async function begin(page: Page) {
+  await page.goto("/lab?tab=listen"); await page.getByRole("link", { name: "listening study" }).click();
+  await expect(page.getByRole("button", { name: "I agree, start" })).toBeDisabled();
+  await page.getByRole("checkbox", { name: "English", exact: true }).check(); await page.getByRole("radio", { name: "Headphones or earphones" }).check(); await page.getByRole("radio", { name: "I'm only trying it out" }).check();
+  await page.getByRole("button", { name: "I agree, start" }).click(); await expect(page.getByText("Question 1 of 8")).toBeVisible();
+}
+/** Answers whatever is on the screen. */
+async function answer(page: Page, n: number) {
+  await expect(page.getByText(`Question ${n} of 8`)).toBeVisible(); await expect(page.getByRole("main")).not.toContainText(/Bulbul|latest TTS|Roopa|Shubh|speaker one/);
+  const next = page.getByRole("button", { name: /^(Next|Finish)$/ }); await expect(next).toBeDisabled();
+  for (const b of await page.getByRole("button", { name: /^Play / }).all()) { await b.click(); await expect(b).toContainText("Heard", { ignoreCase: false, timeout: 20_000 }); }
+  const main = page.getByRole("group").first(); await main.getByRole("radio").nth(1).check(); 
+  for (const g of (await page.getByRole("group").all()).slice(1)) { await expect(next).toBeDisabled(); await g.getByRole("radio", { name: /^4 of 5/ }).check(); }
+  await next.click();
+}
+
+test("E22 the listening study runs to the end, survives a refresh, and exports a rehearsal that can't be counted @phone", async ({ page }) => {
+  test.setTimeout(180_000);
+  const asked: string[] = []; page.on("request", (r) => asked.push(r.url())); await begin(page);
+  await answer(page, 1); await answer(page, 2); await expect(page.getByText("Question 3 of 8")).toBeVisible(); await page.reload(); // an interrupted study carries on where it stopped
+  for (let n = 3; n <= 8; n++) await answer(page, n);
+  await expect(page.getByRole("heading", { name: "That was the last question. Thank you." })).toBeVisible();
+  const [d] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save my answers" }).click()]), file = JSON.parse(await readFile(await d.path(), "utf8"));
+  expect(file).toMatchObject({ format: "ananta.study", version: 1, notice: expect.stringContaining("SYNTHETIC"), run: { synthetic: true, questionnaire: 2, corpus: { id: "sample-1", kind: "sample" } } }); expect(file.run.answers).toHaveLength(8);
+  expect(file.run.answers.filter((a: { kind: string }) => a.kind === "check").map((a: { result: string }) => a.result)).toEqual(["passed", "passed"]);
+  expect(asked.filter((u) => /\/api\/(tts|chat|stt)/.test(u))).toEqual([]);
+});
+
+test("E23 a clip that was changed is not played", async ({ page }) => {
+  await page.route("**/voice/*.mp3", async (r) => { const res = await r.fetch(), body = Buffer.from(await res.body()); body[body.length - 1]! ^= 1; await r.fulfill({ response: res, body }); });
+  await begin(page); await page.getByRole("button", { name: "Play the clip" }).click(); await expect(page.getByText(/not the one that belongs here/)).toBeVisible(); await expect(page.getByRole("button", { name: "Play the clip" })).toContainText("Not heard yet");
+});
+
+test("E24 the page a listener loads never holds the answer key", async ({ page }) => {
+  const bodies: Promise<string>[] = []; page.on("response", (r) => { if (/\.js|\/lab\/study/.test(r.url())) bodies.push(r.text().catch(() => "")); });
+  await begin(page); await expect(page.getByRole("button", { name: "Play the clip" })).toBeVisible();
+  const all = (await Promise.all(bodies)).join("\n"); expect(all).toContain("ananta.corpus"); expect(all).not.toContain("corpusChecksum:\""); expect(all).not.toContain('"corpusChecksum":"');
+});
+
+test("E25 a study that isn't here explains itself", async ({ page }) => { await page.goto("/lab/study?run=r-none"); await expect(page.getByRole("heading", { name: "There is no study here" })).toBeVisible(); await page.getByRole("link", { name: "Start from the beginning" }).click(); await expect(page.getByRole("heading", { level: 1 })).toHaveText("Listening study"); });

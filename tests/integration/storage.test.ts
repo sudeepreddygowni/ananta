@@ -5,6 +5,7 @@ import type { AnantaStore } from "@/lib/storage/types";
 import { buildExport, newSession, readExport } from "@/features/simulation/session";
 import { estimateSpeechCredits } from "@/lib/estimate";
 import { node } from "../helpers";
+import { StudyRun } from "@/schemas/study";
 
 let store: AnantaStore;
 let n = 0;
@@ -91,4 +92,15 @@ describe("deleted and damaged records", () => {
     expect(found.nodes.map((n) => n.id).sort()).toEqual([root.id, "ok"].sort());
     expect(found.nodes.some((n) => n.id === found.session.currentNodeId)).toBe(true);
   });
+});
+
+describe("listening study storage", () => {
+  const at = "2026-12-25T10:00:00.000Z", check = (n: number) => ({ kind: "check" as const, item: `check:${n}`, plays: 1, loadMs: 9, at, check: "words" as const, chose: "50000", result: "passed" as const });
+  const run = (answers: number, finished = false): StudyRun => StudyRun.parse({ schema: "ananta.study-run", id: "r-1", listenerId: "L-1", createdAt: at, finishedAt: finished ? at : null, questionnaire: 2, corpus: { id: "sample-1", checksum: "a".repeat(64), kind: "sample" }, seed: 1, synthetic: false, repeat: false, about: { device: "phone", languages: ["en-IN"], practise: null }, answers: Array.from({ length: answers }, (_, n) => check(n)) });
+  it("keeps a run after every answer, so it can be carried on", async () => { await store.saveRun(run(0)); await store.saveRun(run(1)); await store.saveRun(run(2)); expect((await store.getRun("r-1"))!.answers).toHaveLength(2); expect(await store.listRuns()).toHaveLength(1); });
+  it("never lets another tab replace answers or a finished run", async () => {
+    await store.saveRun(run(0)); await store.saveRun(run(2)); await expect(store.saveRun(run(1))).rejects.toThrow("already answered"); await expect(store.saveRun(run(2))).rejects.toThrow("already answered");
+    await store.saveRun(run(3, true)); await expect(store.saveRun(run(4))).rejects.toThrow("already answered"); expect((await store.getRun("r-1"))!.answers).toHaveLength(3);
+  });
+  it("keeps quick tests and study runs apart, and deletes a run when asked", async () => { await store.saveRun(run(1)); expect(await store.listTests()).toEqual([]); expect(await store.getTest("r-1").catch(() => null)).toBeNull(); await store.deleteRun("r-1"); expect(await store.listRuns()).toEqual([]); });
 });

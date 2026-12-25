@@ -1,4 +1,5 @@
 import type { ConversationNode, Experiment, Judgement, ListeningTest, Session, SpeechVariant } from "@/schemas";
+import type { StudyRun } from "@/schemas/study";
 
 /**
  * Everything the app keeps. Screens depend on this interface only.
@@ -25,6 +26,12 @@ export interface AnantaStore {
   getTest(id: string): Promise<ListeningTest | null>;
   saveTest(t: ListeningTest): Promise<void>;
   deleteTest(id: string): Promise<void>;
+
+  /** Listening study. A finished run is never replaced. */
+  listRuns(): Promise<StudyRun[]>;
+  getRun(id: string): Promise<StudyRun | null>;
+  saveRun(r: StudyRun): Promise<void>;
+  deleteRun(id: string): Promise<void>;
 
   deleteEverything(): Promise<void>;
 }

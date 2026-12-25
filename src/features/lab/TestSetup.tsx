@@ -34,6 +34,7 @@ export function TestSetup({ source, voices, a, b }: { source: Source; voices: Vo
         <h2>You won&apos;t know which voice is which</h2>
         <p>Each line plays twice, once per voice, in a shuffled order. Pick the one you prefer. The answer key appears only after the last line.</p>
         <p>Both clips are set to the same loudness, because people tend to prefer the louder one.</p>
+        <p>This is a quick test for yourself. To take part in the research, open the <Link href="/lab/study">listening study</Link>, where everyone hears the same clips and answers the same questions.</p>
       </div>
       <div className={s.testForm}>
         <dl><div><dt>A</dt><dd>{describe(a, voices, only)}</dd></div><div><dt>B</dt><dd>{describe(b, voices, only)}</dd></div></dl>

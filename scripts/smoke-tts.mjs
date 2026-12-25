@@ -1,32 +1,36 @@
 // One paid request to Sarvam's latest TTS model, run by hand on the owner's machine. Never part of the site, the tests or CI.
-//   npm run smoke:tts                                             checks the settings and shows the estimate; sends nothing
-//   npm run smoke:tts -- --price-ceiling=20                       the same, with a price the owner is willing to assume, in credits per 1,000 characters
-//   npm run smoke:tts -- --send --max-credits=2 --balance=1100    sends one request, after the owner has approved it
-// The record and the audio go to private/smoke/, which Git ignores. This prints no private value.
+//   npm run smoke:tts                          shows how many requests it would send, how long, and the cost when it is known. Sends nothing.
+//   npm run smoke:tts -- --rehearse            goes through the whole path against a stand-in. Sends nothing, costs nothing.
+//   npm run smoke:tts -- --send --max-credits=N --balance=N --approved="the owner's words"
+//                                              sends one request. Refused until npm run latest has a confirmed price.
+// The full record and the audio go to private/smoke/latest/, which Git ignores, beside a copy with nothing private in it. This prints no private value.
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { flag, root } from "./ts-loader.mjs";
 
-const send = process.argv.includes("--send"), balance = Number(flag("balance")), out = resolve(root, "private/smoke");
-
+const send = process.argv.includes("--send"), rehearse = process.argv.includes("--rehearse"), balance = Number(flag("balance")), out = resolve(root, "private/smoke/latest");
+if (send && rehearse) { console.error("Refused. Choose --send or --rehearse."); process.exit(1); }
 if (send && !(balance > 0)) { console.error("Refused. Give the balance the dashboard shows now, as --balance=NUMBER."); process.exit(1); }
-if (send && existsSync(out) && readdirSync(out).some((f) => f.endsWith(".json")) && !process.argv.includes("--again")) { console.error("Refused. A request was already recorded in private/smoke. A second one needs a new approval, and --again."); process.exit(1); }
+if (send && existsSync(out) && readdirSync(out).some((f) => f.endsWith(".json")) && !process.argv.includes("--again")) { console.error("Refused. A request to this model was already recorded. A second one needs a new approval, and --again."); process.exit(1); }
 
-const { smoke } = await import("../src/server/smoke.ts");
+const { sanitised, smoke } = await import("../src/server/smoke.ts"), { fakeLatest } = await import("../src/providers/mock/latestFake.ts");
 const { LatestTtsConfig } = await import("../src/providers/sarvam/latestConfig.ts");
-const value = process.env.SARVAM_LATEST_TTS_CONFIG?.trim(), config = value ? LatestTtsConfig.fromEnv(value) : null, ceiling = Number(flag("price-ceiling"));
-// The price is not published. An assumed one is used for this test only, and is written into the record as an assumption.
-const assumed = config && config.creditsPer1000Chars === null && ceiling > 0 ? ceiling : null;
-const latest = assumed ? { ...config, creditsPer1000Chars: assumed } : config;
-const at = new Date().toISOString(), name = resolve(out, at.replace(/[:.]/g, "-"));
-if (send) { mkdirSync(out, { recursive: true }); writeFileSync(`${name}.json`, JSON.stringify({ at, outcome: "started", balanceBefore: balance }, null, 2)); }
-const { audio, raw, ...facts } = await smoke({ apiKey: process.env.SARVAM_API_KEY?.trim() ?? "", latest, fetch, maxCredits: Number(flag("max-credits")), send });
-if (send) {
-  writeFileSync(`${name}.json`, JSON.stringify({ at, ...facts, assumedCreditsPer1000Chars: assumed, balanceBefore: balance, balanceAfter: null }, null, 2));
+const value = process.env.SARVAM_LATEST_TTS_CONFIG?.trim(), real = value ? LatestTtsConfig.fromEnv(value) : null, latest = rehearse && real ? { ...real, creditsPer1000Chars: 0 } : real;
+const options = { apiKey: rehearse ? "rehearsal" : process.env.SARVAM_API_KEY?.trim() ?? "", latest, fetch: rehearse && latest ? fakeLatest(latest) : fetch, maxCredits: rehearse ? 1 : Number(flag("max-credits")), approved: rehearse ? "rehearsal" : flag("approved") };
+if (!rehearse) {
+  // The plan is always shown, even when the price is missing.
+  const plan = await smoke({ ...options, latest: latest && latest.creditsPer1000Chars === null ? { ...latest, creditsPer1000Chars: 0 } : latest, send: false });
+  console.log(JSON.stringify({ requests: plan.requests ?? 0, characters: plan.chars, estimatedCredits: latest?.creditsPer1000Chars == null ? "unknown, so nothing can be sent" : plan.estimatedCredits, privateSettings: Boolean(latest), keySet: Boolean(options.apiKey) }));
+}
+const at = new Date().toISOString(), name = resolve(out, at.replace(/[:.]/g, "-")), started = send && latest?.creditsPer1000Chars != null && options.approved && options.maxCredits > 0;
+if (started) { mkdirSync(out, { recursive: true }); writeFileSync(`${name}.json`, JSON.stringify({ at, outcome: "started", balanceBefore: balance }, null, 2)); }
+const result = await smoke({ ...options, send: send || rehearse }), { audio, raw, ...facts } = result;
+if (started) {
+  writeFileSync(`${name}.json`, JSON.stringify({ at, ...facts, approved: options.approved, balanceBefore: balance, balanceAfter: null }, null, 2));
+  writeFileSync(`${name}.sanitised.json`, JSON.stringify({ at, ...sanitised(result) }, null, 2));
   if (audio) writeFileSync(`${name}.wav`, Buffer.from(audio));
   if (raw) writeFileSync(`${name}.raw.txt`, raw);
 }
-const { warnings, ...shown } = facts;
-console.log(JSON.stringify({ ...shown, ...(assumed && { assumedCreditsPer1000Chars: assumed }), ...(warnings && { warnings: warnings.length }), keySet: Boolean(process.env.SARVAM_API_KEY?.trim()) }, null, 2));
-if (send) console.log("Now read the balance on the Sarvam dashboard and put it in balanceAfter. That is the only real figure for the cost.");
-process.exitCode = facts.outcome === "ok" || facts.outcome === "dry-run" ? 0 : 1;
+console.log(JSON.stringify({ ...sanitised(result), ...(rehearse && { note: "A rehearsal against a stand-in. Nothing was sent, and this says nothing about the model." }) }, null, 2));
+if (started) console.log("Now read the balance on the Sarvam dashboard and put it in balanceAfter. That is the only real figure for the cost.");
+process.exitCode = facts.outcome === "ok" || facts.outcome === "dry-run" || (!send && !rehearse) ? 0 : 1;

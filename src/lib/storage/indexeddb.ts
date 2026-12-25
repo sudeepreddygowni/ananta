@@ -1,6 +1,7 @@
 import { openDB, type DBSchema } from "idb";
 import type { z } from "zod";
 import { ConversationNode, Experiment, ListeningTest, Session } from "@/schemas";
+import { StudyRun } from "@/schemas/study";
 import type { AnantaStore } from "./types";
 
 interface Db extends DBSchema {
@@ -8,7 +9,8 @@ interface Db extends DBSchema {
   nodes: { key: string; value: ConversationNode; indexes: { session: string } };
   audio: { key: string; value: { key: string; owner: string; bytes: ArrayBuffer }; indexes: { owner: string } };
   experiments: { key: string; value: Experiment };
-  tests: { key: string; value: ListeningTest };
+  /** Quick tests and study runs. They share a store so that the database version stays 1, and an earlier release can still open it after a rollback. */
+  tests: { key: string; value: ListeningTest | StudyRun };
 }
 
 /** Records written by an older build, or damaged, are skipped rather than trusted. */
@@ -90,6 +92,18 @@ export async function openStore(name = "ananta"): Promise<AnantaStore> {
     getTest: async (id) => valid(ListeningTest, [await db.get("tests", id)])[0] ?? null,
     async saveTest(t) { await db.put("tests", t); },
     async deleteTest(id) { await db.delete("tests", id); await dropAudio(id); },
+
+    listRuns: async () => newestFirst(valid(StudyRun, await db.getAll("tests"))),
+    getRun: async (id) => valid(StudyRun, [await db.get("tests", id)])[0] ?? null,
+    async saveRun(r) {
+      const tx = db.transaction("tests", "readwrite"), [old] = valid(StudyRun, [await tx.store.get(r.id)]);
+      // Two tabs may hold the same run. Answers are only ever added, so the shorter copy never replaces the longer one.
+      const older = old && (old.finishedAt !== null || old.answers.length >= r.answers.length) && old.answers.length > 0;
+      if (!older) await tx.store.put(r);
+      await tx.done;
+      if (older) throw new Error("already answered");
+    },
+    async deleteRun(id) { await db.delete("tests", id); },
 
     async deleteEverything() {
       const names = ["sessions", "nodes", "audio", "experiments", "tests"] as const;

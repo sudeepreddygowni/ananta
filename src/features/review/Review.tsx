@@ -15,7 +15,7 @@ import { download } from "@/lib/download";
 import { player } from "@/lib/player";
 import { hears } from "@/features/simulation/useSession";
 import { getStore } from "@/lib/storage";
-import type { ConversationNode, Judgement } from "@/schemas";
+import type { Judgement } from "@/schemas";
 import { Another } from "./Another";
 import { Compare } from "./Compare";
 import { normalise } from "./evidence";

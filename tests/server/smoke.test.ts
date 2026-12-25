@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { encodeWav } from "@/lib/wav";
 import { LatestTtsConfig } from "@/providers/sarvam/latestConfig";
-import { smoke } from "@/server/smoke";
+import { fakeLatest } from "@/providers/mock/latestFake";
+import { sanitised, smoke } from "@/server/smoke";
 
 const latest = LatestTtsConfig.schema.parse({
   url: "https://tts.example/v0", model: "secret-name", fields: { text: "t", language: "l", voice: "v", model: "m" }, audioPath: "out", requestIdPath: "id", warningsPath: "notes", voices: { "en-IN": ["one"] },
@@ -11,15 +12,15 @@ const good = { out: Buffer.from(encodeWav(new Float32Array(16000), 16000)).toStr
 function run(over: Partial<Parameters<typeof smoke>[0]> = {}, answer: () => Promise<Response> = async () => Response.json(good)) {
   const sent: string[] = [];
   const fetch = (async (_: string, init: RequestInit) => { sent.push(init.body as string); return answer(); }) as unknown as typeof globalThis.fetch;
-  return { sent, result: smoke({ apiKey: "test-only", latest, fetch, maxCredits: 1, send: true, ...over }) };
+  return { sent, result: smoke({ apiKey: "test-only", latest, fetch, maxCredits: 1, send: true, approved: "Yes, send one.", ...over }) };
 }
 
 describe("one-request smoke test", () => {
   it("sends nothing unless told to", async () => {
     const t = run({ send: false }), r = await t.result;
-    expect(r).toMatchObject({ outcome: "dry-run", estimatedCredits: expect.any(Number), chars: expect.any(Number) }); expect(t.sent).toHaveLength(0);
+    expect(r).toMatchObject({ outcome: "dry-run", requests: 1, estimatedCredits: expect.any(Number), chars: expect.any(Number) }); expect(t.sent).toHaveLength(0);
   });
-  it.each([["a key", { apiKey: "" }], ["the private settings", { latest: null }], ["a price", { latest: { ...latest, creditsPer1000Chars: null } }], ["a limit", { maxCredits: 0 }]])("refuses without %s", async (_, over) => {
+  it.each([["a key", { apiKey: "" }], ["the private settings", { latest: null }], ["a price", { latest: { ...latest, creditsPer1000Chars: null } }], ["a limit", { maxCredits: 0 }], ["the owner's approval", { approved: " " }]])("refuses without %s", async (_, over) => {
     const t = run(over); expect((await t.result).outcome).toBe("refused"); expect(t.sent).toHaveLength(0);
   });
   it("refuses when the estimate is above the limit", async () => { const t = run({ maxCredits: 0.001 }); expect(await t.result).toMatchObject({ outcome: "refused", reason: expect.stringMatching(/limit/) }); expect(t.sent).toHaveLength(0); });
@@ -36,6 +37,13 @@ describe("one-request smoke test", () => {
   it("keeps an answer it could not read, because it was paid for", async () => {
     const t = run({}, async () => Response.json({ odd: 1 })), r = await t.result;
     expect(r).toMatchObject({ outcome: "failed", status: 200, reason: "model_invalid", raw: '{"odd":1}' }); expect(t.sent).toHaveLength(1);
+  });
+  it("shares nothing private about a request", async () => {
+    const r = await run().result, shown = JSON.stringify(sanitised(r)); expect(shown).not.toMatch(/secret-name|req-1|tts\.example|~w~/); expect(sanitised(r)).toMatchObject({ outcome: "ok", requests: 1, warnings: 1 });
+  });
+  it("runs from end to end against the stand-in, with nothing sent", async () => {
+    const r = await smoke({ apiKey: "test-only", latest, fetch: fakeLatest(latest), maxCredits: 1, send: true, approved: "rehearsal" }); expect(r).toMatchObject({ outcome: "ok", status: 200, warnings: [] }); expect(r.audioSec).toBeGreaterThan(0.3);
+    expect(await smoke({ apiKey: "test-only", latest, fetch: fakeLatest(latest, { status: 422 }), maxCredits: 1, send: true, approved: "rehearsal" })).toMatchObject({ outcome: "failed", reason: "voice_off", status: 422 });
   });
   it("records a dropped connection as having no status", async () => { const t = run({}, async () => { throw new TypeError("x"); }); expect(await t.result).toMatchObject({ outcome: "failed", status: null }); });
 });
