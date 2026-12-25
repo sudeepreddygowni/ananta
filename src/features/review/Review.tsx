@@ -188,7 +188,7 @@ function Loaded({ session, nodes, goTo, audioFor, assess, explainIn }: Loaded & 
 
           <section className={s.glance} aria-labelledby="glance">
             <h2 id="glance">This path, turn by turn</h2>
-            <div className={s.scroll} tabIndex={0} role="group" aria-label="Table of turns">
+            <div className={s.scroll} role="group" aria-label="Table of turns">
               <table>
                 <thead><tr><th scope="col">Turn</th>{scenario.questions.map((q) => <th key={q.id} scope="col" lang={explained}>{explainQuestion(q, learnIn).label}</th>)}{session.scenarioId === "offer" && <th scope="col">Offer after</th>}</tr></thead>
                 <tbody>

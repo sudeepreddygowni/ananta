@@ -15,7 +15,7 @@ const NEVER = /\b(?:married|marriage|pregnan\w*|religio\w*|caste|how old|your ag
 /** Names in the middle of a sentence that nobody gave. Only Latin letters have capitals, so other scripts are checked by figures and by the person. */
 export function inventsNames(text: string, known: string): boolean {
   const given = new Set(known.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []), fine = new Set(["i", "cv", "english", "hindi"]);
-  return text.split(/(?<=[.!?:])\s+/).some((s) => (s.match(/[\p{L}\p{N}]+(?:['’]\p{L}+)?/gu) ?? []).slice(1).some((w) => { const plain = w.toLowerCase().replace(/['’].*$/, ""); return /^\p{Lu}/u.test(w) && !given.has(plain) && !fine.has(plain); }));
+  return text.split(/(?<=[.!?:])\s+/).some((s) => (s.match(/[\p{L}\p{N}]+(?:['’]\p{L}+)?/gu) ?? []).slice(1).some((w) => { const plain = w.toLowerCase().split(/['’]/)[0]!; return /^\p{Lu}/u.test(w) && !given.has(plain) && !fine.has(plain); }));
 }
 const plainWords = (s: string) => (s.normalize("NFC").toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).join(" ");
 /** What is wrong with a question, or null. "fact" is a figure or a name that nobody gave. */

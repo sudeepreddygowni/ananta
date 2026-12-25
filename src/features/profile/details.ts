@@ -11,18 +11,20 @@ export const KINDS: { id: DetailKind; label: string; many: string; example: stri
 export const SURE = 0.8;
 
 /** Contact details, birth dates and family details have no place in an interview, so they are dropped even when a reader returns them. */
-const PRIVATE = /\S+@\S+\.\S+|\+\d[\d\s()-]{8,}\d|(?<!\d)[6-9]\d{4}[\s-]?\d{5}(?!\d)|\d{10,}|\b(?:born|d\.?o\.?b|date of birth|marital status|religion|caste|passport|aadhaar)\b|(?:father|mother|husband|wife)['’]?s name/i;
+const PRIVATE = /\+\d[\d\s()-]{8,}\d|(?<!\d)[6-9]\d{4}[\s-]?\d{5}(?!\d)|\d{10,}|\b(?:born|d\.?o\.?b|date of birth|marital status|religion|caste|passport|aadhaar)\b|(?:father|mother|husband|wife)['’]?s name/i;
 
-export const isPrivate = (text: string) => PRIVATE.test(text);
+/** Something before an @, and a dot with something on both sides after it. Read word by word, so no text can make it slow. */
+const isAddress = (word: string) => { const at = word.indexOf("@", 1), dot = at < 0 ? -1 : word.indexOf(".", at + 2); return dot > 0 && dot < word.length - 1; };
+export const isPrivate = (text: string) => PRIVATE.test(text) || text.split(/\s/).some(isAddress);
 /** A pasted job description often ends with a recruiter's address and number. */
-export const withoutContacts = (text: string) => text.replace(/\S+@\S+\.\S+|(?:\+\d{1,3}[\s-]?)?\d[\d\s()-]{8,}\d/g, "").trim();
+export const withoutContacts = (text: string) => text.replace(/\S+/g, (word) => (isAddress(word) ? "" : word)).replace(/(?:\+\d{1,3}[\s-]?)?\d[\d\s()-]{8,}\d/g, "").trim();
 
 /** Cleans what a reader found: one plain line each, nothing private. The same words are kept once, under the first heading, even when a reader puts them in another order. */
 export function tidy(found: Found[]): Found[] {
   const seen = new Set<string>();
   return found.flatMap((f) => {
     const text = plainText(f.text).slice(0, 200).trim(), key = /\d/.test(text) ? text.toLowerCase() : (text.toLowerCase().match(/[\p{L}\p{M}]+/gu) ?? [text]).sort().join(" ");
-    if (!text || PRIVATE.test(text) || seen.has(key)) return [];
+    if (!text || isPrivate(text) || seen.has(key)) return [];
     seen.add(key);
     return [{ ...f, text }];
   }).slice(0, MAX_DETAILS);

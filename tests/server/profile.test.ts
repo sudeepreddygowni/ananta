@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { COOKIE, issueToken } from "@/server/access";
 import { checkPlan } from "@/features/profile/plan";
-import { tidy } from "@/features/profile/details";
+import { isPrivate, tidy, withoutContacts } from "@/features/profile/details";
 import { SCENARIOS } from "@/features/scenarios/data";
 import { initialState } from "@/features/simulation/engine/reducer";
 import { encodeWav } from "@/lib/wav";
@@ -196,4 +196,17 @@ describe("which need of the job a question tests", () => {
     { topic: "result", question: "What changed because of the dashboard?", detail: 1, requirement: null }, { topic: "reflection", question: "How would you use Python here?", detail: null, requirement }] }, i)?.questions.at(-1)?.requirement;
   it("is named by its words, because a real model miscounted its own list", () => { expect(plan("comfortable with Python")).toBe("job-2"); expect(plan("Write SQL queries.")).toBe("job-1"); });
   it("is never guessed", () => { expect(plan("ten years of Rust")).not.toBe("job-1"); expect(plan("ten years of Rust")).not.toBe("job-2"); });
+});
+
+describe("text that was pasted to be awkward", () => {
+  const quick = (work: () => unknown) => { const from = performance.now(); work(); return performance.now() - from; };
+  it("never freezes the page while contacts are taken out", () => {
+    const at = "a@".repeat(1000); expect(quick(() => withoutContacts(at))).toBeLessThan(100); expect(quick(() => isPrivate(at))).toBeLessThan(100);
+    expect(withoutContacts(at)).toBe(at);
+  });
+  it("still takes the same contacts out", () => {
+    expect(withoutContacts("Write to <hr@firm.co.in>, or call +91 98765 43210. Python 3.12 @ night, me@home")).toBe("Write to  or call . Python 3.12 @ night, me@home");
+    for (const t of ["a@b.c", "x a@@b.c", "@a@b.c"]) expect(isPrivate(t), t).toBe(true);
+    for (const t of ["@b.c", "a@.c", "a@b.", "a@b", "a@ b.c", "a.b@c"]) expect(isPrivate(t), t).toBe(false);
+  });
 });

@@ -19,7 +19,8 @@ export const mockDescriber: Describer = {
 
 /** Lines of a job description that say what somebody must do or know. */
 const ASKS = /\b(?:need|will|must|should|able to|can|experience|skills?|knowledge|familiar|comfortable|understand\w*|responsible)\b/i;
-export const askedFor = (job: string): string[] => job.split(/\n+|(?<=[.;])\s+/).map((l) => l.replace(/^[\s•*·–-]+/, "").replace(/[\s.;]+$/, "")).filter((l) => l.length >= 12 && l.length <= 200 && ASKS.test(l)).slice(0, 5);
+const withoutEnd = (l: string) => { let end = l.length; while (end && /[\s.;]/.test(l[end - 1]!)) end--; return l.slice(0, end); };
+export const askedFor = (job: string): string[] => job.split(/\n+|(?<=[.;])\s+/).map((l) => withoutEnd(l).replace(/^[\s•*·–-]+/, "")).filter((l) => l.length >= 12 && l.length <= 200 && ASKS.test(l)).slice(0, 5);
 
 /** Fixed questions around the person's own words. No model wrote them. They exist in English only. */
 export const mockPlanner: InterviewPlanner = {

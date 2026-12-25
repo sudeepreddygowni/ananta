@@ -13,7 +13,7 @@ export function splitText(text: string, most = MOST): string[] {
   const parts: string[] = [];
   for (let rest = text.trim(); rest; ) {
     if (rest.length <= most) { parts.push(rest); break; }
-    const head = rest.slice(0, most + 1), ends = [...head.matchAll(/[.!?।॥]+(?=\s)/g)].map((m) => m.index + m[0].length).filter((n) => n <= most);
+    const head = rest.slice(0, most + 1), ends = [...head.matchAll(/[.!?।॥](?=\s)/g)].map((m) => m.index + m[0].length).filter((n) => n <= most);
     const cut = ends.at(-1) ?? (head.lastIndexOf(" ") > 0 ? head.lastIndexOf(" ") : most);
     parts.push(rest.slice(0, cut).trim()); rest = rest.slice(cut).trim();
   }

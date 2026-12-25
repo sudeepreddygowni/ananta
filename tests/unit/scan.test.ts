@@ -14,6 +14,8 @@ describe("publication scan", () => {
   it("finds personal details", () => {
     expect(rules(fake("someone", "@gmail.com"))).toContain("email address");
     expect(rules(fake("/Users", "/someone/file"))).toContain("local path");
+    expect(rules(fake("noreply", "@github.com"))).toEqual([]); // GitHub signs its own merge commits with this
+    expect(rules(fake("someone", "@github.com"))).toContain("email address"); expect(rules(fake("x.noreply", "@github.com"))).toContain("email address");
   });
   it("finds private terms without repeating them in the report", () => {
     const found = findProblems("a.md", "one\nuses Secret-Model here", ["secret-model"]);

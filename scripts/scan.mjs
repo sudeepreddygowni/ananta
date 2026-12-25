@@ -13,7 +13,7 @@ const RULES = [
   ["private key", /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
   ["web token", /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\./],
   ["filled secret variable", /\b(?:SARVAM_API_KEY|SARVAM_LATEST_TTS_CONFIG|ANANTA_SESSION_SECRET|ANANTA_DEMO_CODE|VERCEL_TOKEN)\s*[=:]\s*["']?[A-Za-z0-9+/_-]{6,}/],
-  ["email address", /\b[\w.+-]+@(?!example\.(?:com|org)|users\.noreply\.github\.com|anthropic\.com)[\w-]+\.(?:com|in|org|net|io|ai|dev)\b/],
+  ["email address", /\b(?!(?<![\w.+-])noreply@github\.com\b)[\w.+-]+@(?!example\.(?:com|org)|users\.noreply\.github\.com|anthropic\.com)[\w-]+\.(?:com|in|org|net|io|ai|dev)\b/],
   ["local path", /(?:\/Users\/|\/home\/)(?!runner\b)[a-z][\w.-]+\//i],
   ["unpublished model name", /\bbulbul:(?!v1\b|v2\b|v3(?:-beta)?(?![\w-])|v4-flash\b)[\w.-]+/i],
 ];

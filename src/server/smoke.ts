@@ -45,7 +45,7 @@ export async function smoke({ apiKey, latest, fetch, maxCredits, send, approved,
     status = res.status;
     raw = await res.clone().text();
     let body: unknown; try { body = JSON.parse(raw); } catch { /* not JSON, and kept as it came */ }
-    seen = { fields: body && typeof body === "object" ? Object.keys(body).sort() : [], headers: [...res.headers.keys()] };
+    seen = { fields: body && typeof body === "object" ? Object.keys(body).sort((a, b) => a.localeCompare(b)) : [], headers: [...res.headers.keys()] };
     return res;
   }) as typeof globalThis.fetch;
   const started = performance.now(), took = () => Math.round(performance.now() - started);

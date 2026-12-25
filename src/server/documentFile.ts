@@ -38,7 +38,7 @@ function jpegSize(b: Buffer) {
 const type = (dict: string, name: string) => new RegExp(`/Type\\s{0,20}/${name}(?![A-Za-z])`).test(dict);
 const ref = (dict: string, key: string) => { const m = new RegExp(`/${key}\\s{0,20}(\\d{1,10})\\s{1,20}\\d{1,5}\\s{1,20}R(?![A-Za-z])`).exec(dict); return m ? Number(m[1]) : null; };
 /** A PDF name may spell its letters as numbers. */
-const named = (dict: string) => dict.replace(/#([0-9a-f]{2})/gi, (_, h: string) => String.fromCharCode(parseInt(h, 16)));
+const named = (dict: string) => dict.replace(/#([0-9a-f]{2})/gi, (_, h: string) => String.fromCharCode(Number.parseInt(h, 16)));
 
 /**
  * Counts pages by walking the page tree, so it needs no PDF library and never runs or draws anything in the file. Unpacking is

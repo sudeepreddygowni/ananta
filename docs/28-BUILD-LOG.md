@@ -53,13 +53,15 @@ Approved by the owner: the pilot, the product tests and a release in sample mode
 
 **Database.** `0002_services.sql` is applied to the shared database, after a rehearsal there that was rolled back.
 
-**Found by the real answers, and fixed**
+**Found and fixed**
 
 | Defect | Test |
 | --- | --- |
 | Our Hindi feedback, machine translated, changed its meaning. Feedback now uses our own Hindi and Telugu wording | `languages.test.ts` |
 | A CV line filed under two headings appeared twice | `profile.test.ts` |
 | A question about the job's first need would have been dropped, because the model counted from 0 | `profile.test.ts` |
+| Found by SonarCloud, not by the answers: a crafted job description could freeze the person's own page for 20 seconds while contacts were taken out | `profile.test.ts` |
+| The publication scan refused GitHub's own merge commits, because of GitHub's address in them. Only that exact address is allowed | `scan.test.ts` |
 
 **Token Factory.** Nothing added. The rule needs a person's blind choice, which is open.
 

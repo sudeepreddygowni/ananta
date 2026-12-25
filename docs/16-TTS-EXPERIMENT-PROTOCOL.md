@@ -107,6 +107,18 @@ Steps 1 to 3 are done (25 December 2026). Step 5 needs the owner's yes in chat.
 
 If the latest checkpoint of Sarvam's TTS model can't be used in time, run the same study with `sample-1` and describe it as what it is: two speakers of one released model.
 
+## Guide for a session with a real listener
+
+**Nobody has taken part yet.** This is for whoever runs the session, once all 36 clips exist and a fluent reader has approved them.
+
+- **Who:** 5 to 12 adults who understand English, Hindi or both. Not anyone who made or tuned the voices, and not the owner, who has heard the pilot. Each person picks only languages they understand well.
+- **Before:** close other sound, plug in headphones, open the study in a fresh Chrome profile, and set a comfortable volume with a sample clip. The profile starts empty, so nobody sees another person's answers.
+- **Say:** "You'll hear short lines and answer a few questions. There are no right answers. We save your answers with a random code and no name. You can stop at any time, and nothing is lost if you do."
+- **Don't say** which voices are compared, how many there are, what we expect, or what others chose. If asked, answer after the last question.
+- **During:** sit where you can't see the screen. Help with the page only, never with an answer.
+- **After:** save the file into `experiments/listeners/`. Don't write a name on it or keep a list of who took part. A person who wants their answers removed says so before leaving, because the file can't be traced to them later.
+- **Report** everyone who started, everyone who stopped early, and how many passed both attention checks. Nobody is removed for failing one: results are given for everyone, and again for those who passed. Don't look at results before the last session, and don't add people because of what they show.
+
 ## The pilot, checked by code
 
 All eight were made at the first request, in the same format, and played to the end in Chromium. Nothing looks cut off, silent, clipped or damaged. The figures for time, sound level and cost are kept privately until Sarvam says they may be published. **This says nothing about pronunciation, naturalness or which voice is better.** Four clips a side are too few to compare speed.
