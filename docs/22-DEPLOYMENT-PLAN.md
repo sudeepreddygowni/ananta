@@ -10,12 +10,12 @@ Limits read from Vercel's documentation on 25 December 2026.
 | Project | `ananta`, under the owner's personal team, Hobby plan |
 | Settings | Next.js, Node 24.x, functions in Mumbai (`bom1`) |
 | Variables | `ANANTA_PROVIDER_MODE=mock` and `ANANTA_LIVE_ENABLED=false` in production, preview and development. No key is stored |
-| Deployment method | By command, from a clean clone of `main`. **Pushing does not deploy yet** |
+| Deployment method | Automatic. GitHub is connected, so **every push to `main` is published at once, without waiting for CI**. Run every check before pushing |
 | Protection | Production address is public. Per-deployment addresses need a Vercel sign-in |
 
-**To turn on automatic deployment:** the owner connects GitHub at Vercel → Account Settings → Authentication, as `sudeepreddygowni`, and gives Vercel access to only the `ananta` repository. Then connect the repository under the project's Settings → Git, with `main` as the production branch.
+First seen on 25 December 2026, when commit `9c8f557` deployed itself.
 
-**Until then**, after CI passes on `main`:
+**By hand**, if the connection fails, after CI passes on `main`:
 
 ```bash
 git clone https://github.com/sudeepreddygowni/ananta.git /tmp/ananta-release && cd /tmp/ananta-release

@@ -1,6 +1,6 @@
 # 29. Handoff
 
-**Updated:** 25 December 2026. **Phase:** the whole product works with real models on the development machine and on fixtures in public. The brand is frozen. **Credits used:** about 13.7 of the 100 approved for development.
+**Updated:** 25 December 2026. **Phase:** the whole product works with real models on the development machine and on fixtures in public. The brand is frozen. **Credits used:** about 14.6 of the 100 approved for development.
 
 ## State
 
@@ -10,7 +10,7 @@
 | Live site | https://ananta-two.vercel.app, mock mode |
 | Last commit with app changes | Run `git log -1` |
 | CI | Check with `gh run list` |
-| Deployment | Works, by command. Automatic deployment waits for the owner ([22](22-DEPLOYMENT-PLAN.md)) |
+| Deployment | Automatic on every push to `main`, without waiting for CI ([22](22-DEPLOYMENT-PLAN.md)) |
 | Progress | 51% before the live work, calculated in [24](24-IMPLEMENTATION-PLAN.md) and not recalculated since |
 
 Requirement status is in [02](02-PRODUCT-REQUIREMENTS.md), evidence is in the [build log](28-BUILD-LOG.md) and the [integration checks](../experiments/integration/2026-12-25.md).
@@ -34,10 +34,9 @@ Requirement status is in [02](02-PRODUCT-REQUIREMENTS.md), evidence is in the [b
 | 1 | The latest TTS model's price or free allowance, from Sarvam or the organiser | First request to it, and the TTS study |
 | 2 | Read the dashboard balance again and compare it with the ledger | Real cost |
 | 3 | Approve live access on the public site | Judges trying it live |
-| 4 | Connect GitHub to Vercel | Automatic deployment |
-| 5 | Find a fluent reader for Hindi and Telugu | Submission |
-| 6 | Ask the organiser whether latest TTS audio may be shown in public | Public demo |
-| 7 | Choose a licence | Submission |
+| 4 | Find a fluent reader for Hindi and Telugu | Submission |
+| 5 | Ask the organiser whether latest TTS audio may be shown in public | Public demo |
+| 6 | Choose a licence | Submission |
 
 ## Biggest risks
 
@@ -69,7 +68,7 @@ It builds, allows live calls and serves `http://localhost:3200/scenarios` to thi
 npm run live -- --code
 ```
 
-Use Chrome. Press Ctrl+C in the first terminal to stop, which also switches live calls off. The tests always use fixtures, whatever `.env.local` says.
+Use Chrome. Press Ctrl+C in the first terminal to stop, or run `npm run live -- --stop` anywhere. Both switch live calls off. The tests always use fixtures, whatever `.env.local` says.
 
 ## Next task
 

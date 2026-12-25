@@ -6,7 +6,7 @@ Newest first. Record facts only: what was done, the evidence, and what failed.
 
 | Date | Run | Estimated | Actual (dashboard) | Approved by |
 | --- | --- | --- | --- | --- |
-| 25 Dec 2026 | 57 replies looking for broken answers (0.91), and three spoken conversations in Chrome (2.05) | 3.0 | Read the dashboard again | Owner, up to 100 credits |
+| 25 Dec 2026 | 57 replies looking for broken answers (0.91), three spoken conversations in Chrome (2.05), help and branching (0.97) | 3.9 | Read the dashboard again | Owner, up to 100 credits |
 | 25 Dec 2026 | Integration checks, tuning and four whole journeys, released models only | 10.5 | Read the dashboard again | Owner, up to 100 credits |
 | 25 Dec 2026 | First four requests: speech, speech to text, a reply, feedback | 0.250 | 0.24, if the balance was 1,100 before | Owner, up to 5 credits |
 | 25 Dec 2026 | Phase 00 | 0 | 0 by design; dashboard not checked | n/a |
@@ -37,6 +37,8 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 - **Microphone and sound, in Chrome with a simulated microphone:** allowed, level, playback, blocked, question closed, blocked by macOS, no microphone, in use, voice starting after Begin, and a request to press Play after a reload.
 - **Spoken conversations in Chrome:** English, Hindi and Telugu, each heard, answered twice, spoken and reviewed. Saved recordings made by a model were used, not a person's voice.
 - **First-time review.** The live access code moved above the choices it changes. The page says why Begin is not ready. Each language says what has been tried, and that no fluent speaker has checked it.
+- **Help, other ways to answer, branching and review** with real models: the first answer stayed, and the new one became its sibling.
+- **Public site.** GitHub deployed this commit by itself. The site stays in mock mode, a live request is refused with `live_off`, and Vercel holds no key.
 - **Commands.** `npm run live`, `npm run latest` and `npm run production`. A price of zero now means confirmed free, and no price still means closed.
 
 ## 25 December 2026: real models, and a shared database
