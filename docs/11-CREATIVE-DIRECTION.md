@@ -14,7 +14,15 @@ A conversation is usually shown as a scroll that only moves forward. ANANTA draw
 
 ## The artwork is data
 
-The landing artwork draws a real fixture session through the same graph structure the app uses: characters on a grid, denser where a turn is longer, linked where one turn led to another. When a sample clip plays, its measured loudness travels along the links. If it cannot be traced to data, we do not draw it.
+The landing page has three drawings that tell one story:
+
+| Section | Drawing | What is real |
+| --- | --- | --- |
+| Hero | An endless network drawn in characters. Wherever you stand is the centre | The pattern is decoration. The lines on it are shortened from the sample conversation |
+| Answer it twice | One bundle of threads that parts in two | The question, both answers, both replies and both figures come from the sample conversation |
+| Nothing you say is lost | The conversation map, drawn with the same threads | Every point, link, figure and outcome. A link is thicker when more endings lie beyond it |
+
+The sample is a 21-turn conversation produced by the app's own engine, and it carries the Fixture label.
 
 ## The signature moment
 

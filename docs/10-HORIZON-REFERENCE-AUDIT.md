@@ -46,7 +46,7 @@ Limits: network positions have no text equivalent beyond a list of joined nodes,
 | Horizon | ANANTA |
 | --- | --- |
 | The network is an infinite pattern with labels placed on it | The graph is the user's actual session |
-| WebGL2 required for the look | One Canvas 2D character renderer for the artwork and the working map. A 2D canvas keeps its last picture, so it cannot go black. Real buttons and a text list carry the content |
+| WebGL2 required, nothing shown without it | WebGL2 for the two dense drawings on the landing page, with a still picture where WebGL2 is missing. Canvas 2D for both maps. Real buttons and a text list carry the content |
 | Latin type only | Latin and Devanagari designed together |
 | Text over artwork | Text always on a solid surface |
 | Movement on pointer only | Movement from real audio and real branching |
@@ -59,6 +59,22 @@ On 25 December the organiser told the owner to include the interface in the comm
 | --- | --- | --- |
 | The Horizon file | Design study made before the hackathon. Creation date not claimed here | No. The original is kept unchanged, outside the repository |
 | Palette, type pairing, scale, "where you stand is the centre", hyperbolic network drawn in characters | Horizon | Yes, as design principles and colour values |
-| Hyperbolic geometry, endless tree, character renderer, map layout, every screen and all copy | Written during the hackathon, from 25 December 2026 | Yes. The commits show when |
-| Horizon source, shader, images, embedded fonts, React Bits components | Horizon | No. None was copied |
-| Fonts | Google Fonts, SIL Open Font License | Loaded by `next/font` at build time |
+| Hyperbolic tiling, shaders, character renderers, woven threads, map layouts, every screen and all copy | Written during the hackathon, from 25 December 2026 | Yes. The commits show when |
+| The Continuum file (`ANANTA 001`) | Design study made before the hackathon. Creation date not claimed here | No. The original is kept unchanged, outside the repository |
+| The idea of one conversation as a bundle of fine threads that can part | Continuum | Yes, as a principle. Used in "Answer it twice" and the conversation map |
+| Source, shaders, images, embedded fonts, React Bits components | Horizon and Continuum | No. None was copied |
+| `public/art/*.webp` | Pictures of our own drawings, made on 25 December 2026 | Yes |
+| Fonts | Google Fonts, SIL Open Font License | Latin loaded by `next/font` at build time. Devanagari and ₹ are cut-down copies in `src/app/fonts`, with their sources listed there |
+
+## Second comparison, Phase 02.6
+
+The first landing page kept Horizon's idea but lost its quality: the network was too large, pale and cropped. We looked at both references again at 1440 × 900 and 390 × 844.
+
+| Quality | Horizon | Phase 02 | Now |
+| --- | --- | --- | --- |
+| Pattern | Triangles, seven around each point | An open tree | Triangles, seven around each point |
+| Characters across a 1440 px screen | About 206 | Far fewer | About 206 |
+| Shape | Whole curve of the disc visible on the left | Cropped to a few links | Whole curve visible on the left, whole disc on phones |
+| Contrast | Dense cobalt links on a dotted ground | Pale | Dense cobalt links on a dotted ground |
+
+From Continuum we took one thing: a conversation as many fine threads that travel together. Its layout, copy and code are not used.

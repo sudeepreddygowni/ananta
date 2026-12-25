@@ -60,7 +60,7 @@ Everything below was tested **on mock providers**. Verified means the criterion 
 
 ## P2: drop without regret
 
-Streaming playback, WebGL artwork, long-dialogue consistency study, Telugu scenario text, printable report, pronunciation dictionary, round-trip transcription check, a third TTS condition.
+Streaming playback, long-dialogue consistency study, Telugu scenario text, printable report, pronunciation dictionary, round-trip transcription check, a third TTS condition.
 
 ## Out of scope
 

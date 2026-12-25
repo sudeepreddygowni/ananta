@@ -54,6 +54,8 @@ Tools: Vitest for unit and integration, Playwright for end-to-end, axe for acces
 
 Screens: landing, scenarios, simulation (idle, recording, thinking, failed), review, compare, lab, listen. Check for sideways scroll, cut text, hidden reply controls, and Devanagari clipping.
 
+Landing artwork: it is drawn, survives a resize, stops off screen, stops with "Pause motion" and with reduced motion, and becomes a still picture without WebGL2. The map answers to pointer, keyboard and list. Passing these tests does not approve a drawing: look at it, still and moving, at the eight sizes.
+
 The results below are automatic checks for sideways scroll and visible reply controls. Screenshots were read at 320, 768, 1024 and 1920. Devanagari clipping has no test.
 
 | Viewport | Result | | Viewport | Result |

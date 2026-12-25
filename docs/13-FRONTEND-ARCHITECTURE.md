@@ -33,7 +33,7 @@ Impossible combinations therefore cannot be represented.
 ## Conversation graph
 
 - **Layout:** a hyperbolic tree. The current turn is at the centre, its past runs upward, and distant turns shrink towards the edge.
-- **Rendering:** the same Canvas 2D character renderer as the landing artwork draws the links; real HTML buttons are the nodes. No graph library.
+- **Rendering:** a Canvas 2D character renderer draws the links; real HTML buttons are the nodes. No graph library.
 - **Keyboard:** the graph is one tab stop. Arrow keys move to parent, child and siblings; Enter opens; F forks.
 - **Outline:** the same tree as nested lists, always in the page. It is the default below 600 px and available everywhere through "Show as list".
 - **Node name read aloud:** "Turn 3, branch B, you said: I led the migration. Has feedback."
@@ -49,17 +49,18 @@ Impossible combinations therefore cannot be represented.
 | Layout shift | 0.05 |
 | Artwork frame cost | 6 ms on the owner's MacBook Air; stops when off screen or the tab is hidden |
 
-**Measured on the live site, 25 December 2026** (headless Chromium, 390 × 844, compressed transfer):
+**Measured after Phase 02.6, 25 December 2026** (headless Chromium, 390 × 844, compressed transfer):
 
-| Measure | Result | Within budget |
-| --- | --- | --- |
-| JavaScript on `/` | 207 KB | **No**, 47 KB over |
-| Fonts on `/` | 187 KB | **No**, 67 KB over. `/scenarios` loads 381 KB because it shows Devanagari |
-| Largest Contentful Paint, 1.6 Mbps and processor slowed four times | 1.1 to 1.3 s, two runs | Yes |
-| Layout shift | 0 | Yes |
-| Artwork frame cost | 5 ms on phone size, 12 ms at 1440 × 900 | **Not on wide screens.** It draws at most 30 pictures a second while moving, and none at rest |
+| Measure | Before | Now | Within budget |
+| --- | --- | --- | --- |
+| JavaScript needed to open `/` | 195 KB | 172 KB | **No**, 12 KB over. About 135 KB is the framework |
+| JavaScript for other pages, fetched quietly afterwards | 12 KB | 51 KB | Not budgeted |
+| Fonts on `/` | 187 KB | 87 KB | Yes |
+| Fonts on `/scenarios`, which shows Devanagari | 381 KB | 172 KB | Devanagari only when needed |
+| Layout shift | 0 | 0 | Yes |
+| Largest Contentful Paint, 1.6 Mbps and processor slowed four times | 1.1 to 1.3 s, live site | 0.7 s, this computer | Yes. The two are not comparable: the live site adds network time |
 
-Most of the JavaScript is the framework. Lighthouse and real devices have not been used.
+What changed: ₹ alone was fetching a 90 KB font file, so it now has its own 1 KB file. Devanagari keeps one weight. The landing page no longer loads validation or browser storage. Artwork timing is in [15](15-MOTION-AND-INTERACTION.md). Lighthouse and real devices have not been used.
 
 ## Fallbacks
 
@@ -67,6 +68,7 @@ Most of the JavaScript is the framework. Lighthouse and real devices have not be
 | --- | --- |
 | JavaScript | Landing and research text come from the server. **Not built:** a notice in the app that it needs JavaScript |
 | Canvas | No drawing. The buttons and the text list still work |
+| WebGL2 | A still picture of the same drawing |
 | Reduced motion | Final states appear at once; no scroll-linked movement |
 | IndexedDB (blocked storage) | **Not built.** Planned: the session works in memory with a clear warning |
 | Network | Current session stays readable and replayable; sending fails with a reason and keeps the words |

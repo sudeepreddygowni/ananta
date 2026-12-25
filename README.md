@@ -8,7 +8,9 @@ Ananta is a multilingual conversation simulator with a speech experiment lab. Yo
 
 **Live, in mock mode:** [ananta-two.vercel.app](https://ananta-two.vercel.app) · [![CI](https://github.com/sudeepreddygowni/ananta/actions/workflows/ci.yml/badge.svg)](https://github.com/sudeepreddygowni/ananta/actions/workflows/ci.yml)
 
-![The landing page: the word Ananta under a network of conversation turns](docs/images/landing.png)
+![The landing page: the word Ananta over an endless blue network of conversation turns](docs/images/landing.png)
+
+![A map of 21 conversation turns, with the chosen route in blue](docs/images/atlas.png)
 
 | One moment, answered twice | The workspace |
 | --- | --- |
@@ -87,7 +89,9 @@ Then open http://localhost:3000.
 src/app/                  pages and API routes
 src/features/simulation/  engine (pure functions), session, workspace
 src/features/graph/       the conversation map
-src/features/network/     hyperbolic geometry and the character renderer
+src/features/landing/     hero, threads and map on the first page
+src/features/art/         runs artwork only while it is visible
+src/features/network/     hyperbolic geometry and the character renderers
 src/features/review/      evidence, outcome, comparison
 src/features/lab/         comparison bench, blind test, results
 src/providers/            interfaces and mocks
@@ -97,7 +101,7 @@ tests/                    unit, integration, end-to-end
 docs/                     decisions, plans, build log
 ```
 
-Built with Next.js, React, TypeScript, Zod and idb. The artwork is our own Canvas 2D code, with no graphics or animation library.
+Built with Next.js, React, TypeScript, Zod and idb. The artwork is our own WebGL2 and Canvas 2D code, with no graphics or animation library.
 
 ## Known limits
 

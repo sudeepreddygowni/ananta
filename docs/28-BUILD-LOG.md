@@ -7,7 +7,7 @@ Newest first. Record facts only: what was done, the evidence, and what failed.
 | Date | Run | Estimated | Actual (dashboard) | Approved by |
 | --- | --- | --- | --- | --- |
 | 25 Dec 2026 | Phase 00 | 0 | 0 by design; dashboard not checked | n/a |
-| 25 Dec 2026 | Phases 01, 02 and 02.5 | 0 | 0 by design: no adapter exists and no key was used; dashboard not checked | n/a |
+| 25 Dec 2026 | Phases 01, 02, 02.5 and 02.6 | 0 | 0 by design: no adapter exists and no key was used; dashboard not checked | n/a |
 
 ## Verified requirements
 
@@ -23,6 +23,38 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 | typescript 6.0.2, eslint 9, eslint-config-next, type packages | Checks. TypeScript 7 and ESLint 10 did not work with the Next.js lint rules |
 | vitest, fake-indexeddb | Unit and storage tests |
 | @playwright/test, @axe-core/playwright | Browser and accessibility tests |
+
+## 25 December 2026: Phase 02.6, landing artwork
+
+**Done**
+
+- Hero redrawn at the reference's density and shape, in WebGL2. New code; nothing copied ([10](10-HORIZON-REFERENCE-AUDIT.md)).
+- "Answer it twice" now shows one bundle of 72 threads (48 on phones) that parts in two as the page scrolls.
+- "Nothing you say is lost" is now a map of 21 real turns and 9 endings, made by the engine.
+- One "Pause motion" button for all artwork, a still picture without WebGL2, and automatic easing off on slow computers.
+- Fonts on `/` fell from 187 to 87 KB, and the JavaScript needed to open it from 195 to 172 KB ([13](13-FRONTEND-ARCHITECTURE.md)).
+
+**Evidence**
+
+| Check | Result |
+| --- | --- |
+| Look and movement | Captured and reviewed by the author at all eight sizes. Before and after compared with the reference at 1440 × 900 |
+| Automated checks | 146 unit and integration tests and 37 browser tests pass. axe reports nothing at wide and phone size |
+| Frame timing | [15](15-MOTION-AND-INTERACTION.md) |
+| WebKit at phone size | All three drawings appear, and tapping the map works |
+
+**Found and fixed on the way**
+
+- Hidden labels on the map made phones scroll sideways.
+- Map buttons had no size, so they could not be pressed.
+- The names read aloud on the map did not match the names shown.
+- The lower answer ran into the closing line on small phones.
+- The slow-computer check waited too long to act, and lowered sharpness that was already low.
+
+**Not done**
+
+- The owner's three annotated screenshots did not reach the author, so the written notes were followed instead.
+- Real phones, Safari on a Mac, Firefox and screen readers are untested.
 
 ## 25 December 2026: Phases 01, 02 and 02.5
 

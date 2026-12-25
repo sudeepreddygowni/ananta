@@ -31,7 +31,7 @@ If the asset rule forbids reusing the palette, change the hex values here and re
 | Label | Inter Tight 520 | 14px | 1.35 | 0 |
 | Data | JetBrains Mono 400 | 13px | 1.45, tabular figures | 0 |
 
-**Devanagari uses Anek Devanagari**, loaded only when Hindi is selected. Rules for Indic text: no negative tracking, line height at least 1.5 (1.35 for display), size about 1.08 times the Latin, and `lang="hi"` set on every Hindi element. All four families, including Anek Telugu for a later version, are available on Google Fonts and are self-hosted at build time by `next/font`.
+**Devanagari uses Anek Devanagari** in one weight (480), loaded only when Hindi is on screen. Rules for Indic text: no negative tracking, line height at least 1.5 (1.35 for display), size about 1.08 times the Latin, and `lang="hi"` set on every Hindi element. Every font is served from our own site.
 
 ## Space and layout
 

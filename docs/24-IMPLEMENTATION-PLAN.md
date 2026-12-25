@@ -6,7 +6,7 @@ Each phase ends with a gate. A phase is finished when its gate passes, not when 
 
 The proposal builds the landing page first and connects real APIs on day 2. We recommend building **one complete simulation path first**, and running the small LIVE-00 smoke test on the evening of 25 December or early on the 26th. The speech and structured-reply behaviour is our largest unknown, and learning it before the whole interface is finished is cheap. The landing page moves to the end of Phase 02.
 
-**Phases 01 and 02 passed their gates on 25 December.** The landing artwork (4.6) and branch comparison (4.1), planned for Phase 04, and the first deployment (3.6) are also done.
+**Phases 01 and 02 passed their gates on 25 December.** The landing artwork (4.6) and branch comparison (4.1), planned for Phase 04, and the first deployment (3.6) are also done. Phase 02.6, not in the original plan, redrew the three landing sections on the same day.
 
 ## Phase 01: Foundation (25 Dec), done
 

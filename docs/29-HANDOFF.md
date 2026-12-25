@@ -1,6 +1,6 @@
 # 29. Handoff
 
-**Updated:** 25 December 2026. **Phase:** 02.5 complete. Phase 03 has not started and needs approval. **Credits used:** 0.
+**Updated:** 25 December 2026. **Phase:** 02.6 complete. Phase 03 has not started and needs approval. **Credits used:** 0.
 
 ## State
 
@@ -8,8 +8,8 @@
 | --- | --- |
 | Repository | https://github.com/sudeepreddygowni/ananta, public, branch `main` |
 | Live site | https://ananta-two.vercel.app, mock mode |
-| Last commit with app changes | `86888db`. Later commits change documents only. Run `git log -1` for the latest |
-| CI | Passing on `86888db`. Check newer commits with `gh run list` |
+| Last commit with app changes | Phase 02.6. Run `git log -1` for the latest |
+| CI | Check with `gh run list` |
 | Deployment | Works, by command. Automatic deployment waits for the owner ([22](22-DEPLOYMENT-PLAN.md)) |
 | Progress | About 51%, calculated in [24](24-IMPLEMENTATION-PLAN.md) |
 
@@ -17,7 +17,7 @@ The complete interface works on fixtures. Requirement status is in [02](02-PRODU
 
 ## Known defects and gaps
 
-- JavaScript and fonts are over budget ([13](13-FRONTEND-ARCHITECTURE.md)). Paint time is still within budget.
+- JavaScript on `/` is 12 KB over budget ([13](13-FRONTEND-ARCHITECTURE.md)). Fonts and paint time are within it.
 - At 320 px wide the character's role wraps onto a second line.
 - Short conversations leave a large empty area above the first line on tall screens.
 - If a browser blocks storage, conversations cannot be saved, and the planned in-memory fallback is not built.
@@ -66,6 +66,7 @@ After decisions 2 and 3, in this order:
 | Engine, schemas | 07, 09 |
 | Recorder, player | 08 |
 | Any screen | 12, 14, then 15 |
+| Landing artwork | 11, 15, then `src/features/art/useArt.ts` |
 | Sarvam adapters | 06, 20 |
 | Voice Lab | 16, 18 |
 | Tests, release | 21, 22, 19 |
