@@ -1,0 +1,75 @@
+# 12. Design system
+
+Values are proposals to implement as custom properties in `src/app/tokens.css`. Contrast ratios were calculated, not estimated.
+
+## Colour
+
+| Token | Value | Use | Contrast on paper |
+| --- | --- | --- | --- |
+| `--paper` | `#F2F1EB` | Default background | n/a |
+| `--stone` | `#DADBD5` | Secondary surface, inactive areas | n/a |
+| `--ink` | `#111111` | Text, rules | 16.7 |
+| `--ink-2` | `#55554F` | Secondary text | 6.6 |
+| `--ink-3` | `#6E6E68` | Large or incidental text only | 4.5 |
+| `--cobalt` | `#1535FF` | The active thing, primary action, focus | 6.2 (5.1 on stone) |
+| `--deep` | `#101B70` | The other branch in comparisons | 13.1 |
+| `--alert` | `#B3261E` | Errors, recording | 5.8 |
+| `--caution` | `#8A4B00` | Fixture label, "Unclear" | 6.0 |
+
+Cobalt means "active" and nothing else. Colour never carries meaning alone: branches also differ by line style (solid, dashed) and label (A, B). Light theme only in the MVP.
+
+If the asset rule forbids reusing the palette, change the hex values here and recheck contrast. Nothing else depends on them.
+
+## Type
+
+| Role | Family | Size | Line height | Tracking |
+| --- | --- | --- | --- | --- |
+| Display | Inter Tight 560 | `clamp(44px, 8.8vw, 164px)` | 0.93 | −0.05em |
+| Title | Inter Tight 540 | `clamp(28px, 3.4vw, 58px)` | 1.05 | −0.035em |
+| Line (the spoken words) | Inter Tight 480 | `clamp(22px, 2.2vw, 34px)` | 1.3 | −0.015em |
+| Body | Inter Tight 400 | 17px | 1.5 | 0 |
+| Label | Inter Tight 520 | 14px | 1.35 | 0 |
+| Data | JetBrains Mono 400 | 13px | 1.45, tabular figures | 0 |
+
+**Devanagari uses Anek Devanagari**, loaded only when Hindi is selected. Rules for Indic text: no negative tracking, line height at least 1.5 (1.35 for display), size about 1.08 times the Latin, and `lang="hi"` set on every Hindi element. All four families, including Anek Telugu for a later version, are available on Google Fonts and are self-hosted at build time by `next/font`.
+
+## Space and layout
+
+- Scale: 4, 8, 12, 16, 24, 32, 48, 72, 112 px. Side margin `clamp(18px, 2.8vw, 44px)`.
+- 12 columns above 900 px; 4 columns below.
+- Text measure 60 characters or fewer.
+- Structure comes from rules (1 px ink) and space. No shadows. Radius 0, except the record button, which is a circle.
+
+## Breakpoints
+
+600, 900 and 1280 px. Layouts are also checked at heights under 700 px, because the simulation must fit without scrolling to the reply controls.
+
+## Components
+
+| Component | States that must exist |
+| --- | --- |
+| Button (primary, secondary, text) | rest, hover, focus, active, disabled, busy |
+| Record control | idle, asking permission, recording with countdown, processing, denied, unavailable |
+| Audio player | empty, loading, ready, playing, ended, error |
+| Line (one speaker's words) | current, past, dimmed, quoted as evidence |
+| Graph node | current, on path, other branch, open fork, has error |
+| Judgement row | clear, unclear, dropped (not rendered) |
+| Source label | Fixture, Live, Latest voice |
+| Field, select, segmented control | rest, focus, error, disabled |
+| Notice | info, error with an action |
+
+Touch targets are at least 44 × 44 px. Focus is a 2 px cobalt outline with a 2 px offset; on cobalt backgrounds it is paper.
+
+## React Bits
+
+Checked against the official repository at commit `fe3cfe8`. Licence: MIT + Commons Clause, which allows use inside a product.
+
+| Component | Exists | Finding | Decision |
+| --- | --- | --- | --- |
+| DecryptedText | Yes | Needs `motion`; handles reduced motion | Skip: scrambled words hurt reading |
+| LineSidebar | Yes | No extra dependency; no reduced-motion handling | Skip: our graph outline does this job |
+| VoicePill | Yes | Needs Hugeicons; no reduced-motion handling | Skip: our recorder has more states |
+| ScrubField, ChapterRail | Yes | Need `motion` | Skip |
+| BranchedMenu | Yes | A menu, not a data graph | Skip |
+
+**Decision: use none in P0.** Each would add a dependency for something small that we need to control closely. If one is added later, record its name, commit, licence and changes here.

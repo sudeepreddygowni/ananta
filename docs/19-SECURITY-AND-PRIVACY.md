@@ -1,0 +1,60 @@
+# 19. Security and privacy
+
+## What we protect, in order
+
+1. The Sarvam key and credits. 2. The latest TTS model details. 3. People's voices and words.
+
+## Data handling
+
+| Data | Where it goes | Kept |
+| --- | --- | --- |
+| Voice recording | Browser → our server (memory only) → Sarvam | Dropped after transcription unless the user chooses to keep it in their browser |
+| Transcript and replies | Same path, plus the browser's IndexedDB | Until the user deletes the session |
+| Character audio | Browser's IndexedDB | Until the session is deleted |
+| Listener ratings | Participant's browser, then a file they choose to send | Random code only |
+| Server logs | Vercel runtime logs (1 hour on Hobby) | No content, see below |
+
+We have not verified how long Sarvam keeps submitted audio or text. The owner should check Sarvam's terms, and the consent text must not promise anything about Sarvam's retention.
+
+Consent is shown before the first recording (wording in [14](14-SCREEN-SPECIFICATIONS.md)). No analytics, no trackers, no accounts.
+
+## Controls
+
+| Threat | Control |
+| --- | --- |
+| Key exposed | Server-only variables, never `NEXT_PUBLIC_`; `server-only` import in provider files; secret scan before every push and in CI; a separate key for deployment, so it can be revoked alone |
+| Latest TTS details exposed | Private config value; private word list scan (below); neutral labels; provider errors are never passed through. **The latest voice stays off on the public site until the organiser allows it (rules Q5)** |
+| Credits drained by strangers | Public site uses fixtures. Live mode needs a demo code, a signed session token and per-session limits ([20](20-CREDIT-MANAGEMENT.md)) |
+| Oversized or fake audio | 1 MB limit, WAV header parsed, duration computed by the server |
+| Cross-site use of our API | Check `Origin`; same-site, HTTP-only cookie; no CORS headers |
+| Prompt injection | Model has no tools or secrets; the reducer enforces limits; output checked against a schema |
+| Script injection from model text | Rendered as text only; Content Security Policy without inline scripts where Next.js allows it |
+| Abuse, harmful content | Two fixed scenarios, length limits, refusals handled; the character ends the conversation if abused |
+| Vulnerable dependency | Few dependencies, lockfile, `npm audit` in CI, reviewed by hand |
+| Imported session file | Same schemas as any other input; size limit 5 MB. Import is P2 |
+
+## Confidential-terms scan
+
+`private/confidential-terms.txt` (ignored by Git) lists the model identifier, URL fragments and private field names. A pre-push script searches tracked files, commit messages and the production build for each term. It prints the **file name only, never the term**. CI cannot run this scan, because the list must not leave the machine. It must run before every push, screenshot and recording.
+
+Before recording a video: use the deployed build, close developer tools, hide bookmarks and tabs, and confirm no private label is visible.
+
+## Logging
+
+Log: request ID, route, status, duration, character count, audio seconds, estimated credits, error code. Never log: text, transcripts, audio, headers, keys, request bodies, or anything that names the latest TTS model.
+
+## Responsible use
+
+- The simulator never infers personality, emotion, health, honesty, caste, religion, gender, region or accent quality. Feedback questions cover observable content only, such as "Does the reply state a result?"
+- There is no overall score and no pass or fail.
+- The product says it is practice, not hiring, psychological or legal advice.
+- Characters are fictional and unconnected to any real company. Voices are supplied by the API; no voice is cloned.
+- A synthetic voice is always identified as synthetic.
+
+## Release check
+
+- [ ] Secret scan and confidential-terms scan are clean
+- [ ] No key in the browser bundle (search the build output)
+- [ ] Live routes refuse calls without a token, over budget, or with the kill switch off
+- [ ] Deleting a session empties its IndexedDB records
+- [ ] Logs from a full session contain no conversation text

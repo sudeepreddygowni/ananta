@@ -1,0 +1,68 @@
+# 13. Frontend architecture
+
+## Routes
+
+| Route | Purpose | Change from the proposal |
+| --- | --- | --- |
+| `/` | Explain and invite | None |
+| `/scenarios` | Choose and configure on one page | Absorbs a separate setup step |
+| `/simulation/[id]` | Hold the conversation; graph beside it | ID allows return after reload |
+| `/review/[id]` | Explore, compare, replay, read feedback, export, delete | **Absorbs `/explore`.** A graph without feedback, or feedback without the graph, is half a screen |
+| `/lab` | Create clips, compare, run listening tests | `/lab/listen` is a bare view for participants |
+| `/research` | Method and actual findings | None |
+
+Session IDs exist only in the user's browser. Opening another person's link shows "This session is stored on the device where it was made."
+
+## Rendering
+
+`/` and `/research` are static. The rest are client components inside a server-rendered shell, because sessions live in IndexedDB. No conversation content is ever rendered on the server or placed in a URL.
+
+## State
+
+```
+SessionProvider  useReducer(sessionReducer)  nodes, current node, request status
+    |-- writes each accepted node to IndexedDB before showing "saved"
+    |-- one AbortController per request; leaving the page cancels it
+AudioProvider    one HTMLAudioElement, current clip, measured level
+```
+
+Request status is one value, not several booleans:
+`idle | recording | transcribing | confirming | thinking | voicing | speaking | failed(step)`.
+Impossible combinations therefore cannot be represented.
+
+## Conversation graph
+
+- **Layout:** a tidy tree. Time runs left to right on wide screens and top to bottom on narrow ones. Sibling branches get their own lanes. The current node is centred, and distant nodes shrink to dots.
+- **Rendering:** SVG links, with real HTML buttons for nodes. A 12-turn limit and a few forks keep it under about 60 nodes, so no graph library is needed.
+- **Keyboard:** the graph is one tab stop. Arrow keys move to parent, child and siblings; Enter opens; F forks.
+- **Outline:** the same tree as nested lists, always in the page. It is the default below 600 px and available everywhere through "Show as list".
+- **Node name read aloud:** "Turn 3, branch B, you said: I led the migration. Has feedback."
+
+## Performance budget
+
+| Measure | Budget |
+| --- | --- |
+| JavaScript on `/`, compressed | 160 KB including the framework |
+| JavaScript on `/simulation` | 200 KB |
+| Fonts on first load | 120 KB; Devanagari only when needed |
+| Largest Contentful Paint, throttled mobile | 2.5 s |
+| Layout shift | 0.05 |
+| Artwork frame cost | 6 ms on the owner's MacBook Air; stops when off screen or the tab is hidden |
+
+Measure with Lighthouse on a production build. Framework size may use much of the first budget; if so, record the real number and adjust with a reason.
+
+## Fallbacks
+
+| Missing | Result |
+| --- | --- |
+| JavaScript | Landing and research text still readable; the app explains that it needs JavaScript |
+| Canvas | Static SVG drawing of the same session |
+| Reduced motion | Final states appear at once; no scroll-linked movement |
+| IndexedDB (private mode) | Session works in memory with a clear warning |
+| Network | Current session stays readable and replayable; sending is disabled with a reason |
+
+## Build order
+
+1. Tokens, type, shell. 2. Audio and record controls with fixtures. 3. Simulation. 4. Graph and outline. 5. Review. 6. Scenarios. 7. Voice Lab. 8. Landing. 9. Research.
+
+The landing page comes late on purpose. It is the easiest place to lose a day, and the simulation is what earns the "core feature works" points.

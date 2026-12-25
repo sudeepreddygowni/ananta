@@ -1,0 +1,41 @@
+# Private material: never publish
+/private/
+horizon-reference.html
+ananta-00*-*.html
+*.private.*
+model-docs/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# Experiment artifacts: audio and raw listener files stay local
+/experiments/runs/
+/experiments/audio/
+/experiments/listeners/
+
+# Dependencies and build output
+node_modules/
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Tests
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Tools and OS
+.vercel/
+.claude/settings.local.json
+.DS_Store
+*.log
+
+# Agent scratch
+/.superpowers/

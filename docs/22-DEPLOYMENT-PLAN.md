@@ -1,0 +1,47 @@
+# 22. Deployment plan
+
+Target: Vercel Hobby. **Nothing is deployed, and each deployment step needs approval.** Limits read from Vercel's documentation on 25 December 2026.
+
+| Constraint | Documented value | Effect on us |
+| --- | --- | --- |
+| Request body | 4.5 MB | Largest upload is about 0.9 MB. Fine |
+| Response body | 4.5 MB; streamed responses exempt | Largest clip is estimated at 1.5 MB. Return bytes, not base64 |
+| Function duration, Hobby | 300 s default and maximum with Fluid compute | Our routes end by 45 s |
+| Memory, Hobby | 2 GB, 1 vCPU | Fine |
+| Runtime logs, Hobby | Kept 1 hour | Copy what matters into the build log |
+| Password Protection | Paid (Pro) | Use our own demo code |
+| Vercel Authentication | Available on Hobby | Good for previews. Not for production, because judges could not enter |
+
+Sources: [functions](https://vercel.com/docs/functions/limitations), [duration](https://vercel.com/docs/functions/configuring-functions/duration), [limits](https://vercel.com/docs/limits), [Hobby](https://vercel.com/docs/plans/hobby).
+
+**Not confirmed:** writable disk behaviour (we write nothing to disk), whether rate-limiting rules exist on Hobby, and Hobby's terms for this kind of use. The owner should check the last one.
+
+## Setup, once approved
+
+1. Create the GitHub repository under `sudeepreddygowni` and connect it to a new Vercel project.
+2. Node 24.x in `package.json` `engines` and in project settings. No custom build command.
+3. Region: Mumbai (`bom1`) for functions if Hobby allows choosing it, since users and probably the API are in India. Measure it; do not assume.
+4. Route handlers use the Node runtime with an explicit `maxDuration`.
+5. Variables: all values from `.env.example`, in Production only. **Preview deployments stay in mock mode with no key.** Mark the key and latest TTS config as sensitive.
+
+## Release steps
+
+1. CI green, secret and confidential-terms scans clean.
+2. Deploy a preview. Check E2, E5 and E9 by hand on a phone and a laptop.
+3. Promote to production.
+4. Smoke test production: landing, one fixture session, one live turn with the code, one lab pair.
+5. Record the commit, URL and result in the build log.
+
+First production deployment: **26 December**, however small. Late surprises caused problems in an earlier hackathon.
+
+## Rollback
+
+Use Instant Rollback to the last good deployment, then smoke test. Tag each good release `good-YYYYMMDD-HHMM`. For a credit or confidentiality incident, revoke the Sarvam key first and roll back second.
+
+## If Vercel blocks something
+
+| Problem | Simpler option |
+| --- | --- |
+| Slow or blocked live calls | Record the demo locally; the public site stays in fixture mode |
+| Large audio | MP3 at a lower bitrate, or streamed response |
+| Account or build failure | Submit the repository with setup steps and a video; the rules accept a working link **or** a demo video for "Shipped" points |

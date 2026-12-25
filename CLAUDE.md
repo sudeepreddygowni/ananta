@@ -1,0 +1,50 @@
+# ANANTA: project instructions
+
+ANANTA is a voice simulator for rehearsing important conversations, plus a Voice Lab for controlled TTS experiments. It is an entry in the Sarvam AI Year-End Hackathon 2026, Beta Testers track.
+
+**Resume here:** read `docs/29-HANDOFF.md` first, then only the documents your task needs.
+
+## Hard rules
+
+1. **No live Sarvam call without the owner's explicit approval in chat.** Default is `ANANTA_PROVIDER_MODE=mock`. State the calls and estimated credits when asking. Log actual spend in `docs/28-BUILD-LOG.md`.
+2. **Latest TTS model.** Never write its identifier, documentation URL, parameter names or endpoint in code, docs, commits, logs, fixtures, screenshots or posts. Publicly it is "Sarvam's latest TTS model". It is configured only through `SARVAM_LATEST_TTS_CONFIG`. Notes about it go in `private/` (ignored by Git).
+3. **Fixtures are labelled.** Mock output always shows the "Fixture" label in the UI and `source: "fixture"` in data. Never present it as model output.
+4. **No fabricated results.** Findings come only from files in `experiments/`. Untested means "untested".
+5. **Do not publish, push, deploy, create accounts or buy anything** without explicit approval.
+6. **Git identity is local to this repository.** Never edit global Git config; the global identity belongs to someone else. Check `git config user.email` and `gh auth status` before the first commit and before each push.
+7. **Horizon is read-only reference.** Do not copy its code or artwork into this repository until the pre-existing asset rule is confirmed (`docs/04-HACKATHON-RULES.md`, Q2).
+
+## Environment
+
+Homebrew's default `node` is broken. Use the working keg-only Node 24, per shell:
+
+```bash
+export PATH="/opt/homebrew/opt/node@24/bin:$PATH"
+```
+
+Do not symlink libraries, run `brew upgrade`, or edit shell profiles.
+
+## Engineering rules
+
+- Next.js App Router, TypeScript strict, CSS Modules with custom properties. One deployable app; no database.
+- The model proposes, the engine decides. State changes go through the pure reducer in `src/features/simulation/engine/`, never straight from model output.
+- Every provider sits behind an interface in `src/providers/types.ts` and has a mock. UI code never imports from `src/providers/`.
+- Validate all model output and all API input with the Zod schemas in `src/schemas/`.
+- Conversation nodes are append-only. Branching creates a sibling; it never edits a node.
+- Feedback must quote text that exists in the transcript. If the quote is not found, drop the observation.
+- Render model text as text. Never use `dangerouslySetInnerHTML`.
+- A typed reply always works wherever a spoken reply does.
+- Add a dependency only with a one-line reason in the build log.
+
+## Sarvam facts that bite (checked 25 Dec 2026; sources in docs/06)
+
+- Auth header is `api-subscription-key`; a bad key returns 403, no credits returns 402. Do not retry either.
+- Speech to text (REST) rejects audio over 30 seconds. We stop at 28.
+- Text to speech **ignores unknown fields without an error**. Never infer that a control works because the call succeeded.
+- Write Indic words in native script for TTS. Romanised input lowers quality.
+- `sarvam-105b` reasons by default and can use up `max_tokens` before replying. Always set `max_tokens`.
+- `bulbul:v3` and `bulbul:v4-flash` do not share speaker names. Always send `model` and `speaker`.
+
+## Definition of done
+
+A feature is **Verified** only when its acceptance criterion in `docs/02` passes and the evidence (test name or manual check) is in the build log. Otherwise it is **Implemented**.
