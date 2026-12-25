@@ -36,3 +36,17 @@ export function peaks(samples: Float32Array, buckets: number): number[] {
     return max;
   });
 }
+
+/** Brings two clips to the same RMS level, because the louder of two clips tends to be preferred. Never clips the peaks. */
+export function matchLoudness(a: ArrayBuffer, b: ArrayBuffer): [ArrayBuffer, ArrayBuffer] {
+  const clips = [a, b].map((x) => {
+    const wav = parseWav(x);
+    let sum = 0, peak = 0;
+    for (const v of wav?.samples ?? []) { sum += v * v; peak = Math.max(peak, Math.abs(v)); }
+    return wav && peak ? { wav, rms: Math.sqrt(sum / wav.samples.length), peak } : null;
+  });
+  if (!clips[0] || !clips[1]) return [a, b];
+  const target = Math.min(0.12, ...clips.map((c) => (c!.rms / c!.peak) * 0.98));
+  const [x, y] = clips.map((c) => encodeWav(c!.wav.samples.map((v) => (v * target) / c!.rms), c!.wav.sampleRate));
+  return [x!, y!];
+}
