@@ -34,6 +34,12 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 | @electric-sql/pglite | Development only: runs the real spending SQL in tests, and counts spending in a local file |
 | pg, with its types | Talks to a shared PostgreSQL. Plain, widely used, and works with Neon without tying the app to it |
 
+## 25 December 2026: Day 1 checkpoint
+
+- **Accepted provisionally.** The owner is testing `c03eb39` by hand. CI passed on it and on `6db2ec1`. The app did not change here.
+- **Study prepared, not run.** A runbook in [16](16-TTS-EXPERIMENT-PROTOCOL.md), with four gaps to settle, and `npm run study`, which counts listeners' exported tests offline. Tests: `tests/unit/study.test.ts`. Rehearsed on two scripted sessions through the real screens, with recorded Bulbul voices and no live request.
+- **No credits used,** and no request to the latest TTS model.
+
 ## 25 December 2026: Phase 04.6, more conversations and one workspace
 
 - **Scenarios.** Nine new ones, eleven in all, in six groups. Each is data (character, goals, limits, topics, follow-ups, coaching, sample lines) run by the same engine. Nine have an English sample and are live only in other languages. Openings in other languages are unchecked drafts.

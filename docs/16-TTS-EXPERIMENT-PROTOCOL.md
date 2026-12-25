@@ -59,15 +59,36 @@ Optional (P2): transcribe each clip with Saaras and compare it with the script. 
 4. One person checks that files play, without judging quality.
 5. Pilot with one person, who is not counted in the results. Fix instructions only.
 6. Listeners complete the session at `/lab/listen` with headphones, in about 15 minutes.
-7. Import files, run the analysis script, publish the output unchanged.
+7. Collect the files, run `npm run study`, publish the output unchanged.
 
 ## Stop rules and minimum result
 
 If the latest TTS model is unavailable by 27 December, 6 PM IST, run S1 between two Bulbul voices or settings, describe it exactly as that, and tell the organisers in the feedback form. The submission is still valid with S1 alone and five listeners.
 
+## Runbook
+
+Nothing in steps 1 to 3 has happened yet.
+
+1. **Price first.** The owner gets the latest model's price or free allowance from Sarvam and records it: `npm run latest -- --price=N --source="..."`, or `--free`. Until then every request to it is refused.
+2. **One request.** `npm run smoke:tts` shows the cost and sends nothing. The owner approves the send in chat, with the balance before and after. Older checks of released models left files in `private/smoke/`, so the command will ask for `--again` even this first time.
+3. **Freeze.** A fluent reader checks the Hindi and mixed lines. Fix the two voices and the settings, and write them in the change log.
+4. **Quote the run.** English, Hindi and mixed are 12 lines and 1,226 characters a side. With P as the latest model's price per 1,000 characters, one full set costs about 2.45 + 1.226 × P credits. The owner approves that figure.
+5. **Pilot,** with one person who is not counted.
+6. **Listeners.** One person, one test, headphones, in Chrome at `/lab?tab=listen`. The answer key appears only after the last line. Export the JSON into `experiments/listeners/`, which Git ignores. Ask the questions in [17](17-EVALUATION-METHODOLOGY.md) on paper, without names.
+7. **Count.** `npm run study` puts the files together. It reports counts, says what it left out, warns below five listeners, and refuses to mix tests of different voices.
+
+**To settle before step 5**
+
+| Gap | Effect | Smallest fix |
+| --- | --- | --- |
+| Every new live test makes its own clips | Listeners hear different clips, and the cost repeats for each: eight people cost about 19.6 + 9.8 × P | Let tests share one saved set of clips |
+| The two attention checks in [17](17-EVALUATION-METHODOLOGY.md) are not built | No way to see who was guessing | Add two trials with the same clip twice |
+| S2 and S3 have no screen. S1 only offers an optional "how did it come across" | Expressive delivery cannot be tested as designed | Build S2 only if the model's controls are proven to change the sound |
+| The app asks for one preference and four ratings. The design asked for two preferences, naturalness and fit | The two do not match | Keep the app's questions, and record it here before the first listener |
+
 ## Change log
 
-None.
+- **25 December 2026, before any audio for the study.** Added the runbook and `npm run study`, so the way of counting is fixed before there are answers. Rehearsed with two scripted sessions in the sample version, using recorded Bulbul voices. No person took part, and the files were not kept as results.
 
 ## Checked by code before a run
 

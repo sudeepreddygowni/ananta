@@ -8,8 +8,8 @@
 | --- | --- |
 | Repository | https://github.com/sudeepreddygowni/ananta, public, branch `main` |
 | Live site | https://ananta-two.vercel.app, mock mode, with prerecorded Bulbul voices |
-| Last commit with app changes | Run `git log -1` |
-| CI | Check with `gh run list` |
+| Stable release | `c03eb39`, Phase 04.6. Accepted provisionally: the owner is still testing it by hand. CI passed. Later commits change documents and offline scripts only |
+| Roll back to | `84bf556` |
 | Deployment | Automatic on every push to `main`, without waiting for CI ([22](22-DEPLOYMENT-PLAN.md)) |
 | Progress | 51% before the live work, calculated in [24](24-IMPLEMENTATION-PLAN.md) and not recalculated since |
 
@@ -74,9 +74,11 @@ Use Chrome. Press Ctrl+C in the first terminal to stop, or run `npm run live -- 
 
 ## Next task
 
-1. Use a real microphone, and a real phone.
-2. When the latest model's price is known, record it: `npm run latest -- --price=N --source="..."`, or `--free`. `npm run smoke:tts` then prints the dry run and the flag that sends it.
-3. After the owner's yes: the steps in [22](22-DEPLOYMENT-PLAN.md).
+Set by the owner on 25 December: no new sprint, no more recordings, and no credits without a specific test that needs them. Fix only what the owner finds.
+
+1. **Fixes** from the owner's testing.
+2. **26 December: Sarvam's latest TTS model, expressive speech and real evidence.** Follow the runbook in [16](16-TTS-EXPERIMENT-PROTOCOL.md). It starts with the price, which only the owner can get.
+3. Public live access stays off until the owner approves it. The steps are in [22](22-DEPLOYMENT-PLAN.md).
 
 ## Read only what you need
 
