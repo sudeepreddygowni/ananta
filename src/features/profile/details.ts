@@ -17,11 +17,11 @@ export const isPrivate = (text: string) => PRIVATE.test(text);
 /** A pasted job description often ends with a recruiter's address and number. */
 export const withoutContacts = (text: string) => text.replace(/\S+@\S+\.\S+|(?:\+\d{1,3}[\s-]?)?\d[\d\s()-]{8,}\d/g, "").trim();
 
-/** Cleans what a reader found: one plain line each, no repeats, nothing private. */
+/** Cleans what a reader found: one plain line each, nothing private. The same words are kept once, under the first heading, even when a reader puts them in another order. */
 export function tidy(found: Found[]): Found[] {
   const seen = new Set<string>();
   return found.flatMap((f) => {
-    const text = plainText(f.text).slice(0, 200).trim(), key = `${f.kind}|${text.toLowerCase()}`;
+    const text = plainText(f.text).slice(0, 200).trim(), key = /\d/.test(text) ? text.toLowerCase() : (text.toLowerCase().match(/[\p{L}\p{M}]+/gu) ?? [text]).sort().join(" ");
     if (!text || PRIVATE.test(text) || seen.has(key)) return [];
     seen.add(key);
     return [{ ...f, text }];

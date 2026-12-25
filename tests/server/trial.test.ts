@@ -8,8 +8,8 @@ import { isPrivate } from "@/features/profile/details";
 import { PlanRequest } from "@/schemas/profile";
 
 const request = PEOPLE[0]!.request;
-const q = (topic: string, question: string, detail: number | null = 1, requirement: number | null = null) => ({ topic, question, detail, requirement });
-const good = { requirements: [request.job.split(".")[0]!], questions: [q("ownership", "Which part of that work was yours?"), q("action", "What did you do first?", 2), q("result", "What changed because of it?", 3), q("reflection", "What would you do differently?", null, 1)] };
+const q = (topic: string, question: string, detail: number | null = 1, requirement: string | null = null) => ({ topic, question, detail, requirement });
+const good = { requirements: [request.job.split(".")[0]!], questions: [q("ownership", "Which part of that work was yours?"), q("action", "What did you do first?", 2), q("result", "What changed because of it?", 3), q("reflection", "What would you do differently?", null, request.job.split(".")[0]!)] };
 
 describe("scoring one plan", () => {
   it("counts what is grounded, what each question points at, and what was made up", () => {

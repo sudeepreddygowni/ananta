@@ -76,9 +76,9 @@ The public code knows only this generic shape. Real names never enter the reposi
 
 **First real request, 25 December 2026, 14:00 UTC.** One neutral line of 33 characters. It answered with clean sound, which a browser played to the end. One request says nothing about usual speed or quality, and no person has judged the sound. The figures for time, sound level and cost are kept privately until Sarvam says they may be published. The audio stays private.
 
-## Added in Phase 06B: written, never called
+## Added in Phase 06B: tried for real
 
-Read from public documentation on 25 December 2026. Every one is tested against answers in the documented shape. **None has met the real service.**
+Read from public documentation on 25 December 2026. **First real requests: 25 December 2026, all successful** ([record](../experiments/integration/2026-12-25-products.md)). They ran on the development machine, with invented people. The public site uses fixtures.
 
 | Product | Our use | Documented facts we rely on | Price counted |
 | --- | --- | --- | --- |
@@ -86,11 +86,11 @@ Read from public documentation on 25 December 2026. Every one is tested against 
 | Document AI | Reads a CV into a fixed list of fields | Starts a job, then we ask for its state. Asking is free. Pages say it keeps files 8 days, and also 45. We found no way to delete a job | ₹1 a page |
 | Dictate | Turns a spoken description into details, for people without a CV | Transcribes and rewrites in one request. Ordinary replies stay on Saaras | ₹0.50 a minute, by the second |
 
-**Unknown until the first requests:** whether Dictate's rewrite keeps to our format (if not, the person gets the plain words to edit), how long a CV takes to read, how sure the reader is about handwriting and Hindi, and whether instructions hidden in a CV have any effect. One invented CV contains such an instruction on purpose.
+**Learned:** a page takes about 5 seconds and two pages about 9. An instruction hidden in a CV had no effect. Dictate kept to our format three times out of three. Mayura changed the meaning of one feedback line badly, so feedback uses our own Hindi and Telugu wording. **Still unknown:** handwriting, scans, longer speech, and quality in every language.
 
 ## Should an open-weight model plan the interview?
 
-Prepared, not run. `npm run plans` lists six requests: three invented people, Sarvam 105B and `glm5.3-flash`, the same words to both. It costs at most 0.74 credits and sends nothing without approval.
+Run on 25 December 2026: three invented people, Sarvam 105B and `glm5.3-flash`, the same words to both, six requests. Both passed every automatic part of the rule. **The blind choice by a person is still open, so nothing was added.** `npm run plans` shows the cost of another run and sends nothing without approval.
 
 **Rule, written before any request.** The open model is added only if it gives at least as many usable plans, makes up no more facts, never takes over 20 seconds, ties its questions more closely to the person and the job, and is preferred blind for at least two of the three people. Three plans are a small sample, so a tie means no change. `verdict()` in `src/server/planTrial.ts` applies the rule. We won't add a model to raise the product count.
 
@@ -125,12 +125,7 @@ We assume that a refused request costs nothing. LIVE-00 should check this agains
 
 ## What is written
 
-Adapters are in `src/providers/sarvam/`, tested in `tests/server/sarvam.test.ts` with answers shaped like the public OpenAPI file. **They have never met the real service.** These points need LIVE-00:
-
-- Whether the conversations variant accepts a strict JSON schema, and our schema's keywords in particular.
-- Whether real replies stay inside 400 characters and quote the person exactly.
-- Whether mixed speech works with `codemix` and language `unknown`.
-- How each chosen voice sounds. The names were checked against the API file, not by ear.
+Adapters are in `src/providers/sarvam/`, tested in `tests/server/sarvam.test.ts` with answers in the shape of the public OpenAPI file. All of them have since met the real service on the development machine; the records are in `experiments/integration/`. **Not checked by a person:** how each voice sounds, and the Hindi, Telugu and Tamil wording.
 
 ## First request to the latest checkpoint of Sarvam's TTS model
 

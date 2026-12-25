@@ -6,20 +6,20 @@ import { savePref, usePref } from "@/lib/prefs";
 import { getStore } from "@/lib/storage";
 import { Language } from "@/schemas";
 import type { TranslateRequest, TranslateResponse } from "@/schemas/profile";
-import { htmlLang, LANGUAGE_CODES, languageName, nativeName, PLAYABLE } from "./registry";
+import { htmlLang, intoLanguages, languageName, nativeName } from "./registry";
 import { translateLine } from "./translate";
 import s from "./ReadIn.module.css";
 
-type Props = { text: string; from: Language; /** The conversation it is kept with. */ owner: string; via: Via; style: TranslateRequest["style"]; /** The language this person reads explanations in. */ usual: Language; /** What the line is, for screen readers. */ name: string; disabled?: boolean };
+type Props = { text: string; from: Language; /** The conversation it is kept with. */ owner: string; via: Via; style: TranslateRequest["style"]; /** The language this person reads explanations in. */ usual: Language; /** What the line is, for screen readers. */ name: string; /** Languages that already have our own wording. */ written?: readonly Language[]; disabled?: boolean };
 
 /** One line in another language, only when asked. The original stays where it is, and the translation is shown under it. */
-export function ReadIn({ text, from, owner, via, style, usual, name, disabled }: Props) {
+export function ReadIn({ text, from, owner, via, style, usual, name, written, disabled }: Props) {
   const saved = Language.safeParse(usePref("ananta.read")), id = useId();
   const [open, setOpen] = useState(false), [chosen, setChosen] = useState<Language | null>(null), [latin, setLatin] = useState(false);
   const [got, setGot] = useState<(TranslateResponse & { to: Language; latin: boolean }) | null>(null), [busy, setBusy] = useState(false), [problem, setProblem] = useState<string | null>(null);
   const run = useRef(0);
-  const live = via.source === "live", choices = (live ? LANGUAGE_CODES : PLAYABLE).filter((l) => l !== from);
-  const to = [chosen, saved.success ? saved.data : null, usual, "hi-IN" as const, "en-IN" as const].find((l): l is Language => l !== null && (choices as readonly Language[]).includes(l))!;
+  const live = via.source === "live", choices = intoLanguages(live, from, written);
+  const to = [chosen, saved.success ? saved.data : null, usual, "hi-IN" as const, "en-IN" as const, choices[0]!].find((l): l is Language => l !== null && (choices as readonly Language[]).includes(l))!;
 
   const ask = async (target: Language, letters: boolean) => {
     const mine = ++run.current;

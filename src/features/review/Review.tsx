@@ -7,7 +7,7 @@ import { ExplainIn } from "@/features/languages/ExplainIn";
 import { ReadIn } from "@/features/languages/ReadIn";
 import { explainedInSample, htmlLang, isExplained, languageName, resolveLanguages, sampledIn } from "@/features/languages/registry";
 import { characterOf, DIMENSIONS, SCENARIOS } from "@/features/scenarios/data";
-import { explainQuestion } from "@/features/scenarios/explanations";
+import { explainQuestion, writtenFor } from "@/features/scenarios/explanations";
 import { hiddenLimits } from "@/features/simulation/engine/reducer";
 import { branchName, byId, childrenOf, endFrom, leaves, pathTo, turnName } from "@/features/simulation/engine/tree";
 import { shownFor } from "@/features/profile/coverage";
@@ -169,7 +169,7 @@ function Loaded({ session, nodes, goTo, audioFor, assess, explainIn }: Loaded & 
                           <h3 lang={explained}>{explainQuestion(q, learnIn).label}</h3>
                           <button type="button" className={s.quote} lang={mine} aria-pressed={quote === e.quote} onClick={() => setQuote(quote === e.quote ? null : e.quote)}>{whole ? <span lang="en">Based on your whole reply</span> : `“${e.quote}”`}</button>
                           {(j.answer === "no" || j.status === "unclear") && <p className={s.tip} lang={explained}>{explainQuestion(q, learnIn).tip}</p>}
-                          {live && learnIn !== spoken.explanation && <ReadIn key={`${node.id}-${learnIn}`} text={`${explainQuestion(q, learnIn).label}${j.answer === "no" || j.status === "unclear" ? ` ${explainQuestion(q, learnIn).tip}` : ""}`} from={learnIn} owner={session.id} via={viaOf(session)} style="formal" usual={spoken.explanation} name={`the feedback on “${explainQuestion(q, "en-IN").label}”`} />}
+                          {live && learnIn !== spoken.explanation && <ReadIn key={`${node.id}-${learnIn}`} text={`${explainQuestion(q, learnIn).label}${j.answer === "no" || j.status === "unclear" ? ` ${explainQuestion(q, learnIn).tip}` : ""}`} from={learnIn} owner={session.id} via={viaOf(session)} style="formal" usual={spoken.explanation} written={writtenFor(q)} name={`the feedback on “${explainQuestion(q, "en-IN").label}”`} />}
                         </div>
                       </li>
                     );

@@ -6,6 +6,9 @@ Newest first. Record facts only: what was done, the evidence, and what failed.
 
 | Date | Run | Estimated | Actual (dashboard) | Approved by |
 | --- | --- | --- | --- | --- |
+| 25 Dec 2026 | **Dashboard read at about 20:44 IST** | n/a | **80.34 spent, 1,019.66 left** | n/a |
+| 25 Dec 2026 | Phase 06B, 24 requests: Mayura, Document AI, Dictate, planning, Prism and a comparison of two planners | At most 7.239 | 6.46 | Owner, 24 requests, up to 7.239 credits |
+| 25 Dec 2026 | Study pilot, 8 clips in two voices | At most 2.388 | 1.20 | Owner, 8 requests, up to 2.388 credits |
 | 25 Dec 2026 | **Dashboard read at about 19:54 IST** | n/a | **72.68 spent, 1,027.32 left** | n/a |
 | 25 Dec 2026 | Phase 06B, building and testing on fixtures | 0 | Nothing sent | Not needed |
 | 25 Dec 2026 | One request to the latest checkpoint of Sarvam's TTS model, 33 characters | 0.132 | At most that | Owner, exactly one request, up to 2 credits |
@@ -40,9 +43,31 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 | @electric-sql/pglite | Development only: runs the real spending SQL in tests, and counts spending in a local file |
 | pg, with its types | Talks to a shared PostgreSQL. Plain, widely used, and works with Neon without tying the app to it |
 
+## 25 December 2026: Phase 06, the pilot, the first real product tests and the release
+
+Approved by the owner: the pilot, the product tests and a release in sample mode.
+
+**Pilot.** 8 requests, 8 clips, no failure. Checked by code only ([16](16-TTS-EXPERIMENT-PROTOCOL.md)). Private. No person has listened yet.
+
+**Products.** 24 requests, no failure, none repeated ([record](../experiments/integration/2026-12-25-products.md)).
+
+**Database.** `0002_services.sql` is applied to the shared database, after a rehearsal there that was rolled back.
+
+**Found by the real answers, and fixed**
+
+| Defect | Test |
+| --- | --- |
+| Our Hindi feedback, machine translated, changed its meaning. Feedback now uses our own Hindi and Telugu wording | `languages.test.ts` |
+| A CV line filed under two headings appeared twice | `profile.test.ts` |
+| A question about the job's first need would have been dropped, because the model counted from 0 | `profile.test.ts` |
+
+**Token Factory.** Nothing added. The rule needs a person's blind choice, which is open.
+
+**Release.** Approved in sample mode. The branch goes through CI, with the spending race on a real PostgreSQL, before it reaches `main`. The check of the public site is recorded after it.
+
 ## 25 December 2026: Phase 06A and 06B, the first request and three more Sarvam products
 
-On the local branch `phase-06b`. **Not pushed and not deployed.** The public site still runs `6c122aa`.
+Written before the entry above, when nothing had been pushed.
 
 **The one approved request to the latest checkpoint of Sarvam's TTS model worked.** 33 characters, neutral. Clean sound, no warnings, played to the end in Chromium. It was not repeated. Nobody has judged the sound yet.
 

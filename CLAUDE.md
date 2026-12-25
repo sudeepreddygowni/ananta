@@ -60,6 +60,8 @@ Do not symlink libraries, run `brew upgrade`, or edit shell profiles.
 - Text to speech **ignores unknown fields without an error**. Never infer that a control works because the call succeeded.
 - Write Indic words in native script for TTS. Romanised input lowers quality.
 - Refuse a call whose price is unknown.
+- Mayura can change a meaning: it turned "add one figure" into "add one shape" in Hindi. Use our own wording where we have it, and keep the original in view.
+- Models miscount lists they write themselves. Ask them to copy the words, then match.
 - **Never use strict `json_schema` with Sarvam 105B.** Half the answers ended in blank lines. Use `json_object` with the schema in the instructions, then validate (`experiments/integration/`).
 - `sarvam-105b` reasons by default and can use up `max_tokens` before replying. Always set `max_tokens`.
 - `bulbul:v3` and `bulbul:v4-flash` do not share speaker names. Always send `model` and `speaker`.

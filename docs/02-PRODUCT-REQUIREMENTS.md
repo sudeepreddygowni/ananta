@@ -29,9 +29,9 @@ The tests below run **on fixtures and recorded voices**. Verified means the crit
 | P0-19 Catalogue of scenarios | Verified on fixtures | `talks.test.ts`, E20. Nine new ones: English sample, other languages live only. One live turn each |
 | P0-20 Workspace: sidebar, sessions, settings, help | Verified | E1, E21, `screens.spec.ts` at eight sizes |
 | P0-21 Ratings in the Voice Lab | Verified | `comparison.test.ts`, E7, E19 |
-| P1-8 Translate one line | Verified on fixtures | P6, P7, `ecosystem.test.ts`. Never tried with the real model |
-| P1-9 Interview about your own work, from a CV | Verified on fixtures | P1, P2, P5, P10, P11, `documentFile.test.ts`, `profile.test.ts`. No real document has been read |
-| P1-10 The same without a CV, spoken or typed | Verified on fixtures | P3, P4, `profile.test.ts`. Never tried with the real model |
+| P1-8 Translate one line | Verified on fixtures | P6, P7, `ecosystem.test.ts`. Six real translations: one changed the meaning badly ([record](../experiments/integration/2026-12-25-products.md)) |
+| P1-9 Interview about your own work, from a CV | Verified on fixtures | P1, P2, P5, P10, P11, `documentFile.test.ts`, `profile.test.ts`. Four invented CVs were read for real ([record](../experiments/integration/2026-12-25-products.md)). No real person's |
+| P1-10 The same without a CV, spoken or typed | Verified on fixtures | P3, P4, `profile.test.ts`. Three short recordings were sorted for real ([record](../experiments/integration/2026-12-25-products.md)) |
 | P1-1 | Verified | U5, E6 |
 | P1-2 | Not built | |
 | P1-3 | Implemented | U8 passes. Needs real probabilities |

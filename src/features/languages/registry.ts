@@ -49,6 +49,8 @@ export function supportLevel(code: string): "voice" | "text" | "transcription-on
 /** Languages with hand-written fixture lines, so a conversation can run without a model. All but English are drafts. */
 export const PLAYABLE = ["en-IN", "hi-IN", "hi-en", "te-IN"] as const satisfies readonly Language[];
 /** Languages with written hints and feedback. Hindi and Telugu are drafts that a fluent reader has not checked. */
+/** What one line can be translated into: not its own language, and none that we have written ourselves. The sample has only written lines. */
+export const intoLanguages = (live: boolean, from: Language, written: readonly Language[] = []): Language[] => (live ? LANGUAGE_CODES : PLAYABLE).filter((l) => l !== from && !written.includes(l));
 export const EXPLAINED_IN = ["en-IN", "hi-IN", "te-IN"] as const satisfies readonly Language[];
 export type PlayableLanguage = (typeof PLAYABLE)[number];
 export type ExplainedLanguage = (typeof EXPLAINED_IN)[number];

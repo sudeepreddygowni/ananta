@@ -10,6 +10,6 @@ export const BANK = {
   why: q("why", "reasoning", "Did you say why?", "Does the reply give a reason for what it says?", "Add “because”, and finish the sentence."),
   heard: q("heard", "professional", "Did you show you heard them?", "Does the reply acknowledge what the other person just said or asked for?", "Say their point back in a few words before you make yours."),
   ask: q("ask", "relevance", "Did you ask them something?", "Does the reply ask the other person a question?", "End with one question they can answer."),
-  terms: q("terms", "specificity", "Did you say what it would take?", "Does the reply state a cost, a time or a condition?", "Give one figure: days, money, or what would have to wait."),
+  terms: q("terms", "specificity", "Did you say what it would take?", "Does the reply state a cost, a time or a condition?", "Give one number: days, money, or what would have to wait."),
 };
 export const ask = (...ids: (keyof typeof BANK)[]) => ids.map((id) => BANK[id]);

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { EXPLAINED_IN, htmlLang, INDIAN_LANGUAGES, LANGUAGE_CODES, languageStatus, whatWasTried, plan, PLAYABLE, resolveLanguages, supportLevel } from "@/features/languages/registry";
+import { SCENARIOS } from "@/features/scenarios/data";
+import { writtenFor } from "@/features/scenarios/explanations";
+import { EXPLAINED_IN, htmlLang, intoLanguages, INDIAN_LANGUAGES, LANGUAGE_CODES, languageStatus, whatWasTried, plan, PLAYABLE, resolveLanguages, supportLevel } from "@/features/languages/registry";
 import { Language } from "@/schemas";
 
 const TARGET = ["en-IN", "hi-IN", "te-IN", "ta-IN", "kn-IN", "ml-IN", "bn-IN", "mr-IN", "gu-IN", "pa-IN", "od-IN"] as const;
@@ -67,4 +69,13 @@ describe("planning a conversation", () => {
   it("tells people what has really been tried in a language, and never claims a person checked it", () => {
     expect(whatWasTried("ta-IN")).toBe("Tamil: speech to text, conversation and the released voice have each worked with real models. No fluent speaker has checked it yet.");
   });
+});
+
+describe("the languages a line can be translated into", () => {
+  const specific = SCENARIOS.interview.questions.find((q) => q.id === "specific")!;
+  it("leave out the ones we have written ourselves, because a real translation of our feedback changed its meaning", () => {
+    expect(intoLanguages(true, "en-IN", writtenFor(specific))).not.toContain("hi-IN"); expect(intoLanguages(true, "en-IN", writtenFor(specific))).not.toContain("te-IN"); expect(intoLanguages(true, "en-IN", writtenFor(specific))).toContain("ta-IN");
+    expect(intoLanguages(true, "en-IN", writtenFor({ ...specific, id: "nothing-written" }))).toContain("hi-IN");
+  });
+  it("never offer the line's own language, and in the sample only those with written lines", () => { expect(intoLanguages(true, "te-IN")).not.toContain("te-IN"); expect([...intoLanguages(false, "en-IN")].sort()).toEqual(["hi-IN", "hi-en", "te-IN"]); expect(intoLanguages(false, "en-IN")).not.toContain("ta-IN"); });
 });

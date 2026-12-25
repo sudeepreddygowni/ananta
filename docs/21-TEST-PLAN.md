@@ -1,6 +1,6 @@
 # 21. Test plan
 
-**Last run, 25 December 2026, Phase 06B:** 739 unit and integration tests and 83 browser tests pass, locally: 73 in Chromium and 10 in WebKit at phone size. CI runs the unit tests, the Chromium tests and, on PostgreSQL, the spending race with separate connections. CI has not run on this branch, because it is not pushed.
+**Last run, 25 December 2026, Phase 06:** 744 unit and integration tests and 83 browser tests pass, locally: 73 in Chromium and 10 in WebKit at phone size. CI runs the unit tests, the Chromium tests and, on PostgreSQL, the spending race with separate connections.
 
 **No automated test:** I7 (player). **Dropped:** I3 (repair), because it would spend credits without asking. **Not done by hand:** real microphone, real phones, Safari, Firefox, VoiceOver.
 

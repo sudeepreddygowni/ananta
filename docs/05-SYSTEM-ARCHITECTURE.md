@@ -13,7 +13,7 @@ Next.js route handlers (Node runtime)
   src/server/gateway.ts  size cap -> origin -> schema -> time limit -> provider
                          live only: configured? -> cookie -> rate -> price -> reserve ... settle
   src/server/usage/      reservations: interface, PostgreSQL store, in-memory store for tests
-  src/providers/         interfaces | mock/ fixtures, no network | sarvam/ written, never run
+  src/providers/         interfaces | mock/ fixtures, no network | sarvam/ real calls
 ```
 
 | Layer | Folder | May import |

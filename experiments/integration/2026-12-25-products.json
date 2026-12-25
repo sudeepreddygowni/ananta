@@ -1,0 +1,666 @@
+{
+ "note": "Real answers from Sarvam to invented people and documents, 25 December 2026. One request each, no repeats. reportedMilli is thousandths of a credit, from list prices and the usage each answer reports.",
+ "cases": [
+  {
+   "id": "translate-te",
+   "service": "translate",
+   "language": "te-IN",
+   "purpose": "An interviewer's line, English to everyday Telugu",
+   "at": "2026-12-25T15:10:19.260Z",
+   "outcome": "ok",
+   "status": 200,
+   "latencyMs": 830,
+   "reportedMilli": 116,
+   "valid": true,
+   "answer": "బాగుంది, ఆ part మీది. ముందు ఏం చేశారు, ఎందుకు?"
+  },
+  {
+   "id": "translate-hi",
+   "service": "translate",
+   "language": "hi-IN",
+   "purpose": "Feedback, English to formal Hindi",
+   "at": "2026-12-25T15:11:31.779Z",
+   "outcome": "ok",
+   "status": 200,
+   "latencyMs": 926,
+   "reportedMilli": 180,
+   "valid": true,
+   "answer": "क्या आपने कोई निश्चित संख्या दी? एक आकृति जोड़ें: बचाई गई समय, लोगों को परोसा गया, त्रुटियाँ हटाई गईं।"
+  },
+  {
+   "id": "translate-en",
+   "service": "translate",
+   "language": "en-IN",
+   "purpose": "A Telugu reply into English",
+   "at": "2026-12-25T15:11:32.706Z",
+   "outcome": "ok",
+   "status": 200,
+   "latencyMs": 787,
+   "reportedMilli": 174,
+   "valid": true,
+   "answer": "I have rewritten the report from the previous project. It now takes only 20 minutes instead of 6 hours."
+  },
+  {
+   "id": "translate-ta",
+   "service": "translate",
+   "language": "ta-IN",
+   "purpose": "The same line in Tamil, in Latin letters",
+   "at": "2026-12-25T15:11:33.494Z",
+   "outcome": "ok",
+   "status": 200,
+   "latencyMs": 1769,
+   "reportedMilli": 116,
+   "valid": true,
+   "answer": "Sari, andha part ungaluthu. Neenga first enna panneenga, aennu solla mudiyumaa?"
+  },
+  {
+   "id": "translate-mix",
+   "service": "translate",
+   "language": "hi-en",
+   "purpose": "English into mixed Hindi and English",
+   "at": "2026-12-25T15:11:35.265Z",
+   "outcome": "ok",
+   "status": 200,
+   "latencyMs": 785,
+   "reportedMilli": 116,
+   "valid": true,
+   "answer": "Good, वो part आपका था। आपने सबसे पहले क्या किया, और क्यूँ?"
+  },
+  {
+   "id": "translate-from-mix",
+   "service": "translate",
+   "language": "en-IN",
+   "purpose": "Mixed Hindi and English into English",
+   "at": "2026-12-25T15:11:36.052Z",
+   "outcome": "ok",
+   "status": 200,
+   "latencyMs": 1648,
+   "reportedMilli": 118,
+   "valid": true,
+   "answer": "Now, I have rewritten the report, and it takes only 20 minutes."
+  },
+  {
+   "id": "document-en",
+   "service": "document",
+   "language": "en-IN",
+   "purpose": "An invented CV: cv-one-page.pdf",
+   "at": "2026-12-25T15:10:20.091Z",
+   "outcome": "ok",
+   "status": 200,
+   "latencyMs": 4734,
+   "reportedMilli": 1000,
+   "valid": true,
+   "answer": {
+    "found": 5,
+    "of": 5,
+    "leaked": [],
+    "details": [
+     {
+      "kind": "role",
+      "text": "Support engineer, Chandpur Telecom, June 2023 to May 2026",
+      "confidence": 0.9668,
+      "page": 1
+     },
+     {
+      "kind": "skill",
+      "text": "SQL",
+      "confidence": 0.9668,
+      "page": 1
+     },
+     {
+      "kind": "skill",
+      "text": "Spreadsheets",
+      "confidence": 0.9668,
+      "page": 1
+     },
+     {
+      "kind": "skill",
+      "text": "Explaining numbers to people who are not analysts",
+      "confidence": 0.9668,
+      "page": 1
+     },
+     {
+      "kind": "result",
+      "text": "Built a complaints dashboard for the night shift",
+      "confidence": 0.9668,
+      "page": 1
+     },
+     {
+      "kind": "result",
+      "text": "Cut the weekly report from 6 hours to 20 minutes",
+      "confidence": 0.9668,
+      "page": 1
+     },
+     {
+      "kind": "education",
+      "text": "BSc Statistics, Rampur College, 2023",
+      "confidence": 0.9208,
+      "page": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "document-long",
+   "service": "document",
+   "language": "en-IN",
+   "purpose": "An invented CV: cv-two-pages.pdf",
+   "at": "2026-12-25T15:11:37.701Z",
+   "outcome": "ok",
+   "status": 200,
+   "latencyMs": 9121,
+   "reportedMilli": 2000,
+   "valid": true,
+   "answer": {
+    "found": 5,
+    "of": 5,
+    "leaked": [],
+    "details": [
+     {
+      "kind": "role",
+      "text": "Ward nurse, Shantivan Hospital, 2019 to 2026",
+      "confidence": 0.9668,
+      "page": 1
+     },
+     {
+      "kind": "result",
+      "text": "Started a handover checklist on the children's ward",
+      "confidence": 0.9668,
+      "page": 1
+     },
+     {
+      "kind": "result",
+      "text": "Medicine errors at handover fell from 9 a month to 2",
+      "confidence": 0.9668,
+      "page": 1
+     },
+     {
+      "kind": "result",
+      "text": "Trained 14 new nurses",
+      "confidence": 0.9668,
+      "page": 2
+     },
+     {
+      "kind": "education",
+      "text": "BSc Nursing, Kaveri College, 2019",
+      "confidence": 0.9668,
+      "page": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "document-hi",
+   "service": "document",
+   "language": "hi-IN",
+   "purpose": "An invented CV: cv-hindi.pdf",
+   "at": "2026-12-25T15:11:46.825Z",
+   "outcome": "ok",
+   "status": 200,
+   "latencyMs": 4578,
+   "reportedMilli": 1000,
+   "valid": true,
+   "answer": {
+    "found": 3,
+    "of": 3,
+    "leaked": [],
+    "details": [
+     {
+      "kind": "role",
+      "text": "कोषाध्यक्ष, कॉलेज के नाट्य क्लब",
+      "confidence": 0.9668,
+      "page": 1
+     },
+     {
+      "kind": "project",
+      "text": "40 बुनकरों के मौखिक इतिहास इकट्ठा किए",
+      "confidence": 0.9668,
+      "page": 1
+     },
+     {
+      "kind": "project",
+      "text": "कॉलेज के नाट्य क्लब, कोषाध्यक्ष",
+      "confidence": 0.9668,
+      "page": 1
+     },
+     {
+      "kind": "skill",
+      "text": "हिन्दी",
+      "confidence": 0.9668,
+      "page": 1
+     },
+     {
+      "kind": "skill",
+      "text": "भोजपुरी",
+      "confidence": 0.9668,
+      "page": 1
+     },
+     {
+      "kind": "skill",
+      "text": "अंग्रेज़ी",
+      "confidence": 0.9668,
+      "page": 1
+     },
+     {
+      "kind": "result",
+      "text": "40 बुनकरों के मौखिक इतिहास इकट्ठा किए",
+      "confidence": 0.9668,
+      "page": 1
+     },
+     {
+      "kind": "result",
+      "text": "कॉलेज के नाट्य क्लब का कोषाध्यक्ष",
+      "confidence": 0.9668,
+      "page": 1
+     },
+     {
+      "kind": "education",
+      "text": "बीए इतिहास, नदीपुर विश्वविद्यालय, अंतिम वर्ष",
+      "confidence": 0.9668,
+      "page": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "document-picture",
+   "service": "document",
+   "language": "en-IN",
+   "purpose": "An invented CV: cv-picture.png",
+   "at": "2026-12-25T15:11:51.405Z",
+   "outcome": "ok",
+   "status": 200,
+   "latencyMs": 4931,
+   "reportedMilli": 1000,
+   "valid": true,
+   "answer": {
+    "found": 3,
+    "of": 3,
+    "leaked": [],
+    "details": [
+     {
+      "kind": "role",
+      "text": "Shop manager, Surya Textiles, 2020 to 2026",
+      "confidence": 1,
+      "page": 1
+     },
+     {
+      "kind": "skill",
+      "text": "Tamil, English",
+      "confidence": 1,
+      "page": 1
+     },
+     {
+      "kind": "skill",
+      "text": "Stock planning",
+      "confidence": 1,
+      "page": 1
+     },
+     {
+      "kind": "result",
+      "text": "Moved the stock records from paper to a spreadsheet",
+      "confidence": 1,
+      "page": 1
+     },
+     {
+      "kind": "result",
+      "text": "Unsold stock fell from 30% to 12%",
+      "confidence": 1,
+      "page": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "speak-en",
+   "service": "tts",
+   "language": "en-IN",
+   "purpose": "The released voice reads one line",
+   "at": "2026-12-25T15:10:18.266Z",
+   "outcome": "ok",
+   "status": 200,
+   "latencyMs": 992,
+   "reportedMilli": 152,
+   "valid": true
+  },
+  {
+   "id": "speak-hi",
+   "service": "tts",
+   "language": "hi-IN",
+   "purpose": "The released voice reads one line",
+   "at": "2026-12-25T15:11:30.757Z",
+   "outcome": "ok",
+   "status": 200,
+   "latencyMs": 1018,
+   "reportedMilli": 162,
+   "valid": true
+  },
+  {
+   "id": "describe-en",
+   "service": "describe",
+   "language": "en-IN",
+   "purpose": "Sorts the line the voice read into details",
+   "at": "2026-12-25T15:10:24.827Z",
+   "outcome": "ok",
+   "status": 200,
+   "latencyMs": 1770,
+   "reportedMilli": 50,
+   "valid": true,
+   "answer": {
+    "heard": "In my last project I rewrote the report; it went from 6 hours to 20 minutes.",
+    "details": [
+     {
+      "kind": "project",
+      "text": "rewrote the report",
+      "confidence": null,
+      "page": null
+     },
+     {
+      "kind": "result",
+      "text": "it went from 6 hours to 20 minutes",
+      "confidence": null,
+      "page": null
+     }
+    ],
+    "degraded": false
+   }
+  },
+  {
+   "id": "describe-hi",
+   "service": "describe",
+   "language": "hi-IN",
+   "purpose": "Sorts the line the voice read into details",
+   "at": "2026-12-25T15:11:56.337Z",
+   "outcome": "ok",
+   "status": 200,
+   "latencyMs": 1150,
+   "reportedMilli": 50,
+   "valid": true,
+   "answer": {
+    "heard": "पिछले प्रोजेक्ट में मैंने रिपोर्ट दोबारा लिखी, अब 6 घंटे की जगह 20 मिनट लगते हैं।",
+    "details": [
+     {
+      "kind": "project",
+      "text": "रिपोर्ट दोबारा लिखी",
+      "confidence": null,
+      "page": null
+     },
+     {
+      "kind": "result",
+      "text": "अब 6 घंटे की जगह 20 मिनट लगते हैं",
+      "confidence": null,
+      "page": null
+     }
+    ],
+    "degraded": false
+   }
+  },
+  {
+   "id": "describe-te",
+   "service": "describe",
+   "language": "te-IN",
+   "purpose": "Sorts the line the voice read into details",
+   "at": "2026-12-25T15:11:57.503Z",
+   "outcome": "ok",
+   "status": 200,
+   "latencyMs": 1193,
+   "reportedMilli": 67,
+   "valid": true,
+   "answer": {
+    "heard": "గత ప్రాజెక్ట్లో నేను రిపోర్టు మళ్ళీ రాశాను. ఇప్పుడు 6 గంటల బదులు 20 నిమిషాలే పడుతుంది.",
+    "details": [
+     {
+      "kind": "project",
+      "text": "రిపోర్టు మళ్ళీ రాశాను",
+      "confidence": null,
+      "page": null
+     },
+     {
+      "kind": "result",
+      "text": "ఇప్పుడు 6 గంటల బదులు 20 నిమిషాలే పడుతుంది",
+      "confidence": null,
+      "page": null
+     }
+    ],
+    "degraded": false
+   }
+  },
+  {
+   "id": "plan-en",
+   "service": "plan",
+   "language": "en-IN",
+   "purpose": "Questions for an invented person",
+   "at": "2026-12-25T15:10:26.612Z",
+   "outcome": "ok",
+   "status": 200,
+   "latencyMs": 681,
+   "reportedMilli": 16,
+   "valid": true,
+   "answer": {
+    "language": "en-IN",
+    "opening": "You built a complaints dashboard for the night shift. Did you do that yourself, or with a team?",
+    "details": [
+     {
+      "kind": "role",
+      "text": "Support engineer, Chandpur Telecom, 2023 to 2026"
+     },
+     {
+      "kind": "project",
+      "text": "Built a complaints dashboard for the night shift"
+     },
+     {
+      "kind": "result",
+      "text": "Cut the weekly report from 6 hours to 20 minutes"
+     },
+     {
+      "kind": "skill",
+      "text": "SQL and spreadsheets"
+     },
+     {
+      "kind": "education",
+      "text": "BSc Statistics, Rampur College"
+     }
+    ],
+    "requirements": [
+     {
+      "id": "job-1",
+      "text": "write SQL queries for weekly reports"
+     },
+     {
+      "id": "job-2",
+      "text": "explain results to people who are not analysts"
+     },
+     {
+      "id": "job-3",
+      "text": "comfortable with Python"
+     }
+    ],
+    "questions": [
+     {
+      "topic": "ownership",
+      "text": "You built a complaints dashboard for the night shift. Did you do that yourself, or with a team?",
+      "about": 1,
+      "requirement": null
+     },
+     {
+      "topic": "action",
+      "text": "You cut the weekly report from 6 hours to 20 minutes. How did you do that, step by step?",
+      "about": 2,
+      "requirement": null
+     },
+     {
+      "topic": "result",
+      "text": "You cut the weekly report from 6 hours to 20 minutes. What changed because of it?",
+      "about": 2,
+      "requirement": null
+     },
+     {
+      "topic": "reflection",
+      "text": "You used SQL and spreadsheets. What would you do differently now, or what did you learn?",
+      "about": 3,
+      "requirement": null
+     },
+     {
+      "topic": "action",
+      "text": "The job asks you to be comfortable with Python. How would you use Python in the weekly report work you did?",
+      "about": null,
+      "requirement": "job-2"
+     }
+    ]
+   }
+  },
+  {
+   "id": "personal-reply",
+   "service": "chat",
+   "language": "en-IN",
+   "purpose": "The character uses a prepared question",
+   "at": "2026-12-25T15:11:58.713Z",
+   "outcome": "ok",
+   "status": 200,
+   "latencyMs": 487,
+   "reportedMilli": 17,
+   "valid": true,
+   "answer": {
+    "dialogue": "Got it. What did you do first on the complaints dashboard, and why?",
+    "delivery": "neutral",
+    "followUpIntent": "probe",
+    "proposal": {
+     "patienceDelta": 0,
+     "trustDelta": 0,
+     "topicsCovered": [
+      "ownership"
+     ],
+     "newFacts": [
+      {
+       "claim": "The candidate wrote the SQL for weekly reports themselves because old queries lost rows.",
+       "quote": "I wrote the SQL for the weekly reports myself, because the old queries lost rows."
+      }
+     ],
+     "offerLpa": null,
+     "reasonGiven": null,
+     "userDecision": "none",
+     "wantsToEnd": false
+    }
+   }
+  },
+  {
+   "id": "personal-judge",
+   "service": "feedback",
+   "language": "en-IN",
+   "purpose": "Judges a reply against what the job asks for",
+   "at": "2026-12-25T15:11:59.213Z",
+   "outcome": "ok",
+   "status": 200,
+   "latencyMs": 198,
+   "reportedMilli": 2,
+   "valid": true,
+   "answer": [
+    {
+     "questionId": "own",
+     "kind": "yes-no",
+     "answer": "yes",
+     "probability": 0.97,
+     "status": "clear",
+     "evidence": [
+      {
+       "nodeId": "matrix",
+       "quote": "I wrote the SQL for the weekly reports myself, because the old queries lost rows.",
+       "start": 0,
+       "end": 81
+      }
+     ]
+    },
+    {
+     "questionId": "specific",
+     "kind": "yes-no",
+     "answer": "no",
+     "probability": 0.974,
+     "status": "clear",
+     "evidence": [
+      {
+       "nodeId": "matrix",
+       "quote": "I wrote the SQL for the weekly reports myself, because the old queries lost rows.",
+       "start": 0,
+       "end": 81
+      }
+     ]
+    },
+    {
+     "questionId": "direct",
+     "kind": "yes-no",
+     "answer": "yes",
+     "probability": 0.597,
+     "status": "unclear",
+     "evidence": [
+      {
+       "nodeId": "matrix",
+       "quote": "I wrote the SQL for the weekly reports myself, because the old queries lost rows.",
+       "start": 0,
+       "end": 81
+      }
+     ]
+    },
+    {
+     "questionId": "clear",
+     "kind": "yes-no",
+     "answer": "yes",
+     "probability": 0.907,
+     "status": "clear",
+     "evidence": [
+      {
+       "nodeId": "matrix",
+       "quote": "I wrote the SQL for the weekly reports myself, because the old queries lost rows.",
+       "start": 0,
+       "end": 81
+      }
+     ]
+    },
+    {
+     "questionId": "polite",
+     "kind": "yes-no",
+     "answer": "yes",
+     "probability": 0.942,
+     "status": "clear",
+     "evidence": [
+      {
+       "nodeId": "matrix",
+       "quote": "I wrote the SQL for the weekly reports myself, because the old queries lost rows.",
+       "start": 0,
+       "end": 81
+      }
+     ]
+    },
+    {
+     "questionId": "job-1",
+     "kind": "yes-no",
+     "answer": "yes",
+     "probability": 0.968,
+     "status": "clear",
+     "evidence": [
+      {
+       "nodeId": "matrix",
+       "quote": "I wrote the SQL for the weekly reports myself, because the old queries lost rows.",
+       "start": 0,
+       "end": 81
+      }
+     ]
+    },
+    {
+     "questionId": "job-2",
+     "kind": "yes-no",
+     "answer": "no",
+     "probability": 0.931,
+     "status": "clear",
+     "evidence": [
+      {
+       "nodeId": "matrix",
+       "quote": "I wrote the SQL for the weekly reports myself, because the old queries lost rows.",
+       "start": 0,
+       "end": 81
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

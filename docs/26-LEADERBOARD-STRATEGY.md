@@ -5,7 +5,7 @@ The leaderboard is 10% of the final score. Points have no maximum, and all of ou
 | Category | Plan | When | Evidence |
 | --- | --- | --- | --- |
 | Progress | The code calls Sarvam APIs and the core works, so an update can be sent now | From 25 Dec | Repo, live link |
-| Products | Four in real use: Saaras, Sarvam 105B, Bulbul and Sarvam Prism. Mayura, Document AI and Dictate are built but have never been called. Don't claim them before a real request has worked | First batch needs approval | Adapter files linked from the README |
+| Products | Seven, each doing necessary work and each tried for real: Saaras, Sarvam 105B, Bulbul, Sarvam Prism, Mayura, Document AI and Dictate. Say that the last three run live only on the development machine | Done | Adapter files linked from the README, [record](../experiments/integration/2026-12-25-products.md) |
 | Streak | One meaningful commit on each of 25, 26, 27, 28 and 29 Dec | Daily, before 11 PM | `git log` |
 | Languages, live link, README | In place. The video comes later | 28 or 29 Dec | README |
 | Posts | One honest post on days when there is something to show | From 25 Dec | Links |

@@ -35,7 +35,7 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
     ],
     questions: [
       { id: "own", dimension: "reasoning", label: "Did you say what you did yourself?", test: "Does the reply name something the speaker did personally, not only what a team did?", tip: "Swap one “we” for “I”, followed by what you did." },
-      { id: "specific", dimension: "specificity", label: "Did you give a concrete number?", test: "Does the reply contain a figure with a unit, such as a time, amount or count?", tip: "Add one figure: time saved, people served, errors removed." },
+      { id: "specific", dimension: "specificity", label: "Did you give a concrete number?", test: "Does the reply contain a figure with a unit, such as a time, amount or count?", tip: "Add one number: time saved, people helped, errors removed." },
       { id: "direct", dimension: "relevance", label: "Did you answer the question asked?", test: "Does the reply answer what was just asked?", tip: "Answer in your first sentence, then explain." },
       { id: "clear", dimension: "clarity", label: "Was it easy to follow?", test: "Is every sentence short enough to follow in one hearing, at about 22 words or fewer?", tip: "Keep one idea in each sentence. Stop, then start the next." },
       { id: "polite", dimension: "professional", label: "Was it professional?", test: "Is the reply free of insults and blame aimed at a person?", tip: "Describe the problem, not the person." },

@@ -12,7 +12,7 @@ import type { Client } from "./client";
 const place = (what: string) => z.number().int().nullable().describe(`The number of the ${what} this question is about, or null.`);
 const Shape = z.object({
   requirements: z.array(z.string()).max(5).describe("Up to five things the job asks for, each copied word for word from the job description. Empty without a job description."),
-  questions: z.array(z.object({ topic: z.enum(["ownership", "action", "result", "reflection"]), question: z.string(), detail: place("detail"), requirement: place("requirement, counted in the list above") })).min(4).max(6),
+  questions: z.array(z.object({ topic: z.enum(["ownership", "action", "result", "reflection"]), question: z.string(), detail: place("detail"), requirement: z.string().nullable().describe("The one requirement from the list above that this question is about, copied word for word, or null.") })).min(4).max(6),
 });
 
 export function planPrompt(i: Pick<PlanRequest, "characterId" | "language" | "difficulty">): string {

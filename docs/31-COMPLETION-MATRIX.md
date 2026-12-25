@@ -1,6 +1,6 @@
 # 31. Completion matrix
 
-25 December 2026, end of Phase 06B, on the local branch `phase-06b`. The public site still runs Phase 05. **Verified** means a named automatic test or a recorded check passed on this version. **Implemented** means it is built, but the check that matters most needs a person, a device or a price. Test names starting with E and V are browser tests.
+25 December 2026, end of Phase 06. **Verified** means a named automatic test or a recorded check passed on this version. **Implemented** means it is built, but the check that matters most needs a person, a device or a price. Test names starting with E and V are browser tests.
 
 ## Conversation
 
@@ -19,15 +19,15 @@
 
 | Feature | Status | Evidence, or what is missing |
 | --- | --- | --- |
-| Translate a line | Verified on fixtures | P6, P7, `ecosystem.test.ts`. **Mayura: never called** |
-| CV to an editable list, with file checks | Verified on fixtures | P1, P2, `documentFile.test.ts`, `profile.test.ts`. **Document AI: never called** |
-| A slow document found again after a reload, charged once | Verified with written answers | P11, `profile.test.ts` |
-| Details by voice or typing, without a CV | Verified on fixtures | P3, P4. **Dictate: never called** |
-| Questions about your own work, and a review against the job | Verified on fixtures | P1, `profile.test.ts`. **No model has written a plan yet** |
+| Translate a line | Verified on fixtures | P6, P7, `ecosystem.test.ts`. Mayura answered six real requests; one meaning was badly wrong ([record](../experiments/integration/2026-12-25-products.md)) |
+| CV to an editable list, with file checks | Verified on fixtures | P1, P2, `documentFile.test.ts`, `profile.test.ts`. Document AI read four invented CVs for real, with nothing private returned |
+| A slow document found again after a reload, charged once | Verified with written answers | P11, `profile.test.ts`. A finished real job was collected again for free |
+| Details by voice or typing, without a CV | Verified on fixtures | P3, P4. Dictate sorted three short real recordings |
+| Questions about your own work, and a review against the job | Verified on fixtures | P1, `profile.test.ts`. Sarvam 105B wrote four real plans, all usable. Prism judged one real reply against the job |
 | Deleting the details everywhere | Verified | P5, `keepsakes.test.ts` |
 | Earlier conversations still open | Verified | P8 |
 | Real CVs | Blocked | Training switched off, retention confirmed, owner's yes ([19](19-SECURITY-AND-PRIVACY.md#before-any-real-cv)) |
-| Open-weight model for the questions | Ready, not run | `trial.test.ts`, `npm run plans` |
+| Open-weight model for the questions | Not added | Compared for real. It waits for a person's blind choice |
 
 ## Voice Lab
 
@@ -49,7 +49,8 @@
 | Every paid script counts against the shared budget | Verified | `metered.test.ts` |
 | Only research sessions can reach it | Verified | `gateway.test.ts`, `access-route.test.ts` |
 | First real request | Verified | One request on 25 December 2026: clean sound. This account has access |
-| Pilot and the study's clips | Blocked | The owner's yes for each |
+| Pilot, 8 clips | Verified by code | All made, whole and playable ([16](16-TTS-EXPERIMENT-PROTOCOL.md)). Private |
+| The other 30 clips of the study | Blocked | The owner's yes |
 | How it sounds | Missing | No person has judged it |
 
 ## Live mode and security

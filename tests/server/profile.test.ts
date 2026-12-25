@@ -78,6 +78,11 @@ describe("what is kept from a document", () => {
     expect(tidy([f("SQL"), f("sql "), f("a@b.co"), f("Call 98765 43210"), f("born 12/04/1998"), f("Date of birth: April"), f("<b>Excel</b>"), f("  "), f("x".repeat(300))]).map((d) => d.text)).toEqual(["SQL", "b Excel /b", "x".repeat(200)]);
     expect(tidy([f("Served 1,20,000 customers in 2021 to 2023")]).length).toBe(1);
   });
+  it("keeps a line once when a reader files it under several headings, as a real one did", () => {
+    const found = (kind: "role" | "project" | "result" | "skill", text: string) => ({ kind, text, confidence: 0.97, page: 1 });
+    expect(tidy([found("role", "कोषाध्यक्ष, कॉलेज के नाट्य क्लब"), found("project", "40 बुनकरों के मौखिक इतिहास इकट्ठा किए"), found("project", "कॉलेज के नाट्य क्लब, कोषाध्यक्ष"), found("result", "40 बुनकरों के मौखिक इतिहास इकट्ठा किए"), found("result", "कॉलेज के नाट्य क्लब का कोषाध्यक्ष")]).map((d) => d.text)).toEqual(["कोषाध्यक्ष, कॉलेज के नाट्य क्लब", "40 बुनकरों के मौखिक इतिहास इकट्ठा किए", "कॉलेज के नाट्य क्लब का कोषाध्यक्ष"]);
+    expect(tidy([found("project", "Wrote SQL queries"), found("skill", "SQL"), found("result", "From 6 to 20"), found("result", "From 20 to 6")]).length).toBe(4);
+  });
 });
 
 describe("POST /api/document", () => {
@@ -134,7 +139,7 @@ describe("saying it instead", () => {
 const JOB = "We need someone who can write SQL queries for weekly reports.\nYou will explain results to people who are not analysts.\nFree lunch on Fridays.";
 const asked: PlanRequest = { language: "en-IN", characterId: "meera", difficulty: "firm", job: JOB, details: [{ kind: "role", text: "Support engineer, Chandpur Telecom" }, { kind: "result", text: "Cut the weekly report from 6 hours to 20 minutes" }] };
 const q = (over = {}) => ({ topic: "ownership", question: "At Chandpur Telecom, which part of the weekly report was yours?", detail: 1, requirement: null, ...over });
-const raw = (over = {}) => ({ requirements: ["write SQL queries for weekly reports"], questions: [q(), q({ topic: "action", question: "Walk me through one step you changed.", detail: 2 }), q({ topic: "result", question: "How did you know it took 20 minutes?", detail: 2 }), q({ topic: "reflection", question: "When did you last write SQL for a report?", detail: null, requirement: 1 })], ...over });
+const raw = (over = {}) => ({ requirements: ["write SQL queries for weekly reports"], questions: [q(), q({ topic: "action", question: "Walk me through one step you changed.", detail: 2 }), q({ topic: "result", question: "How did you know it took 20 minutes?", detail: 2 }), q({ topic: "reflection", question: "When did you last write SQL for a report?", detail: null, requirement: "write SQL queries for weekly reports" })], ...over });
 
 describe("a plan for one person's interview", () => {
   it("keeps the job's own words and points at confirmed details", () => {
@@ -182,4 +187,13 @@ describe("the interview that follows", () => {
     const yes = await mockProviders.judge.assess({ settings, nodeId: "n1", previousLine: "x", reply: "It was slow. I wrote the queries for the weekly reports." }), no = await mockProviders.judge.assess({ settings, nodeId: "n1", previousLine: "x", reply: "I like cricket." });
     expect(yes.find((j) => j.questionId === "job-1")).toMatchObject({ answer: "yes", evidence: [{ quote: "I wrote the queries for the weekly reports." }] }); expect(no.find((j) => j.questionId === "job-1")).toMatchObject({ answer: "no" });
   });
+});
+
+describe("which need of the job a question tests", () => {
+  const i = { language: "en-IN" as const, characterId: "meera", difficulty: "firm" as const, details: [{ kind: "project" as const, text: "Built a complaints dashboard" }], job: "You write SQL queries. You are comfortable with Python." };
+  const plan = (requirement: unknown) => checkPlan({ requirements: ["write SQL queries", "comfortable with Python"], questions: [
+    { topic: "ownership", question: "Which part of the dashboard was yours?", detail: 1, requirement: null }, { topic: "action", question: "What did you do first on the dashboard?", detail: 1, requirement: null },
+    { topic: "result", question: "What changed because of the dashboard?", detail: 1, requirement: null }, { topic: "reflection", question: "How would you use Python here?", detail: null, requirement }] }, i)?.questions.at(-1)?.requirement;
+  it("is named by its words, because a real model miscounted its own list", () => { expect(plan("comfortable with Python")).toBe("job-2"); expect(plan("Write SQL queries.")).toBe("job-1"); });
+  it("is never guessed", () => { expect(plan("ten years of Rust")).not.toBe("job-1"); expect(plan("ten years of Rust")).not.toBe("job-2"); });
 });

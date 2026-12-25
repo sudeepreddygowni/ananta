@@ -6,9 +6,9 @@ import { plainText } from "@/lib/markup";
 import { InterviewPlan } from "@/schemas";
 import type { PlanRequest } from "@/schemas/profile";
 
-/** What a planner may answer. Details and requirements are named by their number in the list, starting at 1. */
+/** What a planner may answer. A detail is named by its number, starting at 1. A requirement is named by its words, because a real model miscounted the list it had just written. */
 const number = z.number().int().nullish();
-const Question = z.object({ topic: InterviewPlan.shape.questions.element.shape.topic, question: z.string().transform(plainText).pipe(z.string().min(1).max(300)), detail: number, requirement: number });
+const Question = z.object({ topic: InterviewPlan.shape.questions.element.shape.topic, question: z.string().transform(plainText).pipe(z.string().min(1).max(300)), detail: number, requirement: z.string().nullish().catch(null) });
 const Answer = z.object({ requirements: z.array(z.unknown()).default([]), questions: z.array(z.unknown()) });
 
 const NEVER = /\b(?:married|marriage|pregnan\w*|religio\w*|caste|how old|your age|date of birth|political|health condition|disabilit\w*)\b/i;
@@ -17,6 +17,7 @@ export function inventsNames(text: string, known: string): boolean {
   const given = new Set(known.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []), fine = new Set(["i", "cv", "english", "hindi"]);
   return text.split(/(?<=[.!?:])\s+/).some((s) => (s.match(/[\p{L}\p{N}]+(?:['’]\p{L}+)?/gu) ?? []).slice(1).some((w) => { const plain = w.toLowerCase().replace(/['’].*$/, ""); return /^\p{Lu}/u.test(w) && !given.has(plain) && !fine.has(plain); }));
 }
+const plainWords = (s: string) => (s.normalize("NFC").toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).join(" ");
 /** What is wrong with a question, or null. "fact" is a figure or a name that nobody gave. */
 export const wrongWith = (text: string, i: Pick<PlanRequest, "language" | "details" | "job">): "topic" | "language" | "fact" | null =>
   NEVER.test(text) ? "topic" : !writtenIn(text, i.language) ? "language" : inventsFigures(text, knownTo(i)) || inventsNames(text, knownTo(i)) ? "fact" : null;
@@ -30,19 +31,16 @@ export const knownTo = (i: Pick<PlanRequest, "details" | "job">) => [...i.detail
 export function checkPlan(raw: unknown, i: PlanRequest): InterviewPlan | null {
   const answer = Answer.safeParse(raw);
   if (!answer.success) return null;
-  const requirements: InterviewPlan["requirements"] = [], names = answer.data.requirements.map((r) => {
-    const at = typeof r === "string" && r.length <= 200 ? locateQuote(i.job, r) : null, same = at && requirements.find((x) => x.text === at.quote);
-    if (same) return same.id;
-    if (!at || at.quote.length < 4 || requirements.length === 5) return null;
-    const id = `job-${requirements.length + 1}`;
-    requirements.push({ id, text: at.quote });
-    return id;
-  });
+  const requirements: InterviewPlan["requirements"] = [];
+  for (const r of answer.data.requirements) {
+    const at = typeof r === "string" && r.length <= 200 ? locateQuote(i.job, r) : null;
+    if (at && at.quote.length >= 4 && requirements.length < 5 && !requirements.some((x) => x.text === at.quote)) requirements.push({ id: `job-${requirements.length + 1}`, text: at.quote });
+  }
   const questions: InterviewPlan["questions"] = [];
   for (const one of answer.data.questions) {
     const q = Question.safeParse(one);
     if (!q.success || questions.length === 6) continue;
-    const { topic, question: text, detail, requirement } = q.data, about = detail && i.details[detail - 1] ? detail - 1 : null, tests = requirement ? (names[requirement - 1] ?? null) : null;
+    const { topic, question: text, detail, requirement } = q.data, about = detail && i.details[detail - 1] ? detail - 1 : null, tests = (requirement && requirements.find((r) => plainWords(r.text) === plainWords(requirement))?.id) || null;
     if ((about === null && tests === null) || questions.some((x) => x.text === text) || wrongWith(text, i)) continue;
     questions.push({ topic, text, about, requirement: tests });
   }

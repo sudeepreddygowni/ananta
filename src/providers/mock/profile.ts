@@ -31,7 +31,7 @@ export const mockPlanner: InterviewPlanner = {
       { topic: "ownership", question: `You've noted ${about(role)}. Which part of that work was yours?`, detail: role + 1 },
       { topic: "action", question: `Take ${about(work)}. What did you do first, and why?`, detail: work + 1 },
       { topic: "result", question: `Tell me more about ${about(result)}. What was different afterwards, and how do you know?`, detail: result + 1 },
-      ...(requirements[0] ? [{ topic: "result", question: "This job has its own demands. Which of them have you already met, and what came of it?", requirement: 1 }] : []),
+      ...(requirements[0] ? [{ topic: "result", question: "This job has its own demands. Which of them have you already met, and what came of it?", requirement: requirements[0] }] : []),
       { topic: "reflection", question: `Looking back at ${about(work)}, what would you do differently?`, detail: work + 1 },
     ] }, i);
     if (!plan) throw new ProviderError("model_invalid", "no");

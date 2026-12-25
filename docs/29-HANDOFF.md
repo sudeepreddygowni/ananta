@@ -1,6 +1,6 @@
 # 29. Handoff
 
-**Updated:** 25 December 2026, after Phase 06B. **Phase:** the first request to the latest checkpoint of Sarvam's TTS model worked. Translation, interviews about your own work and spoken descriptions are built on fixtures, on the local branch `phase-06b`, and wait for the owner's yes to test them for real and to release them. **Credits:** 72.68 spent, 1,027.32 left, read from the dashboard. See [20](20-CREDIT-MANAGEMENT.md).
+**Updated:** 25 December 2026, after Phase 06. **Phase:** the study's pilot clips are made. Translation, interviews about your own work and spoken descriptions work on fixtures and have answered their first real requests. **Credits:** 80.34 spent, 1,019.66 left, read from the dashboard. See [20](20-CREDIT-MANAGEMENT.md).
 
 ## State
 
@@ -8,9 +8,8 @@
 | --- | --- |
 | Repository | https://github.com/sudeepreddygowni/ananta, public, branch `main` |
 | Live site | https://ananta-two.vercel.app, mock mode, with prerecorded Bulbul voices |
-| Stable release | Phase 05, `6c122aa` |
-| Work not yet released | `phase-06b`, local only. How to release it: [22](22-DEPLOYMENT-PLAN.md#releasing-phase-06b) |
-| Roll back to | `1f9ad26`, Phase 04.6. Saved browser data still opens there |
+| Stable release | Phase 06, the head of `main` |
+| Roll back to | `6c122aa`, Phase 05. It accepts conversations saved by Phase 06 |
 | Deployment | Automatic on every push to `main`, without waiting for CI ([22](22-DEPLOYMENT-PLAN.md)) |
 | What is verified | [31](31-COMPLETION-MATRIX.md) |
 
@@ -34,9 +33,9 @@ Requirement status is in [02](02-PRODUCT-REQUIREMENTS.md), evidence is in the [b
 
 | # | Decision | Needed for |
 | --- | --- | --- |
-| 1 | The first paid batch for the new products: 24 requests, at most 7.239 credits ([20](20-CREDIT-MANAGEMENT.md)). It needs migration `0002` on the shared database first | Knowing whether they work |
-| 2 | The pilot with the latest checkpoint of Sarvam's TTS model: 8 requests, at most 2.388 credits. Then the rest of the 36 clips | The listening study |
-| 3 | Push and release `phase-06b` | The public site |
+| 1 | Listen to the 8 pilot clips, in `private/review-pilot/` | The rest of the clips |
+| 2 | The other 30 clips of the study: 30 requests, at most 7.036 credits | The listening study |
+| 3 | Choose blind between two sets of questions, in `private/review-pilot/questions-blind.md` | Whether to add an open-weight model |
 | 4 | Turn off training in the Sarvam account, and ask Sarvam how long documents are kept | Any real CV |
 | 5 | Approve live access on the public site | Judges trying it live |
 | 6 | Find a fluent reader for Hindi and Telugu | Submission |
@@ -77,8 +76,8 @@ Use Chrome. Press Ctrl+C in the first terminal to stop, or run `npm run live -- 
 
 ## Next task
 
-1. **The pilot, then the clips.** After the owner's yes, follow step 3 of the runbook in [16](16-TTS-EXPERIMENT-PROTOCOL.md).
-2. **The first batch for the new products**, after its own yes: `npm run smoke -- --ecosystem` and `npm run plans` print it.
+1. **The other 30 clips.** After the owner has listened to the pilot and said yes, follow step 4 of the runbook in [16](16-TTS-EXPERIMENT-PROTOCOL.md).
+2. **The blind choice** between two planners: `npm run plans -- --run=NAME --chose=...` prints the decision. Then publish the details in the record.
 3. **Listeners.** Find 5 to 12, among them people fluent in Hindi. They can try `/lab/study` today on the sample clips.
 4. **Hands on.** A real microphone, a real phone, Safari.
 5. **Public live access** stays off until the owner approves it. The checklist is in [22](22-DEPLOYMENT-PLAN.md).

@@ -1,4 +1,4 @@
-import type { ExplainedLanguage } from "@/features/languages/registry";
+import { EXPLAINED_IN, type ExplainedLanguage } from "@/features/languages/registry";
 import type { Question } from "./data";
 
 /** Feedback wording in other languages. English lives in data.ts. Both of these are drafts: no fluent reader has checked them. */
@@ -37,3 +37,5 @@ const TEXT: Record<Exclude<ExplainedLanguage, "en-IN">, Words> = {
 };
 
 export const explainQuestion = (q: Question, language: ExplainedLanguage): { label: string; tip: string } => (language === "en-IN" ? q : (TEXT[language][q.id] ?? q));
+/** The languages in which this feedback has our own wording. A translation is never offered for these: the first real one turned "people served" into serving food. */
+export const writtenFor = (q: Question): ExplainedLanguage[] => EXPLAINED_IN.filter((l) => l === "en-IN" || q.id in TEXT[l]);

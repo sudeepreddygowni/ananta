@@ -4,7 +4,7 @@
 
 Ananta is a multilingual conversation simulator with a speech experiment lab. You practise a hard conversation with a character who has their own goals. When a moment goes badly, you go back to that turn, say something else, and see where it leads. Both versions stay on the map, so you can compare them.
 
-> **Status, 25 December 2026.** The public site runs on **mock providers**: fixed rules play the characters and the voices are real speech, recorded earlier with Sarvam's Bulbul. On the development machine the same interface holds real conversations with Sarvam's released models, tried in 12 languages ([record](experiments/integration/2026-12-25.md)). The latest checkpoint of Sarvam's TTS model has answered one request. Translation, CVs and spoken descriptions are built and have never met the real services. The listening study is built, and nobody has taken part yet. [What is verified and what isn't](docs/31-COMPLETION-MATRIX.md).
+> **Status, 25 December 2026.** The public site runs on **mock providers**: fixed rules play the characters and the voices are real speech, recorded earlier with Sarvam's Bulbul. On the development machine the same interface holds real conversations with Sarvam's released models, tried in 12 languages ([record](experiments/integration/2026-12-25.md)). Translation, CV reading and spoken descriptions were first tried for real on the same day, with invented people ([record](experiments/integration/2026-12-25-products.md)). The first eight clips of the voice study exist and stay private. The listening study is built, and nobody has taken part yet. [What is verified and what isn't](docs/31-COMPLETION-MATRIX.md).
 
 **Live, in mock mode:** [ananta-two.vercel.app](https://ananta-two.vercel.app) · [![CI](https://github.com/sudeepreddygowni/ananta/actions/workflows/ci.yml/badge.svg)](https://github.com/sudeepreddygowni/ananta/actions/workflows/ci.yml)
 
@@ -62,7 +62,7 @@ flowchart LR
 
 ## Sarvam AI in this project
 
-Four released products run live on the development machine, and Bulbul's recorded voices play on the public site. Each product has an interface in [`src/providers/types.ts`](src/providers/types.ts), a mock in [`src/providers/mock/`](src/providers/mock/) and an adapter in [`src/providers/sarvam/`](src/providers/sarvam/), and all are switched off in public.
+Seven released products run live on the development machine, and Bulbul's recorded voices play on the public site. Each product has an interface in [`src/providers/types.ts`](src/providers/types.ts), a mock in [`src/providers/mock/`](src/providers/mock/) and an adapter in [`src/providers/sarvam/`](src/providers/sarvam/), and all are switched off in public.
 
 | Product | Job | State |
 | --- | --- | --- |
@@ -70,10 +70,10 @@ Four released products run live on the development machine, and Bulbul's recorde
 | Sarvam 105B | The character and the help with an answer | Used live |
 | Bulbul | The voices, and the baseline in experiments | Used live, and recorded for the public site |
 | Sarvam Prism | Narrow feedback questions, answered with a probability | Used live |
-| Mayura | One line in another language, when asked | Built and tested with written answers. **Never called** |
-| Document AI | A CV into details you can correct | Built and tested with written answers. **Never called**, and closed to real CVs |
-| Dictate | A spoken description into the same details | Built and tested with written answers. **Never called** |
-| The latest checkpoint of Sarvam's TTS model | Expressive speech, the subject of the Voice Lab | One request, which worked. No findings yet |
+| Mayura | One line in another language, when asked | Six real requests. Useful, but it can change the meaning, so the original always stays in view |
+| Document AI | A CV into details you can correct | Four invented CVs read for real. Closed to real people's CVs |
+| Dictate | A spoken description into the same details | Three short real requests |
+| The latest checkpoint of Sarvam's TTS model | Expressive speech, the subject of the Voice Lab | Five clips made, all private. No findings yet |
 
 ## How the research works
 

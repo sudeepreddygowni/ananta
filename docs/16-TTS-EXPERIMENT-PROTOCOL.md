@@ -94,11 +94,11 @@ It does not stop a listener from recognising a voice they know. For `sample-1`, 
 
 ## Runbook
 
-Steps 1 and 2 are done (25 December 2026). Steps 3 and 5 each need the owner's yes in chat.
+Steps 1 to 3 are done (25 December 2026). Step 5 needs the owner's yes in chat.
 
 1. **Price.** The organiser gave an indication, not an exact figure. With the owner's approval, a planning price is set: `npm run latest -- --planning=N --source="..."`. It marks costs as estimates. The dashboard shows the real one.
-2. **One request. Done, 25 December 2026, 14:00 UTC.** Line D-1, 33 characters, neutral, with nothing added. It worked. It is not repeated. **Still to do:** the owner listens to it.
-3. **Pilot clips.** `npm run corpus -- --pilot`: four lines in English, Hindi, mixed and Telugu, in both voices. 8 requests, 796 characters, at most 2.388 credits. It checks that both sides work before the larger spend. It cannot answer the study's question, and the two sides do not share a speaker.
+2. **One request. Done, 25 December 2026, 14:00 UTC.** Line D-1, 33 characters, neutral, with nothing added. It worked. It is not repeated.
+3. **Pilot clips. Done, 25 December 2026, 15:08 UTC.** Four lines in English, Hindi, mixed and Telugu, in both voices: 8 requests, 796 characters, none failed, 1.20 credits. The clips are private. They show that both sides work. They cannot answer the study's question, and the two sides do not share a speaker. Checks are below. **Still to do:** the owner listens to them.
 4. **Freeze.** A fluent reader checks the Hindi and mixed lines. Check that the delivery controls change the sound.
 5. **Make the clips.** `npm run corpus` shows the cost of all 36. The owner approves that figure.
 6. **Trial,** with one person who chooses "I'm only trying it out".
@@ -106,6 +106,14 @@ Steps 1 and 2 are done (25 December 2026). Steps 3 and 5 each need the owner's y
 8. **Count.** `npm run study -- --out=NAME` writes a JSON file and a Markdown summary into `experiments/runs/`, which Git also ignores. Publishing them is a separate decision.
 
 If the latest checkpoint of Sarvam's TTS model can't be used in time, run the same study with `sample-1` and describe it as what it is: two speakers of one released model.
+
+## The pilot, checked by code
+
+All eight were made at the first request, in the same format, and played to the end in Chromium. Nothing looks cut off, silent, clipped or damaged. The figures for time, sound level and cost are kept privately until Sarvam says they may be published. **This says nothing about pronunciation, naturalness or which voice is better.** Four clips a side are too few to compare speed.
+
+## Checks for the other 30 clips
+
+Six of the 36 clips come from the pilot unchanged. The other 30 need 30 requests and 2,190 characters, at most 7.036 credits, and a separate yes. For each clip: made once, never retried by itself; a stop when one request in five fails; format, level, clipping, silence at the ends, pauses and speaking rate; played to the end in a browser; one SHA-256 in the blind list. For the set: every line has both voices, the private settings are the same as in the pilot, no name or address in the list points at a voice, and the order is balanced. Then a fluent reader listens for wrong words before any listener starts.
 
 ## Change log
 

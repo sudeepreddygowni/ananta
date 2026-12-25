@@ -1,6 +1,6 @@
 # 20. Credit management
 
-**Spent: 72.68 credits. Left: 1,027.32.** Both come from the Sarvam dashboard on 25 December 2026, about 19:54 IST, and they add up to the 1,100 we were given. The app's own counter shows 72.782. It is a little higher because clips from the latest checkpoint of Sarvam's TTS model are counted at a cautious planning price. Prices read 25 December 2026 from [Sarvam pricing](https://docs.sarvam.ai/api/getting-started/pricing), pay-as-you-go plan, excluding GST.
+**Spent: 80.34 credits. Left: 1,019.66.** Both come from the Sarvam dashboard on 25 December 2026, about 20:44 IST, and they add up to the 1,100 we were given. The app's own counter shows 81.635. It is a little higher because clips from the latest checkpoint of Sarvam's TTS model are counted at a cautious planning price. Prices read 25 December 2026 from [Sarvam pricing](https://docs.sarvam.ai/api/getting-started/pricing), pay-as-you-go plan, excluding GST.
 
 **Approved today:** up to 100 credits for development with released models, counted from the beginning. Tell the owner at 25, 50, 75 and 90. Stop at 100. The local limit is set to 90, so 17.35 can still be spent before it refuses.
 
@@ -8,8 +8,8 @@
 
 | Part | Ceiling | Used |
 | --- | --- | --- |
-| Development and testing | 125 | 72.65. Of what is left, at most 20 for the products added in Phase 06B, and each batch needs its own yes |
-| Research with the latest checkpoint of Sarvam's TTS model | 75 | 0.132 as counted |
+| Development and testing | 125 | 79.115. The products added in Phase 06B have used 6.465 of their 20, and each batch needs its own yes |
+| Research with the latest checkpoint of Sarvam's TTS model | 75 | 2.52 as counted, at the planning price |
 | Reserve | 900 | 0 |
 
 These are ceilings, not targets. No personal money is spent, and credits are never bought.
@@ -103,7 +103,9 @@ Nothing was sent. `npm run smoke` and `npm run smoke:tts` print these figures.
 | Phase 06B: 6 translations, 4 invented CVs (5 pages), 3 descriptions, 1 plan, 1 reply, 1 judgement (`npm run smoke -- --ecosystem`) | 16 | 6.188 credits |
 | Two Bulbul clips of invented lines, needed by the descriptions | 2 | 0.314 credits |
 | Sarvam 105B against an open-weight model (`npm run plans`) | 6 | 0.737 credits |
-| **Phase 06B together** | **24** | **7.239 credits at most.** Not approved yet |
+| **Phase 06B together** | **24** | **7.239 credits at most.** Approved and run on 25 December 2026: 6.46 used, none failed |
+| The pilot of the study, 8 clips | 8 | 2.388 credits. Approved and run: 1.20 used, none failed |
+| The other 30 clips of the study, 2,190 characters | 30 | 7.036 credits at most. **Not approved** |
 | One line from the latest checkpoint of Sarvam's TTS model, 72 characters | 1 | **Unknown price.** 1.944 credits if it costs ₹27 per 1,000 characters, the most that keeps the request under 2 |
 
 ## Ledger
@@ -115,8 +117,9 @@ Nothing was sent. `npm run smoke` and `npm run smoke:tts` print these figures.
 | Added afterwards: measured from the audio | 3.945 | Lengths and characters of files we still have |
 | Added afterwards: estimated | 0.910 | Requests known to have happened, at list prices |
 | Added afterwards: cannot be traced to a request | 5.668 | The dashboard total minus everything above |
-| The one request to the latest checkpoint of Sarvam's TTS model | 0.132 | Planning price |
-| **Total** | **72.782** | The dashboard says 72.68 |
+| First request to the latest checkpoint of Sarvam's TTS model, and the 8 pilot clips | 2.52 | Planning price |
+| The 24 requests of Phase 06B | 6.465 | List prices and reported usage. The dashboard moved by 6.46 |
+| **Total** | **81.635** | The dashboard says 80.34 |
 
 The entries are in `db/history/2026-12-25.json`. An earlier version of this page said about 74.5, which was about 1.9 too high.
 

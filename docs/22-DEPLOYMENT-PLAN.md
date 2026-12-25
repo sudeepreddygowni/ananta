@@ -50,10 +50,10 @@ Sources: [functions](https://vercel.com/docs/functions/limitations), [duration](
 
 ## Releasing Phase 06B
 
-It is on the local branch `phase-06b`. Nothing is pushed. After the owner's yes:
+Approved by the owner on 25 December 2026, in sample mode only.
 
-1. Apply `db/migrations/0002_services.sql` to the shared database (`npm run db -- migrate`). It widens one check, changes no row, and the current release keeps working with it. Without it, the four new kinds of request are refused, which is safe.
-2. Push the branch, wait for CI, then merge to `main`, which publishes it.
+1. `db/migrations/0002_services.sql` is applied to the shared database. Before that it was tried there inside a transaction and rolled back, and the released version passed its own 78 tests on the new table. A second run changes nothing. All 136 records stayed the same.
+2. The branch goes to GitHub, CI passes, then it is merged into `main`, which publishes it.
 3. The public site gets the sample version of the new features: an invented person, no uploads kept, no key. Live mode stays off.
 4. Roll back to `6c122aa` if needed. That version accepts conversations made with a plan and ignores the plan. This was checked against its data rules, not in its interface.
 
