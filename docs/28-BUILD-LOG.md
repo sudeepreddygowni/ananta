@@ -44,6 +44,23 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 | @electric-sql/pglite | Development only: runs the real spending SQL in tests, and counts spending in a local file |
 | pg, with its types | Talks to a shared PostgreSQL. Plain, widely used, and works with Neon without tying the app to it |
 
+## 26 December 2026: the Voice Lab release
+
+The owner reviewed the integrated design and approved publishing it. Released in sample mode through a pull request from `voice-lab-redesign`. Roll back to `2dcf924`. The README now says what the public site can't do. No credit was used, no recording was made, and live calls stay closed in public.
+
+The pull request's first check failed on something this machine had never shown: while a recording loads, the wide button's grey words had a contrast of 4.37. They are darker now, and S18 holds the recording back so that the state is always tested.
+
+## 25 December 2026: the Voice Lab in its approved design
+
+The owner rejected a first redesign and approved a measured prototype. The app now follows it. At 1710 × 905 the Speech Studio differs from the prototype in 0.08% of its pixels, mostly one honest note that the wording is a draft. All 39 measured edges are within 1 px of the reference, as in the prototype.
+
+- **New:** Speech Studio, a frame of its own, settings always beside the work on a wide screen, drawers on tablet and phone. Compare Voices, Blind Listening, Listening Study, Results and the private review use the same parts.
+- **Listening study:** the first page is now three steps. Same words, same order, same rules. `questionnaire.ts`, `corpus.ts`, `analysis.ts`, the clips and their checksums did not change.
+- **Found and fixed:** a clip's button did not tell a screen reader that the clip had been heard. The reason why a model is closed had disappeared from the settings. The listener's page fetched the Lab ahead for nothing (39 KB).
+- **Checks:** 787 unit and integration tests, 114 browser tests, axe, the scan with history. No new dependency.
+- **Credits:** none. No live request, no new recording. **Not checked:** real devices, Safari, Firefox, a screen reader, live sound through the new screens.
+- The [readiness audit](33-PRODUCT-READINESS-AUDIT.md) lists everything that is left.
+
 ## 25 December 2026: the outside code scan is no longer used
 
 At the owner's request. It was never part of this repository: no configuration, dependency, script, workflow, secret or required check belonged to it. Everything it led us to fix stays. Checks are the ones in CI: types, ESLint, unit tests, browser tests, the PostgreSQL tests and the confidentiality scan. No credit was used.

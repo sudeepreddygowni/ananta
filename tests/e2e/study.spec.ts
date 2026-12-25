@@ -3,9 +3,11 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./app";
 
 async function begin(page: Page) {
-  await page.goto("/lab?tab=listen"); await page.getByRole("link", { name: "listening study" }).click();
+  await page.goto("/lab?tab=listen"); await page.getByRole("link", { name: "listening study", exact: true }).click();
+  await expect(page.getByRole("checkbox")).toHaveCount(0); // the terms come first, the questions after them
+  const on = page.getByRole("button", { name: "Continue" }); await on.click(); await expect(page.getByRole("heading", { name: "About you" })).toBeFocused(); await expect(on).toBeDisabled();
+  await page.getByRole("checkbox", { name: "English", exact: true }).check(); await page.getByRole("radio", { name: "Headphones or earphones" }).check(); await page.getByRole("radio", { name: "I'm only trying it out" }).check(); await on.click();
   const start = page.getByRole("button", { name: "Start", exact: true }); await expect(start).toBeDisabled();
-  await page.getByRole("checkbox", { name: "English", exact: true }).check(); await page.getByRole("radio", { name: "Headphones or earphones" }).check(); await page.getByRole("radio", { name: "I'm only trying it out" }).check();
   await page.getByRole("button", { name: "Play the sound check" }).click(); await expect(page.getByText("Heard to the end.")).toBeVisible({ timeout: 20_000 }); await expect(start).toBeDisabled();
   await page.getByRole("checkbox", { name: /18 or older/ }).check(); await start.click(); await expect(page.getByText("Question 1 of 8")).toBeVisible();
 }
@@ -29,6 +31,14 @@ test("E22 the listening study runs to the end, survives a refresh, and exports a
   expect(file).toMatchObject({ format: "ananta.study", version: 1, notice: expect.stringContaining("SYNTHETIC"), run: { synthetic: true, questionnaire: 2, agreement: { version: 1, adult: true, soundCheck: true }, corpus: { id: "sample-1", kind: "sample" } } }); expect(file.run.answers).toHaveLength(8);
   expect(file.run.answers.filter((a: { kind: string }) => a.kind === "check").map((a: { result: string }) => a.result)).toEqual(["passed", "passed"]);
   expect(asked.filter((u) => /\/api\/(tts|chat|stt)/.test(u))).toEqual([]);
+});
+
+test("E45 going back through the first steps keeps every answer, and a study asks whether you took part before", async ({ page }) => {
+  const lab: string[] = []; page.on("request", (r) => { if (/\/lab\?/.test(r.url())) lab.push(r.url()); });
+  await page.goto("/lab/study"); const on = page.getByRole("button", { name: "Continue" }), back = page.getByRole("button", { name: "Go back" }); await expect(page.getByText(/There are no right answers/)).toBeVisible(); await expect(page.getByRole("button", { name: "Start", exact: true })).toHaveCount(0); await on.click();
+  await page.getByRole("checkbox", { name: "Hindi", exact: true }).check(); await page.getByRole("radio", { name: "Phone speaker" }).check(); await page.getByRole("radio", { name: "I'm taking part in the study" }).check(); await expect(on).toBeDisabled();
+  await page.getByRole("radio", { name: "No, this is my first time" }).check(); await on.click(); await expect(page.getByText("Step 3 of 3")).toBeVisible(); await back.click();
+  await expect(page.getByRole("checkbox", { name: "Hindi", exact: true })).toBeChecked(); await expect(page.getByRole("radio", { name: "Phone speaker" })).toBeChecked(); await back.click(); await expect(page.getByText("Step 1 of 3")).toBeVisible(); expect(lab).toEqual([]); // a listener's page loads nothing of the Lab
 });
 
 test("E23 a clip that was changed is not played", async ({ page }) => {

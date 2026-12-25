@@ -12,6 +12,7 @@ import { getStore } from "@/lib/storage";
 import { matchLoudness } from "@/lib/wav";
 import type { Language } from "@/schemas";
 import type { BlindCorpus, Device, HeardAs, PairMarks, StudyRun } from "@/schemas/study";
+import { Pick, pillClass } from "./Controls";
 import { ClipButtons, Choice, PLACES, Scale, useClips } from "./Clips";
 import { answerItem, exportRun, itemsOf, newRun, type Item, type StudyReply } from "./corpus";
 import { AGREEMENT, checkFor, DEVICES, HEARD, PAIR_SCALES, PREFER, SINGLE_SCALES } from "./questionnaire";
@@ -45,6 +46,9 @@ function Welcome({ blind, open }: { blind: BlindCorpus; open: StudyRun[] }) {
   const router = useRouter(), offered = blind.checks.map((c) => c.language);
   const [languages, setLanguages] = useState<Language[]>([]), [device, setDevice] = useState<Device | null>(null), [practise, setPractise] = useState<Language | "">("");
   const [purpose, setPurpose] = useState<"study" | "rehearsal" | null>(null), [before, setBefore] = useState<boolean | null>(null), [failed, setFailed] = useState(false), [agreed, setAgreed] = useState(false), [level, setLevel] = useState(false);
+  const [step, setStep] = useState(1), top = useRef<HTMLHeadingElement>(null);
+  const go = (n: number) => { player.stop(); setStep(n); window.scrollTo({ top: 0 }); };
+  useEffect(() => { if (step > 1) top.current?.focus({ preventScroll: true }); }, [step]);
   const count = languages.length ? itemsOf(blind, languages, 1).length : 0, ready = count > 0 && agreed && level && device && purpose && (purpose === "rehearsal" || before !== null);
   const start = async () => {
     if (!ready) return;
@@ -55,27 +59,39 @@ function Welcome({ blind, open }: { blind: BlindCorpus; open: StudyRun[] }) {
   const pick = <T,>(name: string, legend: string, options: readonly (readonly [T, string])[], value: T | null, set: (v: T) => void) => (
     <fieldset className={s.choose}><legend>{legend}</legend>{options.map(([v, label]) => <label key={label}><input type="radio" name={name} checked={value === v} onChange={() => set(v)} /><span>{label}</span></label>)}</fieldset>
   );
+  const told = languages.length > 0 && device && purpose && (purpose === "rehearsal" || before !== null);
   return (
     <main id="main" tabIndex={-1} className={s.page}>
+      <div className={s.top}><p className="data" aria-live="polite">Step {step} of 3</p><Link href="/lab" prefetch={false} className={`${pillClass} ${s.quit}`}>Back to the Voice Lab</Link></div>
+      <progress className={s.progress} max={3} value={step} aria-label="Steps before the first question" />
       <h1 className={s.title}>Listening study</h1>
-      <p className={s.intro}>Use a quiet room, and headphones if you can. First you hear one clip at a time, then pairs. You won&apos;t be told which voice is which. Two short questions check that you can hear the clips and are reading the questions. If you close the page, you can carry on later.</p>
-      <ul className={s.terms}>{AGREEMENT.terms.map((x) => <li key={x}>{x}</li>)}</ul>
-      <p><SourceLabel source={blind.kind === "sample" ? "recorded" : "live"}>{blind.kind === "sample" ? "Prerecorded AI voices" : "AI voices"}</SourceLabel> Clip set {blind.id}. Everyone hears the same clips.</p>
-      {open.map((r) => <Notice key={r.id} action={<ButtonLink kind="secondary" href={`/lab/study?run=${r.id}`}>Carry on</ButtonLink>}>An unfinished study is saved here{r.synthetic ? ", as a rehearsal" : ""}, with {r.answers.length} answered.</Notice>)}
-      <fieldset className={s.choose}><legend>Which of these do you understand well?</legend>
-        {offered.map((l) => <label key={l}><input type="checkbox" checked={languages.includes(l)} onChange={(e) => setLanguages((x) => (e.target.checked ? [...x, l] : x.filter((y) => y !== l)))} /><span>{languageName(l)}</span></label>)}
-      </fieldset>
-      {pick("device", "What are you listening on?", DEVICES, device, setDevice)}
-      <label className={s.heard}><span>Which language would you practise a hard conversation in? Optional</span>
-        <select value={practise} onChange={(e) => setPractise(e.target.value as Language | "")}><option value="">Choose one</option>{offered.map((l) => <option key={l} value={l}>{languageName(l)}</option>)}</select></label>
-      {pick("purpose", "Why are you here?", [["study", "I'm taking part in the study"], ["rehearsal", "I'm only trying it out"]] as const, purpose, setPurpose)}
-      {purpose === "study" && pick("before", "Have you taken part before?", [[false, "No, this is my first time"], [true, "Yes"]] as const, before, setBefore)}
-      {languages.length > 0 && <SoundCheck language={languages.includes("en-IN") ? "en-IN" : languages[0]!} done={level} onDone={() => setLevel(true)} />}
-      <label className={s.agree}><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} /><span>{AGREEMENT.adult}</span></label>
-      {purpose === "rehearsal" && <p className="quiet">Your answers will be marked as a rehearsal and never counted.</p>}
-      {failed && <Notice tone="error">This browser won&apos;t store answers, so the study can&apos;t start. Leave private browsing and try again.</Notice>}
-      <div className={s.next}><Button onClick={() => void start()} disabled={!ready}>Start</Button><p className="quiet" aria-live="polite">{count ? `${count} questions, about ${Math.max(5, Math.round(count * 0.8))} minutes.` : "Choose at least one language."}{count > 0 && !level ? " Play the sound check to the end first." : count > 0 && !agreed ? " Tick the box to agree." : ""}</p></div>
-      <p><Link href="/lab">Back to the Voice Lab</Link></p>
+      {step === 1 && <>
+        <p className={s.intro}>Use a quiet room, and headphones if you can. First you hear one clip at a time, then pairs. You won&apos;t be told which voice is which. Two short questions check that you can hear the clips and are reading the questions. If you close the page, you can carry on later.</p>
+        <ul className={s.terms}>{AGREEMENT.terms.map((x) => <li key={x}>{x}</li>)}</ul>
+        <p><SourceLabel source={blind.kind === "sample" ? "recorded" : "live"}>{blind.kind === "sample" ? "Prerecorded AI voices" : "AI voices"}</SourceLabel> Clip set {blind.id}. Everyone hears the same clips.</p>
+        {open.map((r) => <Notice key={r.id} action={<ButtonLink kind="secondary" href={`/lab/study?run=${r.id}`}>Carry on</ButtonLink>}>An unfinished study is saved here{r.synthetic ? ", as a rehearsal" : ""}, with {r.answers.length} answered.</Notice>)}
+        <div className={s.next}><Button onClick={() => go(2)}>Continue</Button></div>
+      </>}
+      {step === 2 && <>
+        <h2 ref={top} tabIndex={-1} className={s.sub}>About you</h2>
+        <fieldset className={s.choose}><legend>Which of these do you understand well?</legend>
+          {offered.map((l) => <label key={l}><input type="checkbox" checked={languages.includes(l)} onChange={(e) => setLanguages((x) => (e.target.checked ? [...x, l] : x.filter((y) => y !== l)))} /><span>{languageName(l)}</span></label>)}
+        </fieldset>
+        {pick("device", "What are you listening on?", DEVICES, device, setDevice)}
+        <div className={s.heard}><span aria-hidden="true">Which language would you practise a hard conversation in? Optional</span>
+          <Pick kind="wide" label="Which language would you practise a hard conversation in? Optional" value={practise} shown={practise ? languageName(practise) : "Choose one"} onChange={(v) => setPractise(v as Language | "")}><option value="">Choose one</option>{offered.map((l) => <option key={l} value={l}>{languageName(l)}</option>)}</Pick></div>
+        {pick("purpose", "Why are you here?", [["study", "I'm taking part in the study"], ["rehearsal", "I'm only trying it out"]] as const, purpose, setPurpose)}
+        {purpose === "study" && pick("before", "Have you taken part before?", [[false, "No, this is my first time"], [true, "Yes"]] as const, before, setBefore)}
+        <div className={s.next}><Button onClick={() => go(3)} disabled={!told}>Continue</Button><TextButton onClick={() => go(1)}>Go back</TextButton><p className="quiet" aria-live="polite">{!languages.length ? "Choose at least one language." : !told ? "Answer every question to go on." : ""}</p></div>
+      </>}
+      {step === 3 && <>
+        <h2 ref={top} tabIndex={-1} className={s.sub}>Set the volume</h2>
+        <SoundCheck language={languages.includes("en-IN") ? "en-IN" : languages[0]!} done={level} onDone={() => setLevel(true)} />
+        <label className={s.agree}><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} /><span>{AGREEMENT.adult}</span></label>
+        {purpose === "rehearsal" && <p className="quiet">Your answers will be marked as a rehearsal and never counted.</p>}
+        {failed && <Notice tone="error">This browser won&apos;t store answers, so the study can&apos;t start. Leave private browsing and try again.</Notice>}
+        <div className={s.next}><Button onClick={() => void start()} disabled={!ready}>Start</Button><TextButton onClick={() => go(2)}>Go back</TextButton><p className="quiet" aria-live="polite">{`${count} questions, about ${Math.max(5, Math.round(count * 0.8))} minutes.`}{!level ? " Play the sound check to the end first." : !agreed ? " Tick the box to agree." : ""}</p></div>
+      </>}
     </main>
   );
 }
@@ -88,7 +104,6 @@ function SoundCheck({ language, done, onDone }: { language: Language; done: bool
   const now = usePlayer(), on = now.key === id && (now.status === "playing" || now.status === "loading");
   return (
     <section className={s.choose} aria-label="Sound check">
-      <h2 className={s.sub}>Set the volume</h2>
       <p>Play this sentence and set your device to a comfortable level. Then leave it there until the last question.</p>
       <div className={s.next}><Button kind="secondary" onClick={() => (on ? player.pause() : void player.play(id, load, { onEnd: onDone }).then(() => setFailed(false), () => setFailed(true)))}>{on ? "Pause" : "Play the sound check"}</Button><p className="quiet" aria-live="polite">{failed ? "It didn't load. Try again." : done ? "Heard to the end." : "Not heard yet."}</p></div>
     </section>

@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { begin, expect, review, say, test } from "./app";
 
 const SIZES = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]] as const;
-const PAGES = ["/", "/scenarios", "/scenarios/interview", "/scenarios/pitch", "/sessions", "/settings", "/help", "/lab", "/lab?tab=listen", "/lab?tab=results", "/lab/study", "/research"];
+const PAGES = ["/", "/scenarios", "/scenarios/interview", "/scenarios/pitch", "/sessions", "/settings", "/help", "/lab", "/lab?tab=compare", "/lab?tab=listen", "/lab?tab=results", "/lab/study", "/research"];
 
 const fits = async (page: Page, where: string) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${where} scrolls sideways`).toBeLessThanOrEqual(0);
 const axe = async (page: Page, where: string) => {
@@ -48,6 +48,16 @@ for (const [name, size] of [["wide", { width: 1440, height: 900 }], ["phone", { 
     await review(page); await expect(page.getByText("What your answer did")).toBeVisible(); await axe(page, "review");
   });
 }
+
+for (const width of [320, 390, 820, 1280]) test(`the study, a blind line and the open drawers pass axe and fit at ${width}`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 844 }); await page.emulateMedia({ reducedMotion: "reduce" }); const both = async (where: string) => { await axe(page, where); await fits(page, where); };
+  await page.goto("/lab/study"); const on = page.getByRole("button", { name: "Continue" }); await on.click(); await both("about you");
+  await page.getByRole("checkbox", { name: "English", exact: true }).check(); await page.getByRole("radio", { name: "Phone speaker" }).check(); await page.getByRole("radio", { name: "I'm only trying it out" }).check(); await on.click(); await both("sound check");
+  await page.getByRole("button", { name: "Play the sound check" }).click(); await expect(page.getByText("Heard to the end.")).toBeVisible({ timeout: 20_000 }); await page.getByRole("checkbox", { name: /18 or older/ }).check(); await page.getByRole("button", { name: "Start", exact: true }).click(); await expect(page.getByText("Question 1 of 8")).toBeVisible(); await both("a study question");
+  await page.goto("/lab?tab=listen"); await page.getByRole("button", { name: "Start with 4 lines" }).click(); await both("agreement"); await page.getByRole("button", { name: "I agree, start" }).click(); await expect(page.getByText("Line 1 of 4")).toBeVisible(); await both("a blind line");
+  await page.goto("/lab"); await expect(page.getByRole("button", { name: "Play the line", exact: true })).toBeEnabled();
+  if (width < 1000) { await page.getByRole("button", { name: "Settings", exact: true }).click(); await both("settings drawer"); await page.getByRole("button", { name: "Close settings" }).click(); await page.getByRole("button", { name: "Open the menu" }).click(); await both("menu drawer"); }
+});
 
 test("a long conversation scrolls inside its own panel and the reply box stays put", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });

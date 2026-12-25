@@ -1,6 +1,8 @@
 # 29. Handoff
 
-**Updated:** 25 December 2026, during Phase 07. **Phase:** everything free is ready for the listening study, and it waits for the owner's private review. The study's pilot clips are made. Translation, interviews about your own work and spoken descriptions work on fixtures and have answered their first real requests. **Credits:** 80.34 spent, 1,019.66 left, read from the dashboard. See [20](20-CREDIT-MANAGEMENT.md).
+**Updated:** 26 December 2026, with the Voice Lab release. **Phase:** everything free is ready for the listening study, and it waits for the owner's private review. The study's pilot clips are made. Translation, interviews about your own work and spoken descriptions work on fixtures and have answered their first real requests. **Credits:** 80.34 spent, 1,019.66 left, read from the dashboard. See [20](20-CREDIT-MANAGEMENT.md).
+
+**What is done and what is left:** [33](33-PRODUCT-READINESS-AUDIT.md).
 
 ## State
 
@@ -8,8 +10,8 @@
 | --- | --- |
 | Repository | https://github.com/sudeepreddygowni/ananta, public, branch `main` |
 | Live site | https://ananta-two.vercel.app, mock mode, with prerecorded Bulbul voices |
-| Stable release | Phase 07, `355a894`. Later commits only change documents |
-| Roll back to | `8566d6d`, Phase 06 |
+| Stable release | The new Voice Lab: the merge of `voice-lab-redesign` into `main` |
+| Roll back to | `2dcf924`, Phase 07 |
 | Deployment | Automatic on every push to `main`, without waiting for CI ([22](22-DEPLOYMENT-PLAN.md)) |
 | What is verified | [31](31-COMPLETION-MATRIX.md) |
 
@@ -40,7 +42,7 @@ Requirement status is in [02](02-PRODUCT-REQUIREMENTS.md), evidence is in the [b
 | 6 | Find a fluent reader for Hindi and Telugu, if the owner isn't one | The other 30 clips, submission |
 | 7 | Ask the organiser for the exact price, and whether its audio may be shown in public | Exact cost, public demo |
 | 8 | Choose a licence | Submission |
-| 9 | Whether iCloud may copy this project folder. It is inside Documents, which iCloud manages on this Mac, so private files and local settings may be uploaded to the owner's own iCloud | Keeping experimental audio only on this Mac |
+| 9 | Whether iCloud may copy this project folder. The project has moved out of Documents. The old copy there is untouched, and iCloud manages it | Keeping experimental audio only on this Mac |
 
 ## Biggest risks
 
@@ -94,7 +96,7 @@ Use Chrome. Press Ctrl+C in the first terminal to stop, or run `npm run live -- 
 | Sarvam adapters | 06, 20, then `src/providers/sarvam/` |
 | Gateway, access, spending | 05, 19, 20, then `src/server/gateway.ts` |
 | Languages, hints, feedback wording | 30 |
-| Voice Lab | 16, 18, then `src/features/lab/Bench.tsx` |
+| Voice Lab | 16, 18, then `src/features/lab/Lab.tsx` |
 | Listening study | 16, 17, then `src/features/lab/{questionnaire,corpus,analysis}.ts` |
 | Your own work, translation | 05, 06, 19, then `src/features/profile/` and `src/server/documentRoutes.ts` |
 | A new scenario | `src/features/scenarios/more.ts` and `samplesMore.ts`, then `npm run record` |

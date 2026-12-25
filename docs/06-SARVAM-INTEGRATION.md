@@ -1,6 +1,6 @@
 # 06. Sarvam integration
 
-Read from public documentation on 25 December 2026. **No authenticated call has been made.** "Documented" is not the same as "observed"; the smoke test at the end settles the difference.
+Read from public documentation on 25 December 2026. All seven products below have since answered real requests ([records](../experiments/integration/)). "Documented" is not the same as "observed": the tables say what the pages promise.
 
 Base URL `https://api.sarvam.ai`. Header `api-subscription-key`. We call it with `fetch`, not the SDK, so that nothing retries by itself.
 

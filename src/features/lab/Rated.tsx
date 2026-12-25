@@ -6,9 +6,8 @@ import { languageName } from "@/features/languages/registry";
 import { download } from "@/lib/download";
 import { getStore } from "@/lib/storage";
 import type { Experiment } from "@/schemas";
-import { describe } from "./Bench";
+import { describe, type Voices } from "./describe";
 import { comparisonCsv, comparisonExport, isRated, RATINGS } from "./comparison";
-import type { Voices } from "./Lab";
 import s from "./Results.module.css";
 
 /** Pairs the listener rated in Compare, with the voices in view. Kept apart from the blind tests above. */

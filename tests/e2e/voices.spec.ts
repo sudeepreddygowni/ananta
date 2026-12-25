@@ -41,16 +41,17 @@ test("V2 a character without recordings stays silent and says why", async ({ pag
 });
 
 test("V3 the Lab compares two recorded speakers in each language, and never plays the latest model", async ({ page }) => {
-  await listen(page); await page.goto("/lab");
+  await listen(page); await page.goto("/lab?tab=compare");
   for (const language of ["English", "Hindi", "Hindi and English", "Telugu"]) {
     await page.getByRole("combobox", { name: "Language" }).selectOption({ label: language });
-    for (const side of ["A", "B"]) await page.getByRole("button", { name: `Play voice ${side}` }).click();
+    for (const side of ["A", "B"]) await page.getByRole("button", { name: `Play voice ${side}`, exact: true }).click();
   }
   await expect.poll(async () => (await heard(page)).length).toBe(8);
   const all = await heard(page); all.forEach(isSpeech); for (let i = 0; i < 8; i += 2) expect(all[i]!.seconds).not.toBe(all[i + 1]!.seconds);
-  await expect(page.getByRole("combobox", { name: "Voice B" }).getByRole("option", { name: /latest checkpoint/ })).toBeDisabled();
+  // The model nobody can use is named with its reason, and cannot be chosen.
+  await expect(page.getByRole("option", { name: /latest checkpoint.*Nothing is played in its place/ })).toBeDisabled();
   await page.getByRole("textbox", { name: "The line both voices say" }).fill("Words that nobody recorded.");
-  await expect(page.getByRole("button", { name: "Play voice A" })).toBeDisabled(); await expect(page.getByText(/Only the lines in the list were recorded/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Play voice A", exact: true })).toHaveCount(0); await expect(page.getByText(/Only the ready lines were recorded/)).toBeVisible();
 });
 
 test("V4 the landing page plays two recorded speakers and names them truthfully", async ({ page }) => {

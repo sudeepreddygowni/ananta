@@ -29,8 +29,8 @@ export function ClipButtons({ set }: { set: ReturnType<typeof useClips> }) {
     <>
       <div className={s.pair} data-one={one || undefined}>
         {set.plays.map((count, n) => (
-          <button key={PLACES[n]} type="button" className={s.clip} data-on={set.on(n) || undefined} onClick={() => set.play(n)} aria-label={`${set.on(n) ? "Pause" : "Play"} ${one ? "the clip" : `${PLACES[n]} clip`}`}>
-            <PlayIcon on={set.on(n)} /><span>{one ? "Clip" : n ? "Second" : "First"}</span><small>{count ? "Heard" : "Not heard yet"}</small><i style={{ transform: `scaleX(${set.at(n)})` }} />
+          <button key={PLACES[n]} type="button" className={s.clip} data-on={set.on(n) || undefined} onClick={() => set.play(n)}>
+            <PlayIcon on={set.on(n)} /><span><span className="sr">{set.on(n) ? "Pause " : "Play "}{one && "the "}</span>{one ? "Clip" : n ? "Second" : "First"}{!one && <span className="sr"> clip</span>}</span><small>{count ? "Heard" : "Not heard yet"}</small><i style={{ transform: `scaleX(${set.at(n)})` }} />
           </button>
         ))}
       </div>

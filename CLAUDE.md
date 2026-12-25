@@ -40,8 +40,9 @@ Do not symlink libraries, run `brew upgrade`, or edit shell profiles.
 - `LIVE_SCOPE` in `src/providers/registry.ts` is `"local"`: the owner approved live calls on this machine only. `"all"` needs a separate yes.
 - The owner's review (`/lab/review`) exists only on this machine. Never say which model made what until both blind parts are handed in (`npm run review`), and never fill it in. The other 30 clips stay locked by `notReady()` and `BATCHES`.
 - A scenario is data: `src/features/scenarios/` (`more.ts`, `samplesMore.ts`, `briefs.ts`, `questions.ts`). Never add a second engine. `sampledIn()` says which languages its sample has.
-- The landing page is the brand and stays as it is. Everything else sits inside `AppShell` and follows "Two environments" in `docs/12-DESIGN-SYSTEM.md`.
+- The landing page is the brand and stays as it is. Everything else except the Voice Lab sits inside `AppShell` and follows "Two environments" in `docs/12-DESIGN-SYSTEM.md`.
 - The conversation map and the Lab waveforms draw saved turns and real samples only.
+- The Voice Lab has its own frame, approved from a measured prototype: `Frame`, or `Sheet` for listeners. Its sections are in `src/features/lab/sections.ts`. A control appears only if `capabilities()` lists it, and `difference()` words what a comparison shows. Blind screens never hint at a model.
 - What a language can do is stated only in `src/features/languages/registry.ts`. Never swap an unsupported language for another.
 - Speech markup is added only in `src/providers/sarvam/delivery.ts`, from the private configuration. Text from people or models never carries it, and no voice replaces another.
 - A personal interview is a job interview with a `plan` (`src/features/profile/`). Only confirmed details reach a model, and `checkPlan()` drops questions with facts nobody gave. Never use a real person's CV. Real files stay refused until `ANANTA_DOCUMENTS_ALLOWED`, which needs the owner's yes.

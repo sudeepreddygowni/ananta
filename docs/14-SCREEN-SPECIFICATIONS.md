@@ -62,18 +62,28 @@
 
 ## `/lab` Voice Lab
 
-- **Purpose:** compare voices under controlled conditions. **Primary action:** Generate pair.
-- **Three tabs.** *Compare:* script, language, two conditions side by side, shared playback with instant switching at the same position. *Listen blind:* trials with ratings. *Results:* table, export.
-- **Every clip shows:** condition, settings, characters, latency, duration, estimated credits, source.
-- **Controls** come only from `capabilities()`. Unsupported ones are absent, not disabled.
-- **Before any live generation:** "This will generate 2 clips, 320 characters, about 1 credit." If the latest voice price is unknown, say "price unknown for the latest voice".
-- **States:** no clips → one suggested script. One side fails → keep the other, record the failure, allow a retry. Latest voice not configured → the stable voice can still be compared across two settings.
+- **Purpose:** hear a voice, compare two, and judge them fairly. Four sections and a page for the person's own results, listed in the Lab's own menu. Below 1,200 px they are a row at the top of the page.
+
+| Section | Address | Primary action |
+| --- | --- | --- |
+| Speech Studio | `/lab` | Play the line. Live: Generate speech |
+| Compare Voices | `/lab?tab=compare` | Play A, then B. Live: Generate both clips |
+| Blind Listening | `/lab?tab=listen` | Start with n lines |
+| Listening Study | `/lab/study` | Its own page, with nothing around it. Three steps before the first question: the terms, about you, sound check and agreement |
+| Results | `/lab?tab=results` | Export |
+
+- **Layout:** the work in the middle, its settings on the right from 1,000 px. On a smaller screen a button named Settings opens the same settings over the page. The Studio and Compare share one line of text.
+- **Settings** come only from `capabilities()`. An unsupported control is absent. A model nobody can use yet is in the menu with its reason, and can't be chosen. So is live sound where it is closed. Listening speed and volume belong to this device, not to the voice.
+- **Player:** real peaks, position and length, seeking by pointer and by arrow keys (one second), play from the start. A download exists only for released voices. One sound at a time, and leaving stops it.
+- **Words without a recording,** in the sample version: no player and no button that looks as if it could make one. The screen says so and offers a recorded line.
+- **Live:** nothing is made without a press, the price is beside the button, and a price that is not published is said. A clip already made in this browser comes back without a new call. A failure says so and plays nothing in its place.
+- **Compare** says in words what differs: the speaker, the model, the settings, or several at once. Only the same person's voice in two models is called a comparison of models. Lengths, waits and credits are under Clip details.
 
 ## `/lab/listen` Participant view
 
 - **Purpose:** collect unbiased ratings. **Primary action:** Submit answer.
 - Consent, then one trial per screen, with no model names, no settings and no navigation. Both clips must be played before answering. Progress reads "Trial 3 of 12". At the end, the participant downloads a results file or copies a code to send to the owner; nothing is uploaded.
-- A closed tab resumes at the same trial.
+- A closed tab resumes at the same trial. "Leave the test" goes back to the setup, which offers to continue it.
 
 ## `/research` Findings
 

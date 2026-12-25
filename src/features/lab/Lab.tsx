@@ -1,30 +1,34 @@
 "use client";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Button, Notice, SourceLabel } from "@/components/ui";
-import { askCapabilities, CallError } from "@/lib/api";
-import { LiveAccess } from "@/features/live/LiveAccess";
+import { Button, Notice } from "@/components/ui";
 import { useAccess } from "@/features/live/useAccess";
+import { LANGUAGES } from "@/features/scenarios/data";
+import { askCapabilities, CallError } from "@/lib/api";
 import { player } from "@/lib/player";
-import type { Capabilities, Condition, Source } from "@/schemas";
-import { Bench } from "./Bench";
+import type { Condition, Source } from "@/schemas";
+import { BlindSetup } from "./BlindSetup";
+import { Compare } from "./Compare";
+import type { Voices } from "./describe";
+import { Settings } from "./Panel";
 import { Results } from "./Results";
-import { TestSetup } from "./TestSetup";
-import p from "@/components/page.module.css";
-import s from "./Lab.module.css";
+import { FIRST, type Line } from "./ScriptEditor";
+import { sectionOf } from "./sections";
+import { Studio } from "./Studio";
+import { Workspace } from "./Workspace";
 
-const TABS = [["compare", "Compare"], ["listen", "Blind test"], ["results", "Results"]] as const;
-export type Voices = Capabilities["voices"];
+const start = (speaker: "one" | "two"): Condition => ({ voice: "stable", speaker, delivery: "neutral", settings: {} });
 
 export function Lab() {
-  const wanted = useSearchParams().get("tab"), tab = TABS.find(([id]) => id === wanted)?.[0] ?? "compare";
+  const here = sectionOf("/lab", useSearchParams().get("tab"))!, tab = here.tab ?? "studio";
   const access = useAccess(), source: Source = access.active ? "live" : "fixture";
   const [loaded, setVoices] = useState<{ source: Source; voices: Voices } | null>(null), voices = loaded?.source === source ? loaded.voices : null;
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const [a, setA] = useState<Condition>({ voice: "stable", speaker: "one", delivery: "neutral", settings: {} });
-  const [b, setB] = useState<Condition>({ voice: "stable", speaker: "two", delivery: "neutral", settings: {} });
+  /** The sound on the screen, for the portraits in the settings. */
+  const [sounds, setSounds] = useState<(ArrayBuffer | null)[]>([]);
+  const [saved, setLine] = useState<Line>(FIRST);
+  const [one, setOne] = useState<Condition>(start("one")), [a, setA] = useState<Condition>(start("one")), [b, setB] = useState<Condition>(start("two"));
 
   useEffect(() => {
     let live = true;
@@ -33,26 +37,19 @@ export function Lab() {
   }, [attempt, source]);
   useEffect(() => () => player.stop(), [tab]);
 
-  // A recording has no controls, so settings chosen for live voices are left behind.
+  // A recording has no controls, so settings chosen for live voices are left behind. So is a language only live voices speak.
   const now = (c: Condition): Condition => (source === "live" ? c : { ...c, settings: {} });
+  const line = source === "live" || LANGUAGES.some((l) => l.id === saved.language) ? saved : FIRST;
 
+  const sides = tab === "studio" ? [{ value: now(one), set: setOne }] : [{ name: "A", value: now(a), set: setA }, { name: "B", value: now(b), set: setB }];
+  const settings = tab !== "studio" && tab !== "compare" ? undefined : voices ? <Settings key={tab} voices={voices} sides={sides} language={line.language} access={access} sounds={sounds} /> : <p aria-busy="true">Loading voices</p>;
   return (
-    <main id="main" tabIndex={-1} className={p.page}>
-      <div className={s.head}>
-        <div><h1 className={p.title}>Voice Lab</h1><p className={p.lead}>Same words, two voices, one difference at a time.</p></div>
-        <div className={s.state}>
-          {source === "live" ? <p><SourceLabel source="live">Live voices</SourceLabel> Each clip is made by a Sarvam model and uses credits. Playing it again is free.</p>
-            : <p><SourceLabel source="recorded">Prerecorded voices</SourceLabel> Real speech, made earlier with Sarvam&apos;s Bulbul. The latest checkpoint of Sarvam&apos;s TTS model isn&apos;t open yet, so it has no sound here.</p>}
-          {source === "live" ? <LiveAccess access={access} /> : access.available && <details><summary>Use live voices</summary><LiveAccess access={access} /></details>}
-        </div>
-      </div>
-      <nav className={s.tabs} aria-label="Voice Lab">
-        {TABS.map(([id, label]) => <Link key={id} href={id === "compare" ? "/lab" : `/lab?tab=${id}`} scroll={false} aria-current={tab === id ? "page" : undefined}>{label}</Link>)}
-      </nav>
+    <Workspace title={here.label} here={here.href} settings={settings}>
       {error && <Notice tone="error" action={<Button kind="secondary" onClick={() => setAttempt((n) => n + 1)}>Try again</Button>}>{error}</Notice>}
       {tab === "results" ? <Results voices={voices} /> : !voices ? !error && <p className="quiet" aria-busy="true">Loading voices</p>
-        : tab === "compare" ? <Bench key={source} source={source} voices={voices} a={now(a)} b={now(b)} setA={setA} setB={setB} />
-        : <TestSetup source={source} voices={voices} a={now(a)} b={now(b)} />}
-    </main>
+        : tab === "compare" ? <Compare key={source} source={source} voices={voices} line={line} setLine={setLine} a={now(a)} b={now(b)} setA={setA} setB={setB} onSound={setSounds} />
+        : tab === "listen" ? <BlindSetup source={source} voices={voices} a={now(a)} b={now(b)} />
+        : <Studio key={source} source={source} voices={voices} line={line} setLine={setLine} voice={now(one)} setVoice={setOne} onSound={setSounds} />}
+    </Workspace>
   );
 }

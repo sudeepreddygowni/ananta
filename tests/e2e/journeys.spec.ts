@@ -174,10 +174,10 @@ test("E26 the review of a branch reads its own words, says what is still open, a
 test("E7 make a pair, finish a blind test, export both formats", async ({ page }) => {
   test.setTimeout(60_000);
   await page.addInitScript(() => { const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { const p = play.call(this); this.playbackRate = 12; return p; }; });
-  await page.goto("/lab");
-  await expect(page.getByRole("button", { name: "Play voice A" })).toBeEnabled(); await expect(page.getByText(/characters a second/)).toHaveCount(2);
+  await page.goto("/lab?tab=compare");
+  await expect(page.getByRole("button", { name: "Play voice A", exact: true })).toBeEnabled(); await expect(page.getByText(/characters a second/)).toHaveCount(2);
   await expect(page.getByRole("region", { name: "Voice B" }).getByRole("slider", { name: /pace/i })).toHaveCount(0);
-  await page.getByRole("link", { name: "Blind test", exact: true }).click();
+  await page.getByRole("link", { name: "Blind Listening", exact: true }).first().click();
   await page.getByRole("button", { name: "Start with 4 lines" }).click();
   await page.getByRole("button", { name: "I agree, start" }).click();
   for (let i = 1; i <= 4; i++) {
@@ -214,21 +214,21 @@ test("E9 every screen that shows fixture content says so", async ({ page }) => {
   await page.goto("/scenarios/offer"); await expect(page.getByText("Fixture", { exact: true })).toBeVisible();
   await begin(page, "offer", "हिन्दी Hindi"); await say(page, "पुणे में ऐसी भूमिका के लिए बाज़ार दर 10.5 लाख है।");
   await expect(page.getByText("Fixture", { exact: true }).filter({ visible: true }).first()).toBeVisible();
-  await page.goto("/lab"); await expect(page.getByText("Prerecorded voices", { exact: true })).toBeVisible();
+  await page.goto("/lab"); await expect(page.getByText("Prerecorded", { exact: true })).toBeVisible();
 });
 
 test("E19 a pair is rated, kept after a reload, shown in the results and exported @phone", async ({ page }) => {
-  await page.goto("/lab"); await expect(page.getByRole("button", { name: "Play voice B" })).toBeEnabled();
+  await page.goto("/lab?tab=compare"); await expect(page.getByRole("button", { name: "Play voice B", exact: true })).toBeEnabled(); await page.getByText("Rate each voice").click();
   for (const [what, a, b] of [["Naturalness", 4, 3], ["Clarity", 5, 4], ["Pronunciation", 5, 5], ["Expressiveness", 3, 2]] as const) for (const [side, n] of [["A", a], ["B", b]] as const) await page.getByRole("radiogroup", { name: `${what}, voice ${side}` }).getByRole("radio").nth(n - 1).check({ force: true });
   await page.getByRole("group", { name: "Which do you prefer?" }).getByRole("radio").first().check({ force: true });
   await page.getByRole("textbox", { name: /Anything you noticed/ }).fill("B is quicker."); await page.getByRole("button", { name: "Save what you heard" }).click();
   await expect(page.getByRole("region", { name: "Saved comparisons" })).toContainText("Rated.");
   await page.reload(); await expect(page.getByRole("region", { name: "Saved comparisons" })).toContainText("Rated.");
-  await page.getByRole("link", { name: "Results", exact: true }).click();
+  await page.getByRole("link", { name: "Results", exact: true }).filter({ visible: true }).first().click();
   await expect(page.getByRole("heading", { name: "Rated with the voices in view" })).toBeVisible(); await expect(page.getByText(/These are not blind/)).toBeVisible();
   const file = async (name: string) => { const [d] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name }).click()]); return readFile(await d.path(), "utf8"); };
   const json = JSON.parse(await file("Export rated pairs as JSON")); expect(json.experiments[0].evaluation).toMatchObject({ a: { natural: 4, clarity: 5 }, b: { natural: 3 }, preferred: "a", note: "B is quicker." });
-  const csv = await file("Export rated pairs as CSV"); expect(csv).toContain("Roopa"); expect(csv).toContain("Shubh"); expect(csv).toContain("recorded");
+  const csv = await file("Export rated pairs as CSV"); expect(csv).toContain("Kavya"); expect(csv).toContain("Mohit"); expect(csv).toContain("recorded");
 });
 
 test("E20 the catalogue opens a new kind of conversation that runs, branches and is reviewed with its own topics @phone", async ({ page }) => {

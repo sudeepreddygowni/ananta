@@ -1,0 +1,38 @@
+.pill { position: relative; display: inline-flex; align-items: center; height: var(--pill); border: 1px solid var(--edge); border-radius: 24px; background: var(--panel); text-decoration: none; white-space: nowrap; }
+.pill:hover { border-color: var(--edge-2); }
+.pill select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.pill:has(select:focus-visible) { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+.pill:has(select:disabled) { color: var(--ink-3); }
+.pill[data-pick] > svg:last-of-type { margin-left: auto; color: var(--mute); }
+.pill[data-pick] > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pill[data-pick="language"] { width: 160px; padding: 0 15px 0 12px; gap: 8px; }
+.pill[data-pick="speaker"] { min-width: 120px; padding: 0 12px; gap: 8px; letter-spacing: 0.01em; }
+.pill[data-pick="wide"] { width: 100%; padding: 0 15px 0 12px; gap: 8px; font-size: 14.5px; letter-spacing: 0.028em; }
+.pill[data-pick="voice"] { width: 100%; height: 44px; padding: 0 17px 0 16px; gap: 8px; letter-spacing: 0.01em; }
+.pill[data-pick="model"] { width: 100%; height: auto; min-height: 63px; border-radius: 20px; padding: 8px 14px 8px 12px; gap: 12px; white-space: normal; }
+.pill[data-pick="model"] img { width: 44px; height: 44px; flex: none; border-radius: 10px; object-fit: cover; }
+.pill[data-pick="model"] > span > span { display: block; }
+.pill[data-pick="model"] small { display: block; margin-top: 2px; font-size: 13px; line-height: 20px; letter-spacing: 0.036em; color: var(--soft); }
+.face { width: 20px; height: 20px; flex: none; border-radius: 50%; background: var(--cobalt); fill: none; stroke: var(--panel); stroke-width: 1.7; stroke-linecap: round; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: var(--chip); padding: 0 12px; border-radius: 20px; background: var(--wash); font-size: 14px; letter-spacing: 0.012em; white-space: nowrap; text-decoration: none; cursor: pointer; }
+.chip:hover { background: #e7e5dc; }
+.chip[aria-pressed="true"], .chip[aria-current], .chip:has(input:checked) { background: var(--wash-2); }
+.chip:has(input:focus-visible) { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+.meta { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; letter-spacing: 0.03em; color: var(--soft); white-space: nowrap; }
+
+.slider { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; column-gap: 13px; margin-top: 27px; }
+.slider + .slider { margin-top: 34px; }
+.slider label { grid-column: 1 / -1; margin-bottom: 15px; padding-left: 4px; font-weight: 480; letter-spacing: 0.022em; color: var(--ink-2); }
+.slider > svg { color: var(--ink-2); }
+.track { position: relative; height: 24px; }
+.slider input { position: absolute; inset: 4px 0; width: 100%; height: 16px; margin: 0; appearance: none; background: none; border-radius: 8px; cursor: pointer; }
+@media (max-width: 999px), (pointer: coarse) { .slider input { inset: -10px 0; height: 44px; } } /* easier to catch with a finger */
+.slider input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(to right, #b5b3ab var(--at), #eeece5 var(--at)); }
+.slider input::-webkit-slider-thumb { appearance: none; width: 24px; height: 16px; margin-top: -4px; border-radius: 8px; border: 1px solid #cfcdc4; background: #fff; box-shadow: 0 2px 10px rgb(17 17 17 / 0.08); }
+.slider input::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(to right, #b5b3ab var(--at), #eeece5 var(--at)); }
+.slider input::-moz-range-thumb { width: 22px; height: 14px; border-radius: 8px; border: 1px solid #cfcdc4; background: #fff; }
+.dots { position: absolute; left: 1px; right: 1px; top: 23px; display: flex; justify-content: space-between; }
+.dots i { width: 3px; height: 3px; border-radius: 2px; background: #dfddd5; }
+.slider b { min-width: 46px; height: 24px; margin-top: -4px; padding: 0 10px; border: 1px solid var(--edge-2); border-radius: 12px; text-align: center; font-size: 14px; font-weight: 440; line-height: 22px; }

@@ -38,7 +38,7 @@ function unload() {
 }
 
 export const player = {
-  /** Loads if needed, then plays. `from` keeps the position when switching between two versions of a line. */
+  /** Loads if needed, then plays. `from` sets where to start: a kept position when switching between two versions of a line, or 0 to play from the start. */
   async play(key: string, load: () => Promise<ArrayBuffer>, o: { from?: number; onEnd?: () => void } = {}) {
     const el = element(), mine = ++ticket;
     if (state.key !== key || !url) {
@@ -53,7 +53,7 @@ export const player = {
       el.src = url;
       set({ duration: wav?.durationSec ?? 0 });
       if (o.from) el.currentTime = Math.min(o.from, state.duration);
-    }
+    } else if (o.from !== undefined) { el.currentTime = Math.min(o.from, state.duration); set({ time: el.currentTime }); }
     ended = o.onEnd ?? null;
     el.playbackRate = state.rate;
     try { await el.play(); } catch (e) { if (mine === ticket && (e as Error).name !== "AbortError") set({ status: "blocked" }); }
@@ -77,3 +77,5 @@ export const useClip = (key: string | null) => {
   const s = usePlayer();
   return key !== null && s.key === key ? s : null;
 };
+/** The listening speed alone, so a screen that shows it is not drawn again sixty times a second. */
+export const useRate = () => useSyncExternalStore(player.subscribe, () => state.rate, () => 1);

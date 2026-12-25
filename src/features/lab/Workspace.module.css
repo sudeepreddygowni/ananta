@@ -1,0 +1,44 @@
+/* A 64 px header, the work in a column of at most 800, and settings 400 wide. */
+.work { flex: 1; display: grid; grid-template: 64px minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; }
+.work[data-settings] { grid-template-columns: minmax(0, 1fr) 400px; }
+.head { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 0 28px; }
+.head h1 { margin-right: auto; font-size: 16px; line-height: 20px; font-weight: 440; letter-spacing: 0.008em; }
+.near, .open { gap: 8px; padding: 0 15px; font-size: 14px; letter-spacing: 0.012em; }
+.sections { display: none; }
+.centre { min-width: 0; display: flex; justify-content: center; padding: 0 40px; }
+.editor { width: 100%; max-width: 800px; min-width: 0; display: flex; flex-direction: column; padding: 28px 0 27px; }
+.side { margin-bottom: 23px; border-left: 1px solid var(--edge); }
+.side .settings { position: sticky; top: 8px; max-height: calc(100svh - 16px); overflow: hidden auto; padding: 27px 16px 12px; scrollbar-width: thin; }
+.settings h2 { font-size: 17.5px; line-height: 24px; font-weight: 560; letter-spacing: 0.012em; }
+.drawer { width: min(400px, 100vw); height: 100dvh; max-width: none; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-radius: 16px 0 0 16px; background: var(--panel); color: var(--ink); overscroll-behavior: contain; }
+.drawer .settings { position: relative; padding: 20px 20px 32px; }
+.close { position: absolute; right: 10px; top: 10px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 22px; }
+.close:hover { background: var(--wash); }
+.drawer::backdrop { background: rgb(17 17 17 / 0.32); }
+.drawer[open] { animation: side 0.18s var(--ease); }
+@keyframes side { from { transform: translateX(20px); opacity: 0; } }
+@keyframes rise { from { transform: translateY(20px); opacity: 0; } }
+/* Narrower than the reference: the settings give way first, and stay in view. */
+@media (max-width: 1439px) { .work[data-settings] { grid-template-columns: minmax(0, 1fr) 328px; } .centre { padding: 0 28px; } .side small { letter-spacing: 0.005em; } }
+/* The menu is folded away here, so the sections stand on the page. */
+@media (max-width: 1199px) {
+  .work, .work[data-settings] { grid-template-rows: 64px auto minmax(0, 1fr); }
+  .sections { grid-column: 1 / -1; display: flex; gap: 4px; padding: 0 28px; overflow-x: auto; scrollbar-width: none; }
+  .sections a { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 22px; font-size: 14px; letter-spacing: 0.012em; color: var(--ink-2); text-decoration: none; }
+  .sections a:hover { background: #f7f5ef; }
+  .sections a[aria-current] { background: var(--wash); color: var(--ink); }
+  .sections a:focus-visible { outline-offset: -2px; }
+  .near { display: none; }
+}
+@media (max-width: 999px) { .work[data-settings] { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 699px) {
+  .work, .work[data-settings] { grid-template-rows: 60px auto minmax(0, 1fr); }
+  .head { padding: 0 16px 0 60px; }
+  .open { height: 40px; }
+  .sections { padding: 0 12px; }
+  .sections a { min-height: 44px; }
+  .centre { padding: 0 20px; }
+  .editor { padding: 18px 0 20px; }
+  .drawer { width: 100vw; height: auto; max-height: 86dvh; margin: auto 0 0; border-radius: 20px 20px 0 0; }
+  .drawer[open] { animation-name: rise; }
+}

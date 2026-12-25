@@ -1,0 +1,72 @@
+/* The Voice Lab's look. Sizes were measured from the owner's reference at 1710 x 905 and approved on 25 December 2026: see docs/12. */
+.look {
+  --panel: #fdfcf9; --edge: #e8e6de; --edge-2: #d5d3ca; --wash: #efede6; --wash-2: #e3e1d7; --soft: #5c5b55; --mute: #85837b; --bars: #dcdad1;
+  --ink-2: #4f4e49; --hairline: var(--edge); --line: 1px solid var(--edge); --surface: var(--panel);
+  --pill: 36px; --chip: 28px; --tap: 32px;
+  --button-r: 24px; --button-h: 36px; --button-x: 18px; --button-f: 14px; --button-w: 440; --button-s: 0.014em; --button-ring: var(--edge-2); --button-over: var(--wash); --button-over-ink: var(--ink); --button-off: var(--wash); --source-font: 500 13px/1.3 var(--sans); --title: 24px; --center: auto;
+  flex: 1; padding: 8px; background: var(--paper); font: 440 15px/20px var(--sans); letter-spacing: 0.02em;
+}
+@media (max-width: 999px), (pointer: coarse) { .look { --pill: 44px; --chip: 40px; --tap: 44px; --button-h: 46px; --button-f: 15px; } }
+.look :global(.data) { font: 440 14px/20px var(--sans); letter-spacing: 0.02em; }
+.frame { position: relative; display: grid; grid-template-columns: 56px 250px minmax(0, 1fr); }
+.frame[data-folded] { grid-template-columns: 58px minmax(0, 1fr); }
+.frame[data-folded] .side { display: none; }
+.panel { display: flex; flex-direction: column; min-width: 0; background: var(--panel); border-radius: 0 12px 12px 0; }
+.frame[data-folded] .panel, .sheet .panel { border-radius: 12px; }
+.sheet { display: flex; flex-direction: column; }
+.sheet .panel { flex: 1; }
+
+.rail { position: sticky; top: 8px; width: 56px; height: calc(100svh - 16px); display: flex; flex-direction: column; align-items: center; padding: 16px 0 13px; border-radius: 12px; background: var(--panel); overflow: hidden auto; scrollbar-width: none; }
+.mark { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border: 1px solid var(--edge); border-radius: 8px; }
+.mark svg { width: 19px; height: 19px; }
+.rail nav { display: grid; gap: 4px; margin-top: 29px; }
+.rail .foot { margin-top: auto; padding-top: 12px; }
+.area { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 10px; color: var(--mute); }
+.area:hover { color: var(--ink); }
+.area[aria-current] { background: var(--wash); color: var(--cobalt); }
+.unfold { display: none; margin-top: 8px; }
+.frame[data-folded] .unfold { display: grid; }
+.frame[data-folded] .unfold + nav { margin-top: 8px; }
+
+.side { position: sticky; top: 8px; width: 248px; height: calc(100svh - 16px); margin-left: 2px; display: flex; flex-direction: column; padding: 0 11px 11px 12px; border-right: 1px solid var(--edge); border-radius: 12px 0 0 12px; background: var(--panel); overflow: hidden auto; }
+.top { position: relative; flex: none; display: flex; min-height: 70px; padding: 8px 12px 0; }
+.name { font-size: 20px; line-height: 24px; font-weight: 520; letter-spacing: -0.012em; }
+.plan { width: max-content; max-width: 170px; margin-top: 5px; padding: 0 8px; border-radius: 10px; background: var(--paper); font-size: 12px; line-height: 20px; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fold { position: absolute; left: 188px; top: 16px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 16px; }
+.row { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border-radius: 18px; text-decoration: none; }
+.row:hover, .fold:hover { background: #f7f5ef; }
+.row[data-quiet] { color: var(--ink-2); }
+.row[aria-current] { background: var(--wash); }
+.menu li + li { margin-top: 2px; }
+.menu ul + ul { margin-top: 18px; }
+.menu p { margin: 21px 0 9px; padding: 0 12px; color: var(--ink-2); }
+.menu p:last-of-type { margin-bottom: 8px; }
+.last { margin-top: auto; padding-top: 12px; }
+
+.opener { display: none; }
+.drawer { width: min(296px, 86vw); height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0 16px 16px 0; background: var(--panel); color: var(--ink); overscroll-behavior: contain; }
+.drawer > div { min-height: 100%; display: flex; flex-direction: column; padding: 12px; }
+.drawer .row { min-height: 44px; border-radius: 22px; }
+.drawer .fold { left: auto; right: 0; top: 4px; width: 44px; height: 44px; border-radius: 22px; }
+.drawer::backdrop { background: rgb(17 17 17 / 0.32); }
+.drawer[open] { animation: in 0.18s var(--ease); }
+@keyframes in { from { transform: translateX(-20px); opacity: 0; } }
+
+/* Tablet: the strip stays and its button opens the menu over the page. */
+@media (max-width: 1199px) {
+  .frame, .frame[data-folded] { grid-template-columns: 58px minmax(0, 1fr); }
+  .side, .frame[data-folded] .unfold { display: none; }
+  .panel, .frame[data-folded] .panel { border-radius: 12px; }
+  .opener { position: absolute; z-index: 2; left: 16px; top: 64px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; color: var(--ink-2); }
+  .opener:hover { background: var(--wash); color: var(--ink); }
+  .rail nav:not(.foot), .frame[data-folded] .unfold + nav { margin-top: 64px; }
+}
+/* Phone: no strip. The menu button joins the page's own header. */
+@media (max-width: 699px) {
+  .look { padding: 0; }
+  .frame, .frame[data-folded] { display: flex; flex-direction: column; }
+  .rail { display: none; }
+  .panel, .frame[data-folded] .panel, .sheet .panel { flex: 1; border-radius: 0; }
+  .frame[data-plain] .panel { padding-top: 52px; }
+  .opener { left: 8px; top: 8px; width: 44px; height: 44px; border-radius: 22px; }
+}
