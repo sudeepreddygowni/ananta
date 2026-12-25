@@ -39,6 +39,7 @@ Do not symlink libraries, run `brew upgrade`, or edit shell profiles.
 - Every provider route is built with `route()` from `src/server/gateway.ts`. Never call a provider around it, and never add an automatic retry: it can spend credits twice.
 - `LIVE_APPROVED` in `src/providers/registry.ts` stays false until the owner approves live calls in chat.
 - What a language can do is stated only in `src/features/languages/registry.ts`. Never swap an unsupported language for another.
+- Speech markup is added only in `src/providers/sarvam/delivery.ts`, from the private configuration. Text from people or models never carries it, and no voice replaces another.
 - Suggested answers never invent facts. Missing facts are written as `[gaps]`, and nothing is sent for the person.
 - Validate all model output and all API input with the Zod schemas in `src/schemas/`.
 - Conversation nodes are append-only. Branching creates a sibling; it never edits a node.

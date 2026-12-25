@@ -4,16 +4,16 @@ import type { Language, Languages, SessionSettings, Source, VoiceKey } from "@/s
  * One place that says what each language can do.
  * documented: Sarvam's public pages say so (read 25 December 2026). Nobody here has tried it.
  * undocumented: the public pages we read do not list it.
- * unknown: we have no documentation to read.
+ * private: the documentation is not public, so this file does not say. The server reads the languages from its private configuration.
  * There is no "verified" value yet. Add one only with evidence in experiments/.
  */
-export type Claim = "documented" | "undocumented" | "unknown";
+export type Claim = "documented" | "undocumented" | "private";
 type Entry = { code: string; name: string; native: string; html: string; speechToText: Claim; dialogue: Claim; stableVoice: Claim; latestVoice: Claim };
 
 const full = (code: Language, name: string, native: string, html: string = code): Entry & { code: Language } =>
-  ({ code, name, native, html, speechToText: "documented", dialogue: "documented", stableVoice: "documented", latestVoice: "unknown" });
+  ({ code, name, native, html, speechToText: "documented", dialogue: "documented", stableVoice: "documented", latestVoice: "private" });
 const heardOnly = (code: string, name: string, native: string): Entry =>
-  ({ code, name, native, html: code, speechToText: "documented", dialogue: "undocumented", stableVoice: "undocumented", latestVoice: "unknown" });
+  ({ code, name, native, html: code, speechToText: "documented", dialogue: "undocumented", stableVoice: "undocumented", latestVoice: "private" });
 
 /** Dialogue: the model page says "10 most-spoken Indian languages + English" without naming them. We take them to be the ten the voices support. */
 const CONVERSATIONAL = [
@@ -36,8 +36,8 @@ export const nativeName = (code: Language) => entryOf(code)!.native;
 /** The tag browsers and screen readers need. Sarvam writes Odia as od-IN, the web writes or-IN. */
 export const htmlLang = (code: Language) => entryOf(code)!.html;
 
-/** Whether a voice is documented for a language. Documented is not the same as heard. */
-export const supports = (code: Language, voice: VoiceKey) => entryOf(code)![voice === "latest" ? "latestVoice" : "stableVoice"] === "documented";
+/** Whether a voice is documented for a language. Documented is not the same as heard. `latest` is what the server's capabilities list. */
+export const supports = (code: Language, voice: VoiceKey, latest: readonly Language[] = []) => (voice === "latest" ? latest.includes(code) : entryOf(code)!.stableVoice === "documented");
 
 export function supportLevel(code: string): "voice" | "text" | "transcription-only" | "none" {
   const l = entryOf(code);
@@ -46,8 +46,8 @@ export function supportLevel(code: string): "voice" | "text" | "transcription-on
   return l.speechToText === "documented" && l.stableVoice === "documented" ? "voice" : "text";
 }
 
-/** Languages with hand-written fixture lines, so a conversation can run without a model. */
-export const PLAYABLE = ["en-IN", "hi-IN", "hi-en"] as const satisfies readonly Language[];
+/** Languages with hand-written fixture lines, so a conversation can run without a model. All but English are drafts. */
+export const PLAYABLE = ["en-IN", "hi-IN", "hi-en", "te-IN"] as const satisfies readonly Language[];
 /** Languages with written hints and feedback. Hindi and Telugu are drafts that a fluent reader has not checked. */
 export const EXPLAINED_IN = ["en-IN", "hi-IN", "te-IN"] as const satisfies readonly Language[];
 export type PlayableLanguage = (typeof PLAYABLE)[number];
@@ -63,7 +63,7 @@ export const resolveLanguages = (s: Preferences): Languages => ({
 
 export type Plan = { ok: true; voiceInput: boolean; voiceOutput: boolean; note?: string } | { ok: false; language: Language; reason: string };
 /** Whether a conversation can run as asked. It refuses rather than quietly using another language. */
-export function plan(s: Preferences, source: Source, voice: VoiceKey = "stable"): Plan {
+export function plan(s: Preferences, source: Source, voice: VoiceKey = "stable", latest: readonly Language[] = []): Plan {
   const l = resolveLanguages(s);
   const no = (language: Language, reason: string): Plan => ({ ok: false, language, reason });
   if (source === "fixture") {
@@ -72,6 +72,6 @@ export function plan(s: Preferences, source: Source, voice: VoiceKey = "stable")
     return { ok: true, voiceInput: true, voiceOutput: true };
   }
   for (const code of [l.character, l.input, l.explanation]) if (entryOf(code)?.dialogue !== "documented") return no(code, `Sarvam does not document conversation in ${languageName(code)}.`);
-  const speaks = supports(l.character, voice);
+  const speaks = supports(l.character, voice, latest);
   return { ok: true, voiceInput: entryOf(l.input)!.speechToText === "documented", voiceOutput: speaks, ...(!speaks && { note: `You can read the replies. This voice is not confirmed for ${languageName(l.character)}.` }) };
 }

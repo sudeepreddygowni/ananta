@@ -4,7 +4,7 @@ import { SCENARIOS, openingLine } from "@/features/scenarios/data";
 import { initialState } from "@/features/simulation/engine/reducer";
 import { encodeWav, parseWav } from "@/lib/wav";
 import { handle, ProviderError } from "@/lib/http";
-import { fixtureProviders, LIVE_APPROVED, liveProviders } from "@/providers/registry";
+import { fixtureProviders, LIVE_SCOPE, liveProviders } from "@/providers/registry";
 import * as assistRoute from "@/app/api/assist/route";
 import { defaultDeps } from "@/server/deps";
 import { liveConfig } from "@/server/config";
@@ -35,7 +35,7 @@ describe("one full turn through the API (I1)", () => {
     expect(a.judgements.length).toBeGreaterThan(0);
   });
   it("offers only declared controls", async () => {
-    const c = Capabilities.parse(await (await capabilitiesRoute.GET()).json());
+    const c = Capabilities.parse(await (await capabilitiesRoute.GET(new Request("http://localhost/api/capabilities"))).json());
     expect(c.source).toBe("fixture");
     const latest = c.voices.find((v) => v.key === "latest")!;
     expect(latest.controls).toEqual([]); // unverified, so none are offered
@@ -75,7 +75,7 @@ describe("live mode cannot start (I4)", () => {
   it("is not approved in code, and has no shared store", async () => {
     everySwitch();
     const status = liveConfig(); expect(status.ready).toBe(true);
-    expect(LIVE_APPROVED).toBe(false);
+    expect(LIVE_SCOPE).toBe("none");
     if (status.ready) expect(liveProviders(status.config)).toBeNull();
     expect(await defaultDeps.live()).toBeNull();
     expect(fixtureProviders().source).toBe("fixture");
@@ -114,7 +114,7 @@ describe("languages stay independent", () => {
     const help = AssistResponse.parse(await (await assistRoute.POST(post({ ...assistBody, settings: mine, explainIn: "te-IN" }))).json());
     expect(help.hint).toMatch(/[\u0C00-\u0C7F]/); expect(help.suggestions[0]!.text).toMatch(/[\u0900-\u097F]/);
   });
-  it.each([["the character's", { language: "te-IN" }], ["the person's", { inputLanguage: "ta-IN" }], ["the explanation", { explanationLanguage: "bn-IN" }]])("refuses when %s language is not ready, and does not swap it", async (_, change) => {
+  it.each([["the character's", { language: "ta-IN" }], ["the person's", { inputLanguage: "ta-IN" }], ["the explanation", { explanationLanguage: "bn-IN" }]])("refuses when %s language is not ready, and does not swap it", async (_, change) => {
     const res = await turnRoute.POST(post({ ...turnBody, settings: { ...settings, ...change } }));
     expect([res.status, (await res.json()).error.code]).toEqual([422, "unsupported_language"]);
   });

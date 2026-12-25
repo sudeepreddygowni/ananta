@@ -10,6 +10,7 @@ insert into ananta_control default values;
 
 create table ananta_access (
   id varchar(64) primary key,                           -- random, not linked to a person
+  kind varchar(16) not null check (kind in ('demo', 'research')),
   created_at timestamptz not null,
   expires_at timestamptz not null,
   revoked_at timestamptz
@@ -42,14 +43,15 @@ create table ananta_attempt (
 -- Every reservation locks the one control row first, so two requests can never both take the last credits.
 create function ananta_reserve(
   p_id uuid, p_access varchar, p_conversation varchar, p_key varchar, p_service varchar, p_units integer, p_estimate integer, p_now timestamptz,
-  p_request_limit integer, p_conversation_limit integer, p_access_limit integer, p_global_limit integer, p_in_flight integer, p_stale_seconds integer
+  p_request_limit integer, p_conversation_limit integer, p_access_limit integer, p_pool_limit integer, p_global_limit integer, p_in_flight integer, p_stale_seconds integer
 ) returns text language plpgsql as $$
 declare
-  v_live boolean; v_used bigint; v_flying integer; v_mine integer; v_conversation bigint; v_access bigint;
+  v_live boolean; v_used bigint; v_flying integer; v_mine integer; v_conversation bigint; v_access bigint; v_kind varchar; v_pool bigint;
 begin
   select live_enabled, used_milli into v_live, v_used from ananta_control where id = 1 for update;
   if not coalesce(v_live, false) then return 'halted'; end if;
-  if not exists (select 1 from ananta_access where id = p_access and revoked_at is null and expires_at > p_now) then return 'no_access'; end if;
+  select kind into v_kind from ananta_access where id = p_access and revoked_at is null and expires_at > p_now;
+  if not found then return 'no_access'; end if;
   if exists (select 1 from ananta_usage where access_id = p_access and request_key = p_key) then return 'duplicate'; end if;
   if p_estimate > p_request_limit then return 'request_limit'; end if;
 
@@ -61,6 +63,8 @@ begin
     into v_access, v_conversation from ananta_usage where access_id = p_access;
   if v_conversation + p_estimate > p_conversation_limit then return 'conversation_limit'; end if;
   if v_access + p_estimate > p_access_limit then return 'access_limit'; end if;
+  select coalesce(sum(u.counted_milli), 0) into v_pool from ananta_usage u join ananta_access a on a.id = u.access_id where a.kind = v_kind;
+  if v_pool + p_estimate > p_pool_limit then return 'pool_limit'; end if;
   if v_used + p_estimate > p_global_limit then return 'global_limit'; end if;
 
   insert into ananta_usage (id, access_id, conversation_id, request_key, service, units, estimate_milli, counted_milli, created_at)

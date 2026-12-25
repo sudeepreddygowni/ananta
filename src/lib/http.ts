@@ -16,12 +16,13 @@ const ERRORS: Record<ErrorCode, { status: number; message: string; retryable: bo
   duplicate: { status: 409, message: "That was already sent. Reload the page to see where the conversation is.", retryable: false },
   busy: { status: 429, message: "Your last request is still running. Wait for it to finish.", retryable: true },
   unsupported_language: { status: 422, message: "This version can't run a conversation in that language yet. Choose another one.", retryable: false },
+  voice_off: { status: 422, message: "This account does not have that voice yet. Nothing was used in its place. Choose the other voice to carry on.", retryable: false },
   help_off: { status: 403, message: "Challenge mode has no help during the conversation. Your review has it afterwards.", retryable: false },
 };
 
 export class ProviderError extends Error {
   /** `billed` is "no" only when the provider certainly did no work. It decides whether held credits are given back. */
-  constructor(readonly code: ErrorCode, readonly billed: "no" | "maybe" = "maybe") { super(code); }
+  constructor(readonly code: ErrorCode, readonly billed: "no" | "maybe" = "maybe", /** The provider's own status, for the server only. */ readonly status?: number) { super(code); }
 }
 
 export const badInput = () => new ProviderError("bad_input");

@@ -15,11 +15,16 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "scan": "node scripts/scan.mjs",
+    "test:db": "vitest run --config vitest.db.config.ts",
+    "smoke": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/smoke.mjs",
+    "db": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/db.mjs",
+    "smoke:tts": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/smoke-tts.mjs",
     "check": "npm run typecheck && npm run lint && npm run test && npm run scan"
   },
   "dependencies": {
     "idb": "8.0.4",
     "next": "16.5.3",
+    "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "4.6.7"
@@ -29,6 +34,7 @@
     "@electric-sql/pglite": "0.6.4",
     "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "eslint": "9.39.5",

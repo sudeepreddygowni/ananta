@@ -1,6 +1,6 @@
 # 21. Test plan
 
-**Last run, 25 December 2026:** 312 unit and integration tests and 42 browser tests pass, locally. CI runs the 312 and the 38 Chromium tests. The other 4 are key journeys in WebKit at phone size.
+**Last run, 25 December 2026:** 354 unit and integration tests and 42 browser tests pass, locally. CI runs the unit tests and the 38 Chromium tests. The other 4 are key journeys in WebKit at phone size.
 
 **No automated test:** I7 (player). **Dropped:** I3 (repair), because it would spend credits without asking. **Not done by hand:** real microphone, real phones, Safari, Firefox, VoiceOver.
 
@@ -37,6 +37,8 @@ Tools: Vitest for unit and integration, Playwright for end-to-end, axe for acces
 | I9 | Spending: every limit, duplicates, 40 requests sent together (one database connection, so not truly parallel), stale reservations, kill switch. The same tests run on the in-memory store and on the real SQL in an embedded PostgreSQL (`usage.test.ts`) |
 | I10 | Entering, guessing, expiring and leaving live access (`access-route.test.ts`) |
 | I11 | Sarvam adapters against documented request and answer shapes, and every failure status (`sarvam.test.ts`) |
+| I13 | Delivery mapping, refused markup, length and price with markup counted, no change of voice (`delivery.test.ts`, `tests/unit/api.test.ts`) |
+| I14 | The one-request script: sends nothing by default, never twice, keeps a paid answer it cannot read (`smoke.test.ts`) |
 | I12 | Languages stay separate and unready ones are refused; answer help (`api.test.ts`, `languages.test.ts`) |
 | I7 | Player: starting B stops A; recording stops playback; object URLs are released |
 

@@ -26,6 +26,18 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 | @playwright/test, @axe-core/playwright | Browser and accessibility tests |
 | @electric-sql/pglite | Tests only: runs the real spending SQL without creating a database |
 
+## 25 December 2026: Phase 03C, voice preparation without a request
+
+The owner summarised the private documentation for Sarvam's latest TTS model. The document itself was not found on this machine, so nothing private is configured and the details stay in `private/`.
+
+**Done:** delivery mapping on the server, markup refused in all spoken text, two voices with no switching between them, a longer time limit for the latest model, request identifiers and warning counts in the log, languages read from private settings, and a script for one paid request.
+
+**Found on the way:** the private settings could not name fixed fields such as the audio format. The first paid request could have come back in a format the app cannot play. Fixed before any request.
+
+**Credits spent:** 0. No request was sent.
+
+**Not known:** price, account access, delivery names, voices, field names and the list of languages.
+
 ## 25 December 2026: Phases 03A and 03B, foundation without live calls
 
 **Done**

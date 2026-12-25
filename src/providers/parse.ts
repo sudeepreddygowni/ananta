@@ -1,3 +1,4 @@
+import { withoutDirections } from "@/lib/markup";
 import { ModelTurn } from "@/schemas";
 
 const LIMIT = 400;
@@ -9,8 +10,10 @@ export function parseModelTurn(raw: string): { ok: true; turn: ModelTurn } | { o
   if (from < 0 || to <= from) return { ok: false, reason: "no JSON object" };
   let data: unknown;
   try { data = JSON.parse(raw.slice(from, to + 1)); } catch { return { ok: false, reason: "invalid JSON" }; }
-  if (data && typeof data === "object" && "dialogue" in data && typeof data.dialogue === "string" && data.dialogue.length > LIMIT)
-    data = { ...data, dialogue: cutAtSentence(data.dialogue) };
+  if (data && typeof data === "object" && "dialogue" in data && typeof data.dialogue === "string") {
+    const said = withoutDirections(data.dialogue);
+    data = { ...data, dialogue: said.length > LIMIT ? cutAtSentence(said) : said };
+  }
   const parsed = ModelTurn.safeParse(data);
   return parsed.success ? { ok: true, turn: parsed.data } : { ok: false, reason: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") };
 }

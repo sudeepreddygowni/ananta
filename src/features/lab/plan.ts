@@ -1,5 +1,5 @@
 import { languageName, supports } from "@/features/languages/registry";
-import type { Condition } from "@/schemas";
+import type { Condition, Language } from "@/schemas";
 import type { Script } from "./scripts";
 
 /** What the study measures, and how. A listener never knows which voice they hear. Nothing here has been measured yet. */
@@ -26,7 +26,7 @@ const STABLE_PER_1000 = 2; // ₹2 per 1,000 characters, read 25 December 2026
 export type RunPlan = { clips: number; credits: number | null; unconfirmed: string[]; problems: string[] };
 
 /** Checks a run before anything is spent. Every script is spoken once by each side. */
-export function planRun(scripts: Script[], a: Condition, b: Condition, latestPer1000: number | null): RunPlan {
+export function planRun(scripts: Script[], a: Condition, b: Condition, latestPer1000: number | null, latestLanguages: readonly Language[] = []): RunPlan {
   const chars = scripts.reduce((n, s) => n + s.text.length, 0), differs = compare(a, b), sides = [a, b];
   const prices = sides.map((c) => (c.voice === "stable" ? STABLE_PER_1000 : latestPer1000));
   const known = prices.filter((p) => p !== null);
@@ -34,7 +34,7 @@ export function planRun(scripts: Script[], a: Condition, b: Condition, latestPer
   return {
     clips: scripts.length * 2,
     credits: known.length === 2 ? (chars * (known[0]! + known[1]!)) / 1000 : null,
-    unconfirmed: languages.filter((l) => sides.some((c) => !supports(l, c.voice))).map(languageName),
+    unconfirmed: languages.filter((l) => sides.some((c) => !supports(l, c.voice, latestLanguages))).map(languageName),
     problems: [
       ...(differs.length === 0 ? ["Both sides are the same, so there is nothing to compare."] : []),
       ...(differs.length > 1 ? [`More than one thing changes: ${differs.join(", ")}. A difference could not be traced to either.`] : []),

@@ -13,8 +13,8 @@ type In = z.infer<typeof Body>;
 
 async function setup(run: (i: In, ctx: CallContext) => Promise<unknown> = async (_, ctx) => { ctx.sending(); ctx.report({ milli: 40 }); return { ok: true }; }, over: Partial<RouteSpec<In>> = {}, deps: Partial<Deps> = {}) {
   const c = config(), store = durableFake();
-  const { token, id, expiresAt } = issueToken(c, T0);
-  await store.openAccess({ id, expiresAt, now: T0 });
+  const { token, id, expiresAt } = issueToken(c, "demo", T0);
+  await store.openAccess({ id, kind: "demo", expiresAt, now: T0 });
   const calls = { live: 0, fixture: 0 };
   const spec: RouteSpec<In> = {
     name: "demo", service: "chat", maxBytes: 200, timeoutMs: 40, read: json(Body), estimate: () => ({ milli: 100, units: 10 }),
@@ -81,8 +81,14 @@ describe("live requests fail closed", () => {
 });
 
 describe("live spending", () => {
+  it("logs a provider's request identifier and how many warnings came back, never their words", async () => {
+    const log = vi.spyOn(console, "info").mockImplementation(() => {}), t = await setup(async (_, c) => { c.sending(); c.note?.({ providerRequestId: "req-9", warnings: ["private words"] }); return {}; });
+    await t.send({ live: true });
+    const lines = log.mock.calls.flat().join("\n");
+    expect(lines).toMatch(/"providerRequestId":"req-9"/); expect(lines).toMatch(/"warnings":1/); expect(lines).not.toMatch(/private words/);
+  });
   it("replaces the estimate with the reported cost", async () => {
-    const t = await setup(); expect((await t.send({ live: true })).status).toBe(200); expect((await t.store.summary()).usedMilli).toBe(40);
+    const t = await setup(); const r = await t.send({ live: true }); expect([r.status, r.headers.get("x-ananta-cost")]).toEqual([200, "40"]); expect((await t.store.summary()).usedMilli).toBe(40);
   });
   it("runs a repeated request once", async () => {
     const t = await setup(), key = crypto.randomUUID();

@@ -8,6 +8,8 @@ export type CallContext = {
   sending(): void;
   /** The cost worked out from the provider's own usage figures. */
   report(usage: { milli: number }): void;
+  /** Facts about the answer. Warnings may quote private names, so only their number is logged. */
+  note?(facts: { providerRequestId?: string; warnings: string[] }): void;
 };
 
 export type RespondInput = { settings: SessionSettings; history: { user: string | null; character: string }[]; state: ScenarioState; reply: string };

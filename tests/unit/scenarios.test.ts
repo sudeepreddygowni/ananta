@@ -3,13 +3,13 @@ import { inventsFigures, placeholders } from "@/features/assist/placeholders";
 import { stageOf } from "@/features/assist/stage";
 import { EXPLAINED_IN, PLAYABLE } from "@/features/languages/registry";
 import { BRIEFS } from "@/features/scenarios/briefs";
-import { DIMENSIONS, MODES, modeOf, openingLine, SCENARIOS } from "@/features/scenarios/data";
+import { DIMENSIONS, INTERVIEW_KINDS, MODES, modeOf, openingLine, SCENARIOS } from "@/features/scenarios/data";
 import { explainQuestion } from "@/features/scenarios/explanations";
 import { RULES, type ScenarioRules } from "@/features/scenarios/rules";
 import { applyRules, initialState, startOf } from "@/features/simulation/engine/reducer";
 import { newSession } from "@/features/simulation/session";
 import { mockProviders } from "@/providers/mock";
-import { ScenarioId, Session } from "@/schemas";
+import { ScenarioId, Session, type Language } from "@/schemas";
 import { state, turn } from "../helpers";
 
 const ids = ScenarioId.options;
@@ -57,7 +57,22 @@ describe("saved conversations", () => {
     expect(Session.parse(session)).toMatchObject({ mode: "guided", explanationLanguage: "te-IN", language: "en-IN" });
     expect(Session.safeParse({ ...session, mode: undefined, explanationLanguage: undefined }).success).toBe(true);
   });
-  it("cannot be started in a language without lines", () => expect(() => newSession({ scenarioId: "offer", language: "te-IN", characterId: "kavya", difficulty: "firm", voice: "stable" }, 1)).toThrow());
+  it("opens in every conversation language, in its own script", () => {
+    const script: Record<string, RegExp> = { "te-IN": /\p{Script=Telugu}/u, "ta-IN": /\p{Script=Tamil}/u, "kn-IN": /\p{Script=Kannada}/u, "ml-IN": /\p{Script=Malayalam}/u, "bn-IN": /\p{Script=Bengali}/u, "mr-IN": /\p{Script=Devanagari}/u, "hi-IN": /\p{Script=Devanagari}/u, "gu-IN": /\p{Script=Gujarati}/u, "pa-IN": /\p{Script=Gurmukhi}/u, "od-IN": /\p{Script=Oriya}/u };
+    for (const c of Object.values(SCENARIOS).flatMap((x) => x.characters)) for (const [language, letters] of Object.entries(script)) {
+      const line = openingLine({ characterId: c.id, language: language as Language });
+      // Nothing from a neighbouring script may slip in.
+      expect(line, `${c.id} ${language}`).toMatch(letters); expect(line.replace(/[\p{Script=Common}\p{Script=Inherited}]/gu, "").replace(new RegExp(letters.source, "gu"), ""), `${c.id} ${language}`).toBe("");
+    }
+  });
+  it("opens each kind of interview differently, and falls back to the general line, not to another language", () => {
+    for (const characterId of ["meera", "arvind"]) for (const language of PLAYABLE) expect(new Set(INTERVIEW_KINDS.map((k) => openingLine({ characterId, language, kind: k.id }))).size).toBe(4);
+    expect(openingLine({ characterId: "meera", language: "ta-IN", kind: "internship" })).toBe(openingLine({ characterId: "meera", language: "ta-IN" }));
+  });
+  it("keeps the kind with the conversation", () => {
+    const { session, root } = newSession({ scenarioId: "interview", language: "en-IN", characterId: "meera", difficulty: "firm", voice: "stable", kind: "first-job" }, 1);
+    expect(Session.parse(session).kind).toBe("first-job"); expect(root.character.text).toMatch(/first job/);
+  });
 });
 
 describe("suggestions", () => {

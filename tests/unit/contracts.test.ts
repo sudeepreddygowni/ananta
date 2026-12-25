@@ -5,6 +5,12 @@ import { turn } from "../helpers";
 
 describe("model output parsing (U6)", () => {
   const good = turn();
+  it("drops stage directions a model adds, so they are neither shown nor spoken", () => {
+    const said = (dialogue: string) => { const r = parseModelTurn(JSON.stringify({ ...good, dialogue })); return r.ok ? r.turn.dialogue : null; };
+    expect(said("[laughs] Go on. <pause> What changed?")).toBe("Go on. What changed?");
+    expect(said("Go on ] then")).toBe("Go on then");
+    expect(said("[sighs]")).toBeNull();
+  });
   it("accepts a valid turn", () => expect(parseModelTurn(JSON.stringify(good))).toEqual({ ok: true, turn: good }));
   it("accepts JSON wrapped in prose or fences", () => {
     expect(parseModelTurn("Here you go:\n```json\n" + JSON.stringify(good) + "\n```").ok).toBe(true);

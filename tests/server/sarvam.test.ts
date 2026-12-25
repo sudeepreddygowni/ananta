@@ -11,7 +11,7 @@ import { turn } from "../helpers";
 /** Answers copied from the shapes in Sarvam's public OpenAPI file. No request leaves this process. */
 const CHAT = (content: string, finish = "stop") => ({ id: "x", object: "chat.completion", created: 1, model: "m", choices: [{ index: 0, finish_reason: finish, message: { role: "assistant", content } }], usage: { prompt_tokens: 3000, completion_tokens: 200, total_tokens: 3200 } });
 const wav = encodeWav(new Float32Array(16000), 16000);
-const latest = LatestTtsConfig.schema.parse({ url: "https://tts.example/v0", model: "secret-name", fields: { text: "t", language: "l", voice: "v", model: "m" }, audioPath: "out.0", voices: { "en-IN": ["one"] }, controls: [{ id: "a", label: "Delivery A", field: "hidden_field", min: 0, max: 1, step: 0.1, default: 0.5 }], maxChars: 300, creditsPer1000Chars: 5 });
+const latest = LatestTtsConfig.schema.parse({ url: "https://tts.example/v0", model: "secret-name", fields: { text: "t", language: "l", voice: "v", model: "m" }, audioPath: "out.0", voices: { "en-IN": ["one"] }, controls: [{ id: "a", label: "Delivery A", field: "hidden_field", min: 0, max: 1, step: 0.1, default: 0.5 }], maxChars: 300, creditsPer1000Chars: 5, delivery: { neutral: {}, warm: {}, firm: {}, curious: {}, hesitant: {} } });
 
 function setup(reply: unknown, status = 200, withLatest = false) {
   const sent: { url: string; headers: Headers; body: unknown }[] = [], seen = { sending: 0, milli: undefined as number | undefined };

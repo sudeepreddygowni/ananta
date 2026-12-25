@@ -45,7 +45,7 @@ function interview(i: RespondInput, L: InterviewLines, a: Analysis): ModelTurn {
     ownership: a.owns, action: a.words >= (a.owns ? 8 : 12), result: a.result, reflection: a.reflects || a.words >= 10,
   }[topic];
 
-  const loss = settings.difficulty === "steady" ? -1 : settings.difficulty === "firm" ? (a.vague ? -2 : -1) : -2;
+  const loss = a.unclear ? 0 : settings.difficulty === "steady" ? -1 : settings.difficulty === "firm" ? (a.vague ? -2 : -1) : -2;
   const patienceDelta = answered ? 1 : loss;
   const proposal = {
     ...none, patienceDelta, trustDelta: answered ? (a.number ? 2 : 1) : a.vague ? -1 : 0, topicsCovered: answered ? [topic] : [],
@@ -56,9 +56,11 @@ function interview(i: RespondInput, L: InterviewLines, a: Analysis): ModelTurn {
   if (state.patience + patienceDelta <= 0) return { dialogue: pick(L.early), delivery: "firm", followUpIntent: "close", proposal: { ...proposal, wantsToEnd: true } };
   if (state.turn + 1 >= MAX_TURNS) return { dialogue: pick(L.limit), delivery: "neutral", followUpIntent: "close", proposal: { ...proposal, wantsToEnd: true } };
 
+  // Asking what a question means is a fair thing to do, so it costs nothing.
+  if (a.unclear && !answered) return { dialogue: L.clarify[topic], delivery: "warm", followUpIntent: "clarify", proposal: none };
   if (answered) {
     // An English-speaking character does not read back a figure the person gave in Hindi.
-    const sayable = a.number && (settings.language !== "en-IN" || !/\p{Script=Devanagari}/u.test(a.number));
+    const sayable = a.number && (settings.language !== "en-IN" || !/\p{Script=Devanagari}|\p{Script=Telugu}/u.test(a.number));
     const ack = a.number && sayable ? pick(L.echo).replace("{n}", a.number) : pick(L.ack[topic]);
     return { dialogue: `${ack} ${hard ? pick(L.hard[left[1]!]) : pick(L.ask[left[1]!])}`, delivery: a.number ? "curious" : "warm", followUpIntent: "probe", proposal };
   }
@@ -82,14 +84,15 @@ function offer(i: RespondInput, L: OfferLines, a: Analysis): ModelTurn {
   const target = Math.floor(Math.min(currentLpa * (1 + RAISE[settings.difficulty]), currentLpa * (1 + MAX_STEP), ceiling) * 100) / 100;
   const canMove = fresh && movesUsed < MAX_MOVES && target > currentLpa;
 
-  const asksForMore = a.money !== null || /\b(?:more|higher|increase|better|raise)\b|ज़्यादा|बढ़ा/i.test(i.reply);
-  const patienceDelta = a.hostile ? -2 : fresh ? 1 : a.terms || a.time ? 0 : settings.difficulty === "tough" ? -2 : -1;
+  const asksForMore = a.money !== null || /\b(?:more|higher|increase|better|raise)\b|ज़्यादा|बढ़ा|ఎక్కువ|పెంచ/i.test(i.reply);
+  const patienceDelta = a.hostile ? -2 : fresh ? 1 : a.terms || a.time || a.unclear ? 0 : settings.difficulty === "tough" ? -2 : -1;
   const reached = state.turn + 1 >= MAX_TURNS;
   const mood = { patienceDelta, trustDelta: a.hostile ? -2 : fresh ? 1 : 0, reasonGiven: a.reason };
 
   if (state.patience + patienceDelta <= 0) return make(say(pick(L.early)), "firm", "close", { ...mood, wantsToEnd: true });
   if (reached) return make(say(pick(L.limit)), "neutral", "close", { ...mood, wantsToEnd: true });
   if (a.hostile) return make(say(pick(L.hostile, L.probe)), "firm", "hold", mood);
+  if (a.unclear && !fresh) return make(say(L.clarify), "warm", "clarify", mood);
   if (canMove) return make(`${L.because[fresh][0]} ${say(pick(L.raise), target)}`, "warm", "concede", { ...mood, offerLpa: target, reasonGiven: fresh });
   if (fresh) return make(say(pick(L.full, L.probe)), "hesitant", "hold", mood);
   if (a.reasons.length) return make(say(pick(L.same, L.full, L.probe)), "firm", "hold", mood);

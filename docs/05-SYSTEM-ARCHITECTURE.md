@@ -52,7 +52,7 @@ State management is `useReducer` plus context. No state library, animation libra
 | --- | --- | --- | --- | --- |
 | `POST /api/transcribe` | WAV | Transcript | 1 MB, 28.5 s | 20 s |
 | `POST /api/turn` | Settings, path, state, reply | Character's line and new state | 120 KB | 30 s |
-| `POST /api/speech` | Text, language, voice, controls | WAV | 8 KB | 30 s |
+| `POST /api/speech` | Text, language, voice, delivery, controls | WAV | 8 KB | 30 s, or 60 s for the latest TTS model |
 | `POST /api/assess` | One reply | Judgements | 12 KB | 15 s |
 | `POST /api/assist` | State, last line, draft, explanation language | Hint and suggestions | 60 KB | 30 s |
 | `GET, POST, DELETE /api/access` | Demo code | Whether live access is open | 1 KB | None |
@@ -68,6 +68,28 @@ A plain request always runs on fixtures. A request is live only when it asks for
 4. Same origin, a valid signed cookie, a new request ID, a known price and room in every budget.
 
 A live request that fails is refused. It is **never** answered with a fixture. Every response carries `source`, and the interface labels fixtures from it.
+
+## Two voices, two jobs
+
+| | Fast conversation | Expressive simulation |
+| --- | --- | --- |
+| Key in code | `stable` | `latest` |
+| Model | Bulbul v4 Flash | Sarvam's latest TTS model |
+| Good for | Replies that must come quickly | Lines where delivery matters, and the Voice Lab |
+| Delivery | Not applied. The text is spoken as written | Mapped on the server from the private configuration |
+| Status | Written, never run | Written, never run. Private settings are missing |
+
+**Decision:** a conversation chooses one voice at the start and keeps it. We will not mix them inside one conversation, and we will not use one when the other fails. Each clip records its voice, and the server names the voice that spoke in `x-ananta-voice`. The page refuses audio from any other voice, so a comparison cannot be mislabelled.
+
+**Still open:** whether the expressive voice is quick enough for a live conversation. If the first real measurements say no, it stays in the Voice Lab and on replay. Setup does not offer the choice yet.
+
+## Delivery without markup in the text
+
+1. The character model returns plain words and one of five deliveries: neutral, warm, firm, curious, hesitant.
+2. Stage directions that the model writes on its own are removed before the line is shown or spoken.
+3. `/api/speech` refuses any text that contains brackets, tags or their look-alikes, whoever wrote it.
+4. `src/providers/sarvam/delivery.ts` adds what the private configuration says for that delivery, and checks the length again.
+5. The result goes to the provider only. The transcript, storage, exports and logs keep the plain words.
 
 ## Project structure
 

@@ -1,12 +1,12 @@
-import type { ConversationNode, DeliveryIntent, Language, Settings, SpeechVariant, VoiceKey } from "@/schemas";
+import type { ConversationNode, DeliveryIntent, Language, Settings, Speaker, SpeechVariant, VoiceKey } from "@/schemas";
 import { askSpeech } from "./api";
 import { hash } from "./rng";
 import { getStore } from "./storage";
 import { parseWav } from "./wav";
 
-type Line = { text: string; language: Language; voice: VoiceKey; delivery: DeliveryIntent; settings: Settings };
+type Line = { text: string; language: Language; voice: VoiceKey; speaker?: Speaker; delivery: DeliveryIntent; settings: Settings };
 /** Audio belongs to one owner (a session, an experiment or a test), so deleting the owner deletes its audio. */
-export const audioKey = (owner: string, l: Line) => `${owner}:${hash(JSON.stringify([l.text, l.language, l.voice, l.delivery, l.settings])).toString(36)}`;
+export const audioKey = (owner: string, l: Line) => `${owner}:${hash(JSON.stringify([l.text, l.language, l.voice, l.delivery, l.settings, ...(l.speaker === "two" ? ["two"] : [])])).toString(36)}`;
 
 /** Fetches a line's audio once and keeps it for replay. */
 export async function speak(owner: string, line: Line): Promise<Omit<SpeechVariant, "id"> & { bytes: ArrayBuffer }> {

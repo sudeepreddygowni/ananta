@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { hasMarkup } from "@/lib/markup";
 
 const id = z.string().min(1).max(80);
 
@@ -6,8 +7,11 @@ const id = z.string().min(1).max(80);
 export const Language = z.enum(["en-IN", "hi-IN", "hi-en", "te-IN", "ta-IN", "kn-IN", "ml-IN", "bn-IN", "mr-IN", "gu-IN", "pa-IN", "od-IN"]);
 export const Mode = z.enum(["guided", "practice", "challenge"]);
 export const ScenarioId = z.enum(["interview", "offer"]);
+export const InterviewKind = z.enum(["general", "first-job", "internship", "behavioural"]);
 export const Difficulty = z.enum(["steady", "firm", "tough"]);
 export const VoiceKey = z.enum(["stable", "latest"]);
+/** Which of a language's two speakers. Names stay on the server, because each provider has its own. */
+export const Speaker = z.enum(["one", "two"]);
 export const Source = z.enum(["live", "fixture"]);
 export const DeliveryIntent = z.enum(["neutral", "warm", "firm", "curious", "hesitant"]);
 export const Reason = z.enum(["none", "market", "competing-offer", "scope", "evidence"]);
@@ -93,7 +97,7 @@ export const Session = z.object({
   scenarioId: ScenarioId, scenarioVersion: z.number().int(), language: Language, characterId: id,
   difficulty: Difficulty, voice: VoiceKey, seed: z.number().int().min(0), rootNodeId: id, currentNodeId: id, source: Source,
   // Optional, so conversations saved before these existed still open. resolveLanguages() and modeOf() fill them in.
-  mode: Mode.optional(), inputLanguage: Language.optional(), explanationLanguage: Language.optional(), interfaceLanguage: Language.optional(),
+  mode: Mode.optional(), kind: InterviewKind.optional(), inputLanguage: Language.optional(), explanationLanguage: Language.optional(), interfaceLanguage: Language.optional(),
 });
 
 export const SessionExport = z.object({
@@ -102,7 +106,7 @@ export const SessionExport = z.object({
 });
 
 /* API contracts */
-export const SessionSettings = Session.pick({ scenarioId: true, language: true, characterId: true, difficulty: true, seed: true, mode: true, inputLanguage: true, explanationLanguage: true, interfaceLanguage: true });
+export const SessionSettings = Session.pick({ scenarioId: true, language: true, characterId: true, difficulty: true, seed: true, mode: true, kind: true, inputLanguage: true, explanationLanguage: true, interfaceLanguage: true });
 export const TurnRequest = z.object({
   settings: SessionSettings,
   history: z.array(z.object({ user: z.string().max(1200).nullable(), character: z.string().max(400) })).min(1).max(12),
@@ -110,7 +114,7 @@ export const TurnRequest = z.object({
 });
 export const TurnResponse = z.object({ character: ConversationNode.shape.character, state: ScenarioState, source: Source });
 export const SpeechRequest = z.object({
-  text: z.string().trim().min(1).max(400), language: Language, voice: VoiceKey, delivery: DeliveryIntent, settings: Settings,
+  text: z.string().trim().min(1).max(400).refine((t) => !hasMarkup(t), "Spoken text cannot contain markup."), language: Language, voice: VoiceKey, speaker: Speaker.optional(), delivery: DeliveryIntent, settings: Settings,
 });
 export const AssessRequest = z.object({ settings: SessionSettings, nodeId: id, previousLine: z.string().max(400), reply: z.string().min(1).max(1200) });
 export const AssessResponse = z.object({ judgements: z.array(Judgement), source: Source });
@@ -126,14 +130,14 @@ export const AssistResponse = z.object({ hint: z.string().min(1).max(400), why: 
 export const Control = z.object({ id, label: z.string(), min: z.number(), max: z.number(), step: z.number(), default: z.number(), note: z.string() });
 export const Capabilities = z.object({
   source: Source,
-  voices: z.array(z.object({ key: VoiceKey, label: z.string(), note: z.string(), controls: z.array(Control) })),
+  voices: z.array(z.object({ key: VoiceKey, label: z.string(), note: z.string(), controls: z.array(Control), /** Absent when the provider does not say. */ languages: z.array(Language).optional(), /** Where this model reads with the same person's voice as the released one. */ sameSpeaker: z.array(z.object({ language: Language, speaker: Speaker })).optional() })),
 });
 
-export const ErrorCode = z.enum(["bad_input", "unauthorised", "budget", "live_off", "rate_limited", "timeout", "model_invalid", "refused", "provider_down", "no_credits", "forbidden", "too_large", "duplicate", "busy", "unsupported_language", "help_off"]);
+export const ErrorCode = z.enum(["bad_input", "unauthorised", "budget", "live_off", "rate_limited", "timeout", "model_invalid", "refused", "provider_down", "no_credits", "forbidden", "too_large", "duplicate", "busy", "unsupported_language", "help_off", "voice_off"]);
 export const ApiError = z.object({ error: z.object({ code: ErrorCode, message: z.string(), retryable: z.boolean(), requestId: z.string() }) });
 
 /* Voice Lab */
-export const Condition = z.object({ voice: VoiceKey, delivery: DeliveryIntent, settings: Settings });
+export const Condition = z.object({ voice: VoiceKey, speaker: Speaker.optional(), delivery: DeliveryIntent, settings: Settings });
 export const Clip = z.object({
   id, condition: Condition, audioKey: id, chars: z.number().int(), latencyMs: z.number(), audioSec: z.number(),
   bytes: z.number().int(), creditsEstimated: z.number(), source: Source,
@@ -158,8 +162,10 @@ export type AssistRequest = z.infer<typeof AssistRequest>;
 export type AssistResponse = z.infer<typeof AssistResponse>;
 export type Suggestion = z.infer<typeof Suggestion>;
 export type ScenarioId = z.infer<typeof ScenarioId>;
+export type InterviewKind = z.infer<typeof InterviewKind>;
 export type Difficulty = z.infer<typeof Difficulty>;
 export type VoiceKey = z.infer<typeof VoiceKey>;
+export type Speaker = z.infer<typeof Speaker>;
 export type Source = z.infer<typeof Source>;
 export type DeliveryIntent = z.infer<typeof DeliveryIntent>;
 export type Reason = z.infer<typeof Reason>;

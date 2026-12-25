@@ -6,6 +6,7 @@ import { newId } from "@/features/simulation/session";
 import { CallError } from "@/lib/api";
 import { download } from "@/lib/download";
 import { estimateSpeechCredits } from "@/lib/estimate";
+import { hasMarkup } from "@/lib/markup";
 import { player, usePlayer } from "@/lib/player";
 import { speak } from "@/lib/speech";
 import { getStore } from "@/lib/storage";
@@ -41,6 +42,7 @@ export function Bench({ voices, a, b, setA, setB }: Props) {
   const line = text.trim();
 
   const make = async () => {
+    if (hasMarkup(line)) { setError("Brackets and tags can't be spoken. Take them out and choose a delivery instead."); return; }
     setBusy(true); setError(null); player.stop();
     const id = newId();
     const clip = async (condition: Condition): Promise<Clip> => {

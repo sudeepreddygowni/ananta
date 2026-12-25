@@ -8,7 +8,7 @@ import { mockJudge } from "@/providers/mock/judge";
 import { sampleReply } from "@/features/scenarios/samples";
 import { locateQuote } from "@/features/review/evidence";
 
-const LANGS: Language[] = ["en-IN", "hi-IN", "hi-en"];
+const LANGS: Language[] = ["en-IN", "hi-IN", "hi-en", "te-IN"];
 const settings = (scenarioId: ScenarioId, language: Language = "en-IN", difficulty: "steady" | "firm" | "tough" = "firm", seed = 11) =>
   ({ scenarioId, language, characterId: SCENARIOS[scenarioId].characters[0]!.id, difficulty, seed });
 
@@ -106,5 +106,24 @@ describe("sample feedback", () => {
     expect((await ask("I rewrote the importer and cut errors by 40%.")).own).toMatchObject({ answer: "yes", status: "clear" });
     expect((await ask("We all worked on it together as a team.")).own).toMatchObject({ answer: "no", status: "clear" });
     expect((await ask("It was good.")).own).toMatchObject({ status: "unclear" });
+  });
+});
+
+describe("asking for the question again", () => {
+  const asked = async (scenarioId: "interview" | "offer", language: Language, reply: string) => mockCharacter.respond({
+    settings: { scenarioId, language, characterId: scenarioId === "interview" ? "meera" : "kavya", difficulty: "tough", seed: 3 }, state: initialState(scenarioId), history: [{ user: null, character: "x" }], reply,
+  });
+  it.each([["en-IN", "Sorry, what do you mean?"], ["hi-IN", "माफ़ कीजिए, सवाल समझ नहीं आया।"], ["hi-en", "Sorry, question समझ नहीं आया।"], ["te-IN", "క్షమించండి, అర్థం కాలేదు."]] as [Language, string][])("costs no patience in %s", async (language, reply) => {
+    for (const s of ["interview", "offer"] as const) expect(await asked(s, language, reply)).toMatchObject({ followUpIntent: "clarify", proposal: { patienceDelta: 0, topicsCovered: [] } });
+  });
+  it("still counts a real answer that includes a question", async () => expect((await asked("interview", "en-IN", "I rewrote the import step myself in three weeks. What do you mean by outcome?")).proposal.topicsCovered).toEqual(["ownership"]));
+});
+
+describe("Telugu fixtures", () => {
+  it("reads a first-person answer, a figure and a reason", () => {
+    expect(analyse("డేటా సేకరించే భాగాన్ని నేను మళ్లీ రాశాను.")).toMatchObject({ owns: true, vague: true });
+    expect(analyse("వారపు రిపోర్ట్‌కు 6 గంటలు పట్టేది, ఇప్పుడు 20 నిమిషాలే పడుతుంది.")).toMatchObject({ number: "6 గంట", result: true });
+    expect(analyse("మార్కెట్‌లో 10.5 లక్షలు ఇస్తున్నారు.")).toMatchObject({ reason: "market", money: "10.5 లక్షల" });
+    expect(analyse("ధన్యవాదాలు. నాకు సమ్మతమే.").decision).toBe("accepted");
   });
 });

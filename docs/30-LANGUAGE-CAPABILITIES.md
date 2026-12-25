@@ -6,10 +6,12 @@
 
 | Languages | Speech to text | Dialogue | Released voice | Latest TTS model | Conversation in the app today |
 | --- | --- | --- | --- | --- | --- |
-| English, Hindi | Documented | Documented | Documented | Unknown | Yes, on fixtures |
-| Hindi and English mixed | Documented | Documented | Documented, sent as Hindi | Unknown | Yes, on fixtures |
-| Telugu, Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia | Documented | Documented | Documented | Unknown | No. The server refuses, and setup says why |
-| Assamese, Urdu, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili, Dogri | Documented | Not documented | Not documented | Unknown | No. Transcription only, even with live mode |
+| English, Hindi | Documented | Documented | Documented | Private | Yes, on fixtures |
+| Hindi and English mixed | Documented | Documented | Documented, sent as Hindi | Private | Yes, on fixtures |
+| Telugu, Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia | Documented | Documented | Documented | Private | No. The server refuses, and setup says why |
+| Assamese, Urdu, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili, Dogri | Documented | Not documented | Not documented | Private | No. Transcription only, even with live mode |
+
+**Private** means the documentation is not public, so this page and the code do not say. The server reads the languages from its private configuration, and refuses any that is not listed with a named voice.
 
 **An assumption:** the dialogue model's page says it covers the ten most-spoken Indian languages and English, without naming them. We take these to be the ten the released voices support.
 

@@ -6,9 +6,9 @@ export class CallError extends Error {
   constructor(readonly code: ErrorCode | "offline", message: string, readonly retryable: boolean) { super(message); }
 }
 
-async function call(path: string, init: RequestInit): Promise<Response> {
+async function call(path: string, init: RequestInit, limitMs = 45_000): Promise<Response> {
   let res: Response;
-  try { res = await fetch(path, { ...init, signal: AbortSignal.timeout(45_000) }); }
+  try { res = await fetch(path, { ...init, signal: AbortSignal.timeout(limitMs) }); }
   catch { throw new CallError("offline", "Can't reach the app's server. Check your connection and try again.", true); }
   if (res.ok) return res;
   const parsed = ApiError.safeParse(await res.json().catch(() => null));
@@ -30,7 +30,8 @@ export const askHelp = async (body: AssistRequest) => read(await call("/api/assi
 export const askCapabilities = async () => read(await call("/api/capabilities", {}), Capabilities);
 export const askSpeech = async (body: SpeechRequest) => {
   const started = performance.now();
-  const res = await call("/api/speech", json(body));
+  const res = await call("/api/speech", json(body), body.voice === "latest" ? 100_000 : undefined);
+  if (res.headers.get("x-ananta-voice") !== body.voice) throw new CallError("model_invalid", "The answer came from a different voice, so it was not used. Try again.", true);
   const bytes = await res.arrayBuffer();
   return { bytes, latencyMs: Math.round(performance.now() - started), source: res.headers.get("x-ananta-source") === "live" ? ("live" as const) : ("fixture" as const) };
 };

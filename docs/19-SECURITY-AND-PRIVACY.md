@@ -27,6 +27,8 @@ Consent is shown before the first recording (wording in [14](14-SCREEN-SPECIFICA
 | Credits drained by strangers | Public site uses fixtures. Live mode needs a demo code, a signed cookie and room in four budgets ([20](20-CREDIT-MANAGEMENT.md)) |
 | Demo code guessed | 5 tries in 15 minutes for each visitor and 60 for everyone together, right or wrong; compared in constant time. A flood of wrong codes can lock others out for up to 15 minutes, which we accept |
 | Access copied or kept too long | Signed cookie, HTTP-only, secure, same-site; ends after 2 hours; can be cancelled one at a time or all at once |
+| Speech markup slipped into text | Refused for every voice, look-alike characters included. Markup comes only from the private configuration ([05](05-SYSTEM-ARCHITECTURE.md#delivery-without-markup-in-the-text)) |
+| Provider warnings that quote private names | Only their number is logged |
 | Same request sent twice | Each live request has an ID that can be reserved only once |
 | Live mode half configured | Any missing or malformed setting refuses live requests. There is no partial mode |
 | Oversized or fake audio | 1 MB limit counted while reading, whatever the header claims; WAV header parsed, duration computed by the server |

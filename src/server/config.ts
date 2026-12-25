@@ -1,11 +1,18 @@
 import { LatestTtsConfig } from "@/providers/sarvam/latestConfig";
-import type { Limits } from "./usage/types";
+import type { AccessKind, Limits } from "./usage/types";
 
-export type LiveConfig = { apiKey: string; sessionSecret: string; demoCode: string; generation: number; limits: Limits; latestTts: LatestTtsConfig | null };
+export type LiveConfig = { apiKey: string; sessionSecret: string; demoCode: string; generation: number; limits: Limits; research: { code: string; budgetMilli: number } | null; latestTts: LatestTtsConfig | null };
 export type LiveStatus = { ready: true; config: LiveConfig } | { ready: false; missing: string[] };
 type Env = Record<string, string | undefined>;
 
 const credits = (value: string | undefined): number | null => { const n = Number(value); return value?.trim() && Number.isFinite(n) && n > 0 && n <= 100_000 ? Math.floor(n * 1000) : null; };
+
+/** The owner set aside 800 of the 1,100 credits for this project on 25 December 2026. No setting can raise the total above it. */
+export const PROJECT_CEILING_CREDITS = 800;
+
+/** The limits for one kind of access. Demo and research each have a share of the total, and cannot touch the other's. */
+export const limitsFor = ({ limits, research }: Pick<LiveConfig, "limits" | "research">, kind: AccessKind): Limits =>
+  kind === "demo" ? limits : { ...limits, conversationMilli: research?.budgetMilli ?? 0, accessMilli: research?.budgetMilli ?? 0, poolMilli: research?.budgetMilli ?? 0 };
 
 /** Reads the live settings. Anything missing or malformed keeps live mode off. Returns names only, never values. */
 export function liveConfig(env: Env = process.env): LiveStatus {
@@ -21,14 +28,22 @@ export function liveConfig(env: Env = process.env): LiveStatus {
     demoCode: need("ANANTA_DEMO_CODE", (env.ANANTA_DEMO_CODE ?? "").length >= 12 && env.ANANTA_DEMO_CODE),
     generation: need("ANANTA_ACCESS_GENERATION", Math.max(0, Math.floor(Number(env.ANANTA_ACCESS_GENERATION?.trim() || 1)) || 0)),
     limits: {
-      globalMilli: need("ANANTA_GLOBAL_BUDGET_CREDITS", credits(env.ANANTA_GLOBAL_BUDGET_CREDITS)),
+      globalMilli: need("ANANTA_GLOBAL_BUDGET_CREDITS", (credits(env.ANANTA_GLOBAL_BUDGET_CREDITS) ?? Infinity) <= PROJECT_CEILING_CREDITS * 1000 && credits(env.ANANTA_GLOBAL_BUDGET_CREDITS)),
       accessMilli: optional("ANANTA_ACCESS_BUDGET_CREDITS", 30),
       conversationMilli: optional("ANANTA_SESSION_BUDGET_CREDITS", 15),
       requestMilli: optional("ANANTA_REQUEST_BUDGET_CREDITS", 2),
-      inFlight: 8,
+      poolMilli: 0, inFlight: 8,
     },
+    research: null,
     latestTts: null,
   };
+  if (env.ANANTA_RESEARCH_CODE?.trim()) {
+    const code = env.ANANTA_RESEARCH_CODE, budget = credits(env.ANANTA_RESEARCH_BUDGET_CREDITS);
+    need("ANANTA_RESEARCH_CODE", code.length >= 12 && code !== config.demoCode);
+    // Research takes its share out of the total, so the total must be larger.
+    config.research = { code, budgetMilli: need("ANANTA_RESEARCH_BUDGET_CREDITS", budget !== null && budget < config.limits.globalMilli && budget) };
+  }
+  config.limits.poolMilli = config.limits.globalMilli - (config.research?.budgetMilli ?? 0);
   if (env.SARVAM_LATEST_TTS_CONFIG?.trim()) config.latestTts = need("SARVAM_LATEST_TTS_CONFIG", LatestTtsConfig.fromEnv(env.SARVAM_LATEST_TTS_CONFIG));
   return missing.length ? { ready: false, missing } : { ready: true, config };
 }

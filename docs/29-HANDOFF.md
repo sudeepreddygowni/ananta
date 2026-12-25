@@ -59,6 +59,8 @@ Expected: `v24.24.0`. Then read `CLAUDE.md` and this file.
 
 ## Next task: Phase 03C
 
+**Waiting for the owner:** save the private documentation in `private/`, add the API key to `.env.local`, confirm the price and a spending limit. Then fill `private/latest-tts.template.json`, encode it as base64 into `SARVAM_LATEST_TTS_CONFIG`, run `npm run smoke:tts` as a dry run, and ask before the one real request.
+
 Nothing here may start without the owner's yes in chat. In this order:
 
 1. After decisions 2 and 3: run LIVE-00 from a local script that uses the adapters directly, once each. Record the dashboard balance before and after. Fix what it shows.

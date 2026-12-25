@@ -66,7 +66,9 @@ Traps: unknown fields are ignored without an error; speaker names are not shared
 
 Everything about it is **unverified**. The adapter reads a private JSON object from `SARVAM_LATEST_TTS_CONFIG`:
 
-It holds an address, a model name, the request field names, where the audio sits in the answer, voices for each language, allowed controls, a text limit and the price per 1,000 characters. The exact shape is in `src/providers/sarvam/latestConfig.ts`. Without a price, every call is refused.
+It holds an address, a model name, the request field names, where the audio sits in the answer, voices for each language, allowed controls, a text limit and the price per 1,000 characters. The exact shape is in `src/providers/sarvam/latestConfig.ts`. Without a price, every call is refused. It also needs an entry for each of the five deliveries, and may name fixed fields such as the audio format, where the request identifier and warnings sit in the answer, and extra characters that spoken text may not contain.
+
+**SDK or plain HTTP:** plain HTTP. The model needs one request and one answer, and an SDK that retries by itself could spend twice.
 
 The public code knows only this generic shape. Real names never enter the repository. In public builds, controls are shown under neutral labels ("Delivery A", "Delivery B") unless the organiser permits more. If the interface is not simple JSON over HTTP, the adapter needs redesign and must stay private until approved.
 
@@ -109,6 +111,10 @@ Adapters are in `src/providers/sarvam/`, tested in `tests/server/sarvam.test.ts`
 - Whether real replies stay inside 400 characters and quote the person exactly.
 - Whether mixed speech works with `codemix` and language `unknown`.
 - How each chosen voice sounds. The names were checked against the API file, not by ear.
+
+## First request to the latest TTS model
+
+`npm run smoke:tts` checks the private settings and shows the estimate. It sends nothing. With `--send --max-credits=N --balance=N` it sends exactly one short expressive line, records the status, time, warnings and request identifier in `private/smoke/`, and refuses to run again without `--again`. The owner approves the send in chat, and reads the balance before and after, because only the dashboard knows the real cost.
 
 ## Smoke test LIVE-00 (needs approval)
 

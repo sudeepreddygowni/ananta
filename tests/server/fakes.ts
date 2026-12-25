@@ -2,9 +2,9 @@ import type { LiveConfig } from "@/server/config";
 import { memoryStore } from "@/server/usage/memory";
 import type { Hold, UsageStore } from "@/server/usage/types";
 
-export const LIMITS = { requestMilli: 1_000, conversationMilli: 3_000, accessMilli: 5_000, globalMilli: 8_000, inFlight: 4 };
+export const LIMITS = { requestMilli: 1_000, conversationMilli: 3_000, accessMilli: 5_000, globalMilli: 8_000, poolMilli: 100_000, inFlight: 4 };
 export const config = (over: Partial<LiveConfig> = {}): LiveConfig => ({
-  apiKey: "test-key-not-real", sessionSecret: "s".repeat(40), demoCode: "correct-horse-battery", generation: 1, limits: LIMITS, latestTts: null, ...over,
+  apiKey: "test-key-not-real", sessionSecret: "s".repeat(40), demoCode: "correct-horse-battery", generation: 1, limits: LIMITS, research: null, latestTts: null, ...over,
 });
 export const T0 = Date.UTC(2030, 0, 1);
 export const hold = (over: Partial<Hold> = {}): Hold => ({

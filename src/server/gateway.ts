@@ -3,12 +3,12 @@ import { badInput, handle, ProviderError } from "@/lib/http";
 import { fixtureProviders } from "@/providers/registry";
 import type { CallContext, Providers } from "@/providers/types";
 import { cookieFrom, readToken } from "./access";
-import type { LiveConfig } from "./config";
+import { limitsFor, type LiveConfig } from "./config";
 import { defaultDeps, type Deps, type Live } from "./deps";
 import type { HoldResult, Service, Settlement } from "./usage/types";
 
 export type RouteSpec<I> = {
-  name: string; service: Service; maxBytes: number; timeoutMs: number;
+  name: string; service: Service; maxBytes: number; timeoutMs: number | ((i: I) => number);
   /** Validates the request. Throws a ProviderError when it is not acceptable. */
   read(bytes: ArrayBuffer, req: Request): I;
   /** The most this call should cost. Null when the price is unknown, which refuses the call. */
@@ -16,11 +16,12 @@ export type RouteSpec<I> = {
   run(i: I, x: { providers: Providers; ctx: CallContext }): Promise<Response>;
 };
 
+const limitOf = <I>({ timeoutMs: t }: RouteSpec<I>, i: I) => (typeof t === "number" ? t : t(i));
 const CALLS_PER_MINUTE = 40;
 const KEY = /^[A-Za-z0-9-]{8,80}$/;
 const REFUSED: Record<Exclude<HoldResult, "ok">, ConstructorParameters<typeof ProviderError>[0]> = {
   halted: "live_off", no_access: "unauthorised", duplicate: "duplicate", busy: "busy",
-  request_limit: "budget", conversation_limit: "budget", access_limit: "budget", global_limit: "no_credits",
+  request_limit: "budget", conversation_limit: "budget", access_limit: "budget", pool_limit: "no_credits", global_limit: "no_credits",
 };
 
 /** Reads a JSON body against a schema. Unknown fields are dropped, so a request cannot ask for anything the schema does not name. */
@@ -81,7 +82,7 @@ export const route = <I>(spec: RouteSpec<I>, deps: Deps = defaultDeps) => (req: 
     checkOrigin(req, wantsLive);
     const input = spec.read(await readBody(req, spec.maxBytes), req);
     if (wantsLive) return runLive(spec, deps, req, input, note);
-    return within(req, spec.timeoutMs, (signal) => spec.run(input, { providers: fixtureProviders(), ctx: { signal, sending() {}, report() {} } }));
+    return within(req, limitOf(spec, input), (signal) => spec.run(input, { providers: fixtureProviders(), ctx: { signal, sending() {}, report() {} } }));
   });
 
 async function runLive<I>(spec: RouteSpec<I>, deps: Deps, req: Request, input: I, note: (x: Record<string, unknown>) => void): Promise<Response> {
@@ -97,13 +98,16 @@ async function runLive<I>(spec: RouteSpec<I>, deps: Deps, req: Request, input: I
   if (!cost) throw new ProviderError("live_off");
 
   const id = crypto.randomUUID();
-  const held = await store.reserve({ id, requestKey, accessId: access.id, conversationId, service: spec.service, estimateMilli: cost.milli, units: cost.units, now, limits: config.limits });
+  const held = await store.reserve({ id, requestKey, accessId: access.id, conversationId, service: spec.service, estimateMilli: cost.milli, units: cost.units, now, limits: limitsFor(config, access.kind) });
   if (held !== "ok") { note({ limit: held }); throw new ProviderError(REFUSED[held]); }
 
   let sent = false, actualMilli: number | undefined;
   try {
-    const res = await within(req, spec.timeoutMs, (signal) => spec.run(input, { providers, ctx: { signal, sending() { sent = true; }, report(u) { actualMilli = u.milli; } } }));
+    const res = await within(req, limitOf(spec, input), (signal) => spec.run(input, { providers, ctx: {
+      signal, sending() { sent = true; }, report(u) { actualMilli = u.milli; }, note({ providerRequestId, warnings }) { note({ providerRequestId, warnings: warnings.length }); },
+    } }));
     await settle(live, id, { status: "charged", actualMilli }, note);
+    res.headers.set("x-ananta-cost", String(actualMilli ?? cost.milli)); // thousandths of a credit, worked out from list prices
     return res;
   } catch (e) {
     const free = !sent || (e instanceof ProviderError && e.billed === "no");

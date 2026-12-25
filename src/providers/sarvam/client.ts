@@ -9,7 +9,7 @@ export type Client = { post<T extends z.ZodType>(path: string, body: FormData | 
 export function errorFor(status: number): ProviderError {
   if (status === 401 || status === 402 || status === 403) return new ProviderError("no_credits", "no");
   if (status === 429) return new ProviderError("rate_limited", "no");
-  if (status >= 400 && status < 500) return new ProviderError("bad_input", "no");
+  if (status >= 400 && status < 500) return new ProviderError("bad_input", "no", status);
   return new ProviderError("provider_down");
 }
 

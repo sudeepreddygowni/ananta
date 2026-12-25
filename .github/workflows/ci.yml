@@ -46,3 +46,24 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run test:e2e -- --project=chromium
+  database:
+    # Many connections at once against a real PostgreSQL, which the embedded one in the other tests cannot show.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Start the PostgreSQL that comes with the runner
+        run: |
+          sudo systemctl start postgresql.service
+          sudo -u postgres createuser --superuser "$USER"
+          createdb ananta_test
+      - run: npm run test:db
+        env:
+          ANANTA_TEST_DATABASE_URL: postgres:///ananta_test?host=/var/run/postgresql

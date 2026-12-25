@@ -18,7 +18,7 @@ describe("language registry", () => {
   });
   it("marks nothing as verified, because no live call has been made", () => {
     expect(JSON.stringify(INDIAN_LANGUAGES)).not.toContain("verified\"");
-    expect(INDIAN_LANGUAGES.every((l) => l.latestVoice === "unknown")).toBe(true);
+    expect(INDIAN_LANGUAGES.every((l) => l.latestVoice === "private")).toBe(true);
   });
   it("has a contract code for every target language and for mixed Hindi", () => expect([...Language.options].sort()).toEqual([...TARGET, "hi-en"].sort()));
   it("uses web language tags, which differ from Sarvam's for Odia", () => {
@@ -41,17 +41,19 @@ describe("planning a conversation", () => {
     expect(plan({ language: "en-IN", explanationLanguage: "te-IN" }, "fixture")).toMatchObject({ ok: true, voiceInput: true, voiceOutput: true });
   });
   it("refuses a language this version has no lines for, and never swaps it", () => {
-    const p = plan({ language: "te-IN" }, "fixture");
-    expect(p).toMatchObject({ ok: false, language: "te-IN" });
-    expect(JSON.stringify(p)).toMatch(/Telugu/);
+    const p = plan({ language: "ta-IN" }, "fixture");
+    expect(p).toMatchObject({ ok: false, language: "ta-IN" });
+    expect(JSON.stringify(p)).toMatch(/Tamil/);
   });
   it("allows Telugu live, where Sarvam documents every step", () => expect(plan({ language: "te-IN" }, "live")).toMatchObject({ ok: true, voiceOutput: true }));
   it("refuses an explanation language nobody has written", () => expect(plan({ language: "en-IN", explanationLanguage: "ta-IN" }, "fixture")).toMatchObject({ ok: false, language: "ta-IN" }));
   it("falls back to reading only for speech, with the voice step named", () => {
     expect(plan({ language: "en-IN" }, "live", "latest")).toMatchObject({ ok: true, voiceOutput: false, note: expect.stringMatching(/read/i) });
+    expect(plan({ language: "en-IN" }, "live", "latest", ["en-IN"])).toMatchObject({ ok: true, voiceOutput: true });
+    expect(plan({ language: "hi-en" }, "live", "latest", ["hi-IN"])).toMatchObject({ voiceOutput: false });
   });
   it("offers only what works", () => {
-    expect(PLAYABLE).toEqual(["en-IN", "hi-IN", "hi-en"]);
+    expect(PLAYABLE).toEqual(["en-IN", "hi-IN", "hi-en", "te-IN"]);
     expect(EXPLAINED_IN).toEqual(["en-IN", "hi-IN", "te-IN"]);
   });
 });
