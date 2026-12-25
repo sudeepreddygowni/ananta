@@ -53,7 +53,7 @@ Sources: [functions](https://vercel.com/docs/functions/limitations), [duration](
 Approved by the owner on 25 December 2026, in sample mode only.
 
 1. `db/migrations/0002_services.sql` is applied to the shared database. Before that it was tried there inside a transaction and rolled back, and the released version passed its own 78 tests on the new table. A second run changes nothing. All 136 records stayed the same.
-2. The branch goes to GitHub, CI passes, then it is merged into `main`, which publishes it.
+2. The branch passed CI and was merged into `main`, which published it: `bfabc5a`.
 3. The public site gets the sample version of the new features: an invented person, no uploads kept, no key. Live mode stays off.
 4. Roll back to `6c122aa` if needed. That version accepts conversations made with a plan and ignores the plan. This was checked against its data rules, not in its interface.
 

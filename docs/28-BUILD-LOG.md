@@ -65,7 +65,9 @@ Approved by the owner: the pilot, the product tests and a release in sample mode
 
 **Token Factory.** Nothing added. The rule needs a person's blind choice, which is open.
 
-**Release.** Approved in sample mode. The branch goes through CI, with the spending race on a real PostgreSQL, before it reaches `main`. The check of the public site is recorded after it.
+**Release.** `bfabc5a`, published on 25 December 2026, about 21:04 IST, in sample mode. On that exact commit all CI jobs passed, with the spending race on a real PostgreSQL, and SonarCloud passed. The first CI run had failed in two places, both fixed above.
+
+**Public site, checked after the release:** nine pages at seven sizes from 360 to 1,920 pixels, with no page wider than the screen and no error. 13 whole workflows ran there in Chromium: 11 passed at once, and two passed on a second run after a connection timed out. The server logged no error. A live request is refused, no experimental clip can be reached, and the 25 files the site serves hold no private detail. Vercel has no Sarvam key.
 
 ## 25 December 2026: Phase 06A and 06B, the first request and three more Sarvam products
 

@@ -8,7 +8,7 @@
 | --- | --- |
 | Repository | https://github.com/sudeepreddygowni/ananta, public, branch `main` |
 | Live site | https://ananta-two.vercel.app, mock mode, with prerecorded Bulbul voices |
-| Stable release | Phase 06, the head of `main` |
+| Stable release | Phase 06, `bfabc5a`. Later commits only change documents |
 | Roll back to | `6c122aa`, Phase 05. It accepts conversations saved by Phase 06 |
 | Deployment | Automatic on every push to `main`, without waiting for CI ([22](22-DEPLOYMENT-PLAN.md)) |
 | What is verified | [31](31-COMPLETION-MATRIX.md) |
