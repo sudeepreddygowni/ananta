@@ -83,10 +83,12 @@ export function keepExchange(p: Preparation, x: Exchange, under: string | "new")
   if (under !== "new" ? p.lines.some((l) => l.id === under && has(l)) : p.lines.some((l) => l.from === "conversation" && has(l))) return p;
   const noted = x.judgements?.length ? { judgements: x.judgements, checked: "done" as const, source: x.source ?? null } : {}, they = shorten(x.they);
   const said: Said = { text: x.you, input: x.input ?? "text", helped: x.helped ?? false, fromTalk, ...noted };
-  if (under !== "new") return addAnswer(p, under, said);
+  // They asked to keep it, so it goes on the card, unless they have already chosen another answer there.
+  const put = (q: Preparation, lineId: string) => { const id = newId(), next = addAnswer(q, lineId, said, id); return next.lines.find((l) => l.id === lineId)?.chosen ? next : choose(next, lineId, id); };
+  if (under !== "new") return put(p, under);
   const known = p.lines.find((l) => same(l.text, they));
-  if (known) return addAnswer(p, known.id, said);
+  if (known) return put(p, known.id);
   if (p.lines.length >= MAX_LINES) return p;
   const line = make(they, "conversation", ticked(p).length < MOST_TICKED);
-  return addAnswer(withLines(p, [...p.lines, line]), line.id, said);
+  return put(withLines(p, [...p.lines, line]), line.id);
 }

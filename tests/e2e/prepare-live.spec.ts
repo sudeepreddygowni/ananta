@@ -109,6 +109,7 @@ test("P8 a whole conversation takes their lines along, and brings back only what
   await page.getByRole("link", { name: "Back to your preparation" }).first().click(); const back = page.getByRole("region", { name: "From the whole conversation" }); await expect(back.getByRole("listitem")).toHaveCount(2); await expect(back.getByRole("listitem").nth(1)).toContainText("Kept under line 2");
   await back.getByRole("listitem").first().getByRole("button", { name: "Add as a new line" }).click(); await expect(back.getByRole("listitem").first()).toContainText("Kept as a new line"); await back.getByRole("button", { name: "Close" }).click(); await expect(back).toHaveCount(0);
   const q = await kept(page); expect(q.lines[1]!.answers).toMatchObject([{ text: "Because two people joined my team.", checked: "done", source: "live", fromTalk: { sessionId: p.sessionIds[0] } }]); expect(q.lines.at(-1)).toMatchObject({ from: "conversation", answers: [{ text: "I'd like the raise we agreed on." }] });
+  await page.getByRole("link", { name: "Take it with you" }).click(); const card = page.getByRole("article", { name: "Your card" }); await expect(card).toContainText("Because two people joined my team."); await expect(card).toContainText("I'd like the raise we agreed on.");
 });
 
 test("P9 an answer can start in another language, and the first words stay beside it", async ({ page }) => {

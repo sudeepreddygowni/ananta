@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fromExample } from "@/features/prepare/examples";
 import { factToUse, pickNotes } from "@/features/prepare/notes";
+import { checkLines } from "@/features/prepare/lines";
 import { addAnswer, addLine, addSuggested, choose, inLanguage, keepExchange, tick, ticked } from "@/features/prepare/preparation";
 import { closestLine, exchangesOf, languageOf, settingsFor, startTalk } from "@/features/prepare/talk";
 import { tell } from "@/features/prepare/tell";
@@ -75,4 +76,11 @@ describe("bringing an exchange back", () => {
 describe("what the page says when a live step fails", () => {
   it.each(["unauthorised", "budget", "live_off", "rate_limited", "timeout", "model_invalid", "refused", "provider_down", "no_credits", "duplicate", "busy", "offline", "bad_input", "too_large", "forbidden", "unsupported_language"] as const)("has its own words for %s", (code) => { const t = tell({ code, message: "x" }, "lines"); expect(t).toMatch(/\.$/); expect(t).not.toMatch(/character|voice service|Live voices|—/); });
   it("says what is safe, and what still works", () => { expect(tell({ code: "budget", message: "" }, "speak")).toMatch(/type/i); expect(tell({ code: "timeout", message: "" }, "lines")).toMatch(/your own/i); });
+});
+
+describe("a suggested line that came back untidy", () => {
+  it("loses the quotes and commas a model left around it, and keeps its own punctuation", () => {
+    const at = { ...raise().situation, facts: [], dread: null };
+    expect(checkLines({ lines: [{ text: "Are you ready to pay extra?\",", kind: "doubts" }, { text: "“What would settle this today?”", kind: "opens" }, { text: "I can't take “higher” to anyone.", kind: "refuses" }, { text: "Nobody here calls that “urgent”", kind: "doubts" }] }, at).map((l) => l.text)).toEqual(["Are you ready to pay extra?", "What would settle this today?", "I can't take “higher” to anyone.", "Nobody here calls that “urgent”"]);
+  });
 });

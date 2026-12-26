@@ -1,19 +1,19 @@
 # 29. Handoff
 
-**Updated:** 26 December 2026, with Release 1 of Prepare. **Phase:** everything free is ready for the listening study, and it waits for the owner's private review. The study's pilot clips are made. Translation, interviews about your own work and spoken descriptions work on fixtures and have answered their first real requests. **Credits:** 80.34 spent, 1,019.66 left, read from the dashboard. See [20](20-CREDIT-MANAGEMENT.md).
+**Updated:** 26 December 2026, after trying Release 2 with real models. **Phase:** everything free is ready for the listening study, and it waits for the owner's private review. The study's pilot clips are made. Translation, interviews about your own work and spoken descriptions work on fixtures and have answered their first real requests. **Credits:** 80.34 spent, 1,019.66 left, read from the dashboard. See [20](20-CREDIT-MANAGEMENT.md).
 
 **What is done and what is left:** [33](33-PRODUCT-READINESS-AUDIT.md).
 
 ## In progress: Prepare
 
-Release 1 is live: `/prepare` works without a model. Release 2 adds live models. It is built and tested with stand-ins on the branch `prepare-live`, has sent no request, and isn't approved to merge. What was built and decided is in the [build log](28-BUILD-LOG.md). The plan is kept privately on the owner's machine.
+Release 1 is live: `/prepare` works without a model. Release 2 adds live models. It is on the branch `prepare-live`, tested with stand-ins and in one small run with real models (1.974 credits by our count), and isn't approved to merge. What was built and decided is in the [build log](28-BUILD-LOG.md). The plan is kept privately on the owner's machine.
 
 | Next | Waits for |
 | --- | --- |
 | The capability check: 16 requests, at most 3 credits | A fluent reader accepts its mixed line, and three listeners who know both languages |
-| Reading 20 sets of suggested lines: `npm run lines`, 20 requests, at most 1.439 credits | The owner's yes, then a person who reads them |
-| Trying Release 2 with real models and a real voice, on this machine only | The owner's yes to a limit |
-| Merging Release 2 | Both of the above, and the owner's yes |
+| Speaking one answer into a real microphone, on this machine only | The owner. About 1 credit is set aside from the 5 approved |
+| Reading the Hindi, Telugu and mixed suggested lines | A fluent reader |
+| Merging Release 2. The public site stays in sample mode | The owner's yes |
 
 ## State
 
@@ -30,6 +30,7 @@ Requirement status is in [02](02-PRODUCT-REQUIREMENTS.md), evidence is in the [b
 
 ## Known defects and gaps
 
+- Suggested lines can still hint at something nobody said, such as a missed deadline. They are labelled as suggestions, and the person picks.
 - Scripts on `/` are 7 KB over budget ([13](13-FRONTEND-ARCHITECTURE.md)).
 - A few live page loads stalled during heavy testing, cause unknown ([13](13-FRONTEND-ARCHITECTURE.md)). Test the live site gently: many quick requests trigger Vercel's bot check.
 - A few real replies in 200 came back unusable, usually empty. None of the latest 57 did. A broken answer that still holds a whole line is now saved. An empty one shows an error, and the person can send again.

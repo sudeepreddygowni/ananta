@@ -6,6 +6,7 @@ Newest first. Record facts only: what was done, the evidence, and what failed.
 
 | Date | Run | Estimated | Actual (dashboard) | Approved by |
 | --- | --- | --- | --- | --- |
+| 26 Dec 2026 | Release 2 tried with real models on this machine, in four parts: suggested lines, a voice, a synthetic spoken answer, notes, help, translation and two short conversations | At most 3.5 | 1.974 by the app's own count. Dashboard not read. Development 83.911 left | Owner, up to 5 credits together |
 | 26 Dec 2026 | **Allocation changed:** 40 credits moved from the reserve to development. Development 165 (85.885 left), research 75 (72.48 left), reserve 860 | n/a | Nothing sent | Owner. Each paid batch still needs its own yes |
 | 26 Dec 2026 | Prepare with live models, built with stand-ins, and a dry run of the quality run | 0 | Nothing sent | Not needed |
 | 26 Dec 2026 | Prepare, Phases 1 to 5, and a dry run of the capability check | 0 | Nothing sent | Not needed. The check, up to 16 requests and 3 credits, is approved once a fluent reader has accepted its mixed line |
@@ -47,6 +48,23 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 | @electric-sql/pglite | Development only: runs the real spending SQL in tests, and counts spending in a local file |
 | pg, with its types | Talks to a shared PostgreSQL. Plain, widely used, and works with Neon without tying the app to it |
 
+## 26 December 2026: Release 2 with real models
+
+A silent, headless browser went through Prepare on this machine with released Sarvam models: 1.974 credits by the app's own count, from the 5 the owner approved. No failed request was repeated. After a fix, lines were asked for again.
+
+- **Answered:** suggested lines in English, Hindi, Telugu and mixed Hindi and English; two voiced lines; two spoken answers written down word for word; notes, help and a translation; two conversations of three replies each; answers kept from a conversation and shown on the card.
+- **The microphone was fed a recording of a synthetic voice.** No person has spoken into it. Sound was checked by length, not by ear.
+
+| The run showed | Fixed |
+| --- | --- |
+| The character claimed the person's own fact, "I've been running the Monday report" | The instructions say whose facts they are. It didn't happen in the second conversation, three replies long |
+| An answer kept from the conversation was missing from the card | Keeping it puts it on the card, unless the person had chosen another |
+| One set had the person's own refusal as the other person's line | The instructions say who speaks. Not seen in the next two sets |
+| A line ended in stray quotes and a comma | Trimmed, with a test |
+| A line accused the person of missed deadlines nobody mentioned | The instructions forbid it. **Not solved:** the last run still had a mixed line about a missed deadline. Suggestions are labelled, and the person picks |
+
+**Checks after the fixes:** 955 unit, server and integration tests and 147 browser tests, silent. **Not checked:** a fluent reader for the Hindi, Telugu and mixed lines, a person speaking, a person using it.
+
 ## 26 December 2026: Prepare with live models, on the branch `prepare-live`
 
 Phase 6 and the main part of Phase 8. Built and tested with stand-in answers. **No request was sent and nothing was spent.** Not merged.
@@ -65,7 +83,7 @@ Phase 6 and the main part of Phase 8. Built and tested with stand-in answers. **
 | The agreement vanished once ticked, so nobody could take it back | It stays, and can be unticked |
 | The review scrolled sideways on a 320-pixel screen | The line picker shrinks |
 
-**Ready, not run:** `npm run lines` lists 20 requests for invented situations, at most 1.439 credits. It sends only with `--send`, an approved limit and the balance.
+**Not run, and replaced by the smaller run above:** `npm run lines` lists 20 requests for invented situations, at most 1.439 credits. It sends only with `--send`, an approved limit and the balance.
 
 ## 26 December 2026: Release 1
 

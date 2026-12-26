@@ -13,7 +13,7 @@ if (what === "prepare") {
   // Its own secrets, so a leaked development code opens nothing on the public site.
   writeFileSync(file, ["# For Vercel, Production only, every one marked sensitive. Not active until the owner approves it.", "ANANTA_PROVIDER_MODE=live", "ANANTA_LIVE_ENABLED=true",
     `ANANTA_SESSION_SECRET="${randomBytes(48).toString("base64url")}"`, `ANANTA_DEMO_CODE="${randomBytes(15).toString("base64url")}"`, "# Counts everything already spent through the shared database, development included.",
-    "ANANTA_GLOBAL_BUDGET_CREDITS=120", "ANANTA_ACCESS_BUDGET_CREDITS=6", "ANANTA_SESSION_BUDGET_CREDITS=4", "ANANTA_REQUEST_BUDGET_CREDITS=1", "# The owner adds a separate Sarvam key here, so it can be revoked alone.", "SARVAM_API_KEY=", ""].join("\n"), { mode: 0o600 });
+    "# So: what npm run db -- status counts on the day, plus 60 for the judges. Set it then.", "ANANTA_GLOBAL_BUDGET_CREDITS=", "ANANTA_ACCESS_BUDGET_CREDITS=15", "ANANTA_SESSION_BUDGET_CREDITS=10", "ANANTA_REQUEST_BUDGET_CREDITS=1", "# The owner adds a separate Sarvam key here, so it can be revoked alone.", "SARVAM_API_KEY=", ""].join("\n"), { mode: 0o600 });
   console.log("Wrote private/production.env. Next: npm run db -- app-role");
   process.exit(0);
 }
