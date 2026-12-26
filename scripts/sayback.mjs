@@ -16,7 +16,9 @@ const permit = send ? await meter("sayback", "demo", most) : null;
 const rows = await runCheckTrial({ send, apiKey: process.env.SARVAM_API_KEY?.trim() ?? "", maxMilli: Math.round(most * 1000) || 0, fetch, ...(permit && { spend: permit.spend }) });
 console.table(rows.map((r) => ({ case: r.id, request: r.request, outcome: r.outcome, "most (credits)": r.estimateMilli / 1000, "used (credits)": r.reportedMilli == null ? "" : r.reportedMilli / 1000, "as expected": r.asExpected ?? "", reason: r.reason ?? "" })));
 console.log(`${rows.length} requests, at most ${credits(rows, "estimateMilli")} credits. ${send ? "Read the balance on the dashboard now. That is the only real figure." : "Nothing was sent."}`);
-if (send) {
+// A run that was refused before its first request isn't the run.
+if (send && rows.every((r) => r.outcome === "refused")) console.log("Nothing was sent, so nothing was saved.");
+else if (send) {
   mkdirSync(dir, { recursive: true }); writeFileSync(out, `${JSON.stringify({ about: "First run of “Say it back” with real models. One attempt each. Expectations were written before it. No fluent reader has checked the wording.", at: new Date().toISOString(), balanceBefore: balance ?? "not read", cases: CASES.map(({ id, why, expect, language, text }) => ({ id, why, expect, language, text })), rows }, null, 2)}\n`);
   console.log(`Saved in ${out}.`);
 } else { console.table(JOURNEY.map((r, i) => ({ step: i + 1, request: r.what, "most (credits)": r.milli / 1000 }))); console.log(`The voice journey, done by two people in the app: up to ${JOURNEY.length} requests, at most ${credits(JOURNEY, "milli")} credits. This script never sends it.`); }

@@ -6,7 +6,7 @@
 
 ## “Say it back”: local branch only
 
-On `say-it-back`, **never pushed**: the owner hasn't decided how the repository is protected. Built with stand-ins, paused for a comparison with existing tools. Two known defects can hide a dropped condition or a changed place ([build log](28-BUILD-LOG.md)). Next, each after a yes: fix both, then the first live run, at most 2 credits. The plan is private: `private/validation/0-PLAN.md`.
+On `say-it-back`, **never pushed**: the owner hasn't decided how the repository is protected. Built with stand-ins, paused for a comparison with existing tools. The two known defects are fixed and eight live text requests were made ([build log](28-BUILD-LOG.md)). The rules are frozen at `5828cef` until people have tried them. Telugu needs work first. The voice journey, the desk comparison and the study with people each need a yes. The plan is private: `private/validation/0-PLAN.md`.
 
 ## Prepare
 

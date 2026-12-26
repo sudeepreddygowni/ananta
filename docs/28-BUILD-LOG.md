@@ -6,6 +6,7 @@ Newest first. Record facts only: what was done, the evidence, and what failed.
 
 | Date | Run | Estimated | Actual (dashboard) | Approved by |
 | --- | --- | --- | --- | --- |
+| 26 Dec 2026 | “Say it back”, first live run: 8 text requests, each sent once | At most 0.393 | 0.259 by the app's own count. Dashboard not read. Development 83.652 left | Owner, 8 requests, up to 0.4 credits |
 | 26 Dec 2026 | “Say it back”, built with stand-ins, and a dry run of its first live run | 0 | Nothing sent | Not needed. The run, at most 2 credits with one voice journey, waits for its own yes |
 | 26 Dec 2026 | Release 2 tried with real models on this machine, in four parts: suggested lines, a voice, a synthetic spoken answer, notes, help, translation and two short conversations | At most 3.5 | 1.974 by the app's own count. Dashboard not read. Development 83.911 left | Owner, up to 5 credits together |
 | 26 Dec 2026 | **Allocation changed:** 40 credits moved from the reserve to development. Development 165 (85.885 left), research 75 (72.48 left), reserve 860 | n/a | Nothing sent | Owner. Each paid batch still needs its own yes |
@@ -51,14 +52,14 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 
 ## 26 December 2026: “Say it back”, on the local branch `say-it-back`
 
-**Status: Implemented with stand-ins. Not verified, not published, never run with a real model.** Work stopped here on the owner's request, to compare the idea with existing tools first.
+**Status: Implemented. Not verified, not published. One small live run, text only.** Work stopped here on the owner's request, to compare the idea with existing tools first.
 
 **Done**
 
 - `/check`: two people, two languages, one instruction. The speaker confirms its parts, the listener says it back without seeing them, fixed rules compare, and both agree or it stays open. English, Hindi and Telugu.
 - Three sample paths, people's own typed words in one language, up to three rounds, corrections on both sides, stop and refuse, saving in this browser, deletion.
 - Live routes for hearing, finding parts and comparing words, built with `route()`. A failed live step never turns into the sample version.
-- `npm run sayback` lists the first live run: 8 requests, at most 0.393 credits. Nothing was sent.
+- `npm run sayback` lists the first live run: 8 requests, at most 0.393 credits.
 
 **Evidence**
 
@@ -66,11 +67,23 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 - Browser tests, silent: 168 of 169 passed. The new ones cover the sample paths, own words, the hidden answer, stop, deletion, keyboard, a pretend live journey, four widths and axe.
 - **E22, the listening study, failed once** in that run (“Not heard yet”). Repeated alone it passed 6 of 6. Nothing it uses was changed. Probably the loaded machine; not proven.
 
-**Known defects, found by trying five new situations offline**
+**Two defects found offline, fixed the same evening in `5828cef`**
 
-- **A dropped condition can pass.** “Only after” isn't recognised. “You will be paid 600 rupees only after the check”, answered by “I will be paid 600 rupees”, comes out as “No difference found”.
-- **A changed place can pass** when nobody found the place. “Back store room” and “front store room” then come out the same.
-- Both must be fixed before anybody relies on a result.
+- **A dropped condition could pass.** “Only after”, “once”, “provided that” and their Hindi and Telugu forms are now parts of their own. Rules call two of them the same only when the words are identical. An “if” in an instruction still stops it at the first step.
+- **A changed place could pass.** Sides such as front and back, left and right, and inside and outside are now compared, also when no model found them. With two places, each must stay with its own thing.
+- **Words that no part covers** used to be shown only to the speaker. Now both people look at them when they come back changed, or after a translation.
+- The new tests (`tests/unit/check-gaps.test.ts`) use their own sentences. 1,318 unit, server and integration tests and the 22 silent browser tests of this feature passed. The full browser run wasn't repeated.
+
+**First live run, 8 requests, text only** ([record](../experiments/check/2026-12-26-first-run.json))
+
+- **Nothing wrong was called the same.** Four of seven cases came out exactly as written down beforehand. The other three asked for more clarification than needed, or stopped.
+- Hindi: the right answer matched. The lost “don't” was caught, with one needless extra question.
+- **Telugu is weak.** The model joined “2కి 6 కిలోల” into one part and left out the time. Both swapped quantities were still caught, but six parts stayed open.
+- **The translation to Telugu didn't keep its parts:** it left “kitchen” and “kilos” in English and replaced the word for dal. The rules stopped it. A real English to Telugu check may often stop there.
+- Prism put all three pairs on the right side: 0.97, 0.03 and 0.08. Three pairs don't test the limit.
+
+**Still open**
+
 - The list of risky work is short. Hindi and Telugu wording is an unread draft. The limit for comparing words is an untested guess.
 
 ## 26 December 2026: Release 2 published, in sample mode
