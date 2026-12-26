@@ -3,6 +3,7 @@ import type { z } from "zod";
 import { ConversationNode, Experiment, ListeningTest, Session } from "@/schemas";
 import { Profile, Translation } from "@/schemas/profile";
 import { Preparation } from "@/schemas/prepare";
+import { Check } from "@/schemas/check";
 import { StudyRun } from "@/schemas/study";
 import type { AnantaStore } from "./types";
 
@@ -11,8 +12,8 @@ interface Db extends DBSchema {
   nodes: { key: string; value: ConversationNode; indexes: { session: string } };
   audio: { key: string; value: { key: string; owner: string; bytes: ArrayBuffer }; indexes: { owner: string } };
   experiments: { key: string; value: Experiment };
-  /** Quick tests, study runs, translations, the details for a personal interview, and preparations. They share a store so that the database version stays 1, and an earlier release can still open it after a rollback. */
-  tests: { key: string; value: ListeningTest | StudyRun | Translation | Profile | Preparation };
+  /** Quick tests, study runs, translations, the details for a personal interview, preparations, and instructions that were checked. They share a store so that the database version stays 1, and an earlier release can still open it after a rollback. */
+  tests: { key: string; value: ListeningTest | StudyRun | Translation | Profile | Preparation | Check };
 }
 
 /** Records written by an older build, or damaged, are skipped rather than trusted. */
@@ -106,6 +107,11 @@ export async function openStore(name = "ananta"): Promise<AnantaStore> {
       for (const t of await tx.store.getAll()) if (t.id === id || ("format" in t && t.format === "ananta.translation" && t.owner === id)) await tx.store.delete(t.id);
       await tx.done; await dropAudio(id);
     },
+
+    listChecks: async () => valid(Check, await db.getAll("tests")).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
+    getCheck: async (id) => valid(Check, [await db.get("tests", id)])[0] ?? null,
+    async saveCheck(c) { if (gone.has(c.id)) throw new Error("deleted"); await db.put("tests", c); },
+    async deleteCheck(id) { gone.add(id); await db.delete("tests", id); await dropAudio(id); },
 
     async putAudio(key, owner, bytes) { if (!gone.has(owner)) await db.put("audio", { key, owner, bytes }); },
     getAudio: async (key) => (await db.get("audio", key))?.bytes ?? null,

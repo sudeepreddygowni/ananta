@@ -1,3 +1,5 @@
+import { translateSample } from "@/features/check/samples";
+import { CheckLanguage } from "@/schemas/check";
 import { explainQuestion } from "@/features/scenarios/explanations";
 import { SCENARIOS } from "@/features/scenarios/data";
 import { OPENING_SETS } from "@/features/scenarios/openings";
@@ -36,7 +38,7 @@ function find(text: string, from: Language, to: Language, depth = 0): string | n
 /** No model translates anything here. It looks up lines that were written in both languages, and says so when there is none. */
 export const mockTranslator: Translator = {
   translate: async ({ text, from, to, latin }) => {
-    const found = latin ? null : find(text.trim(), from, to);
+    const a = CheckLanguage.safeParse(from), b = CheckLanguage.safeParse(to), found = latin ? null : (find(text.trim(), from, to) ?? (a.success && b.success ? translateSample(text, a.data, b.data) : null));
     if (!found) throw new ProviderError("no_translation", "no");
     return found;
   },

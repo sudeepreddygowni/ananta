@@ -6,6 +6,7 @@ import { mockCharacter } from "./character";
 import { mockJudge } from "./judge";
 import { mockTranslator } from "./translate";
 import { mockDescriber, mockPlanner, mockReader } from "./profile";
+import { findFacts } from "@/features/check/find";
 import { sampleReply } from "@/features/scenarios/samples";
 
 /** A short wait keeps loading states honest in development and demos. Tests run without it. */
@@ -25,6 +26,10 @@ export const mockProviders: Providers = {
   describer: { describe: async (i) => { await pause(); return mockDescriber.describe(i); } },
   planner: { plan: async (i) => { await pause(); return mockPlanner.plan(i); } },
   lines: { find: async (s) => { await pause(); return mockHardLines.find(s); } },
+  // Fixed rules, no model. They read plain sentences, and leave open what they can't place.
+  facts: { find: async (i) => { await pause(); return findFacts(i.text, i.language); } },
+  // Nothing here can tell how close two words are, so it gives no answer, and people decide.
+  matcher: { match: async () => { await pause(); return []; } },
   synth: {
     capabilities: () => [
       { key: "stable", label: "Bulbul", note: "Sarvam's released speech model. These lines were recorded with it earlier.", controls: [] },

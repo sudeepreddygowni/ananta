@@ -22,4 +22,4 @@ export const describeCost = (seconds: number) => up(Math.ceil(seconds) * PER_DES
 
 /** A high guess: half a token per UTF-8 byte, plus our own instructions. Indian scripts use three bytes a letter. */
 export const guessTokens = (value: unknown, instructions = 2500) => Math.ceil(new TextEncoder().encode(typeof value === "string" ? value : JSON.stringify(value)).length / 2) + instructions;
-export const MAX_REPLY_TOKENS = 600, MAX_ASSIST_TOKENS = 1400, MAX_PLAN_TOKENS = 1800;
+export const MAX_REPLY_TOKENS = 600, MAX_ASSIST_TOKENS = 1400, MAX_PLAN_TOKENS = 1800, MAX_FACT_TOKENS = 600;

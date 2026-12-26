@@ -1,4 +1,5 @@
 import type { DescribeResponse, Found, PlanRequest, TranslateRequest } from "@/schemas/profile";
+import type { Fact, FactsRequest, MatchRequest } from "@/schemas/check";
 import type { LinesRequest, LinesResponse } from "@/schemas/prepare";
 import type { AssessRequest, InterviewPlan, AssistRequest, AssistResponse, Capabilities, Judgement, Language, ModelTurn, ScenarioState, SessionSettings, SpeechRequest } from "@/schemas";
 
@@ -41,4 +42,9 @@ export interface InterviewPlanner { plan(i: PlanRequest, ctx?: CallContext): Pro
 /** Suggests what the other person might say in one conversation of the person's own. */
 export interface HardLineWriter { find(s: LinesRequest, ctx?: CallContext): Promise<LinesResponse["lines"]> }
 
-export type Providers = { source: "live" | "fixture"; recognizer: SpeechRecognizer; character: CharacterModel; judge: Judge; synth: SpeechSynth; assistant: AnswerAssistant; translator: Translator; reader: DocumentReader; describer: Describer; planner: InterviewPlanner; lines: HardLineWriter };
+/** Copies the parts of one sentence that can be compared. It sees one side only, and code checks every part against the sentence. */
+export interface FactFinder { find(i: FactsRequest, ctx?: CallContext): Promise<{ facts: Fact[]; dropped: number }> }
+/** How likely two phrases are to name the same thing. It never decides: a pair without an answer stays open. */
+export interface Matcher { match(i: MatchRequest, ctx?: CallContext): Promise<{ id: string; probability: number }[]> }
+
+export type Providers = { source: "live" | "fixture"; recognizer: SpeechRecognizer; character: CharacterModel; judge: Judge; synth: SpeechSynth; assistant: AnswerAssistant; translator: Translator; reader: DocumentReader; describer: Describer; planner: InterviewPlanner; lines: HardLineWriter; facts: FactFinder; matcher: Matcher };
