@@ -93,7 +93,7 @@ const EXAMPLES: Record<PlayableLanguage, Record<Stage, [string, string]>> = {
 export const mockAssistant: AnswerAssistant = {
   suggest: async ({ settings, state, previousLine, explainIn }) => {
     const { input } = resolveLanguages(settings);
-    if (!isExplained(explainIn) || !isPlayable(input)) throw new ProviderError("unsupported_language");
+    if (settings.scenarioId === "own" || !isExplained(explainIn) || !isPlayable(input)) throw new ProviderError("unsupported_language");
     if (isTalk(settings.scenarioId)) {
       // Help with the question that was just asked. The character may have moved on while an earlier topic is still open.
       const id = settings.scenarioId, open = (n: number) => !state.topicsCovered.includes(TOPICS[id][n]!), asked = TALKS[id].topics.findIndex((t, n) => open(n) && [t.ask, t.push].some((q) => q && previousLine.endsWith(q)));

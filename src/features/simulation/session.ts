@@ -6,7 +6,7 @@ export type Setup = Omit<SessionSettings, "seed"> & { voice: VoiceKey; source?: 
 /** The part of a session the server needs. */
 export const settingsOf = (s: Session): SessionSettings => ({
   scenarioId: s.scenarioId, language: s.language, characterId: s.characterId, difficulty: s.difficulty, seed: s.seed,
-  mode: s.mode, kind: s.kind, inputLanguage: s.inputLanguage, explanationLanguage: s.explanationLanguage, interfaceLanguage: s.interfaceLanguage, ...(s.plan && { plan: s.plan }),
+  mode: s.mode, kind: s.kind, inputLanguage: s.inputLanguage, explanationLanguage: s.explanationLanguage, interfaceLanguage: s.interfaceLanguage, ...(s.plan && { plan: s.plan }), ...(s.own && { own: s.own }),
 });
 export const newId = () => crypto.randomUUID();
 const now = () => new Date().toISOString();
@@ -26,9 +26,9 @@ export function newSession(setup: Setup, seed = crypto.getRandomValues(new Uint3
 
 const NOTICE = "Fixture data. The character's lines, transcripts and feedback were produced by fixed rules, not by a Sarvam model.";
 
-/** The person's details and the job description stay out of the file. What was said is in it. */
+/** The person's details, the job description and what they told us about their own situation stay out of the file. What was said is in it. */
 export const buildExport = ({ plan, ...session }: Session, nodes: ConversationNode[]): SessionExport => ({
-  format: "ananta.session", exportedAt: now(), notice: session.source === "fixture" ? NOTICE : `Simulated conversation. Sarvam models wrote the character's lines, ${plan ? "" : "except the first, "}and the transcripts and feedback. They can be wrong.`, session, nodes,
+  format: "ananta.session", exportedAt: now(), notice: session.source === "fixture" ? NOTICE : `Simulated conversation. Sarvam models wrote the character's lines, ${plan ? "" : "except the first, "}and the transcripts and feedback. They can be wrong.`, session: { ...session, own: undefined }, nodes,
 });
 
 export function readExport(text: string): SessionExport | null {

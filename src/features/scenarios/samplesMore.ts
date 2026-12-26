@@ -1,7 +1,7 @@
-import type { ScenarioId } from "@/schemas";
+import type { TalkId } from "./rules";
 
 /** One example reply for each topic, in topic order. English only, like the sample conversations they belong to. */
-export const REPLIES: Record<Exclude<ScenarioId, "interview" | "offer">, string[]> = {
+export const REPLIES: Record<TalkId, string[]> = {
   technical: [
     "I built a booking service for a clinic. A request reaches the API, we check the slot in the database, and then a queue sends the confirmation message.",
     "I considered sending the message directly, but I chose a queue because a slow message provider would have blocked every booking.",

@@ -18,7 +18,7 @@ describe("every scenario is complete", () => {
     const s = SCENARIOS[id];
     expect(RULES[id].topics.length).toBeGreaterThan(2); expect(BRIEFS[id].knows.length && BRIEFS[id].never.length).toBeGreaterThan(0);
     for (const c of s.characters) for (const language of PLAYABLE) expect(openingLine({ characterId: c.id, language }).length).toBeGreaterThan(20);
-    expect(new Set(s.questions.map((q) => q.dimension))).toEqual(new Set(Object.keys(DIMENSIONS)));
+    if (!s.hidden) expect(new Set(s.questions.map((q) => q.dimension))).toEqual(new Set(Object.keys(DIMENSIONS)));
     expect(s.questions.every((q) => q.test.endsWith("?") && q.tip)).toBe(true);
   });
   it("never asks about feelings, personality or the voice", () => {

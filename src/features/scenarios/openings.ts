@@ -1,6 +1,7 @@
 import type { InterviewKind, Language } from "@/schemas";
 import { MORE } from "./more";
 import { OPENINGS } from "./openingsMore";
+import { OWN, OWN_OPENING } from "./own";
 
 /**
  * What each character says first. English is final. Every other language is a draft that no fluent reader has checked.
@@ -8,6 +9,7 @@ import { OPENINGS } from "./openingsMore";
  */
 const GENERAL: Record<string, Record<Language, string>> = {
   ...Object.fromEntries(Object.values(MORE).flatMap((s) => s.characters.map((c) => [c.id, OPENINGS[s.id as keyof typeof OPENINGS]]))),
+  ...Object.fromEntries(OWN.characters.map((c) => [c.id, OWN_OPENING])),
   meera: {
     "en-IN": "Thanks for joining. Let's skip your CV. Pick one project you worked on and tell me what it was for.",
     "hi-IN": "आने के लिए धन्यवाद। बायोडेटा को अभी रहने देते हैं। अपना कोई एक प्रोजेक्ट चुनिए और बताइए कि वह किसलिए था।",

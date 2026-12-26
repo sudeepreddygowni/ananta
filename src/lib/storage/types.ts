@@ -1,5 +1,6 @@
 import type { ConversationNode, Experiment, Judgement, ListeningTest, Session, SpeechVariant } from "@/schemas";
 import type { Profile, Translation } from "@/schemas/profile";
+import type { Preparation } from "@/schemas/prepare";
 import type { StudyRun } from "@/schemas/study";
 
 /**
@@ -24,6 +25,13 @@ export interface AnantaStore {
   getProfile(): Promise<Profile | null>;
   saveProfile(p: Profile): Promise<void>;
   deleteProfile(): Promise<void>;
+
+  /** Conversations somebody is getting ready for, the next one first. Deleting one deletes its sounds. */
+  listPreparations(): Promise<Preparation[]>;
+  getPreparation(id: string): Promise<Preparation | null>;
+  /** Rejects after the preparation was deleted, so a late save never brings it back. */
+  savePreparation(p: Preparation): Promise<void>;
+  deletePreparation(id: string): Promise<void>;
 
   putAudio(key: string, owner: string, bytes: ArrayBuffer): Promise<void>;
   getAudio(key: string): Promise<ArrayBuffer | null>;

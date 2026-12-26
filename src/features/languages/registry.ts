@@ -61,8 +61,9 @@ export const isExplained = (l: Language): l is ExplainedLanguage => (EXPLAINED_I
 
 /** The first two scenarios have a sample conversation in four languages. The others have one in English, and need a live model for the rest. */
 const inFour = (id?: ScenarioId) => !id || id === "interview" || id === "offer";
-export const sampledIn = (id?: ScenarioId): readonly PlayableLanguage[] => (inFour(id) ? PLAYABLE : ["en-IN"]);
-export const explainedInSample = (id?: ScenarioId): readonly ExplainedLanguage[] => (inFour(id) ? EXPLAINED_IN : ["en-IN"]);
+/** A conversation of the person's own has no sample: nobody could have written it before they told us about it. */
+export const sampledIn = (id?: ScenarioId): readonly PlayableLanguage[] => (id === "own" ? [] : inFour(id) ? PLAYABLE : ["en-IN"]);
+export const explainedInSample = (id?: ScenarioId): readonly ExplainedLanguage[] => (id === "own" ? [] : inFour(id) ? EXPLAINED_IN : ["en-IN"]);
 
 /** Languages where one real request succeeded, per step. Add one only with its record named in docs/28-BUILD-LOG.md. */
 export const SMOKE_TESTED: Partial<Record<Language, ("speech to text" | "conversation" | "released voice" | "latest voice")[]>> = Object.fromEntries(LANGUAGE_CODES.map((l) => [l, ["speech to text", "conversation", "released voice"]])); // experiments/integration/2026-12-25.md
@@ -88,6 +89,7 @@ export function plan(s: Preferences, source: Source, voice: VoiceKey = "stable",
   const l = resolveLanguages(s);
   const no = (language: Language, reason: string): Plan => ({ ok: false, language, reason });
   if (source === "fixture") {
+    if (s.scenarioId === "own") return no(l.character, "A whole conversation about your own situation needs a live model, which this version does not use.");
     for (const code of [l.character, l.input]) if (!isPlayable(code)) return no(code, `${languageName(code)} conversations need a live model, which this version does not use.`);
     for (const code of [l.character, l.input]) if (!(sampledIn(s.scenarioId) as readonly Language[]).includes(code)) return no(code, `The sample of this scenario is in English only. ${languageName(code)} needs a live model.`);
     if (!isExplained(l.explanation)) return no(l.explanation, `Explanations are not written in ${languageName(l.explanation)} yet.`);

@@ -1,5 +1,6 @@
 import type { PlayableLanguage } from "@/features/languages/registry";
 import { MORE } from "./more";
+import { OWN } from "./own";
 import type { Difficulty, InterviewKind, Mode, ScenarioId, Speaker, VoiceKey } from "@/schemas";
 
 export { htmlLang } from "@/features/languages/registry";
@@ -21,6 +22,8 @@ export type Scenario = {
   characters: Character[]; questions: Question[];
   /** Shown in review, after the conversation. */
   hiddenGoals: string[];
+  /** Not in the list of conversations. It opens only from a preparation. */
+  hidden?: true;
 };
 
 export const SCENARIOS: Record<ScenarioId, Scenario> = {
@@ -61,9 +64,10 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
     hiddenGoals: ["Fill the role this month", "Stay under a fixed ceiling", "Move only for a reason, and never twice for the same one"],
   },
   ...MORE,
+  own: OWN,
 };
 /** Every scenario in the order people see it, grouped by category. */
-export const CATALOGUE = CATEGORIES.map((c) => ({ ...c, scenarios: Object.values(SCENARIOS).filter((s) => s.category === c.id) }));
+export const CATALOGUE = CATEGORIES.map((c) => ({ ...c, scenarios: Object.values(SCENARIOS).filter((s) => s.category === c.id && !s.hidden) }));
 /** The word for what just ended. */
 export const nounOf = (id: ScenarioId) => (SCENARIOS[id].title.toLowerCase().includes("interview") ? "interview" : id === "offer" ? "call" : "conversation");
 

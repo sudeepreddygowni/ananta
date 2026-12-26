@@ -11,7 +11,8 @@ const number = z.number().int().nullish();
 const Question = z.object({ topic: InterviewPlan.shape.questions.element.shape.topic, question: z.string().transform(plainText).pipe(z.string().min(1).max(300)), detail: number, requirement: z.string().nullish().catch(null) });
 const Answer = z.object({ requirements: z.array(z.unknown()).default([]), questions: z.array(z.unknown()) });
 
-const NEVER = /\b(?:married|marriage|pregnan\w*|religio\w*|caste|how old|your age|date of birth|political|health condition|disabilit\w*)\b/i;
+/** What no line or question of ours may be about. */
+export const NEVER = /\b(?:married|marriage|pregnan\w*|religio\w*|caste|how old|your age|date of birth|political|health condition|disabilit\w*)\b/i;
 /** Names in the middle of a sentence that nobody gave. Only Latin letters have capitals, so other scripts are checked by figures and by the person. */
 export function inventsNames(text: string, known: string): boolean {
   const given = new Set(known.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []), fine = new Set(["i", "cv", "english", "hindi"]);

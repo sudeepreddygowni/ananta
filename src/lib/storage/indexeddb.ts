@@ -2,6 +2,7 @@ import { openDB, type DBSchema } from "idb";
 import type { z } from "zod";
 import { ConversationNode, Experiment, ListeningTest, Session } from "@/schemas";
 import { Profile, Translation } from "@/schemas/profile";
+import { Preparation } from "@/schemas/prepare";
 import { StudyRun } from "@/schemas/study";
 import type { AnantaStore } from "./types";
 
@@ -10,8 +11,8 @@ interface Db extends DBSchema {
   nodes: { key: string; value: ConversationNode; indexes: { session: string } };
   audio: { key: string; value: { key: string; owner: string; bytes: ArrayBuffer }; indexes: { owner: string } };
   experiments: { key: string; value: Experiment };
-  /** Quick tests, study runs, translations and the details for a personal interview. They share a store so that the database version stays 1, and an earlier release can still open it after a rollback. */
-  tests: { key: string; value: ListeningTest | StudyRun | Translation | Profile };
+  /** Quick tests, study runs, translations, the details for a personal interview, and preparations. They share a store so that the database version stays 1, and an earlier release can still open it after a rollback. */
+  tests: { key: string; value: ListeningTest | StudyRun | Translation | Profile | Preparation };
 }
 
 /** Records written by an older build, or damaged, are skipped rather than trusted. */
@@ -95,6 +96,11 @@ export async function openStore(name = "ananta"): Promise<AnantaStore> {
       for (const { plan, ...rest } of await sessions.getAll()) if (plan) await sessions.put(rest);
       await tx.done;
     },
+
+    listPreparations: async () => valid(Preparation, await db.getAll("tests")).sort((a, b) => (a.situation.date ?? "9999").localeCompare(b.situation.date ?? "9999") || b.updatedAt.localeCompare(a.updatedAt)),
+    getPreparation: async (id) => valid(Preparation, [await db.get("tests", id)])[0] ?? null,
+    async savePreparation(p) { if (gone.has(p.id)) throw new Error("deleted"); await db.put("tests", p); },
+    async deletePreparation(id) { gone.add(id); await db.delete("tests", id); await dropAudio(id); },
 
     async putAudio(key, owner, bytes) { if (!gone.has(owner)) await db.put("audio", { key, owner, bytes }); },
     getAudio: async (key) => (await db.get("audio", key))?.bytes ?? null,

@@ -65,7 +65,7 @@ const OFFER: Record<PlayableLanguage, string[]> = {
 
 /** `language` is the one the person replies in, which need not be the character's. */
 export function sampleReply(s: { scenarioId: ScenarioId; language: Language }, state: Pick<ScenarioState, "turn" | "topicsCovered">): string {
-  if (!isPlayable(s.language) || !sampledIn(s.scenarioId).includes(s.language)) throw new Error("No sample in this language");
+  if (s.scenarioId === "own" || !isPlayable(s.language) || !sampledIn(s.scenarioId).includes(s.language)) throw new Error("No sample in this language");
   if (s.scenarioId !== "offer" && s.scenarioId !== "interview") { const i = RULES[s.scenarioId].topics.findIndex((t) => !state.topicsCovered.includes(t)); return REPLIES[s.scenarioId].at(i)!; }
   if (s.scenarioId === "offer") return OFFER[s.language][Math.min(state.turn, OFFER[s.language].length - 1)]!;
   const next = ["ownership", "action", "result", "reflection"].find((t) => !state.topicsCovered.includes(t)) ?? "reflection";

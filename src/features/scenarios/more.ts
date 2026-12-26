@@ -1,9 +1,9 @@
-import type { ScenarioId } from "@/schemas";
 import type { Scenario } from "./data";
 import { ask } from "./questions";
+import type { TalkId } from "./rules";
 
 /** Scenarios added on 25 December 2026. Each one is data: the engine, the review and the map treat them like the first two. */
-export const MORE: Record<Exclude<ScenarioId, "interview" | "offer">, Scenario> = {
+export const MORE: Record<TalkId, Scenario> = {
   technical: {
     id: "technical", version: 1, category: "career", title: "Technical interview",
     summary: "Explain one thing you built to someone who will look for the weak spot.",

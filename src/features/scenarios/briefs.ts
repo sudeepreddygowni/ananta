@@ -1,4 +1,5 @@
 import type { ScenarioId } from "@/schemas";
+import { OWN_BRIEF } from "./own";
 
 /** What a live character is told. Used by the server only, so it never reaches the browser during a conversation. */
 export const BRIEFS: Record<ScenarioId, { /** What each topic in rules.ts means, in the same order. */ topics: string[]; aim: string; knows: string[]; never: string[]; /** The person leads this one with their questions. */ theyAsk?: true }> = {
@@ -59,4 +60,5 @@ export const BRIEFS: Record<ScenarioId, { /** What each topic in rules.ts means,
     aim: "Test one claim from the talk. Be satisfied by a direct answer, some support and an honest limit.",
     knows: ["You listened to the whole talk.", "You don't know which topic they will name, so go by what they say."], never: ["Mock the speaker.", "Invent what the talk said. Refer to the claim that it would work for everyone.", "Give the answer yourself."],
   },
+  own: OWN_BRIEF,
 };
