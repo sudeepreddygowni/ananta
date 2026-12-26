@@ -139,6 +139,7 @@ test("E56 five lines are the most, and a language nobody has written lines in sa
 });
 
 const axe = async (page: Page, where: string) => {
+  await expect(page).toHaveTitle(/Ananta/); // it arrives a moment after the page when moving between tabs
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   expect(violations.map((v) => `${where}: ${v.id} ${v.nodes.map((n) => `${n.target.join(" ")} ${n.failureSummary?.split("\n")[1] ?? ""}`).slice(0, 4).join(" | ")}`)).toEqual([]);
 };
@@ -166,4 +167,26 @@ test("E58 the card prints on one page, copies as text, and says which sentences 
   await page.getByRole("button", { name: "Copy as text" }).click(); await expect(page.getByText("Copied.")).toBeVisible();
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text).toContain(`Me: ${BETTER}`); expect(text).not.toContain("Our suggestion");
+});
+
+test("E59 the menu, the conversations page and Help lead to Prepare, and Research says what exists", async ({ page }) => {
+  await page.goto("/scenarios"); await expect(page).toHaveTitle(/Conversations/); await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toContainText(["Prepare", "Conversations", "Your sessions"]);
+  await page.getByRole("link", { name: /Have a conversation coming up/ }).click(); await expect(page).toHaveURL(/\/prepare$/);
+  await page.goto("/help"); await expect(page.getByRole("heading", { name: "Preparing for your own conversation" })).toBeVisible(); await expect(page.getByRole("main")).not.toContainText("Discover"); await expect(page.getByRole("main")).toContainText("it goes to our own server");
+  await page.goto("/research"); const main = page.getByRole("main");
+  await expect(main).toContainText("6 of 36"); await expect(main).not.toContainText("0 of 36"); await expect(page.getByRole("heading", { name: "Three pieces of work, kept apart" })).toBeVisible();
+  await expect(main.getByText("Not run", { exact: true })).toBeVisible(); await expect(main.getByText("Proposed", { exact: true })).toBeVisible();
+});
+
+test("E60 deleting everything takes preparations too, and says so first", async ({ page }) => {
+  await example(page); await page.goto("/settings"); await page.getByRole("button", { name: "Delete everything" }).click();
+  const ask = page.getByRole("dialog"); await expect(ask).toContainText(/preparation/); await ask.getByRole("button", { name: "Delete it all" }).click(); await expect(page.getByText("Everything was deleted from this browser.")).toBeVisible();
+  await page.goto("/prepare"); await expect(page.getByRole("heading", { level: 1 })).toBeVisible(); await expect(page.getByRole("heading", { name: "Coming up" })).toHaveCount(0);
+});
+
+test("E61 what an answer is sent with, and where, is said on the page where it happens", async ({ page }) => {
+  await example(page); await rehearse(page); const sent: { url: string; body: string }[] = []; page.on("request", (r) => { if (r.method() === "POST") sent.push({ url: r.url(), body: r.postData() ?? "" }); });
+  await answer(page, BETTER); await expect(page.getByText("You used a fact they can check.")).toBeVisible();
+  await expect(page.getByText(/go to Ananta's own server/)).toBeVisible(); await expect(page.getByText(/keeps nothing/)).toBeVisible();
+  expect(sent.map((x) => new URL(x.url).pathname)).toEqual(["/api/assess"]); expect(new URL(sent[0]!.url).origin).toBe(new URL(page.url()).origin); expect(sent[0]!.body).toContain("I led the March launch");
 });

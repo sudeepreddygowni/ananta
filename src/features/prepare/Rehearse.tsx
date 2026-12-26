@@ -101,7 +101,7 @@ function Answers({ line }: { line: HardLine }) {
       <div className={look.edit}><h2 id="kept" tabIndex={-1}>{list.length > 1 ? "Compare your answers" : "Your answer"}</h2>{list.length > 2 && <Text onClick={() => setAll(!all)}>{all ? "Show two" : `Show all ${list.length}`}</Text>}</div>
       {list.length > 1 && !chosen && <p className={look.small}>Which one would you want to have said? It goes on your card.</p>}
       <div className={s.pair}>{shown.map((a) => <One key={a.id} a={a} line={line} last={a === last && list.length > 1} onChoose={() => { change((q) => choose(q, line.id, a.id)); later(() => document.querySelector<HTMLElement>("#next button, #next a")); }} />)}</div>
-      <p className={s.source}>Notes come from fixed rules, not from a model. They quote you, and never score you.</p>
+      <p className={s.source}>Notes come from fixed rules, not from a model. They quote you, and never score you. For them, your answer, your facts and the lines you picked go to Ananta&apos;s own server, which keeps nothing.</p>
     </section>
   );
 }

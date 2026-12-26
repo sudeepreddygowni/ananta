@@ -2,7 +2,7 @@
 
 IDs are referenced by the test plan (21) and implementation plan (24).
 
-## Status, 25 December 2026
+## Status, 26 December 2026
 
 The tests below run **on fixtures and recorded voices**. Verified means the criterion passed in the named test. What real models did is in the [integration checks](../experiments/integration/2026-12-25.md).
 
@@ -33,6 +33,7 @@ The tests below run **on fixtures and recorded voices**. Verified means the crit
 | P1-8 Translate one line | Verified on fixtures | P6, P7, `ecosystem.test.ts`. Six real translations: one changed the meaning badly ([record](../experiments/integration/2026-12-25-products.md)) |
 | P1-9 Interview about your own work, from a CV | Verified on fixtures | P1, P2, P5, P10, P11, `documentFile.test.ts`, `profile.test.ts`. Four invented CVs were read for real ([record](../experiments/integration/2026-12-25-products.md)). No real person's |
 | P1-10 The same without a CV, spoken or typed | Verified on fixtures | P3, P4, `profile.test.ts`. Three short recordings were sorted for real ([record](../experiments/integration/2026-12-25-products.md)) |
+| P0-22 Prepare for your own conversation | Verified on fixtures and recorded voices | E50 to E61 in `prepare.spec.ts`, `prepare.test.ts` (unit and storage). On the branch `prepare-2.0`, not released. No person outside the project has used it |
 | P1-1 | Verified | U5, E6 |
 | P1-2 | Not built | |
 | P1-3 | Implemented | U8 passes. Needs real probabilities |
@@ -61,6 +62,7 @@ The tests below run **on fixtures and recorded voices**. Verified means the crit
 | P0-15 | Separate languages for the conversation and its explanations | A person can practise in English and read hints and feedback in Telugu; a language that is not ready is refused, never replaced |
 | P0-16 | Help with an answer | Suggestions are never sent for the person, contain no invented fact, and leave a marked gap where one is needed |
 | P0-17 | A useful end | The review names what worked, what to work on and one next exercise, each tied to a turn, with no overall score |
+| P0-22 | Prepare for your own conversation | A person describes it, picks lines, answers and compares, and gets a one-page card, by keyboard and on a phone, with no model, and nothing kept outside the browser. A line with no recording stays silent and says why. Notes quote the answer |
 | P0-18 | Live conversations | A code and a clear consent are needed; every call is marked live; when access ends the reply is kept and nothing turns into a fixture |
 
 ## P1: competitive strength, after P0 is verified
@@ -84,7 +86,7 @@ Streaming playback, more scenarios (workplace, customer service, academic), a tr
 
 ## Out of scope
 
-Accounts, cloud storage of sessions, full-duplex calls, custom scenarios, voice cloning, emotion detection from the user's voice, body-language analysis, hiring scores, native apps, multi-user features.
+Accounts, cloud storage of sessions, full-duplex calls, voice cloning, emotion detection from the user's voice, body-language analysis, hiring scores, native apps, multi-user features.
 
 ## Scope-cut order when behind
 

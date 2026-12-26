@@ -24,7 +24,7 @@ describe("the second migration", () => {
     expect((await store.summary()).usedMilli).toBe(50);
     await expect(store.reserve(hold({ service: "other" as never, estimateMilli: 5 }))).rejects.toThrow();
     await db.close();
-  });
+  }, 20_000); // it starts a whole PostgreSQL first, which a busy machine does slowly
 });
 
 describe("prices of the added products", () => {

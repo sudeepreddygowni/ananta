@@ -1,6 +1,7 @@
 .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s4) var(--s6); }
 .mode { display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: var(--ink-2); }
 .resume { margin-top: var(--s5); display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 4px var(--s4); padding: 13px 16px; border-radius: var(--r-l); background: var(--tint); color: var(--ink); font-size: 15.5px; text-decoration: none; }
+.resume + .resume { margin-top: 8px; }
 .resume:hover { background: color-mix(in srgb, var(--tint) 82%, var(--cobalt)); }
 .resumeName { font-weight: 540; }
 .resumeLine { color: var(--ink-2); }

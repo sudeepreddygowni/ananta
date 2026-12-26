@@ -52,6 +52,15 @@ Workspace tokens: `--surface`, `--wash` (hover, sidebar), `--tint` (your own wor
 
 The values are custom properties on `.look` in `Frame.module.css`. Shared buttons read them, with the older look as the fallback, so other pages did not change.
 
+**Prepare** has a look approved from a prototype on 26 December 2026 (`src/features/prepare/look.module.css`). It sits inside `AppShell` and borrows the Voice Lab's controls.
+
+| Part | Rule |
+| --- | --- |
+| Head | The person's own words as the title, who and when under it, then three tabs: Prepare, Rehearse, Take it with you |
+| Cobalt | One main button on a screen, the open tab, the tick on a finished line |
+| Chosen answer | An ink ring and "On your card". Not a colour alone |
+| The card | One sheet. It prints on one A4 page with no buttons, hints or empty parts |
+
 The conversation map is a dial (`src/features/graph/layout.ts`). Rings are turns and all touch where the conversation began, a branch leaves at an angle, and the arcs outside are the topics covered. It draws saved turns only and moves only when something changes.
 
 ## Type

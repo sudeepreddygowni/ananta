@@ -48,6 +48,7 @@ export function Discover() {
           <span className={s.resumeLine}>{last.line}</span><time className="data" dateTime={last.session.updatedAt}>{when(last.session.updatedAt)}</time><Icon name="arrow" />
         </Link>
       )}
+      <Link href="/prepare" className={s.resume}><span className={s.resumeName}>Have a conversation coming up?</span><span className={s.resumeLine}>Prepare for the hard part.</span><span /><Icon name="arrow" /></Link>
       <div className={s.split}>
         <div>
           {CATALOGUE.map((c) => (

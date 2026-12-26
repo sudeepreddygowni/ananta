@@ -43,7 +43,7 @@ export function Prepare() {
         {n >= MAX_TICKED && <p className={`${look.small} ${s.most}`} role="status">Five is the most. Untick one to swap it.</p>}
         {p.lines.length < MAX_LINES && <Add label="Another line they might say" hint="Add a line in their words" max={200} onAdd={(t) => (p.lines.some((l) => same(l.text, t)) ? "That line is already there." : keep({ dread: t }, (q) => addLine(q, t, "you")))} />}
         <div className={s.foot}>{n ? <ButtonLink href={`/prepare/${p.id}/rehearse`}>{n === 1 ? "Rehearse this line" : `Rehearse these ${n}`}</ButtonLink> : <Button disabled>Pick at least one</Button>}
-          <p className={look.small}>You&apos;ll hear each line, answer it, and try again until you like your answer.</p></div>
+          <p className={look.small}>One at a time: hear or read the line, answer it, and try again until you like your answer.</p></div>
       </section>
     </div></div>
   );

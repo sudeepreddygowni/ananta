@@ -16,6 +16,7 @@
 .list > * { padding: var(--s3) 0 var(--s4); border-top: var(--line); font-size: 16px; line-height: 1.45; }
 .list > div { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--s2) var(--s4); }
 .list dt { font-weight: 560; }
+.list dt .pending { display: block; margin-top: 4px; }
 .list dd { margin: 0; }
 .try { margin: 0 var(--side) var(--s8); background: var(--tint); border-radius: var(--r-xl); padding: clamp(22px, 2.6vw, 36px); display: grid; justify-items: start; gap: 10px; }
 .try p { font-size: 16.5px; max-width: 36em; color: var(--ink-2); }

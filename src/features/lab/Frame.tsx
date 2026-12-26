@@ -12,7 +12,7 @@ import s from "./Frame.module.css";
 const FOLD = "ananta.sidebar.lab";
 /** The parts of Ananta, in the narrow strip. */
 const AREAS: { href: string; label: string; icon: IconName }[] = [
-  { href: "/", label: "Home", icon: "home" }, { href: "/scenarios", label: "Discover", icon: "discover" }, { href: "/sessions", label: "Your sessions", icon: "sessions" }, { href: "/lab", label: "Voice Lab", icon: "lab" }, { href: "/research", label: "Research", icon: "research" },
+  { href: "/", label: "Home", icon: "home" }, { href: "/prepare", label: "Prepare", icon: "prepare" }, { href: "/scenarios", label: "Conversations", icon: "discover" }, { href: "/sessions", label: "Your sessions", icon: "sessions" }, { href: "/lab", label: "Voice Lab", icon: "lab" }, { href: "/research", label: "Research", icon: "research" },
 ];
 const FOOT: typeof AREAS = [{ href: "/settings", label: "Settings", icon: "settings" }, { href: "/help", label: "Help", icon: "help" }];
 

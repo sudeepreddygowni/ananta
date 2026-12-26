@@ -46,6 +46,7 @@ Do not symlink libraries, run `brew upgrade`, or edit shell profiles.
 - What a language can do is stated only in `src/features/languages/registry.ts`. Never swap an unsupported language for another.
 - Speech markup is added only in `src/providers/sarvam/delivery.ts`, from the private configuration. Text from people or models never carries it, and no voice replaces another.
 - A personal interview is a job interview with a `plan` (`src/features/profile/`). Only confirmed details reach a model, and `checkPlan()` drops questions with facts nobody gave. Never use a real person's CV. Real files stay refused until `ANANTA_DOCUMENTS_ALLOWED`, which needs the owner's yes.
+- Prepare (`src/features/prepare/`) follows its approved prototype. Every change goes through `usePreparation().change`, `refuse()` runs before anything is saved, and a line without a recording stays silent and says why.
 - Translate one line, only when asked, and never replace the original.
 - Suggested answers never invent facts. Missing facts are written as `[gaps]`, and nothing is sent for the person.
 - Validate all model output and all API input with the Zod schemas in `src/schemas/`.

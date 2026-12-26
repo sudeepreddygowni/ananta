@@ -79,7 +79,7 @@ export function Start() {
           </div>)}
           <div className={s.line}><span className={look.label} aria-hidden="true">They speak</span><TheySpeak value={form.language} onChange={(language) => edit({ language })} /></div>
           {no && <div className={s.refused}><Notice tone="error">{no}</Notice></div>}
-          <div className={`${s.line} ${s.send}`}><Button type="submit" disabled={busy}>Find the hard moments</Button><p className={look.small}>A role is enough. You don&apos;t need names. It is kept in this browser, and no AI model reads it.</p></div>
+          <div className={`${s.line} ${s.send}`}><Button type="submit" disabled={busy}>Find the hard moments</Button><p className={look.small}>A role is enough. You don&apos;t need names. It is saved in this browser, and no AI model reads it.</p></div>
         </form>
       </div>
       <aside><h2>Or start from an example</h2><p className={look.small}>It fills in the form.</p>
