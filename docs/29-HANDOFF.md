@@ -1,19 +1,18 @@
 # 29. Handoff
 
-**Updated:** 26 December 2026, after trying Release 2 with real models. **Phase:** everything free is ready for the listening study, and it waits for the owner's private review. The study's pilot clips are made. Translation, interviews about your own work and spoken descriptions work on fixtures and have answered their first real requests. **Credits:** 80.34 spent, 1,019.66 left, read from the dashboard. See [20](20-CREDIT-MANAGEMENT.md).
+**Updated:** 26 December 2026, after publishing Release 2 in sample mode. **Phase:** everything free is ready for the listening study, and it waits for the owner's private review. The study's pilot clips are made. Translation, interviews about your own work and spoken descriptions work on fixtures and have answered their first real requests. **Credits:** 80.34 spent, 1,019.66 left, read from the dashboard. See [20](20-CREDIT-MANAGEMENT.md).
 
 **What is done and what is left:** [33](33-PRODUCT-READINESS-AUDIT.md).
 
-## In progress: Prepare
+## Prepare
 
-Release 1 is live: `/prepare` works without a model. Release 2 adds live models. It is on the branch `prepare-live`, tested with stand-ins and in one small run with real models (1.974 credits by our count), and isn't approved to merge. What was built and decided is in the [build log](28-BUILD-LOG.md). The plan is kept privately on the owner's machine.
+Releases 1 and 2 are live: `/prepare` works without a model on the public site. Release 2 adds live models, on the owner's machine only. It was tested with stand-ins and in one small run with real models (1.974 credits by our count). What was built and decided is in the [build log](28-BUILD-LOG.md). The plan is kept privately on the owner's machine.
 
 | Next | Waits for |
 | --- | --- |
 | The capability check: 16 requests, at most 3 credits | A fluent reader accepts its mixed line, and three listeners who know both languages |
 | Speaking one answer into a real microphone, on this machine only | The owner. About 1 credit is set aside from the 5 approved |
 | Reading the Hindi, Telugu and mixed suggested lines | A fluent reader |
-| Merging Release 2. The public site stays in sample mode | The owner's yes |
 
 ## State
 
@@ -21,7 +20,7 @@ Release 1 is live: `/prepare` works without a model. Release 2 adds live models.
 | --- | --- |
 | Repository | https://github.com/sudeepreddygowni/ananta, public, branch `main` |
 | Live site | https://ananta-two.vercel.app, mock mode, with prerecorded Bulbul voices |
-| Stable release | Release 1 of Prepare, `52429c0` |
+| Stable release | Release 2 of Prepare, `8c5a5cb`. To go back: Release 1, `52429c0` |
 | Roll back to | `814b3f6`, the Voice Lab |
 | Deployment | Automatic on every push to `main`, without waiting for CI ([22](22-DEPLOYMENT-PLAN.md)) |
 | What is verified | [31](31-COMPLETION-MATRIX.md) |

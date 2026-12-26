@@ -48,6 +48,14 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 | @electric-sql/pglite | Development only: runs the real spending SQL in tests, and counts spending in a local file |
 | pg, with its types | Talks to a shared PostgreSQL. Plain, widely used, and works with Neon without tying the app to it |
 
+## 26 December 2026: Release 2 published, in sample mode
+
+Pull request 5, approved by the owner and merged as `8c5a5cb` after every GitHub check passed. No credits spent.
+
+- **Checked on the live site, headless and muted:** 22 of 22 browser tests: Prepare from a situation to a printed card, a rehearsal with a branch and a review, an interview in Telugu, the Voice Lab, and five of them in a phone-sized WebKit browser.
+- **Live models stay off:** `/api/access` says unavailable, live speech is refused with 503, and `/lab/review` is absent.
+- **Unchanged since Release 1:** the files of the landing page and the Voice Lab.
+
 ## 26 December 2026: Release 2 with real models
 
 A silent, headless browser went through Prepare on this machine with released Sarvam models: 1.974 credits by the app's own count, from the 5 the owner approved. No failed request was repeated. After a fix, lines were asked for again.
