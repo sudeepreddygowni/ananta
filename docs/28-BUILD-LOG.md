@@ -65,7 +65,7 @@ Phase 6 and the main part of Phase 8. Built and tested with stand-in answers. **
 | The agreement vanished once ticked, so nobody could take it back | It stays, and can be unticked |
 | The review scrolled sideways on a 320-pixel screen | The line picker shrinks |
 
-**Ready, not run:** `npm run lines` lists 20 requests for invented situations, at most 1.438 credits. It sends only with `--send`, an approved limit and the balance.
+**Ready, not run:** `npm run lines` lists 20 requests for invented situations, at most 1.439 credits. It sends only with `--send`, an approved limit and the balance.
 
 ## 26 December 2026: Release 1
 

@@ -11,7 +11,7 @@ Release 1 is live: `/prepare` works without a model. Release 2 adds live models.
 | Next | Waits for |
 | --- | --- |
 | The capability check: 16 requests, at most 3 credits | A fluent reader accepts its mixed line, and three listeners who know both languages |
-| Reading 20 sets of suggested lines: `npm run lines`, 20 requests, at most 1.438 credits | The owner's yes, then a person who reads them |
+| Reading 20 sets of suggested lines: `npm run lines`, 20 requests, at most 1.439 credits | The owner's yes, then a person who reads them |
 | Trying Release 2 with real models and a real voice, on this machine only | The owner's yes to a limit |
 | Merging Release 2 | Both of the above, and the owner's yes |
 
