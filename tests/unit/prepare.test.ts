@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { asText, buildCard, SUGGEST } from "@/features/prepare/card";
+import { asText, buildCard, comingUp, SUGGEST, whoAndWhen } from "@/features/prepare/card";
 import { COMMON_LINES, commonFor, HEADINGS } from "@/features/prepare/common";
 import { EXAMPLES, fromExample } from "@/features/prepare/examples";
 import { checkLines } from "@/features/prepare/lines";
 import { factUsed, pickNotes } from "@/features/prepare/notes";
 import { addAnswer, addLine, addTopic, choose, chosenOf, inLanguage, keepExchange, MAX_LINES, MAX_TICKED, reword, start, tick, ticked, withoutLine } from "@/features/prepare/preparation";
 import { refuse } from "@/features/prepare/refuse";
+import { settingsFor } from "@/features/prepare/talk";
 import { canHear } from "@/lib/speech";
 import { Preparation, Situation } from "@/schemas/prepare";
-import type { Judgement, Language } from "@/schemas";
+import { SessionSettings, type Judgement, type Language } from "@/schemas";
 
 const situation = (more: Partial<Situation> = {}): Situation => ({ who: "My manager", want: "The raise we agreed on in April", enough: null, dread: null, facts: ["We agreed in April to look at my pay", "Two people joined my team since then"], date: null, language: "en-IN", topic: "other", ...more });
 const answer = (text: string, more = {}) => ({ text, input: "text" as const, helped: false, ...more });
@@ -141,4 +142,28 @@ describe("lines a model suggests", () => {
   it.each([["an invented figure", "I can give you 12 percent."], ["an invented name", "You should ask Priya about that."], ["the wrong script", "इस साल पैसे नहीं हैं।"], ["a banned topic", "Are you getting married this year?"], ["advice to the person", "You should say that you deserve it."], ["the dreaded line again", "there is no budget"], ["something too short", "No."], ["something too long", "x ".repeat(90)]])("drop %s", (_, text) => expect(keep(text)).toEqual([]));
   it("drop doubles, and anything that isn't a list", () => { expect(keep(good, good.toUpperCase())).toHaveLength(1); for (const bad of [null, "x", {}, { lines: "x" }, { lines: [1, null, {}] }]) expect(checkLines(bad, s)).toEqual([]); });
   it("may use what the person wrote", () => expect(keep("Is that because two people joined in April?")).toHaveLength(1));
+});
+
+describe("asking for notes", () => {
+  const p = fromExample("raise", "hi-en", new Date("2026-12-26T09:00:00"));
+  it("sends what the person told us and the lines they ticked, and nothing else", () => {
+    const s = settingsFor(p, "We agreed in April to look at my pay, and I have the note.");
+    expect(SessionSettings.safeParse(s).success).toBe(true);
+    expect(s.own).toEqual({ who: p.situation.who, want: p.situation.want, facts: p.situation.facts, lines: ticked(p).map((l) => l.text) });
+    expect(s.characterId).toBe("own-a");
+  });
+  it("reads an English answer as English in a mixed conversation, and leaves the rest alone", () => {
+    expect(settingsFor(p, "We agreed in April, and I have the note.").inputLanguage).toBe("en-IN");
+    expect(settingsFor(p, "April में बात हुई थी। Date बता दीजिए?").inputLanguage).toBe("hi-en");
+    expect(settingsFor(p, "Mujhe salary mein thoda badlav chahiye.").inputLanguage).toBe("hi-en"); // our rules read English only, so they must not judge this
+  });
+});
+
+describe("coming up", () => {
+  it("puts days that have passed last, and says so in words", () => {
+    const of = (date: string | null) => ({ ...fromExample("raise", "en-IN"), situation: { ...fromExample("raise", "en-IN").situation, date } });
+    const [past, soon, none] = [of("2026-12-20"), of("2026-12-29"), of(null)];
+    expect(comingUp([past, none, soon], "2026-12-26")).toEqual([soon, none, past]);
+    expect(whoAndWhen(past, "2026-12-26")).toContain("was on Sunday");
+  });
 });

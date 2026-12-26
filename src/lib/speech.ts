@@ -38,3 +38,8 @@ export async function lineAudio(sessionId: string, node: ConversationNode, langu
   if (!known) await onMade({ id: crypto.randomUUID(), ...variant });
   return bytes;
 }
+
+/** A line that belongs to no conversation, such as one being rehearsed. It is fetched once and kept with its owner. */
+export async function sayLine(owner: string, line: Line, via: Via): Promise<ArrayBuffer> {
+  return (await (await getStore()).getAudio(audioKey(owner, line))) ?? (await speak(owner, line, via)).bytes;
+}

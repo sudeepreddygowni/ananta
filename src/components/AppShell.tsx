@@ -12,7 +12,7 @@ import s from "./AppShell.module.css";
 
 type Item = { href: string; label: string; icon: IconName; also?: RegExp };
 const NAV: { title: string; items: Item[] }[] = [
-  { title: "Practise", items: [{ href: "/scenarios", label: "Discover", icon: "discover" }, { href: "/sessions", label: "Your sessions", icon: "sessions", also: /^\/(simulation|review)\// }] },
+  { title: "Practise", items: [{ href: "/prepare", label: "Prepare", icon: "prepare" }, { href: "/scenarios", label: "Conversations", icon: "discover" }, { href: "/sessions", label: "Your sessions", icon: "sessions", also: /^\/(simulation|review)\// }] },
   { title: "Experiment", items: [{ href: "/lab", label: "Voice Lab", icon: "lab" }, { href: "/research", label: "Research", icon: "research" }] },
   { title: "System", items: [{ href: "/settings", label: "Settings", icon: "settings" }, { href: "/help", label: "Help and accessibility", icon: "help" }] },
 ];

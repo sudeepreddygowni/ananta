@@ -1,0 +1,49 @@
+.cardpage { display: grid; grid-template-columns: minmax(0, 760px) 212px; gap: 48px; justify-content: space-between; align-items: start; }
+.sheet { padding: 48px 52px 44px; background: #fffefb; border: 1px solid var(--edge); border-radius: 8px; box-shadow: 0 1px 2px rgb(17 17 17 / 0.04), 0 18px 40px -28px rgb(17 17 17 / 0.22); }
+.sheet > header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding-bottom: 22px; border-bottom: 1.5px solid var(--ink); }
+.sheet > header h2 { font-size: 30px; letter-spacing: -0.036em; }
+.sheet > header p { margin-top: 6px; color: var(--ink-2); }
+.sheet > header svg { width: 24px; height: 24px; flex: none; margin-top: 4px; }
+.part { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 6px 24px; padding: 17px 0; border-bottom: var(--line); }
+.part:last-child { border-bottom: 0; padding-bottom: 0; }
+.part > h3 { font-size: 14.5px; font-weight: 480; letter-spacing: 0; line-height: 1.5; color: var(--ink-2); }
+.part p { font-size: 17px; line-height: 1.45; }
+.part .big { font-size: 19px; line-height: 1.4; letter-spacing: -0.012em; }
+.part ul li { font-size: 16.5px; line-height: 1.45; }
+.part li + li { margin-top: 4px; }
+.if > h3 { grid-column: 1 / -1; font-size: 17px; font-weight: 540; color: var(--ink); letter-spacing: -0.015em; }
+.if dl { grid-column: 1 / -1; }
+.if dl > div { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; padding: 14px 0; border-top: var(--line); }
+.if dl > div:first-child { margin-top: 6px; }
+.if dl > div:last-child { padding-bottom: 0; }
+.if dt { font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.if dd { margin: 0; font-size: 17px; line-height: 1.45; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-top: 4px; font-size: 13.5px; line-height: 1.45; color: var(--ink-3); }
+.meta :is(a, button) { min-height: 26px; font-size: 13.5px; font-weight: 460; color: var(--ink-2); }
+.meta :is(a, button):hover { color: var(--cobalt); }
+.tools { position: sticky; top: 28px; display: grid; gap: 10px; }
+.tools > :is(button) { width: 100%; }
+.tools p { margin-top: 10px; }
+.tools textarea { grid-column: 1 / -1; max-height: 240px; font-size: 14px; }
+@media (max-width: 1239px) {
+  .cardpage { grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 720px; margin: 0 auto; }
+  .tools { position: static; order: -1; display: flex; flex-wrap: wrap; align-items: center; }
+  .tools > :is(button) { width: auto; }
+  .tools p { flex-basis: 100%; margin: 2px 0 0; }
+}
+@media (max-width: 1023px) { .meta :is(a, button) { min-height: 44px; } }
+@media (max-width: 639px) {
+  .sheet { padding: 26px 20px 24px; margin: 0 -4px; }
+  .sheet > header h2 { font-size: 25px; }
+  .part, .if dl > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .tools > button:first-child { flex: 1; }
+}
+@media print {
+  .noprint, .tools { display: none !important; }
+  .cardpage { display: block; max-width: none; }
+  .sheet { padding: 0; margin: 0; border: 0; box-shadow: none; background: none; }
+  .part { grid-template-columns: 110pt minmax(0, 1fr); padding: 9pt 0; }
+  .part p, .part .big, .part ul li, .if dd { font-size: 11.5pt; }
+  .if dt { font-size: 10.5pt; color: #333; }
+  .if dl > div { grid-template-columns: 150pt minmax(0, 1fr); gap: 16pt; padding: 8pt 0; break-inside: avoid; }
+}

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 /** One family: a 20-unit box, 1.5 lines, round ends. Decorative, so the words beside them carry the meaning. */
 const PATHS = {
   discover: <><circle cx="10" cy="10" r="7.25" /><path d="M12.9 7.1 11.3 11.3 7.1 12.9 8.7 8.7z" /></>,
+  prepare: <><path d="M16.9 8.4A7.25 7.25 0 1 1 13.4 3.6" /><path d="m7 9.5 3 3 7-7.75" /></>,
   sessions: <path d="M3 5.5h14M3 10h14M3 14.5h8" />,
   lab: <path d="M3 8.5v3M6.5 5.5v9M10 3v14M13.5 6.5v7M17 8.5v3" />,
   research: <><path d="M5 2.75h7l3.25 3.25v11.25H5z" /><path d="M7.75 9h4.75M7.75 12.5h4.75" /></>,

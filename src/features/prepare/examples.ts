@@ -1,5 +1,6 @@
 import type { Language } from "@/schemas";
 import type { Situation, Topic } from "@/schemas/prepare";
+import { todayIs } from "./card";
 import { addTopic, start } from "./preparation";
 
 /** Invented situations, so that somebody can try the whole thing before they write about their own. */
@@ -10,7 +11,7 @@ export const EXAMPLES: Example[] = [
   { id: "more-work", title: "Saying no to more work", note: "A senior colleague, tomorrow", days: 1, who: "A senior colleague", want: "To not take on the second report", enough: "To move the deadline by a week", facts: ["I already have two deadlines this week", "The first report took nine evenings"] },
 ];
 
-const day = (now: Date, add: number) => { const d = new Date(now); d.setDate(d.getDate() + add); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const day = (now: Date, add: number) => { const d = new Date(now); d.setDate(d.getDate() + add); return todayIs(d); };
 export const situationOf = (id: Example["id"], language: Language, now = new Date()): Situation => {
   const { who, want, enough, facts, days } = EXAMPLES.find((e) => e.id === id)!;
   return { who, want, enough, facts, dread: null, date: day(now, days), language, topic: id };
