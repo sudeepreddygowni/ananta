@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { FineIcon } from "@/components/icons";
-import { Button, ButtonLink } from "@/components/ui";
+import { Button, ButtonLink, Notice, SourceLabel } from "@/components/ui";
 import { htmlLang, languageName } from "@/features/languages/registry";
 import type { HardLine, Preparation, Situation } from "@/schemas/prepare";
 import { commonIn, HEADINGS, KIND } from "./common";
@@ -15,8 +15,8 @@ import s from "./Prepare.module.css";
 const MAX_FACTS = 5, PLAIN = "Please write it in a few plain words.";
 
 export function Prepare() {
-  const { p, change } = usePreparation(), { situation: at } = p, n = ticked(p).length, common = p.lines.some((l) => l.from === "common"), topic = HEADINGS.find((h) => h.id === at.topic);
-  const [picking, setPicking] = useState(false), choosing = picking || (!common && !topic);
+  const { p, change, live, suggest, finding, noLines } = usePreparation(), suggested = p.lines.some((l) => l.from === "suggested"), { situation: at } = p, n = ticked(p).length, common = p.lines.some((l) => l.from === "common"), topic = HEADINGS.find((h) => h.id === at.topic);
+  const [picking, setPicking] = useState(false), choosing = picking || (!common && !topic && (!live.on || (!!noLines && !suggested)));
   /** Checks what somebody wrote before it is kept. Returns what is wrong, or null. */
   const keep = (words: Partial<Situation>, f: (q: Preparation) => Preparation) => refuse({ ...at, ...words })?.message ?? (change(f) ? null : PLAIN);
   const situation = (words: Partial<Situation>) => keep(words, (q) => ({ ...q, situation: { ...q.situation, ...words } }));
@@ -34,11 +34,15 @@ export function Prepare() {
         </div>
       </section>
       <section aria-labelledby="hard" className={s.lines}>
-        <div className={s.head}><h2 id="hard">They might say</h2><TheySpeak value={at.language} onChange={(l) => change((q) => inLanguage(q, l))} /></div>
+        <div className={s.head}><h2 id="hard">They might say</h2><TheySpeak value={at.language} onChange={(l) => change((q) => inLanguage(q, l))} live={live.on} /></div>
         <p className={`${look.small} ${s.about}`}>Pick up to five to rehearse. These are guesses to practise with, not predictions.</p>
+        {live.on && <div className={s.suggest}>
+          {finding ? <p role="status">Thinking of lines for your situation. It can take half a minute.</p> : <Pill onClick={() => void suggest()}>{suggested ? "Suggest others" : "Suggest lines for me"}</Pill>}
+          {noLines && <Notice tone="error">{noLines}</Notice>}</div>}
+        {suggested && <p className={`${look.small} ${s.model}`}><SourceLabel source="live">Suggested</SourceLabel> Lines with this mark were written by a Sarvam model from what you told us. No person has checked them.</p>}
         {choosing ? <div className={s.topics} role="group" aria-labelledby="closest"><p id="closest" className={look.label}>Which is closest to yours?</p><div>
           {HEADINGS.map((h) => <Pill key={h.id} aria-pressed={at.topic === h.id} onClick={() => { change((q) => addTopic(q, h.id)); setPicking(false); }}>{h.label}</Pill>)}</div></div>
-          : <div className={`${look.small} ${s.topic}`}>{commonIn(at.topic, at.language) ? <span>Common lines for “{topic?.label}”, written by hand</span> : <span>Nobody has written common lines for this in {languageName(at.language)} yet. Add your own below.</span>}<Text onClick={() => setPicking(true)}>Change</Text></div>}
+          : !common && !topic ? <Text onClick={() => setPicking(true)}>Add common lines</Text> : <div className={`${look.small} ${s.topic}`}>{commonIn(at.topic, at.language) ? <span>Common lines for “{topic?.label}”, written by hand</span> : <span>Nobody has written common lines for this in {languageName(at.language)} yet. Add your own below.</span>}<Text onClick={() => setPicking(true)}>Change</Text></div>}
         {p.lines.length > 0 && <ul className={s.moments}>{p.lines.map((l) => <Moment key={l.id} l={l} full={n >= MAX_TICKED} />)}</ul>}
         {n >= MAX_TICKED && <p className={`${look.small} ${s.most}`} role="status">Five is the most. Untick one to swap it.</p>}
         {p.lines.length < MAX_LINES && <Add label="Another line they might say" hint="Add a line in their words" max={200} onAdd={(t) => (p.lines.some((l) => same(l.text, t)) ? "That line is already there." : keep({ dread: t }, (q) => addLine(q, t, "you")))} />}
@@ -62,6 +66,7 @@ function Moment({ l, full }: { l: HardLine; full: boolean }) {
       <input type="checkbox" id={id} checked={l.on} disabled={!l.on && full} onChange={(e) => { const on = e.target.checked; change((q) => tick(q, l.id, on)); }} />
       <label htmlFor={id} lang={lang}>{l.text}</label>
       <span className={s.kind}>{l.kind ? KIND[l.kind] : own ? "Yours" : ""}</span>
+      {l.from === "suggested" && <span className={s.gloss}>Suggested</span>}
       {l.means && <span className={s.gloss}>{l.means}</span>}
       {/* Answers belong to the words they were said to, so a line that has some keeps its words. */}
       {own && !l.answers.length && <span className={s.gloss}><Text onClick={() => setDraft(l.text)}>Change the words</Text><Text aria-label={`Remove: ${l.text}`} onClick={() => change((q) => withoutLine(q, l.id))}>Remove</Text></span>}

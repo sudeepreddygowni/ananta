@@ -59,6 +59,7 @@ The values are custom properties on `.look` in `Frame.module.css`. Shared button
 | Head | The person's own words as the title, who and when under it, then three tabs: Prepare, Rehearse, Take it with you |
 | Cobalt | One main button on a screen, the open tab, the tick on a finished line |
 | Chosen answer | An ink ring and "On your card". Not a colour alone |
+| Live AI | One strip under the tabs: the agreement, credits left, and leaving. It isn't there when live AI is closed to everyone. Suggested lines and AI voices are always marked |
 | The card | One sheet. It prints on one A4 page with no buttons, hints or empty parts |
 
 The conversation map is a dial (`src/features/graph/layout.ts`). Rings are turns and all touch where the conversation began, a branch leaves at an angle, and the arcs outside are the topics covered. It draws saved turns only and moves only when something changes.

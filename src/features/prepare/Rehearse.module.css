@@ -64,3 +64,18 @@
   .pop button { min-height: 44px; }
 }
 @media (max-width: 639px) { .player { padding: 14px; } .pair { grid-template-columns: minmax(0, 1fr); } .next > button, .next > a { width: 100%; } }
+.tool:disabled { color: var(--ink-3); background: none; }
+.surface[data-voice="recording"] { border-color: var(--alert); box-shadow: 0 0 0 1px var(--alert); }
+.meter { display: block; width: calc(100% - 36px); height: 56px; margin: 14px 18px 0; }
+.stop, .stop:hover { background: var(--alert); color: #fff; }
+.clock { padding-left: 8px; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.under { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.under select, .mother select { min-height: 36px; margin-left: 6px; padding: 0 8px; border: 1px solid var(--edge); border-radius: 10px; background: var(--panel); font-size: 14.5px; }
+.say { display: grid; gap: 8px; justify-items: start; font-size: 15px; }
+.help { margin-top: 12px; }
+.first { margin-top: 6px; }
+.mother { margin-top: 10px; padding: 14px 16px; border-radius: 16px; background: var(--wash); display: grid; gap: 8px; justify-items: start; }
+.mother > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.lastOne { margin-top: 8px; }
+@media (max-width: 1023px) { .under select, .mother select { min-height: 44px; } }
+@media (max-width: 639px) { .row { flex-wrap: wrap; } }

@@ -1,7 +1,7 @@
 import { newId } from "@/features/simulation/session";
 import { normalise } from "@/features/review/evidence";
-import type { Language, Speaker } from "@/schemas";
-import type { Answer, HardLine, Preparation, Situation, Topic } from "@/schemas/prepare";
+import type { Judgement, Language, Source, Speaker } from "@/schemas";
+import type { Answer, HardLine, LinesResponse, Preparation, Situation, Topic } from "@/schemas/prepare";
 import { commonFor } from "./common";
 
 /** Everything that changes a preparation. Each function takes one and returns the next, so nothing here loads, saves or asks. */
@@ -41,7 +41,18 @@ export function addTopic(p: Preparation, topic: Topic): Preparation {
 /** Lines the person wrote or answered stay as they are. Common ones are shown in the new language, where somebody has written them. */
 export function inLanguage(p: Preparation, language: Language): Preparation {
   const was = new Set(p.lines.flatMap((l) => (l.common && l.on ? [l.common] : []))), had = p.lines.some((l) => l.common);
-  return fill({ ...p, situation: { ...p.situation, language } }, (id, n) => (had ? was.has(id) && n < MAX_TICKED : n < FIRST));
+  const lines = p.lines.filter((l) => l.from !== "suggested" || l.answers.length); // the rest were in the other language
+  return fill({ ...p, lines, situation: { ...p.situation, language } }, (id, n) => (had ? was.has(id) && n < MAX_TICKED : n < FIRST));
+}
+/** Puts suggested lines after the person's own and before the common ones. The first time, three are ticked. What somebody wrote, answered or ticked among the suggestions stays. */
+export function addSuggested(p: Preparation, lines: LinesResponse["lines"]): Preparation {
+  const first = !p.lines.some((l) => l.from === "suggested"), stays = (l: HardLine) => l.answers.length > 0 || (l.from === "suggested" ? l.on : l.from !== "common");
+  const mine = p.lines.filter(stays), common = p.lines.filter((l) => l.from === "common" && !stays(l)).map((l) => (first ? { ...l, on: false } : l));
+  const fresh = lines.filter((x) => !mine.some((l) => same(l.text, x.text))).slice(0, MAX_LINES - mine.length);
+  let on = [...mine, ...common].filter((l) => l.on).length;
+  const made = fresh.map((x) => make(x.text, "suggested", first && on < FIRST && !!++on, { kind: x.kind }));
+  const own = mine.filter((l) => l.from === "you"), rest = mine.filter((l) => l.from !== "you"), all = [...own, ...rest, ...made];
+  return withLines(p, [...all, ...common.filter((c) => !all.some((l) => same(l.text, c.text)))].slice(0, MAX_LINES));
 }
 export const tick = (p: Preparation, id: string, on: boolean): Preparation => (on && ticked(p).length >= MAX_TICKED ? p : onLine(p, id, (l) => ({ ...l, on })));
 export const reword = (p: Preparation, id: string, text: string): Preparation =>
@@ -57,16 +68,25 @@ export const setNotes = (p: Preparation, lineId: string, answerId: string, notes
   onLine(p, lineId, (l) => ({ ...l, answers: l.answers.map((a) => (a.id === answerId ? { ...a, ...notes } : a)) }));
 export const choose = (p: Preparation, lineId: string, answerId: string): Preparation => onLine(p, lineId, (l) => (l.answers.some((a) => a.id === answerId) ? { ...l, chosen: answerId } : l));
 
-export type Exchange = { sessionId: string; nodeId: string; they: string; you: string };
+export type Exchange = { sessionId: string; nodeId: string; they: string; you: string; input?: Answer["input"]; helped?: boolean; /** Notes from the conversation. They are kept, so nobody pays for them twice. */ judgements?: Judgement[]; source?: Source };
+const LONGEST = 200;
+/** What fits on one line: the last sentences, because that is where the question usually is. */
+function shorten(text: string): string {
+  if (text.length <= LONGEST) return text;
+  let kept = "";
+  for (const one of text.split(/(?<=[.!?।])\s+/).reverse()) { const next = kept ? `${one} ${kept}` : one; if (next.length > LONGEST) break; kept = next; }
+  return kept || text.slice(-LONGEST).replace(/^\S*\s+/, "");
+}
 /** Keeps one exchange of a whole conversation, under a line or as a new one. The same exchange is kept once. */
 export function keepExchange(p: Preparation, x: Exchange, under: string | "new"): Preparation {
   const fromTalk = { sessionId: x.sessionId, nodeId: x.nodeId }, has = (l: HardLine) => l.answers.some((a) => a.fromTalk?.nodeId === x.nodeId && a.fromTalk.sessionId === x.sessionId);
   if (under !== "new" ? p.lines.some((l) => l.id === under && has(l)) : p.lines.some((l) => l.from === "conversation" && has(l))) return p;
-  const said: Said = { text: x.you, input: "text", helped: false, fromTalk };
+  const noted = x.judgements?.length ? { judgements: x.judgements, checked: "done" as const, source: x.source ?? null } : {}, they = shorten(x.they);
+  const said: Said = { text: x.you, input: x.input ?? "text", helped: x.helped ?? false, fromTalk, ...noted };
   if (under !== "new") return addAnswer(p, under, said);
-  const known = p.lines.find((l) => same(l.text, x.they));
+  const known = p.lines.find((l) => same(l.text, they));
   if (known) return addAnswer(p, known.id, said);
   if (p.lines.length >= MAX_LINES) return p;
-  const line = make(x.they, "conversation", ticked(p).length < MOST_TICKED);
+  const line = make(they, "conversation", ticked(p).length < MOST_TICKED);
   return addAnswer(withLines(p, [...p.lines, line]), line.id, said);
 }

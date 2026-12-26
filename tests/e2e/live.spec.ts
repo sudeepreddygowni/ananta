@@ -1,32 +1,7 @@
-import type { Page, Route } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { encodeWav } from "../../src/lib/wav";
 import { expect, lines, saved, test } from "./app";
+import { closed, open, pretend } from "./pretend";
 
-/**
- * How the pages behave in a live conversation. The server in these tests can never go live, so its answers are written here.
- * This checks the screens only. It says nothing about any Sarvam model.
- */
-const open = { available: true, active: true, expiresAt: "2030-01-01T10:00:00.000Z", kind: "demo", creditsLeft: 30 };
-const closed = { available: true, active: false, expiresAt: null, kind: null, creditsLeft: null };
-const wav = Buffer.from(encodeWav(Float32Array.from({ length: 8000 }, (_, i) => Math.sin(i / 9) * 0.3), 16000));
-const refuse = (r: Route, status: number, code: string, message: string) => r.fulfill({ status, json: { error: { code, message, retryable: false, requestId: "x" } } });
-
-async function pretend(page: Page) {
-  const seen: { path: string; headers: Record<string, string>; body: string | null }[] = [], state = { access: closed as object, ended: false };
-  const live = (path: string, answer: (r: Route) => Promise<void>) => page.route(`**/api/${path}*`, async (r) => {
-    seen.push({ path, headers: r.request().headers(), body: path === "transcribe" ? null : r.request().postData() });
-    if (r.request().headers()["x-ananta-mode"] !== "live") return r.fallback();
-    if (state.ended) return refuse(r, 401, "unauthorised", "Your access has ended.");
-    return answer(r);
-  });
-  await page.route("**/api/access", async (r) => { const m = r.request().method(); if (m === "POST") { if (JSON.parse(r.request().postData()!).code !== "the-right-code") return refuse(r, 401, "unauthorised", "No."); state.access = open; state.ended = false; } if (m === "DELETE") state.access = closed; return r.fulfill({ json: state.access }); });
-  await live("capabilities", (r) => r.fulfill({ json: { source: "live", voices: [{ key: "stable", label: "Bulbul", note: "n", controls: [] }, { key: "latest", label: "The latest checkpoint of Sarvam's TTS model", note: "n", controls: [], languages: ["en-IN", "te-IN"] }] } }));
-  await live("speech", (r) => r.fulfill({ body: wav, contentType: "audio/wav", headers: { "x-ananta-source": "live", "x-ananta-voice": JSON.parse(r.request().postData()!).voice, "x-ananta-cost": "100" } }));
-  await live("turn", (r) => { const b = JSON.parse(r.request().postData()!); return r.fulfill({ headers: { "x-ananta-cost": "40" }, json: { source: "live", character: { text: "சரி. நீங்கள் என்ன செய்தீர்கள்?", delivery: "warm" }, state: { ...b.state, turn: b.state.turn + 1, phase: "probe" } } }); });
-  await live("assess", (r) => r.fulfill({ json: { source: "live", judgements: [] } }));
-  return { seen, state };
-}
 test.use({ allow: ["Failed to load resource"] });
 
 test("L1 a live conversation: a code, consent, a language only a model can speak, and every call marked", async ({ page }) => {
@@ -100,5 +75,5 @@ for (const width of [320, 1440]) test(`L4 live screens fit and pass axe at ${wid
   await page.goto("/lab?tab=compare"); await expect(page.getByText(/About [\d.]+ credits for both clips/)).toBeVisible(); await check("lab"); await page.goto("/lab"); await expect(page.getByRole("button", { name: "Generate speech" })).toBeEnabled(); await check("studio");
   if (width === 320) await page.getByRole("button", { name: "Settings" }).click(); await expect(page.getByRole("combobox", { name: "Sound source" })).toHaveValue("live"); await check("studio-settings");
   await page.goto("/scenarios/interview"); await page.getByRole("checkbox", { name: /I agree/ }).check(); await page.getByRole("button", { name: "Begin conversation" }).click();
-  await page.getByRole("textbox", { name: "Your reply" }).fill("I rewrote it."); await page.getByRole("button", { name: "Send" }).click(); await expect(lines(page)).toHaveCount(2); await check("simulation");
+  await page.getByRole("textbox", { name: "Your reply" }).fill("I rewrote it."); await page.getByRole("button", { name: "Send" }).click(); await expect(lines(page)).toHaveCount(2); await expect(page.getByRole("button", { name: "Speak your reply" })).toBeEnabled(); /* not halfway between greyed out and ready */ await check("simulation");
 });

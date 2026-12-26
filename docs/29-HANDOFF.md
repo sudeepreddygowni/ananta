@@ -1,17 +1,19 @@
 # 29. Handoff
 
-**Updated:** 26 December 2026, with the Voice Lab release. **Phase:** everything free is ready for the listening study, and it waits for the owner's private review. The study's pilot clips are made. Translation, interviews about your own work and spoken descriptions work on fixtures and have answered their first real requests. **Credits:** 80.34 spent, 1,019.66 left, read from the dashboard. See [20](20-CREDIT-MANAGEMENT.md).
+**Updated:** 26 December 2026, with Release 1 of Prepare. **Phase:** everything free is ready for the listening study, and it waits for the owner's private review. The study's pilot clips are made. Translation, interviews about your own work and spoken descriptions work on fixtures and have answered their first real requests. **Credits:** 80.34 spent, 1,019.66 left, read from the dashboard. See [20](20-CREDIT-MANAGEMENT.md).
 
 **What is done and what is left:** [33](33-PRODUCT-READINESS-AUDIT.md).
 
 ## In progress: Prepare
 
-Release 1 is approved for production: `/prepare` works without a model. Release 2 is built on its own branch, `prepare-live`, and isn't approved to merge. What was built and decided is in the [build log](28-BUILD-LOG.md). The plan is kept privately on the owner's machine.
+Release 1 is live: `/prepare` works without a model. Release 2 adds live models. It is built and tested with stand-ins on the branch `prepare-live`, has sent no request, and isn't approved to merge. What was built and decided is in the [build log](28-BUILD-LOG.md). The plan is kept privately on the owner's machine.
 
 | Next | Waits for |
 | --- | --- |
 | The capability check: 16 requests, at most 3 credits | A fluent reader accepts its mixed line, and three listeners who know both languages |
-| Release 2: lines about the person's own situation, speaking an answer, and practising the whole conversation with those lines | Building, with stand-ins. Then a manifest and the owner's yes for each paid batch. Live models run on this machine only |
+| Reading 20 sets of suggested lines: `npm run lines`, 20 requests, at most 1.438 credits | The owner's yes, then a person who reads them |
+| Trying Release 2 with real models and a real voice, on this machine only | The owner's yes to a limit |
+| Merging Release 2 | Both of the above, and the owner's yes |
 
 ## State
 
@@ -19,8 +21,8 @@ Release 1 is approved for production: `/prepare` works without a model. Release 
 | --- | --- |
 | Repository | https://github.com/sudeepreddygowni/ananta, public, branch `main` |
 | Live site | https://ananta-two.vercel.app, mock mode, with prerecorded Bulbul voices |
-| Stable release | The new Voice Lab: the merge of `voice-lab-redesign` into `main` |
-| Roll back to | `2dcf924`, Phase 07 |
+| Stable release | Release 1 of Prepare, `52429c0` |
+| Roll back to | `814b3f6`, the Voice Lab |
 | Deployment | Automatic on every push to `main`, without waiting for CI ([22](22-DEPLOYMENT-PLAN.md)) |
 | What is verified | [31](31-COMPLETION-MATRIX.md) |
 
@@ -107,6 +109,7 @@ Use Chrome. Press Ctrl+C in the first terminal to stop, or run `npm run live -- 
 | Languages, hints, feedback wording | 30 |
 | Voice Lab | 16, 18, then `src/features/lab/Lab.tsx` |
 | Listening study | 16, 17, then `src/features/lab/{questionnaire,corpus,analysis}.ts` |
+| Prepare | 12, then `src/features/prepare/`, `src/server/linesRoute.ts` |
 | Your own work, translation | 05, 06, 19, then `src/features/profile/` and `src/server/documentRoutes.ts` |
 | A new scenario | `src/features/scenarios/more.ts` and `samplesMore.ts`, then `npm run record` |
 | Tests, release | 21, 22, 19 |

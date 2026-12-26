@@ -8,7 +8,7 @@ import { LANGUAGE_CODES, languageName, sampledIn } from "@/features/languages/re
 import { useAccess } from "@/features/live/useAccess";
 import { useEarlier, when } from "@/features/sessions/useEarlier";
 import type { ScenarioId } from "@/schemas";
-import { CATALOGUE, characterOf, SCENARIOS } from "./data";
+import { CATALOGUE, nameOf, SCENARIOS, titleOf } from "./data";
 import { RULES } from "./rules";
 import s from "./Discover.module.css";
 
@@ -44,7 +44,7 @@ export function Discover() {
       </div>
       {last && (
         <Link href={`/simulation/${last.session.id}`} className={s.resume}>
-          <span className={s.resumeName}>Carry on: {SCENARIOS[last.session.scenarioId].title} with {characterOf(last.session.scenarioId, last.session.characterId).name}</span>
+          <span className={s.resumeName}>Carry on: {titleOf(last.session)} with {nameOf(last.session).name}</span>
           <span className={s.resumeLine}>{last.line}</span><time className="data" dateTime={last.session.updatedAt}>{when(last.session.updatedAt)}</time><Icon name="arrow" />
         </Link>
       )}

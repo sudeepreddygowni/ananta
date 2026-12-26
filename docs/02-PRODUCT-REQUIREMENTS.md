@@ -33,7 +33,8 @@ The tests below run **on fixtures and recorded voices**. Verified means the crit
 | P1-8 Translate one line | Verified on fixtures | P6, P7, `ecosystem.test.ts`. Six real translations: one changed the meaning badly ([record](../experiments/integration/2026-12-25-products.md)) |
 | P1-9 Interview about your own work, from a CV | Verified on fixtures | P1, P2, P5, P10, P11, `documentFile.test.ts`, `profile.test.ts`. Four invented CVs were read for real ([record](../experiments/integration/2026-12-25-products.md)). No real person's |
 | P1-10 The same without a CV, spoken or typed | Verified on fixtures | P3, P4, `profile.test.ts`. Three short recordings were sorted for real ([record](../experiments/integration/2026-12-25-products.md)) |
-| P0-22 Prepare for your own conversation | Verified on fixtures and recorded voices | E50 to E61 in `prepare.spec.ts`, `prepare.test.ts` (unit and storage). On the branch `prepare-2.0`, not released. No person outside the project has used it |
+| P0-22 Prepare for your own conversation | Verified on fixtures and recorded voices | E50 to E61 in `prepare.spec.ts`, `prepare.test.ts` (unit and storage). Released on 26 December 2026. No person outside the project has used it |
+| P0-23 Prepare with live models | Implemented. Tested with stand-in answers only: no request was sent | P1 to P11 in `prepare-live.spec.ts`, `tests/server/prepare.test.ts`, `own.test.ts`. On the branch `prepare-live`, not merged |
 | P1-1 | Verified | U5, E6 |
 | P1-2 | Not built | |
 | P1-3 | Implemented | U8 passes. Needs real probabilities |
@@ -63,6 +64,7 @@ The tests below run **on fixtures and recorded voices**. Verified means the crit
 | P0-16 | Help with an answer | Suggestions are never sent for the person, contain no invented fact, and leave a marked gap where one is needed |
 | P0-17 | A useful end | The review names what worked, what to work on and one next exercise, each tied to a turn, with no overall score |
 | P0-22 | Prepare for your own conversation | A person describes it, picks lines, answers and compares, and gets a one-page card, by keyboard and on a phone, with no model, and nothing kept outside the browser. A line with no recording stays silent and says why. Notes quote the answer |
+| P0-23 | Prepare with live models | On the owner's machine, after agreeing, a person gets lines from their own words, hears a line, speaks an answer and checks it, gets notes and help, practises the whole conversation, and keeps what they choose. A failed step says why, keeps their words, and never turns into sample output |
 | P0-18 | Live conversations | A code and a clear consent are needed; every call is marked live; when access ends the reply is kept and nothing turns into a fixture |
 
 ## P1: competitive strength, after P0 is verified
