@@ -30,6 +30,7 @@ People prepare for interviews and pay talks by reading advice or rehearsing in t
 
 | Area | What you can do |
 | --- | --- |
+| Prepare | Describe a conversation that is coming, pick the lines you dread, hear the recorded ones, answer, compare two answers, and print one page to take with you. Kept in your browser. It uses no model yet: common lines are written by hand and notes come from fixed rules |
 | Scenarios | Eleven conversations in six groups: career, negotiation, education, business, everyday and public speaking. Two characters each and three levels of difficulty. The job interview and the salary offer have samples in English, Hindi, Telugu and Hindi and English mixed. The other nine have an English sample, and need a live model for other languages |
 | Voices | Real Bulbul speakers, one female and one male, named on the page. The sample has a male voice for three conversations. The rest say that they have no recording |
 | Modes | Guided gives a hint at every turn, Practice helps when you ask, Challenge asks harder questions and gives no help |

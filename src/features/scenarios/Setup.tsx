@@ -126,7 +126,7 @@ export function Setup({ scenarioId }: { scenarioId: ScenarioId }) {
               <label className={s.agree}><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} /><span>I agree to send my replies to Sarvam AI</span></label>
             </>
           ) : (
-            <div className={s.consent}><SourceLabel>Fixture</SourceLabel><p>A sample conversation that follows fixed rules. {mine ? "Its lines are made from your own words, so they have no recorded voice." : "The voices are real speech, recorded earlier with Sarvam's Bulbul."} Nothing goes to an AI provider.</p>
+            <div className={s.consent}><SourceLabel>Sample</SourceLabel><p>This conversation follows fixed rules. {mine ? "Its lines are made from your own words, so they have no recorded voice." : "The voices are real speech, recorded earlier with Sarvam's Bulbul."} Nothing goes to an AI provider.</p>
               <details><summary>If you speak your replies</summary><p>Your browser asks before it turns the microphone on. In the sample, the recording is checked and dropped, not transcribed. You can always type instead. Your conversation is saved only in this browser.</p></details></div>
           )}
           <MicCheck />

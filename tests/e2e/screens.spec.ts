@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { begin, expect, review, say, test } from "./app";
 
 const SIZES = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]] as const;
-const PAGES = ["/", "/scenarios", "/scenarios/interview", "/scenarios/pitch", "/sessions", "/settings", "/help", "/lab", "/lab?tab=compare", "/lab?tab=listen", "/lab?tab=results", "/lab/study", "/research"];
+const PAGES = ["/", "/prepare", "/scenarios", "/scenarios/interview", "/scenarios/pitch", "/sessions", "/settings", "/help", "/lab", "/lab?tab=compare", "/lab?tab=listen", "/lab?tab=results", "/lab/study", "/research"];
 
 const fits = async (page: Page, where: string) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${where} scrolls sideways`).toBeLessThanOrEqual(0);
 const axe = async (page: Page, where: string) => {
@@ -126,7 +126,7 @@ test("without WebGL the artwork becomes a still picture and nothing breaks", asy
   await page.addInitScript(() => { const o = HTMLCanvasElement.prototype.getContext as (...a: unknown[]) => unknown; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...a: unknown[]) { return a[0] === "webgl2" ? null : o.apply(this, a); } as never; });
   await page.goto("/");
   await expect.poll(() => blue(page, "canvas")).toBeGreaterThan(5000);
-  await expect(page.getByRole("link", { name: "Start a conversation" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Start a conversation" })).toHaveAttribute("href", "/prepare");
 });
 
 test("the conversation map answers to pointer, keyboard and list", async ({ page }) => {

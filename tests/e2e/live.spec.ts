@@ -44,7 +44,7 @@ test("L1 a live conversation: a code, consent, a language only a model can speak
   await expect(lines(page).first().locator("blockquote")).toHaveAttribute("lang", "ta-IN");
   await page.getByRole("textbox", { name: "Your reply" }).fill("நான் அதை மீண்டும் எழுதினேன்."); await page.getByRole("button", { name: "Send" }).click();
   await expect(lines(page).last()).toContainText("நீங்கள் என்ன செய்தீர்கள்");
-  await expect(page.getByText("Fixture")).toHaveCount(0); await expect(page.getByText("Live", { exact: true }).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText("Sample")).toHaveCount(0); await expect(page.getByText("Live", { exact: true }).filter({ visible: true }).first()).toBeVisible();
   const calls = seen.filter((c) => c.path !== "capabilities"), { nodes, sessions } = await saved(page);
   expect(calls.length).toBeGreaterThanOrEqual(3);
   for (const c of calls) expect(c.headers).toMatchObject({ "x-ananta-mode": "live", "x-ananta-conversation": (sessions[0] as { id: string }).id, "idempotency-key": expect.stringMatching(/^[\w-]{8,80}$/) });

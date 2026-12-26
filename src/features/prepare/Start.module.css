@@ -1,0 +1,29 @@
+.start { display: grid; grid-template-columns: minmax(0, 580px) 300px; gap: 72px; justify-content: center; padding-top: 28px; }
+.start h1 { font-size: clamp(32px, 3.4vw, 44px); letter-spacing: -0.04em; }
+.lead { margin-top: 14px; max-width: 30em; font-size: 18px; color: var(--ink-2); }
+.ask { margin-top: 28px; }
+.ask label { display: block; margin-bottom: 8px; font-weight: 540; font-size: 16.5px; letter-spacing: -0.01em; }
+.line { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: 20px; }
+.send { margin-top: 32px; }
+.send p { flex: 1 1 15em; }
+.refused { margin-top: 24px; }
+.start aside { padding-top: 96px; }
+.start aside h2 { font-size: 14px; letter-spacing: 0; line-height: 1.35; }
+.example { display: block; width: 100%; margin-top: 12px; padding: 16px 18px; border: 1px solid var(--edge); border-radius: 20px; background: var(--panel); }
+.example:hover { border-color: #b9b7ad; }
+.example b { display: block; font-weight: 540; line-height: 1.35; }
+.example span { display: block; margin-top: 3px; font-size: 14.5px; color: var(--ink-2); }
+.coming { margin-top: 28px; }
+.coming h2 { font-size: 16.5px; letter-spacing: -0.01em; }
+.coming ul { margin-top: 10px; display: grid; gap: 8px; }
+.coming li { display: flex; align-items: center; gap: 4px 14px; padding: 12px 10px 12px 18px; border-radius: 16px; background: var(--tint); }
+.coming a { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 14px; color: inherit; text-decoration: none; }
+.coming a > span { flex: 1; min-width: 0; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
+.coming b { display: block; font-size: 16px; font-weight: 540; line-height: 1.35; color: var(--ink); }
+.coming i { font-style: normal; white-space: nowrap; }
+.coming u { order: 1; font-size: 14.5px; font-weight: 540; text-decoration-thickness: 1px; text-underline-offset: 0.25em; color: var(--cobalt); }
+.coming a:hover u { color: var(--ink); }
+.coming button { padding: 0 8px; color: var(--ink-2); }
+@media (max-width: 1239px) { .start { gap: 48px; } }
+@media (max-width: 1099px) { .start { grid-template-columns: minmax(0, 580px); gap: 40px; padding-top: 6px; } .start aside { padding-top: 0; } }
+@media (max-width: 639px) { .coming li { align-items: flex-end; } .coming a { flex-direction: column; align-items: flex-start; gap: 6px; } .coming u, .coming button { min-height: 32px; display: inline-flex; align-items: center; } .start h1 { font-size: 32px; } .lead { font-size: 17px; } .send > button { width: 100%; } .send p { flex-basis: 100%; } }

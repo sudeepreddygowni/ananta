@@ -28,7 +28,7 @@ export function Another({ session, node, parent, explainIn }: { session: Session
       {problem && <Notice tone="error">{problem}</Notice>}
       {help && (
         <>
-          <p className={s.note}><SourceLabel source={help.source}>{live ? "Written by a model" : "Fixture help"}</SourceLabel> The [brackets] are facts only you know.</p>
+          <p className={s.note}><SourceLabel source={help.source}>{live ? "Written by a model" : "Sample help"}</SourceLabel> The [brackets] are facts only you know.</p>
           <ul className={s.ways}>
             {help.rewrites.map((x) => <li key={x.kind}><h3>{x.kind === "simpler" ? "Your words, simpler" : "Your words, more professional"}</h3><p lang={mine}>{x.text}</p></li>)}
             {help.suggestions.map((x) => <li key={x.id}><h3 lang={lang}>{x.approach}</h3><p lang={mine}>{x.text}</p><p className={s.note} lang={lang}>{x.why}</p></li>)}

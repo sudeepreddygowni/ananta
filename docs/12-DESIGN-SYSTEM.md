@@ -25,7 +25,7 @@ The logo is the **Horizon mark**, chosen by the owner. Do not redraw it, add ver
 | `--cobalt` | `#1535FF` | The active thing, primary action, focus | 6.2 (5.1 on stone) |
 | `--deep` | `#101B70` | The other branch in comparisons | 13.1 |
 | `--alert` | `#B3261E` | Errors, recording | 5.8 |
-| `--caution` | `#8A4B00` | Fixture label, "Unclear" | 6.0 |
+| `--caution` | `#8A4B00` | Sample label, "Unclear" | 6.0 |
 
 Cobalt means "active" and nothing else. Colour never carries meaning alone: branches also differ by line style (solid, dashed) and label (A, B). Light theme only in the MVP.
 
@@ -51,6 +51,15 @@ Workspace tokens: `--surface`, `--wash` (hover, sidebar), `--tint` (your own wor
 | Listening pages | The same look with no menu and no strip (`Sheet.tsx`), so nothing distracts or hints at a voice |
 
 The values are custom properties on `.look` in `Frame.module.css`. Shared buttons read them, with the older look as the fallback, so other pages did not change.
+
+**Prepare** has a look approved from a prototype on 26 December 2026 (`src/features/prepare/look.module.css`). It sits inside `AppShell` and borrows the Voice Lab's controls.
+
+| Part | Rule |
+| --- | --- |
+| Head | The person's own words as the title, who and when under it, then three tabs: Prepare, Rehearse, Take it with you |
+| Cobalt | One main button on a screen, the open tab, the tick on a finished line |
+| Chosen answer | An ink ring and "On your card". Not a colour alone |
+| The card | One sheet. It prints on one A4 page with no buttons, hints or empty parts |
 
 The conversation map is a dial (`src/features/graph/layout.ts`). Rings are turns and all touch where the conversation began, a branch leaves at an angle, and the arcs outside are the topics covered. It draws saved turns only and moves only when something changes.
 
@@ -89,7 +98,7 @@ The conversation map is a dial (`src/features/graph/layout.ts`). Rings are turns
 | Map point | current, on path, other branch, open fork |
 | Status line | waiting, speaking, recording, transcribing, thinking, looking back, branching, problem, finished |
 | Judgement row | clear, unclear, dropped (not rendered) |
-| Source label | Fixture, Live, Latest voice |
+| Source label | Sample, Live, Latest voice |
 | Field, select, segmented control | rest, focus, error, disabled |
 | Notice | info, error with an action |
 

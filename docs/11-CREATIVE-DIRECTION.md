@@ -22,7 +22,7 @@ The landing page has three drawings that tell one story:
 | Answer it twice | One bundle of threads that parts in two | The question, both answers, both replies and both figures come from the sample conversation |
 | Nothing you say is lost | The conversation map, drawn with the same threads | Every point, link, figure and outcome. A link is thicker when more endings lie beyond it |
 
-The sample is a 21-turn conversation produced by the app's own engine, and it carries the Fixture label.
+The sample is a 21-turn conversation produced by the app's own engine, and it carries the Sample label.
 
 ## The signature moment
 

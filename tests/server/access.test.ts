@@ -11,7 +11,7 @@ describe("live configuration fails closed", () => {
     expect(liveConfig(env)).toMatchObject({ ready: true, config: { limits: { globalMilli: 50_000, conversationMilli: 15_000 } } });
   });
   it.each(Object.keys(env))("is off without %s", (name) => expect(liveConfig({ ...env, [name]: undefined })).toEqual({ ready: false, missing: [name] }));
-  it.each([["ANANTA_LIVE_ENABLED", "yes"], ["ANANTA_SESSION_SECRET", "short"], ["ANANTA_DEMO_CODE", "1234"], ["ANANTA_GLOBAL_BUDGET_CREDITS", "-1"], ["ANANTA_GLOBAL_BUDGET_CREDITS", "lots"], ["ANANTA_GLOBAL_BUDGET_CREDITS", "801"], ["ANANTA_SESSION_BUDGET_CREDITS", "0"]])("refuses %s=%s", (name, value) =>
+  it.each([["ANANTA_LIVE_ENABLED", "yes"], ["ANANTA_SESSION_SECRET", "short"], ["ANANTA_DEMO_CODE", "1234"], ["ANANTA_GLOBAL_BUDGET_CREDITS", "-1"], ["ANANTA_GLOBAL_BUDGET_CREDITS", "lots"], ["ANANTA_GLOBAL_BUDGET_CREDITS", "241"], ["ANANTA_SESSION_BUDGET_CREDITS", "0"]])("refuses %s=%s", (name, value) =>
     expect(liveConfig({ ...env, [name]: value })).toEqual({ ready: false, missing: [name] }));
 });
 

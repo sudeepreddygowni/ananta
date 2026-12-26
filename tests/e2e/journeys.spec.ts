@@ -33,7 +33,7 @@ test("E2 an interview runs to its end and can be reviewed @phone", async ({ page
   await say(page, "Next time I would involve the support team earlier, because they found the hardest cases.");
   await page.getByRole("link", { name: "Review this conversation" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("You covered all 4 topics in 4 turns.");
-  await expect(page.getByText("Fixture feedback")).toBeVisible();
+  await expect(page.getByText("Sample feedback")).toBeVisible();
 });
 
 test("E3 refusing the microphone leaves typing usable", async ({ page }) => {
@@ -66,7 +66,7 @@ test("E4 a recording becomes an editable transcript that is marked as a fixture"
   await page.getByRole("button", { name: "Stop recording" }).click();
   const reply = page.getByRole("textbox", { name: "Your reply" });
   await expect(reply).not.toHaveValue("");
-  await expect(page.getByText("Fixture transcript")).toBeVisible();
+  await expect(page.getByText("Sample transcript")).toBeVisible();
   const heard = await reply.inputValue();
   // The person can hear their own recording until it is sent. It is never saved.
   const hear = page.getByRole("button", { name: /^(Play|Pause) your recording/ });
@@ -211,9 +211,9 @@ test("E8 export opens as JSON, and a deleted conversation is gone with its audio
 });
 
 test("E9 every screen that shows fixture content says so", async ({ page }) => {
-  await page.goto("/scenarios/offer"); await expect(page.getByText("Fixture", { exact: true })).toBeVisible();
+  await page.goto("/scenarios/offer"); await expect(page.getByText("Sample", { exact: true })).toBeVisible();
   await begin(page, "offer", "हिन्दी Hindi"); await say(page, "पुणे में ऐसी भूमिका के लिए बाज़ार दर 10.5 लाख है।");
-  await expect(page.getByText("Fixture", { exact: true }).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText("Sample", { exact: true }).filter({ visible: true }).first()).toBeVisible();
   await page.goto("/lab"); await expect(page.getByText("Prerecorded", { exact: true })).toBeVisible();
 });
 

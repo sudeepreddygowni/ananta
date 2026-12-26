@@ -1,8 +1,9 @@
 import type { ScenarioId } from "@/schemas";
+import type { TalkId } from "@/features/scenarios/rules";
 import { sentences } from "./analyse";
 
 /** The sample version of the scenarios in more.ts: English only, written by hand, and followed by fixed rules. Other languages need a live model. */
-export type TalkId = Exclude<ScenarioId, "interview" | "offer">;
+export type { TalkId };
 export type Topic = {
   /** What counts as covering it. */ says: RegExp;
   /** The question that opens it. Absent for the first, which the opening line asks. */ ask?: string;
@@ -191,7 +192,7 @@ export const TALKS: Record<TalkId, Talk> = {
   },
 };
 
-export const isTalk = (id: ScenarioId): id is TalkId => id !== "interview" && id !== "offer";
+export const isTalk = (id: ScenarioId): id is TalkId => id !== "interview" && id !== "offer" && id !== "own";
 /** Which open topics a reply covers: at most two, and never two from one sentence. */
 export function heardIn(id: TalkId, reply: string, open: readonly string[], all: readonly string[], fewest: number): string[] {
   const found: string[] = [], words = reply.trim().split(/\s+/).length;

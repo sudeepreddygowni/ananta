@@ -47,10 +47,10 @@ export function Settings() {
       </section>
       <section className={p.section}>
         <h2>Your data</h2>
-        <div className={p.rows}><div><div><h3>Delete everything</h3><p>Conversations, translations, recordings, the details you gave for an interview, Voice Lab comparisons and listening tests.</p></div><Button kind="danger" onClick={() => setAsking(true)} style={{ justifySelf: "start" }}>Delete everything</Button></div></div>
+        <div className={p.rows}><div><div><h3>Delete everything</h3><p>Preparations and their cards, conversations, translations, recordings, the details you gave for an interview, Voice Lab comparisons and listening tests.</p></div><Button kind="danger" onClick={() => setAsking(true)} style={{ justifySelf: "start" }}>Delete everything</Button></div></div>
         {note && <Notice tone={note.bad ? "error" : "info"}>{note.text}</Notice>}
       </section>
-      <Confirm open={asking} title="Delete everything in this browser?" confirm="Delete it all" onConfirm={() => void erase()} onClose={() => setAsking(false)}><p>Every conversation, branch, recording, detail about you, comparison and listening test will be removed. There is no other copy.</p></Confirm>
+      <Confirm open={asking} title="Delete everything in this browser?" confirm="Delete it all" onConfirm={() => void erase()} onClose={() => setAsking(false)}><p>Every preparation, conversation, branch, recording, detail about you, comparison and listening test will be removed. There is no other copy.</p></Confirm>
     </main>
   );
 }

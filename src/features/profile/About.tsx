@@ -107,7 +107,7 @@ export function About({ live, documents, language, speaks, characterId, difficul
       {!busy && waiting && <Notice action={<Button kind="secondary" disabled={!may} onClick={() => void work("Reading your file", () => collect(waiting))}>Check again</Button>}>Your file is still being read. Checking again costs nothing.</Notice>}
       {problem && <Notice tone="error">{problem}</Notice>}
       {!busy && note && <p role="status" className={s.busy}>{note}</p>}
-      {example && <p className={s.note}><SourceLabel>Fixture</SourceLabel> {example === "file" ? "These details are an invented example, not from your file." : "These words are an invented example, not what you said."} Change them to your own.</p>}
+      {example && <p className={s.note}><SourceLabel>Sample</SourceLabel> {example === "file" ? "These details are an invented example, not from your file." : "These words are an invented example, not what you said."} Change them to your own.</p>}
       {heard && <details className={s.heard}><summary>What was heard</summary><p lang={htmlLang(speaks)}>{heard}</p></details>}
 
       {rows.length > 0 && (
@@ -142,7 +142,7 @@ export function About({ live, documents, language, speaks, characterId, difficul
 
       {written && (
         <div className={s.ready} role="status">
-          <p><b>{first} has {written.plan.questions.length} questions for you.</b> <SourceLabel source={written.source}>{written.source === "live" ? "Written by a model" : "Fixture questions"}</SourceLabel></p>
+          <p><b>{first} has {written.plan.questions.length} questions for you.</b> <SourceLabel source={written.source}>{written.source === "live" ? "Written by a model" : "Sample questions"}</SourceLabel></p>
           {written.plan.requirements.length > 0 && <><p>Your review will look for these needs of the job:</p><ul>{written.plan.requirements.map((r) => <li key={r.id}>{r.text}</li>)}</ul></>}
           <details><summary>See the questions first</summary><ol lang={htmlLang(written.plan.language)}>{written.plan.questions.map((q) => <li key={q.text}>{q.text}</li>)}</ol></details>
         </div>

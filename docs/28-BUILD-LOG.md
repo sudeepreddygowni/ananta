@@ -6,6 +6,8 @@ Newest first. Record facts only: what was done, the evidence, and what failed.
 
 | Date | Run | Estimated | Actual (dashboard) | Approved by |
 | --- | --- | --- | --- | --- |
+| 26 Dec 2026 | **Allocation changed:** 40 credits moved from the reserve to development. Development 165 (85.885 left), research 75 (72.48 left), reserve 860 | n/a | Nothing sent | Owner. Each paid batch still needs its own yes |
+| 26 Dec 2026 | Prepare, Phases 1 to 5, and a dry run of the capability check | 0 | Nothing sent | Not needed. The check, up to 16 requests and 3 credits, is approved once a fluent reader has accepted its mixed line |
 | 25 Dec 2026 | Phase 07, the private review and everything free for the study | 0 | Nothing sent | Not needed. 30 more clips, up to 7.036 credits, are approved once the owner has finished the review |
 | 25 Dec 2026 | **Dashboard read at about 20:44 IST** | n/a | **80.34 spent, 1,019.66 left** | n/a |
 | 25 Dec 2026 | Phase 06B, 24 requests: Mayura, Document AI, Dictate, planning, Prism and a comparison of two planners | At most 7.239 | 6.46 | Owner, 24 requests, up to 7.239 credits |
@@ -43,6 +45,43 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 | @playwright/test, @axe-core/playwright | Browser and accessibility tests |
 | @electric-sql/pglite | Development only: runs the real spending SQL in tests, and counts spending in a local file |
 | pg, with its types | Talks to a shared PostgreSQL. Plain, widely used, and works with Neon without tying the app to it |
+
+## 26 December 2026: Release 1
+
+**Approved by the owner:** publishing Release 1, the landing button to Prepare (D-13), "Sample" in place of "Fixture" (D-14), and moving 40 credits to development (D-08).
+
+- The landing button keeps its words and its look, and opens `/prepare`.
+- People now read "Sample". In data it stays `source: "fixture"`, so nothing that was saved changes.
+- The ceiling in the code went down from 800 credits to 240, the sum of what is approved.
+- **Checks are silent.** Chromium starts with `--mute-audio`. WebKit has no such switch, so the test fixture turns each clip's sound off as it starts. Position, length, seeking, volume and events are still the real ones. The app itself is unchanged. `tests/unit/silence.test.ts` keeps it so.
+- Correction: the message of commit `274857a` says that everything stays in the browser. An answer goes to our own server for its notes and isn't kept there. The page says so.
+
+## 26 December 2026: Prepare, on the branch `prepare-2.0`
+
+The owner approved a prototype and a plan, and work on a branch. Not merged, not released.
+
+- **New:** `/prepare`. Describe a conversation that is coming, pick the lines you dread, hear them, answer, compare, and take one page with you. Code in `src/features/prepare/`, stored beside listening tests in this browser, no new dependency.
+- **No model is called.** Common lines are written by hand. Notes come from the sample's fixed rules. Voices are the recordings we already had, matched by exact words, language and speaker.
+- **Research page corrected.** It said 0 of 36 clips and 0 credits. True: 6 of 36, and 2.52 credits counted. `research.test.ts` now ties the figures to the plan and to the real list.
+- **Checks:** 864 unit and integration tests, 132 browser tests in Chromium and an iPhone-sized WebKit, axe on every new page at six widths, types, lint, and the scan with history. Looked at by eye on a phone, a tablet and a desktop size, in English and with a Hindi line
+- **Not checked:** a person using it, real phones, Safari, Firefox, a screen reader, a real printer. Hindi and Telugu wording is still unread by a fluent person.
+
+| Decided while building | Why |
+| --- | --- |
+| No new recordings. A line without one is shown, silent, with the reason | 32 more recordings are not approved |
+| An example fills in the form instead of skipping it | As in the approved prototype |
+| A heading for common lines is picked by the person, never guessed from their words | A wrong guess would look like understanding |
+| Answers are typed. The page suggests saying them aloud first | Speech to text needs live models |
+| "The whole conversation" opens a ready-made one and says it doesn't know their lines | Their own needs live models. It comes next |
+| A chosen answer is changed by answering again, not on the card | The card then always shows something that was practised |
+| Words that were answered can't be reworded | The answer belongs to them |
+
+| Found and fixed | Caught by |
+| --- | --- |
+| After Next line, the keyboard focus stayed on the old line | E50 |
+| Our own words said everything stays in the browser. It is saved there, but an answer goes to our server for its notes, with the facts and the picked lines. Nothing is kept or logged there. The page and Help now say so. The message of commit `274857a` still has the old claim | E61, reading the code |
+| A database test ran out of its 5 seconds while the machine was busy. It has 20 now, with the same checks | Unit tests |
+| Two links were named differently from their own words | E57, axe |
 
 ## 26 December 2026: the Voice Lab release
 

@@ -17,7 +17,7 @@ export function Hero() {
       <p className={s.line}><span>Experience the conversation before it&nbsp;happens.</span></p>
       <div className={s.foot}>
         <h1 className={s.word}>Ananta</h1>
-        <div className={s.act}><Link href="/scenarios" className={s.go}>Start a conversation</Link></div>
+        <div className={s.act}><Link href="/prepare" className={s.go}>Start a conversation</Link></div>
       </div>
     </section>
   );

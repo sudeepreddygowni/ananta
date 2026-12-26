@@ -1,10 +1,11 @@
-import type { Language, ScenarioId } from "@/schemas";
+import type { Language } from "@/schemas";
+import type { TalkId } from "./rules";
 
 /**
  * First lines for the scenarios in more.ts. Both characters of a scenario say the same one, so no line shows who is speaking.
  * English is final. Every other language is a draft that no fluent reader has checked.
  */
-export const OPENINGS: Record<Exclude<ScenarioId, "interview" | "offer">, Record<Language, string>> = {
+export const OPENINGS: Record<TalkId, Record<Language, string>> = {
   technical: {
     "en-IN": "Let's look at something you built. Pick one system or feature, and tell me how it works from end to end.",
     "hi-IN": "आपकी बनाई हुई किसी चीज़ से शुरू करते हैं। कोई एक सिस्टम चुनिए और शुरू से अंत तक बताइए कि वह कैसे काम करता है।",

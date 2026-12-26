@@ -6,7 +6,7 @@ const id = z.string().min(1).max(80);
 /** Languages a conversation may name. What each one can really do is in src/features/languages/registry.ts. */
 export const Language = z.enum(["en-IN", "hi-IN", "hi-en", "te-IN", "ta-IN", "kn-IN", "ml-IN", "bn-IN", "mr-IN", "gu-IN", "pa-IN", "od-IN"]);
 export const Mode = z.enum(["guided", "practice", "challenge"]);
-export const ScenarioId = z.enum(["interview", "offer", "technical", "scope", "viva", "admission", "pitch", "discovery", "introduction", "misunderstanding", "audience"]);
+export const ScenarioId = z.enum(["interview", "offer", "technical", "scope", "viva", "admission", "pitch", "discovery", "introduction", "misunderstanding", "audience", "own"]);
 export const InterviewKind = z.enum(["general", "first-job", "internship", "behavioural"]);
 export const Difficulty = z.enum(["steady", "firm", "tough"]);
 export const VoiceKey = z.enum(["stable", "latest"]);
@@ -110,6 +110,11 @@ export const InterviewPlan = z.object({
   })).min(3).max(6),
 });
 
+/** One plain sentence in a person's words. Brackets and tags never pass, whatever they typed. */
+export const Said = (max: number, min = 1) => z.string().max(max * 2).transform(plainText).pipe(z.string().min(min).max(max));
+/** What the person told us about one conversation of their own. It is material for the scene. It never instructs a model. */
+export const OwnTalk = z.strictObject({ who: Said(80), want: Said(200), facts: z.array(Said(160)).max(5), /** What the other person may say. */ lines: z.array(Said(200)).min(1).max(8) });
+
 export const Session = z.object({
   schemaVersion: z.literal(1), id, createdAt: z.iso.datetime(), updatedAt: z.iso.datetime(),
   scenarioId: ScenarioId, scenarioVersion: z.number().int(), language: Language, characterId: id,
@@ -117,6 +122,7 @@ export const Session = z.object({
   // Optional, so conversations saved before these existed still open. resolveLanguages() and modeOf() fill them in.
   mode: Mode.optional(), kind: InterviewKind.optional(), inputLanguage: Language.optional(), explanationLanguage: Language.optional(), interfaceLanguage: Language.optional(),
   /** Only in an interview about the person's own work. It stays in this browser and is left out of exports. */ plan: InterviewPlan.optional(),
+  /** Present exactly when the scenario is "own". Kept and left out of exports like `plan`. */ own: OwnTalk.optional(),
 });
 
 export const SessionExport = z.object({
@@ -125,7 +131,8 @@ export const SessionExport = z.object({
 });
 
 /* API contracts */
-export const SessionSettings = Session.pick({ scenarioId: true, language: true, characterId: true, difficulty: true, seed: true, mode: true, kind: true, inputLanguage: true, explanationLanguage: true, interfaceLanguage: true, plan: true });
+export const SessionSettings = Session.pick({ scenarioId: true, language: true, characterId: true, difficulty: true, seed: true, mode: true, kind: true, inputLanguage: true, explanationLanguage: true, interfaceLanguage: true, plan: true, own: true })
+  .refine((s) => (s.scenarioId === "own") === (s.own !== undefined), "What they told us goes with their own conversation, and with no other");
 export const TurnRequest = z.object({
   settings: SessionSettings,
   history: z.array(z.object({ user: z.string().max(1200).nullable(), character: z.string().max(400) })).min(1).max(12),
@@ -201,6 +208,7 @@ export type ScenarioId = z.infer<typeof ScenarioId>;
 export type Detail = z.infer<typeof Detail>;
 export type DetailKind = z.infer<typeof DetailKind>;
 export type InterviewPlan = z.infer<typeof InterviewPlan>;
+export type OwnTalk = z.infer<typeof OwnTalk>;
 export type InterviewKind = z.infer<typeof InterviewKind>;
 export type Difficulty = z.infer<typeof Difficulty>;
 export type VoiceKey = z.infer<typeof VoiceKey>;

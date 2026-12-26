@@ -11,7 +11,16 @@
 - **States:** static, so no loading. If audio fails, the text exchange still tells the story.
 - **Narrow:** the wordmark spans the width; the sample exchange becomes a vertical list.
 
-## `/scenarios` Discover
+## `/prepare` and its three tabs
+
+| Address | What is there |
+| --- | --- |
+| `/prepare` | Three questions, the language they speak, three examples that fill in the form, and what is coming up |
+| `/prepare/[id]` | Your situation on the left. Lines they might say on the right, five at most to rehearse |
+| `/prepare/[id]/rehearse` | One line: hear it, answer, answer again, compare, keep one. `?line=` opens a certain one |
+| `/prepare/[id]/card` | The page to take with you. Three parts can be edited, the rest comes from the other tabs |
+
+## `/scenarios` Conversations
 
 - **Purpose:** find a conversation. Six groups with numbered rows. A preview beside them on wide screens shows the goal, the people, the length and the languages.
 - **States:** the last unfinished conversation can be resumed from the top. The label says whether samples or live models are in use.

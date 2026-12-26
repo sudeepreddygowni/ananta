@@ -11,7 +11,7 @@ import { mockProviders } from "@/providers/mock";
 import { characterPrompt } from "@/providers/sarvam/chat";
 import { ScenarioId, type ScenarioState, type SessionSettings } from "@/schemas";
 
-const talks = ScenarioId.options.filter((id) => id !== "interview" && id !== "offer");
+const talks = ScenarioId.options.filter((id) => id !== "interview" && id !== "offer" && id !== "own");
 const settingsOf = (scenarioId: ScenarioId, more: Partial<SessionSettings> = {}): SessionSettings => ({ scenarioId, language: "en-IN", characterId: SCENARIOS[scenarioId].characters[0]!.id, difficulty: "firm", seed: 7, ...more });
 
 /** Plays a conversation through the real engine and returns every line the character says. */
@@ -29,7 +29,7 @@ async function play(settings: SessionSettings, reply: (s: ScenarioState) => stri
 describe("the catalogue", () => {
   it("has six categories, each with a scenario, and every scenario once", () => {
     expect(CATALOGUE).toHaveLength(6); expect(CATALOGUE.every((c) => c.scenarios.length > 0)).toBe(true);
-    expect(CATALOGUE.flatMap((c) => c.scenarios.map((s) => s.id)).sort()).toEqual([...ScenarioId.options].sort());
+    expect(CATALOGUE.flatMap((c) => c.scenarios.map((s) => s.id)).sort()).toEqual(ScenarioId.options.filter((id) => id !== "own").sort()); // a conversation of your own opens from a preparation
   });
   it("names every topic, and gives a choice of two voices", () => {
     for (const id of ScenarioId.options) { expect(SCENARIOS[id].topics).toHaveLength(RULES[id].topics.length); expect(new Set(SCENARIOS[id].characters.map((c) => c.speaker)).size).toBe(2); }

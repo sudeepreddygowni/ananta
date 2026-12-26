@@ -1,9 +1,19 @@
 import type { ScenarioId } from "../../src/schemas";
 import { expect, test as base, type Page } from "@playwright/test";
 
+/**
+ * WebKit has no switch for silence, so its sound is turned off as each clip starts. It is on while play() is asked, so the browser's
+ * rules for starting sound still apply. Position, length, seeking, volume and events stay real.
+ */
+const quiet = () => {
+  const play = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () { this.muted = false; const started = play.call(this); this.muted = true; return started; };
+};
+
 /** Every test fails on a page error, a console error, or a request that leaves the app's own server. */
 export const test = base.extend<{ allow: string[] }>({
   allow: [[], { option: true }],
+  context: async ({ context, browserName }, provide) => { if (browserName === "webkit") await context.addInitScript(quiet); await provide(context); },
   page: async ({ page, allow, baseURL }, provide) => {
     const wrong: string[] = [];
     page.on("pageerror", (e) => wrong.push(`page error: ${e.message}`));

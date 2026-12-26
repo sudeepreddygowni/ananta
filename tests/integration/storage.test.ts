@@ -56,11 +56,11 @@ describe("session storage (I5)", () => {
     await store.createSession({ ...a.session, scenarioId: "broken" as "offer" }, a.root);
     expect(await store.listSessions()).toEqual([]);
   });
-  it("exports a file that validates and says it is fixture data", async () => {
+  it("exports a file that validates and says it is sample data", async () => {
     const { session, root } = make();
     const file = buildExport(session, [root]);
     expect(readExport(JSON.stringify(file))).toEqual(file);
-    expect(file.notice).toMatch(/fixture/i);
+    expect(file.notice).toMatch(/^Sample data/);
     expect(readExport("{}")).toBeNull();
   });
 });

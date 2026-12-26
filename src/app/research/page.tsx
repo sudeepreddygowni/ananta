@@ -2,13 +2,14 @@ import { ScrollRegion } from "@/components/ScrollRegion";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { htmlLang, LANGUAGE_CODES, languageName, languageStatus, nativeName } from "@/features/languages/registry";
+import { FIGURES } from "@/features/research/figures";
 import s from "./research.module.css";
 
 export const metadata: Metadata = { title: "Research" };
 
 const STUDIES = [
-  { id: "S1", ask: "Which voice do listeners prefer for the same line?", how: "Blind pairs. Same words, matched loudness, shuffled order. Prefer the first, the second, or neither.", material: "12 lines in English, Hindi and both mixed. 24 clips", state: "Ready to run" },
-  { id: "S2", ask: "Do listeners hear the delivery we intended?", how: "The same words made to sound neutral, warm and firm. Listeners name what they heard, or say they can't tell.", material: "4 lines whose words suit any tone, 3 ways. 12 clips", state: "Ready to run" },
+  { id: "S1", ask: "Which voice do listeners prefer for the same line?", how: "Blind pairs. Same words, matched loudness, shuffled order. Prefer the first, the second, or neither.", material: "12 lines in English, Hindi and both mixed. 24 clips", state: "Waiting for clips" },
+  { id: "S2", ask: "Do listeners hear the delivery we intended?", how: "The same words made to sound neutral, warm and firm. Listeners name what they heard, or say they can't tell.", material: "4 lines whose words suit any tone, 3 ways. 12 clips", state: "Waiting for clips" },
   { id: "S3", ask: "Does a voice make practice feel more real, or more useful?", how: "Text only, a neutral voice, and a voice that fits the moment. Realism and usefulness rated from 1 to 7.", material: "3 dialogue excerpts of 6 turns", state: "Not built" },
 ];
 const CRITERIA = [
@@ -21,7 +22,7 @@ const CRITERIA = [
   ["Speed and cost", "Time to make each clip, failures, and characters used. Never mixed with the time a browser takes to load it."],
 ];
 const LIMITS = [
-  "The two systems may not share a speaker. A result compares a system with its voice, never a model alone.",
+  "The two systems do not share a speaker. A result compares a system with its voice, never a model alone.",
   "A delivery suggested only by the words says as much about the line as about the voice. It is reported apart from one the model was asked for.",
   "The names are hidden, but a listener who knows a voice may still recognise it. So may anyone who inspects the page's files.",
   "A small group of volunteers can show a direction. It can't speak for everyone.",
@@ -29,8 +30,20 @@ const LIMITS = [
   "No clip is rejected for sounding bad. Failures are results.",
   "The Hindi, Telugu and mixed lines are drafts until a fluent speaker has checked them.",
 ];
+const { pilot, study, latest, credits } = FIGURES;
 const STATUS = [
-  ["Protocol and questions", "Written, before any clip was made"], ["Listening study", "Working, with 32 prerecorded Bulbul clips"], ["Clips for the test of the latest checkpoint of Sarvam's TTS model", "0 of 36 made"], ["Listeners", "0"], ["Findings", "None yet"], ["Credits used on the study", "0"],
+  ["Protocol and questions", "Written, before any clip was made"],
+  ["Listening study", "Working, with 32 prerecorded Bulbul clips"],
+  ["Clips for the study of the latest checkpoint of Sarvam's TTS model", `${study.made} of ${study.planned} made, ${study.waiting} waiting for a check of the words by a fluent reader and a private review`],
+  ["Pilot clips", `${pilot.made}, four lines in each of two systems. ${study.made} of them count for the study`],
+  ["Recordings made with the latest checkpoint", `${latest.made}: four pilot clips and one test line. All private`],
+  ["Listeners", String(FIGURES.listeners)], ["Findings", "None yet"],
+  ["Credits used on research", `${credits.counted.toFixed(2)} of ${credits.approved}, by our own count. The exact price isn't confirmed`],
+];
+const WORK = [
+  ["The listening study", "Described above and below. Its questions, lines and rules were fixed before any clip existed, and don't change.", `${study.made} of ${study.planned} clips`],
+  ["A capability check", "Eight short requests to find out whether the latest checkpoint can do what Prepare would need from it. It decides what we build. It is too small to prove anything about preference.", "Not run"],
+  ["A study of work lines", "Do people hear the delivery we asked for, in lines somebody might really be told at work? It would have its own lines, clips and answers, and never share a count with the first study.", "Proposed"],
 ];
 
 export default function Research() {
@@ -40,7 +53,7 @@ export default function Research() {
       <section className={s.status} aria-labelledby="status">
         <h2 id="status">Nothing has been measured yet.</h2>
         <dl>{STATUS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        <p>Status on 25 December 2026. Findings will appear here with their data, including the ones that go against us.</p>
+        <p>Status on {FIGURES.date}. Findings will appear here with their data, including the ones that go against us.</p>
       </section>
       <section aria-labelledby="studies" className={s.studies}>
         <h2 id="studies">Three questions</h2>
@@ -54,6 +67,10 @@ export default function Research() {
             </li>
           ))}
         </ol>
+      </section>
+      <section className={s.split} aria-labelledby="work">
+        <h2 id="work">Three pieces of work, kept apart</h2>
+        <dl className={s.list}>{WORK.map(([k, v, state]) => <div key={k}><dt>{k}<span className={s.pending}>{state}</span></dt><dd>{v}</dd></div>)}</dl>
       </section>
       <section className={s.split} aria-labelledby="expect">
         <h2 id="expect">What we expect, written first</h2>

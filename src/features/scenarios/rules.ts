@@ -1,5 +1,8 @@
 import type { ScenarioId } from "@/schemas";
 
+/** The ready-made scenarios that end once everything has been covered. */
+export type TalkId = Exclude<ScenarioId, "interview" | "offer" | "own">;
+
 /** The part of a scenario the engine enforces. A new scenario is a new entry here and in data.ts, not new engine code. */
 export type ScenarioRules = {
   /** What the person can cover, in the order the character asks. */
@@ -27,4 +30,5 @@ export const RULES: Record<ScenarioId, ScenarioRules> = {
   introduction: { ...talk("who", "detail", "back"), maxTurns: 8, start: { patience: 9, trust: 6 } },
   misunderstanding: { ...talk("hear", "happened", "own", "repair"), start: { patience: 6, trust: 4 } },
   audience: talk("answer", "support", "unknown", "point"),
+  own: talk("ask", "reason", "pushback", "next"),
 };

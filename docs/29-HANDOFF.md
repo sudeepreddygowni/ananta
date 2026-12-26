@@ -4,6 +4,15 @@
 
 **What is done and what is left:** [33](33-PRODUCT-READINESS-AUDIT.md).
 
+## In progress: Prepare
+
+Release 1 is approved for production: `/prepare` works without a model. Release 2 is built on its own branch, `prepare-live`, and isn't approved to merge. What was built and decided is in the [build log](28-BUILD-LOG.md). The plan is kept privately on the owner's machine.
+
+| Next | Waits for |
+| --- | --- |
+| The capability check: 16 requests, at most 3 credits | A fluent reader accepts its mixed line, and three listeners who know both languages |
+| Release 2: lines about the person's own situation, speaking an answer, and practising the whole conversation with those lines | Building, with stand-ins. Then a manifest and the owner's yes for each paid batch. Live models run on this machine only |
+
 ## State
 
 | Item | Value |

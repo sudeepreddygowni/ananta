@@ -6,9 +6,9 @@ ANANTA is a voice simulator for rehearsing important conversations, plus a Voice
 
 ## Hard rules
 
-1. **No live Sarvam call without the owner's explicit approval in chat.** Default is `ANANTA_PROVIDER_MODE=mock`. Approved on 25 December 2026: 125 credits in total for development, 75 for research, 900 kept in reserve. Paid tests of Mayura, Document AI, Dictate and Token Factory need a yes for each batch, 20 credits at most together. Each request to the latest checkpoint of Sarvam's TTS model needs its own yes, and its audio stays private. Log actual spend in `docs/28-BUILD-LOG.md`. `npm run credits` shows the ledger.
+1. **No live Sarvam call without the owner's explicit approval in chat.** Default is `ANANTA_PROVIDER_MODE=mock`. Approved on 26 December 2026: 165 credits in total for development, 75 for research, 860 kept in reserve. This is an allocation, not permission to send: each batch needs its own yes, after a manifest. Paid tests of Mayura, Document AI, Dictate and Token Factory need a yes for each batch, 20 credits at most together. Each request to the latest checkpoint of Sarvam's TTS model needs its own yes, and its audio stays private. Log actual spend in `docs/28-BUILD-LOG.md`. `npm run credits` shows the ledger.
 2. **Latest TTS model.** Never write its identifier, documentation URL, parameter names or endpoint in code, docs, commits, logs, fixtures, screenshots or posts. Publicly it is "the latest checkpoint of Sarvam's TTS model". It is configured only through `SARVAM_LATEST_TTS_CONFIG`. Notes about it go in `private/` (ignored by Git).
-3. **Fixtures are labelled.** Mock output always shows the "Fixture" label in the UI and `source: "fixture"` in data. Never present it as model output. The sample version's voices are real Bulbul recordings, labelled "Prerecorded" with `source: "recorded"`. **Never play a generated tone, or another voice, where speech is expected:** a line without a recording stays silent and says why. After changing a sample line, run `npm run record`.
+3. **Fixtures are labelled.** Mock output always shows the "Sample" label in the UI and `source: "fixture"` in data. Never present it as model output. The sample version's voices are real Bulbul recordings, labelled "Prerecorded" with `source: "recorded"`. **Never play a generated tone, or another voice, where speech is expected:** a line without a recording stays silent and says why. After changing a sample line, run `npm run record`.
 4. **No fabricated results.** Findings come only from files in `experiments/`. Untested means "untested".
 5. **Approval.** Pushing to `sudeepreddygowni/ananta` and deploying its one Vercel project in mock mode were approved on 25 December 2026. Anything else that publishes, creates accounts, provisions services or costs money needs explicit approval.
 6. **Git identity is local to this repository.** Never edit global Git config; the global identity belongs to someone else. Check `git config user.email` and `gh auth status` before the first commit and before each push.
@@ -31,6 +31,8 @@ Do not symlink libraries, run `brew upgrade`, or edit shell profiles.
 
 `npm run check` before every commit, `npm run test:e2e` before every push, `npm run scan -- --history` before publishing. Playwright starts the production build itself, so run `npm run build` first.
 
+**Test in silence.** The owner works on this machine meanwhile. Every automated browser is headless and muted (`tests/unit/silence.test.ts` checks it). Playing, length, seeking and events are checked by code. Never mute the system or the app itself. Ask before any listening test.
+
 ## Engineering rules
 
 - Next.js App Router, TypeScript strict, CSS Modules with custom properties. One deployable app; no database.
@@ -46,6 +48,7 @@ Do not symlink libraries, run `brew upgrade`, or edit shell profiles.
 - What a language can do is stated only in `src/features/languages/registry.ts`. Never swap an unsupported language for another.
 - Speech markup is added only in `src/providers/sarvam/delivery.ts`, from the private configuration. Text from people or models never carries it, and no voice replaces another.
 - A personal interview is a job interview with a `plan` (`src/features/profile/`). Only confirmed details reach a model, and `checkPlan()` drops questions with facts nobody gave. Never use a real person's CV. Real files stay refused until `ANANTA_DOCUMENTS_ALLOWED`, which needs the owner's yes.
+- Prepare (`src/features/prepare/`) follows its approved prototype. Every change goes through `usePreparation().change`, `refuse()` runs before anything is saved, and a line without a recording stays silent and says why.
 - Translate one line, only when asked, and never replace the original.
 - Suggested answers never invent facts. Missing facts are written as `[gaps]`, and nothing is sent for the person.
 - Validate all model output and all API input with the Zod schemas in `src/schemas/`.

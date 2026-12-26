@@ -39,3 +39,4 @@
   .where { margin-left: auto; font-size: 14.5px; color: var(--ink-2); }
   .body { flex: 1; min-height: 0; }
 }
+@media print { .shell, .shell[data-closed] { display: block; background: none; } .side, .bar { display: none; } .body { min-height: 0; } }
