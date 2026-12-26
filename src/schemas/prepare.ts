@@ -33,6 +33,12 @@ export const Preparation = z.strictObject({
   /** An answer they were in the middle of. */ draft: z.strictObject({ lineId: Id, text: Own(1200) }).nullable(), sessionIds: z.array(Id).max(20),
 });
 
+/* Lines a model suggests for one situation. */
+export const LinesRequest = Situation;
+export const LinesResponse = z.object({ lines: z.array(z.object({ text: Said(160, 8), kind: PushKind })).min(2).max(5), source: Source });
+
+export type LinesRequest = z.infer<typeof LinesRequest>;
+export type LinesResponse = z.infer<typeof LinesResponse>;
 export type PushKind = z.infer<typeof PushKind>;
 export type Topic = z.infer<typeof Topic>;
 export type Situation = z.infer<typeof Situation>;

@@ -1,4 +1,5 @@
 import type { DescribeResponse, Found, PlanRequest, TranslateRequest } from "@/schemas/profile";
+import type { LinesRequest, LinesResponse } from "@/schemas/prepare";
 import type { AssessRequest, InterviewPlan, AssistRequest, AssistResponse, Capabilities, Judgement, Language, ModelTurn, ScenarioState, SessionSettings, SpeechRequest } from "@/schemas";
 
 /** What the gateway gives a provider call, and what it must hear back so credits are counted correctly. */
@@ -37,5 +38,7 @@ export interface DocumentReader {
 export interface Describer { describe(i: { wav: ArrayBuffer; durationSec: number; language: Language }, ctx?: CallContext): Promise<Omit<DescribeResponse, "source">> }
 /** Writes the questions for one person's interview, from what they confirmed and nothing else. */
 export interface InterviewPlanner { plan(i: PlanRequest, ctx?: CallContext): Promise<InterviewPlan> }
+/** Suggests what the other person might say in one conversation of the person's own. */
+export interface HardLineWriter { find(s: LinesRequest, ctx?: CallContext): Promise<LinesResponse["lines"]> }
 
-export type Providers = { source: "live" | "fixture"; recognizer: SpeechRecognizer; character: CharacterModel; judge: Judge; synth: SpeechSynth; assistant: AnswerAssistant; translator: Translator; reader: DocumentReader; describer: Describer; planner: InterviewPlanner };
+export type Providers = { source: "live" | "fixture"; recognizer: SpeechRecognizer; character: CharacterModel; judge: Judge; synth: SpeechSynth; assistant: AnswerAssistant; translator: Translator; reader: DocumentReader; describer: Describer; planner: InterviewPlanner; lines: HardLineWriter };

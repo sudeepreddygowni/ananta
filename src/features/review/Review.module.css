@@ -92,3 +92,4 @@
 .wanted [data-shown="true"] dd { color: var(--ink); }
 .wanted button { min-height: 28px; padding: 0 2px; border: 0; background: none; color: var(--cobalt); font: inherit; font-weight: 540; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 @media (max-width: 699px) { .wanted dl div { grid-template-columns: 1fr; } }
+.keepIt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; justify-items: start; }

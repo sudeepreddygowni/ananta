@@ -12,7 +12,7 @@ import { htmlLang, languageName, resolveLanguages, sampledIn } from "@/features/
 import { LiveAccess } from "@/features/live/LiveAccess";
 import { useAccess } from "@/features/live/useAccess";
 import { useLatest } from "@/features/live/useLatest";
-import { characterOf, DIFFICULTIES, modeOf, MODES, SCENARIOS, VOICE_MODES } from "@/features/scenarios/data";
+import { DIFFICULTIES, modeOf, MODES, nameOf, SCENARIOS, titleOf, VOICE_MODES } from "@/features/scenarios/data";
 import { CallError } from "@/lib/api";
 import { player, useClip } from "@/lib/player";
 import { clipOf } from "@/lib/speech";
@@ -36,7 +36,7 @@ export function Simulation({ id }: { id: string }) {
 type Pending = { text: string; since: number };
 
 function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith }: Loaded & Omit<ReturnType<typeof useSession>, "view">) {
-  const scenario = SCENARIOS[session.scenarioId], who = characterOf(session.scenarioId, session.characterId), first = who.name.split(" ")[0]!;
+  const scenario = SCENARIOS[session.scenarioId], who = nameOf(session), { first } = who, { own } = session;
   // Review links here with ?retry=<turn> to answer that turn again.
   const wanted = useSearchParams().get("retry");
   const [retry, setRetry] = useState<string | null>(() => (nodes.some((n) => n.id === wanted && n.parentId) ? wanted : null));
@@ -128,16 +128,16 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
 
   return (
     <main id="main" tabIndex={-1} className={s.page}>
-      <h1 className="sr">{scenario.title} with {who.name}</h1>
+      <h1 className="sr">{titleOf(session)} with {who.name}</h1>
       <section className={s.stage} aria-label="Conversation">
         <div className={s.bar}>
-          <p><b>{who.name}</b> <span>{who.role}</span></p>
+          <p><b>{own ? first : who.name}</b> <span>{who.role}</span></p>
           <p className={s.status} data-doing={doing}><i />{status}</p>
           <div className={s.compact}>{facts}<Button kind="secondary" className={s.mapButton} onClick={() => sheet.current?.showModal()}>Map</Button></div>
         </div>
 
         <ScrollRegion className={s.script} box={script} aria-label="Transcript">
-          {nodes.length === 1 && !pending && <div className={s.scene}><p>{scenario.setting}</p><p><b>Your goal</b> {scenario.goal}</p>{live && <ReadIn text={`${scenario.setting} ${scenario.goal}`} from="en-IN" owner={session.id} via={viaOf(session)} style="formal" usual={usual} name="the scene" />}</div>}
+          {nodes.length === 1 && !pending && <div className={s.scene}><p>{own ? `This is a made-up character, not ${who.name}. It can't know what the real person thinks.` : scenario.setting}</p><p><b>Your goal</b> {own ? own.want : scenario.goal}</p>{live && !own && <ReadIn text={`${scenario.setting} ${scenario.goal}`} from="en-IN" owner={session.id} via={viaOf(session)} style="formal" usual={usual} name="the scene" />}</div>}
           <ol>
             {path.map((n) => (
               <li key={n.id} data-now={n === last && !pending ? true : undefined}>

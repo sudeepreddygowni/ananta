@@ -26,7 +26,7 @@ export function CardSheet() {
         <Own of="opening" label="I'll start with" text={c.opening} hint="Your first sentence is worth deciding now." big />
         {c.facts.length > 0 && <section className={s.part}><h3>What&apos;s true</h3><ul>{c.facts.map((f) => <li key={f}>{f}</li>)}</ul></section>}
         {c.pairs.length > 0 && <section className={`${s.part} ${s.if}`}><h3>If they say this, I&apos;ll say that</h3><dl>{c.pairs.map((x, i) => { const to = `/prepare/${p.id}/rehearse?line=${x.lineId}`; return <div key={x.lineId}><dt lang={of(x.say)}>{x.say}</dt><dd>{x.answer ? <><span lang={of(x.answer)}>{x.answer}</span><div className={`${s.meta} ${s.noprint}`}><span>Your answer {x.nth}{x.fromTalk && ", from the whole conversation"}</span><Link href={to} className={look.text} aria-label={`Answer again: line ${i + 1}`}>Answer again</Link></div></>
-          : <span className={s.noprint}><span className="quiet">Not answered yet.</span> <Link href={to} className={look.text} aria-label={`Rehearse it: line ${i + 1}`}>Rehearse it</Link></span>}</dd></div>; })}</dl></section>}
+          : <span className={s.noprint}><span className="quiet">{p.lines.find((l) => l.id === x.lineId)?.answers.length ? "No answer picked yet." : "Not answered yet."}</span> <Link href={to} className={look.text} aria-label={`Rehearse it: line ${i + 1}`}>Rehearse it</Link></span>}</dd></div>; })}</dl></section>}
         <Own of="leaveWith" label="Before I leave" text={c.leaveWith.text} ours={c.leaveWith.ours} />
         <Own of="stuck" label="If I get stuck" text={c.stuck.text} ours={c.stuck.ours} />
       </article>

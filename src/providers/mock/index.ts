@@ -1,5 +1,6 @@
 import { ProviderError } from "@/lib/http";
 import type { Providers } from "../types";
+import { mockHardLines } from "./hardLines";
 import { mockAssistant } from "./assist";
 import { mockCharacter } from "./character";
 import { mockJudge } from "./judge";
@@ -23,6 +24,7 @@ export const mockProviders: Providers = {
   reader: { ...mockReader, read: async (i) => { await pause(); return mockReader.read(i); } },
   describer: { describe: async (i) => { await pause(); return mockDescriber.describe(i); } },
   planner: { plan: async (i) => { await pause(); return mockPlanner.plan(i); } },
+  lines: { find: async (s) => { await pause(); return mockHardLines.find(s); } },
   synth: {
     capabilities: () => [
       { key: "stable", label: "Bulbul", note: "Sarvam's released speech model. These lines were recorded with it earlier.", controls: [] },

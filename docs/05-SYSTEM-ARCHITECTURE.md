@@ -59,6 +59,7 @@ State management is `useReducer` plus context. No state library, animation libra
 | `POST /api/document` | One PDF, PNG or JPEG | Details found, or a sealed ticket if it is still being read | 4 MB, 2 pages | 50 s |
 | `POST /api/document/collect` | The ticket | The same. Asking again is free | 2 KB | 30 s |
 | `POST /api/describe` | WAV | What was heard, sorted into details | 1 MB, 28.5 s | 40 s |
+| `POST /api/lines` | One situation the person described | Two to five lines the other person might say, each checked | 12 KB | 40 s |
 | `POST /api/plan` | Confirmed details, the job, language | Questions for the character | 60 KB | 40 s |
 | `GET, POST, DELETE /api/access` | Demo code | Whether live access is open | 1 KB | None |
 | `GET /api/capabilities` | None | Mode and allowed controls | None | None |

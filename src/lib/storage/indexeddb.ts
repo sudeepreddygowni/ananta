@@ -100,7 +100,12 @@ export async function openStore(name = "ananta"): Promise<AnantaStore> {
     listPreparations: async () => valid(Preparation, await db.getAll("tests")).sort((a, b) => (a.situation.date ?? "9999").localeCompare(b.situation.date ?? "9999") || b.updatedAt.localeCompare(a.updatedAt)),
     getPreparation: async (id) => valid(Preparation, [await db.get("tests", id)])[0] ?? null,
     async savePreparation(p) { if (gone.has(p.id)) throw new Error("deleted"); await db.put("tests", p); },
-    async deletePreparation(id) { gone.add(id); await db.delete("tests", id); await dropAudio(id); },
+    async deletePreparation(id) {
+      gone.add(id);
+      const tx = db.transaction("tests", "readwrite");
+      for (const t of await tx.store.getAll()) if (t.id === id || ("format" in t && t.format === "ananta.translation" && t.owner === id)) await tx.store.delete(t.id);
+      await tx.done; await dropAudio(id);
+    },
 
     async putAudio(key, owner, bytes) { if (!gone.has(owner)) await db.put("audio", { key, owner, bytes }); },
     getAudio: async (key) => (await db.get("audio", key))?.bytes ?? null,

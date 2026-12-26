@@ -6,10 +6,13 @@ import { GraphOutline, Observatory } from "@/features/graph/Observatory";
 import { ExplainIn } from "@/features/languages/ExplainIn";
 import { ReadIn } from "@/features/languages/ReadIn";
 import { explainedInSample, htmlLang, isExplained, languageName, resolveLanguages, sampledIn } from "@/features/languages/registry";
-import { characterOf, DIMENSIONS, SCENARIOS } from "@/features/scenarios/data";
+import { DIMENSIONS, nameOf, SCENARIOS, titleOf } from "@/features/scenarios/data";
 import { explainQuestion, writtenFor } from "@/features/scenarios/explanations";
 import { hiddenLimits } from "@/features/simulation/engine/reducer";
 import { branchName, byId, childrenOf, endFrom, leaves, pathTo, turnName } from "@/features/simulation/engine/tree";
+import { Keep, useTheirs } from "@/features/prepare/FromConversation";
+import look from "@/features/prepare/look.module.css";
+import { exchangeAt } from "@/features/prepare/talk";
 import { shownFor } from "@/features/profile/coverage";
 import { buildExport } from "@/features/simulation/session";
 import { hears, useSession, viaOf, type Loaded } from "@/features/simulation/useSession";
@@ -39,7 +42,7 @@ export const verdict = (j: Judgement) => (j.status === "unclear" ? "Unclear" : j
 
 function Loaded({ session, nodes, goTo, audioFor, assess, explainIn }: Loaded & Omit<ReturnType<typeof useSession>, "view">) {
   const router = useRouter();
-  const scenario = SCENARIOS[session.scenarioId], who = characterOf(session.scenarioId, session.characterId), first = who.name.split(" ")[0]!, lang = htmlLang(session.language);
+  const scenario = SCENARIOS[session.scenarioId], who = nameOf(session), { first } = who, theirs = useTheirs(session), lang = htmlLang(session.language);
   const spoken = resolveLanguages(session), mine = htmlLang(spoken.input), learnIn = isExplained(spoken.explanation) ? spoken.explanation : "en-IN", explained = htmlLang(learnIn);
   const [selected, setSelected] = useState(() => { const at = byId(nodes, session.currentNodeId); return at.parentId ? at.id : childrenOf(nodes, at.id)[0]!.id; });
   /** The path being read. Opening an earlier turn that two paths share keeps this one, so the feedback never jumps to another branch. */
@@ -50,6 +53,7 @@ function Loaded({ session, nodes, goTo, audioFor, assess, explainIn }: Loaded & 
   const [problem, setProblem] = useState<string | null>(null);
   const run = useRef(0);
   const node = byId(nodes, selected);
+  const exchange = session.own ? exchangeAt(session, nodes, node) : null;
   const end = byId(nodes, endFrom(nodes, selected, reading));
   const path = pathTo(nodes, end.id);
   const said = path.filter((n) => n.user), silent = path.filter((n) => !hears(session, n)).length;
@@ -85,16 +89,17 @@ function Loaded({ session, nodes, goTo, audioFor, assess, explainIn }: Loaded & 
   const back = (e: MouseEvent) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); void carryOn(); };
   const remove = async () => { stop(); await (await getStore()).deleteSession(session.id); router.push("/scenarios"); };
   const lines = (title: string, points: Point[], missing = false) => (points.length ? [title, ...points.map((p) => `- ${explainQuestion(p.question, "en-IN").label} ${counted(p)} You said: “${p.quote}”${missing ? ` ${explainQuestion(p.question, "en-IN").tip}` : ""}`), ""] : []);
-  const saveText = () => download(`ananta-${session.scenarioId}.txt`, [`${scenario.title} with ${who.name}. Simulated conversation, ${live ? "written by Sarvam models" : "sample data"}.`, "", ...path.flatMap((n) => [...(n.user ? [`You: ${n.user.text}`] : []), `${first}: ${n.character.text}`, ""]), outcomeSentence(session.scenarioId, end.state), "", ...lines("What worked", sum.strengths), ...lines("Work on next", sum.improve, true), ...(wanted.length ? ["What the job asked for", ...wanted.map((r) => `- ${r.text}: ${r.shown ? `shown at ${turnName(nodes, r.shown.nodeId)}, “${r.shown.quote}”` : "not shown yet"}`)] : [])].join("\n"), "text/plain");
+  const saveText = () => download(`ananta-${session.scenarioId}.txt`, [`${titleOf(session)} with ${who.name}. Simulated conversation, ${live ? "written by Sarvam models" : "sample data"}.`, "", ...path.flatMap((n) => [...(n.user ? [`You: ${n.user.text}`] : []), `${first}: ${n.character.text}`, ""]), outcomeSentence(session.scenarioId, end.state), "", ...lines("What worked", sum.strengths), ...lines("Work on next", sum.improve, true), ...(wanted.length ? ["What the job asked for", ...wanted.map((r) => `- ${r.text}: ${r.shown ? `shown at ${turnName(nodes, r.shown.nodeId)}, “${r.shown.quote}”` : "not shown yet"}`)] : [])].join("\n"), "text/plain");
 
   return (
     <main id="main" tabIndex={-1} className={s.page}>
       <div className={s.head}>
-        <p className={s.what}>{scenario.title} with {who.name}{branches.length > 1 ? `, branch ${branchName(nodes, end.id)}` : ""}</p>
+        <p className={s.what}>{titleOf(session)} with {who.name}{branches.length > 1 ? `, branch ${branchName(nodes, end.id)}` : ""}</p>
         <h1>{outcomeSentence(session.scenarioId, end.state)}</h1>
         <div className={s.tools}>
           {replaying ? <Button onClick={stop}>Stop replay</Button> : <Button onClick={replay} disabled={silent > 0} aria-describedby={silent ? "silent" : undefined}>Replay this path</Button>}
           <ButtonLink kind="secondary" href={`/simulation/${session.id}`} onClick={back}>Back to the conversation</ButtonLink>
+          {theirs.p && <ButtonLink kind="secondary" href={`/prepare/${theirs.p.id}/rehearse?from=${session.id}`}>Back to your preparation</ButtonLink>}
           <TextButton onClick={() => download(`ananta-${session.scenarioId}.json`, JSON.stringify(buildExport(session, nodes), null, 2))}>Export data</TextButton>
           <TextButton onClick={saveText}>Save transcript</TextButton>
           <TextButton onClick={() => setDeleting(true)}>Delete</TextButton>
@@ -117,6 +122,7 @@ function Loaded({ session, nodes, goTo, audioFor, assess, explainIn }: Loaded & 
           <h2>Try this</h2>
           {sum.next?.kind === "retry" ? <><p>Give your answer at {turnName(nodes, sum.next.nodeId)} again, and change one thing: <span lang={explained}>{explainQuestion(scenario.questions.find((q) => q.id === (sum.next as { questionId: string }).questionId)!, learnIn).tip}</span></p><ButtonLink kind="secondary" href={`/simulation/${session.id}?retry=${sum.next.nodeId}`}>Answer {turnName(nodes, sum.next.nodeId)} again</ButtonLink>{helpOpen && <TextButton onClick={() => { stop(); choose((sum.next as { nodeId: string }).nodeId); requestAnimationFrame(() => document.getElementById("another")?.scrollIntoView({ block: "center" })); }}>See other ways to say it</TextButton>}</>
             : sum.next?.kind === "carry-on" ? <><p>Carry on from here. {open.length === 1 ? "One topic is" : `${open.length} topics are`} still open.</p><Button kind="secondary" onClick={() => void carryOn()}>Carry on</Button></>
+            : sum.next && session.own ? <><p>Keep the answers you liked, and answer the lines that are still open.</p>{theirs.p && <ButtonLink kind="secondary" href={`/prepare/${theirs.p.id}/rehearse?from=${session.id}`}>Choose what to keep</ButtonLink>}</>
             : sum.next ? <><p>{sum.next.kind === "harder" ? "Hold the same conversation with someone less patient." : "Take these habits into a different conversation."}</p><ButtonLink kind="secondary" href={`${sum.next.kind === "harder" ? `/scenarios/${session.scenarioId}` : "/scenarios"}`}>Set it up</ButtonLink></>
             : <p>Come back when there is feedback to build on.</p>}
         </div>
@@ -152,6 +158,7 @@ function Loaded({ session, nodes, goTo, audioFor, assess, explainIn }: Loaded & 
             {node.user && <ButtonLink href={`/simulation/${session.id}?retry=${node.id}`}>Try {turnName(nodes, node.id)} again</ButtonLink>}
           </section>
 
+          {theirs.p && exchange && <section className={`${look.look} ${s.keepIt}`} aria-labelledby="keep"><h2 id="keep">Keep it for the real one</h2><p>Put your answer into your preparation. Nothing goes there by itself.</p><Keep key={node.id} p={theirs.p} x={exchange} onKeep={(under) => void theirs.keep(exchange, under)} /></section>}
           {node.user && (
             <section className={s.feedback} aria-labelledby="fb">
               <h2 id="fb">What your answer did</h2>
@@ -210,7 +217,7 @@ function Loaded({ session, nodes, goTo, audioFor, assess, explainIn }: Loaded & 
         : <section className={s.invite}><h2>What if you had said something else?</h2><p>Go back to any turn and answer it another way. Both paths stay here, side by side.</p><ButtonLink href={`/simulation/${session.id}?retry=${node.user ? node.id : said[0]!.id}`}>Answer a turn differently</ButtonLink></section>}
 
       <section className={s.hidden}>
-        <h2>What {first} wasn&apos;t telling you</h2>
+        <h2>{session.own ? "What this character was listening for" : <>What {first} wasn&apos;t telling you</>}</h2>
         <ul>{scenario.hiddenGoals.map((g) => <li key={g}>{g}</li>)}</ul>
         <div>
           {limits && <p>Their ceiling was <b>{lakh(limits.ceilingLpa)}</b> from the first word, and the same in every branch.</p>}

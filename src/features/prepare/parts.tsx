@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { FineIcon } from "@/components/icons";
-import { languageName, PLAYABLE } from "@/features/languages/registry";
+import { LANGUAGE_CODES, languageName, PLAYABLE } from "@/features/languages/registry";
 import type { Language } from "@/schemas";
 import s from "./look.module.css";
 
@@ -11,9 +11,9 @@ export const PillLink = (p: ComponentProps<typeof Link>) => <Link {...p} classNa
 export const Text = (p: ComponentProps<"button">) => <button type="button" {...p} className={`${s.text} ${p.className ?? ""}`} />;
 
 /** The languages somebody has written lines in. The rest open with live models. */
-export const TheySpeak = ({ value, onChange }: { value: Language; onChange: (l: Language) => void }) => (
+export const TheySpeak = ({ value, onChange, live = false }: { value: Language; onChange: (l: Language) => void; live?: boolean }) => (
   <span className={`${s.pill} ${s.pick}`}><span aria-hidden="true">{languageName(value)}</span><FineIcon name="down" size={14} />
-    <select aria-label="They speak" value={value} onChange={(e) => onChange(e.target.value as Language)}>{PLAYABLE.map((l) => <option key={l} value={l}>{languageName(l)}</option>)}</select></span>
+    <select aria-label="They speak" value={value} onChange={(e) => onChange(e.target.value as Language)}>{(live ? LANGUAGE_CODES : [...new Set<Language>([...PLAYABLE, value])]).map((l) => <option key={l} value={l}>{languageName(l)}</option>)}</select></span>
 );
 
 /** Enter moves on or saves, as in a one-line field. A line break has no use in these answers. */

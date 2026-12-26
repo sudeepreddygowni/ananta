@@ -1,6 +1,7 @@
 import type { z } from "zod";
 import { AssessResponse, AssistResponse, Capabilities, TranscribeResponse, TurnResponse, type AssessRequest, type AssistRequest, type AudioSource, type Language, type Source, type SpeechRequest, type TurnRequest } from "@/schemas";
 import { DescribeResponse, DocumentResponse, PlanResponse, TranslateResponse, type PlanRequest, type TranslateRequest } from "@/schemas/profile";
+import { LinesResponse, type LinesRequest } from "@/schemas/prepare";
 import { playRecording, recordingOf } from "./recordings";
 import { call, CallError, json, read, sameSource, type Via } from "./request";
 
@@ -17,6 +18,7 @@ export const askDocument = (file: ArrayBuffer, language: Language, via: Via) => 
 export const askCollect = (ticket: string, via: Via) => post("/api/document/collect", json({ ticket }), DocumentResponse, via);
 export const askDescribe = (wav: ArrayBuffer, language: Language, via: Via) => post(`/api/describe?language=${language}`, { method: "POST", headers: { "content-type": "audio/wav" }, body: wav }, DescribeResponse, via);
 export const askPlan = (body: PlanRequest, via: Via) => post("/api/plan", json(body), PlanResponse, via);
+export const askLines = (body: LinesRequest, via: Via) => post("/api/lines", json(body), LinesResponse, via);
 export const askCapabilities = (via: Via) => post("/api/capabilities", {}, Capabilities, via);
 /** Live, a model speaks the line now. Otherwise only a recording of exactly this line will do, and a line without one stays silent. */
 export const askSpeech = async (body: SpeechRequest, via: Via): Promise<{ bytes: ArrayBuffer; latencyMs: number; costMilli: number; source: AudioSource }> => {

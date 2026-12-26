@@ -27,6 +27,7 @@
     "corpus": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/corpus.mjs",
     "review": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/review.mjs",
     "plans": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/plans.mjs",
+    "lines": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/lines.mjs",
     "smoke:tts": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/smoke-tts.mjs",
     "check": "npm run typecheck && npm run lint && npm run test && npm run scan"
   },

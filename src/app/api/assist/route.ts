@@ -12,7 +12,7 @@ export const POST = route({
     if (modeOf(input.settings) === "challenge" && !input.after) throw new ProviderError("help_off"); // the rule holds here, not only in the page
     return input;
   },
-  estimate: ({ previousLine, draft, state }) => { const tokens = guessTokens([previousLine, draft, state]); return { milli: chatCost(tokens, MAX_ASSIST_TOKENS), units: tokens + MAX_ASSIST_TOKENS }; },
+  estimate: ({ settings, previousLine, draft, state }) => { const tokens = guessTokens([previousLine, draft, state, settings.own]); return { milli: chatCost(tokens, MAX_ASSIST_TOKENS), units: tokens + MAX_ASSIST_TOKENS }; },
   run: async (input, { providers: { assistant, source }, ctx }) => {
     const answer = AssistResponse.safeParse({ ...(await assistant.suggest(input, ctx)), source });
     if (!answer.success) throw new ProviderError("model_invalid");

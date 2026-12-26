@@ -32,6 +32,10 @@ describe("preparations in this browser", () => {
     await store.deletePreparation(p.id); await expect(store.savePreparation(addAnswer(p, p.lines[0]!.id, { text: "Late", input: "text", helped: false }))).rejects.toThrow(); await store.putAudio("a", p.id, bytes);
     expect([await store.listPreparations(), await store.getAudio("a")]).toEqual([[], null]); expect(await store.getAudio("b")).not.toBeNull();
   });
+  it("take the translations asked for in them along, and no others", async () => {
+    const p = example(), kept = (id: string, owner: string) => ({ format: "ananta.translation" as const, id, owner, createdAt: "2027-01-01T00:00:00.000Z", text: "Hello", source: "live" as const }); await store.savePreparation(p); await store.saveTranslation(kept("t1", p.id)); await store.saveTranslation(kept("t2", "other"));
+    await store.deletePreparation(p.id); expect([await store.getTranslation("t1"), (await store.getTranslation("t2"))?.text]).toEqual([null, "Hello"]);
+  });
   it("go when everything goes", async () => { await store.savePreparation(example()); await store.deleteEverything(); expect(await store.listPreparations()).toEqual([]); });
 });
 

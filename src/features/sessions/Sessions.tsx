@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ButtonLink, Confirm, Notice, SourceLabel, TextButton } from "@/components/ui";
 import p from "@/components/page.module.css";
 import { languageName } from "@/features/languages/registry";
-import { characterOf, SCENARIOS } from "@/features/scenarios/data";
+import { nameOf, titleOf } from "@/features/scenarios/data";
 import { NO_STORAGE, useEarlier, when, type Earlier } from "./useEarlier";
 import s from "./Sessions.module.css";
 
@@ -24,14 +24,14 @@ export function Sessions() {
           {shown.map((r) => (
             <li key={r.session.id}>
               <div className={s.what}>
-                <h2><Link href={`/simulation/${r.session.id}`}>{SCENARIOS[r.session.scenarioId].title}</Link></h2>
-                <p>{characterOf(r.session.scenarioId, r.session.characterId).name}, in {languageName(r.session.language)}</p>
+                <h2><Link href={`/simulation/${r.session.id}`}>{titleOf(r.session)}</Link></h2>
+                <p>{r.session.own ? nameOf(r.session).first : nameOf(r.session).name}, in {languageName(r.session.language)}</p>
               </div>
               <div className={s.line}><p>{r.line}</p><p className="data"><time dateTime={r.session.updatedAt}>{when(r.session.updatedAt)}</time> <SourceLabel source={r.session.source === "live" ? "live" : "fixture"} /></p></div>
               <div className={s.actions}>
                 <Link href={`/simulation/${r.session.id}`}>{r.open ? "Continue" : "Open"}</Link>
                 {r.turns > 0 && <Link href={`/review/${r.session.id}`}>Review</Link>}
-                <TextButton onClick={() => setRemoving(r)} aria-label={`Delete ${SCENARIOS[r.session.scenarioId].title}, ${when(r.session.updatedAt)}`}>Delete</TextButton>
+                <TextButton onClick={() => setRemoving(r)} aria-label={`Delete ${titleOf(r.session)}, ${when(r.session.updatedAt)}`}>Delete</TextButton>
               </div>
             </li>
           ))}

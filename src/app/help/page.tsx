@@ -10,7 +10,7 @@ const PREPARE = [
   ["Rehearse them", "Hear a line, say your answer aloud, then type it. Answer again as often as you like, put two answers side by side, and keep the one you would want to have said."],
   ["Take it with you", "Your answers and facts make one page. Change it, print it, or copy it as text."],
   ["What we turn away", "Ananta doesn't help to threaten, deceive or pressure someone, and it is not for emergencies, violence or a crisis. Those need a person who can help."],
-  ["Where it is kept", <>It is saved in this browser only, without an account. When you save an answer, it goes to our own server with your facts and the lines you picked, so that fixed rules can write the notes. Nothing is kept there, and no AI model reads it. Delete one under Prepare, or everything in <Link href="/settings">Settings</Link>.</>],
+  ["Where it is kept", <>It is saved in this browser only, without an account. When you save an answer, it goes to our own server with your facts and the lines you picked, so that fixed rules can write the notes. Nothing is kept there, and no AI model reads it. Where live AI is open, and only after you agree on the page, what you write, your answers and your voice go to Sarvam AI. Delete one under Prepare, or everything in <Link href="/settings">Settings</Link>.</>],
 ] as const;
 const HOW = [
   ["Choose a conversation", <>Pick one under <Link href="/scenarios">Conversations</Link>, then who you talk to and in which language.</>],
@@ -34,7 +34,7 @@ const ACCESS = [
 ] as const;
 const LIMITS = [
   ["Sample conversations", "They follow fixed rules. They notice some words and miss others, so treat their questions as practice, not as judgement."],
-  ["Other languages", "Lines outside English are drafts. No fluent speaker has checked them yet. In Prepare, only answers in English get notes."],
+  ["Other languages", "Lines outside English are drafts. No fluent speaker has checked them yet. In Prepare without live AI, only answers in English get notes."],
   ["Translations", "A model writes them and no person checks them. If a translation and the original disagree, trust the original."],
   ["What this is not", "Ananta is not an assessment, a hiring decision or professional advice. It says nothing about personality, and judges nothing from your voice."],
   ["What has been tested", "Automatic checks run in Chromium and in an iPhone-sized WebKit. No screen reader or real phone has been tried yet."],

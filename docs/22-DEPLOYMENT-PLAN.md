@@ -57,6 +57,12 @@ Approved by the owner on 25 December 2026, in sample mode only.
 3. The public site gets the sample version of the new features: an invented person, no uploads kept, no key. Live mode stays off.
 4. Roll back to `6c122aa` if needed. That version accepts conversations made with a plan and ignores the plan. This was checked against its data rules, not in its interface.
 
+## Releases
+
+| Release | Commit | Roll back to |
+| --- | --- | --- |
+| Release 1 of Prepare, 26 December 2026 | `52429c0` | `814b3f6` |
+
 ## Release steps
 
 1. CI green, secret and confidential-terms scans clean.
@@ -72,6 +78,24 @@ First production deployment: **25 December**, a day early.
 Nothing below is on Vercel. `private/production.env` (ignored by Git) holds separate secrets, a separate database user and small limits: 120 credits in total, counting the 72.65 already used, which must be reviewed first, 6 for each access, 4 for each conversation, 1 for each request. The database user can count and stop spending. It cannot delete records, change tables or create anything.
 
 `npm run production -- check` lists what is ready and what blocks it. Two things block it on purpose: a separate Sarvam key, and `LIVE_SCOPE`.
+
+### Settings proposed for judges
+
+A proposal, not active. It needs the owner's own yes. `tests/server/judges.test.ts` rehearses these limits against the real spending SQL in a database on this machine.
+
+| Order | Setting | Value |
+| --- | --- | --- |
+| 1 | `ANANTA_PROVIDER_MODE` | `live` |
+| 2 | `ANANTA_LIVE_ENABLED` | `true` |
+| 3 | `ANANTA_GLOBAL_BUDGET_CREDITS` | **What is already counted, plus 60.** Read it that day with `npm run db -- status`. The total counts everything ever spent, so 60 alone would refuse the first judge |
+| 4 | `ANANTA_ACCESS_BUDGET_CREDITS` | 15 for each code entry |
+| 5 | `ANANTA_SESSION_BUDGET_CREDITS` | 10 for each preparation or conversation |
+| 6 | `ANANTA_REQUEST_BUDGET_CREDITS` | 1 for each request |
+| 7 | `ANANTA_SESSION_SECRET`, `ANANTA_DEMO_CODE`, `ANANTA_DATABASE_URL` | From `private/production.env`, never the ones this machine uses |
+| 8 | `SARVAM_API_KEY` | A separate key, made and entered by the owner, so that it can be revoked alone. Automatic recharge must be off |
+| Leave out | `SARVAM_LATEST_TTS_CONFIG`, `ANANTA_RESEARCH_CODE`, `ANANTA_RESEARCH_BUDGET_CREDITS`, `ANANTA_DOCUMENTS_ALLOWED` | |
+
+`private/production.env` still holds the smaller limits below. Afterwards this machine stays in sample mode: its live use would come out of the same 60, and closing `npm run live` would switch the site off.
 
 **Activation checklist.** Nothing here has been done. Each line needs the one above it.
 

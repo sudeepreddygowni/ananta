@@ -1,17 +1,19 @@
 # 29. Handoff
 
-**Updated:** 26 December 2026, with the Voice Lab release. **Phase:** everything free is ready for the listening study, and it waits for the owner's private review. The study's pilot clips are made. Translation, interviews about your own work and spoken descriptions work on fixtures and have answered their first real requests. **Credits:** 80.34 spent, 1,019.66 left, read from the dashboard. See [20](20-CREDIT-MANAGEMENT.md).
+**Updated:** 26 December 2026, after trying Release 2 with real models. **Phase:** everything free is ready for the listening study, and it waits for the owner's private review. The study's pilot clips are made. Translation, interviews about your own work and spoken descriptions work on fixtures and have answered their first real requests. **Credits:** 80.34 spent, 1,019.66 left, read from the dashboard. See [20](20-CREDIT-MANAGEMENT.md).
 
 **What is done and what is left:** [33](33-PRODUCT-READINESS-AUDIT.md).
 
 ## In progress: Prepare
 
-Release 1 is approved for production: `/prepare` works without a model. Release 2 is built on its own branch, `prepare-live`, and isn't approved to merge. What was built and decided is in the [build log](28-BUILD-LOG.md). The plan is kept privately on the owner's machine.
+Release 1 is live: `/prepare` works without a model. Release 2 adds live models. It is on the branch `prepare-live`, tested with stand-ins and in one small run with real models (1.974 credits by our count), and isn't approved to merge. What was built and decided is in the [build log](28-BUILD-LOG.md). The plan is kept privately on the owner's machine.
 
 | Next | Waits for |
 | --- | --- |
 | The capability check: 16 requests, at most 3 credits | A fluent reader accepts its mixed line, and three listeners who know both languages |
-| Release 2: lines about the person's own situation, speaking an answer, and practising the whole conversation with those lines | Building, with stand-ins. Then a manifest and the owner's yes for each paid batch. Live models run on this machine only |
+| Speaking one answer into a real microphone, on this machine only | The owner. About 1 credit is set aside from the 5 approved |
+| Reading the Hindi, Telugu and mixed suggested lines | A fluent reader |
+| Merging Release 2. The public site stays in sample mode | The owner's yes |
 
 ## State
 
@@ -19,8 +21,8 @@ Release 1 is approved for production: `/prepare` works without a model. Release 
 | --- | --- |
 | Repository | https://github.com/sudeepreddygowni/ananta, public, branch `main` |
 | Live site | https://ananta-two.vercel.app, mock mode, with prerecorded Bulbul voices |
-| Stable release | The new Voice Lab: the merge of `voice-lab-redesign` into `main` |
-| Roll back to | `2dcf924`, Phase 07 |
+| Stable release | Release 1 of Prepare, `52429c0` |
+| Roll back to | `814b3f6`, the Voice Lab |
 | Deployment | Automatic on every push to `main`, without waiting for CI ([22](22-DEPLOYMENT-PLAN.md)) |
 | What is verified | [31](31-COMPLETION-MATRIX.md) |
 
@@ -28,6 +30,7 @@ Requirement status is in [02](02-PRODUCT-REQUIREMENTS.md), evidence is in the [b
 
 ## Known defects and gaps
 
+- Suggested lines can still hint at something nobody said, such as a missed deadline. They are labelled as suggestions, and the person picks.
 - Scripts on `/` are 7 KB over budget ([13](13-FRONTEND-ARCHITECTURE.md)).
 - A few live page loads stalled during heavy testing, cause unknown ([13](13-FRONTEND-ARCHITECTURE.md)). Test the live site gently: many quick requests trigger Vercel's bot check.
 - A few real replies in 200 came back unusable, usually empty. None of the latest 57 did. A broken answer that still holds a whole line is now saved. An empty one shows an error, and the person can send again.
@@ -107,6 +110,7 @@ Use Chrome. Press Ctrl+C in the first terminal to stop, or run `npm run live -- 
 | Languages, hints, feedback wording | 30 |
 | Voice Lab | 16, 18, then `src/features/lab/Lab.tsx` |
 | Listening study | 16, 17, then `src/features/lab/{questionnaire,corpus,analysis}.ts` |
+| Prepare | 12, then `src/features/prepare/`, `src/server/linesRoute.ts` |
 | Your own work, translation | 05, 06, 19, then `src/features/profile/` and `src/server/documentRoutes.ts` |
 | A new scenario | `src/features/scenarios/more.ts` and `samplesMore.ts`, then `npm run record` |
 | Tests, release | 21, 22, 19 |

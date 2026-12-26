@@ -1,11 +1,13 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { askJudgements, FIXTURE } from "@/lib/api";
+import { askJudgements, askLines, CallError, FIXTURE, type Via } from "@/lib/api";
 import { getStore } from "@/lib/storage";
-import { Preparation } from "@/schemas/prepare";
+import { Preparation, type Answer } from "@/schemas/prepare";
 import { newId } from "@/features/simulation/session";
-import { addAnswer, setNotes } from "./preparation";
+import { useLiveMode, type LiveMode } from "./LiveBar";
+import { addAnswer, addSuggested, setNotes } from "./preparation";
 import { settingsFor } from "./talk";
+import { tell } from "./tell";
 
 type View = "loading" | "missing" | "blocked" | "ready";
 type Change = (p: Preparation) => Preparation;
@@ -13,17 +15,26 @@ type Shared = {
   p: Preparation;
   /** Applies one change and saves it. False when the result would not be valid, and then nothing changes. */ change: (f: Change) => boolean;
   /** Answers whose notes are on their way. */ asking: ReadonlySet<string>;
-  /** Saves the answer first, then asks for notes on it. */ answer: (lineId: string, text: string) => boolean;
+  /** Saves the answer first, then asks for notes on it. */ answer: (lineId: string, text: string, how?: Pick<Answer, "input" | "helped">) => boolean;
   askAgain: (lineId: string, answerId: string) => void;
+  /** Why the notes on an answer didn't come, where a live step failed. */ why: Readonly<Record<string, string>>;
+  live: LiveMode; /** Where questions go: to a model when live, otherwise to our own fixed rules. A failed live step never turns into the other. */ via: Via;
+  /** Asks a model for lines. */ suggest: () => Promise<void>; finding: boolean; /** Why no lines came. */ noLines: string | null;
   /** The last change is on the page but could not be stored. */ unsaved: boolean;
 };
 const Here = createContext<Shared | null>(null);
 export const usePreparation = () => { const x = useContext(Here); if (!x) throw new Error("No preparation is open here"); return x; };
 
+/** Preparations made a moment ago, which are still waiting for their first lines. It is forgotten when the page is loaded again, so opening one never asks by itself. */
+export const waitingForLines = new Set<string>();
+
 /** Keeps one preparation open for all its pages. Changes are made in order, each on top of the one before, and saved one after another. */
 export function PreparationProvider({ id, children, otherwise }: { id: string; children: ReactNode; otherwise: (v: Exclude<View, "ready">) => ReactNode }) {
   const [view, setView] = useState<View>("loading"), [p, setP] = useState<Preparation | null>(null), [asking, setAsking] = useState<ReadonlySet<string>>(new Set()), [unsaved, setUnsaved] = useState(false);
   const latest = useRef<Preparation | null>(null), saving = useRef<Promise<unknown>>(Promise.resolve()), waiting = useRef(0);
+
+  const live = useLiveMode(), { on } = live, via = useMemo<Via>(() => (on ? { source: "live", conversation: id } : FIXTURE), [on, id]);
+  const [why, setWhy] = useState<Readonly<Record<string, string>>>({}), [finding, setFinding] = useState(false), [noLines, setNoLines] = useState<string | null>(null), busy = useRef(false);
 
   useEffect(() => {
     let live = true;
@@ -52,26 +63,38 @@ export function PreparationProvider({ id, children, otherwise }: { id: string; c
   const notes = useCallback(async (lineId: string, answerId: string) => {
     const now = latest.current, line = now?.lines.find((l) => l.id === lineId), a = line?.answers.find((x) => x.id === answerId);
     if (!now || !line || !a) return;
-    const seen = line.answers.find((x) => x.id !== answerId && x.checked === "done" && x.text === a.text);
+    const seen = line.answers.find((x) => x.id !== answerId && x.checked === "done" && x.source === via.source && x.text === a.text);
     if (seen) { change((q) => setNotes(q, lineId, answerId, { judgements: seen.judgements, checked: "done", source: seen.source })); return; }
-    setAsking((s) => new Set(s).add(answerId));
+    setAsking((s) => new Set(s).add(answerId)); setWhy((w) => Object.fromEntries(Object.entries(w).filter(([x]) => x !== answerId)));
     try {
-      const got = await askJudgements({ settings: settingsFor(now, a.text), nodeId: answerId, previousLine: line.text, reply: a.text }, FIXTURE);
+      const got = await askJudgements({ settings: settingsFor(now, a.text), nodeId: answerId, previousLine: line.text, reply: a.text }, via);
       change((q) => setNotes(q, lineId, answerId, { judgements: got.judgements, checked: "done", source: got.source }));
-    } catch { change((q) => setNotes(q, lineId, answerId, { judgements: [], checked: "failed", source: null })); }
+    } catch (e) {
+      if (via.source === "live" && e instanceof CallError) setWhy((w) => ({ ...w, [answerId]: tell(e, "notes") }));
+      change((q) => setNotes(q, lineId, answerId, { judgements: [], checked: "failed", source: null }));
+    }
     finally { setAsking((s) => { const n = new Set(s); n.delete(answerId); return n; }); }
-  }, [change]);
+  }, [change, via]);
 
-  const answer = useCallback((lineId: string, text: string) => {
+  const suggest = useCallback(async () => {
+    const now = latest.current; if (!now || busy.current || via.source !== "live") return;
+    busy.current = true; setFinding(true); setNoLines(null);
+    try { const got = await askLines(now.situation, via); change((q) => (q.situation.language === now.situation.language ? addSuggested(q, got.lines) : q)); }
+    catch (e) { setNoLines(tell(e instanceof CallError ? e : { code: "provider_down", message: "" }, "lines")); }
+    busy.current = false; setFinding(false);
+  }, [change, via]);
+  // The request they asked for when they pressed the button on the page before.
+  useEffect(() => { if (view === "ready" && on && waitingForLines.delete(id)) void suggest(); }, [view, on, id, suggest]);
+
+  const answer = useCallback((lineId: string, text: string, how: Pick<Answer, "input" | "helped"> = { input: "text", helped: false }) => {
     const nth = latest.current?.lines.find((l) => l.id === lineId)?.answers.length ?? 0, answerId = newId();
-    const ok = change((q) => ({ ...addAnswer(q, lineId, { text, input: "text", helped: false }, answerId), draft: null }));
+    const ok = change((q) => ({ ...addAnswer(q, lineId, { text, ...how }, answerId), draft: null }));
     if (!ok || latest.current?.lines.find((l) => l.id === lineId)?.answers.length === nth) return false;
     void notes(lineId, answerId);
     return true;
   }, [change, notes]);
 
   const askAgain = useCallback((lineId: string, answerId: string) => { void notes(lineId, answerId); }, [notes]);
-  const shared = useMemo(() => p && { p, change, asking, answer, askAgain, unsaved }, [p, change, asking, answer, askAgain, unsaved]);
-  // eslint-disable-next-line react-hooks/refs -- it shares functions that use the refs when they are called, and reads none here
+  const shared = useMemo(() => p && { p, change, asking, answer, askAgain, unsaved, why, live, via, suggest, finding, noLines }, [p, change, asking, answer, askAgain, unsaved, why, live, via, suggest, finding, noLines]);
   return view === "ready" && shared ? <Here.Provider value={shared}>{children}</Here.Provider> : <>{otherwise(view === "ready" ? "loading" : view)}</>;
 }

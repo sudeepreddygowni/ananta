@@ -1,7 +1,7 @@
 import type { PlayableLanguage } from "@/features/languages/registry";
 import { MORE } from "./more";
 import { OWN } from "./own";
-import type { Difficulty, InterviewKind, Mode, ScenarioId, Speaker, VoiceKey } from "@/schemas";
+import type { Difficulty, InterviewKind, Mode, ScenarioId, Session, Speaker, VoiceKey } from "@/schemas";
 
 export { htmlLang } from "@/features/languages/registry";
 export { openingLine } from "./openings";
@@ -107,6 +107,14 @@ export const INTERVIEW_KINDS: { id: InterviewKind; label: string; note: string; 
 ];
 export const kindOf = (s: { scenarioId: ScenarioId; kind?: InterviewKind }) => INTERVIEW_KINDS.find((k) => k.id === (s.scenarioId === "interview" ? s.kind : undefined)) ?? INTERVIEW_KINDS[0]!;
 
+/** What a person reads above a conversation. */
+export const titleOf = (s: Pick<Session, "scenarioId">) => SCENARIOS[s.scenarioId].title;
+/** Who the other person is. In somebody's own conversation it is the role they wrote, and always a made-up character. */
+export function nameOf(s: Pick<Session, "scenarioId" | "characterId"> & Partial<Pick<Session, "own">>): { name: string; first: string; role: string } {
+  if (s.own) { const name = s.own.who.replace(/^my /i, "your "); return { name, first: name.replace(/^\p{Ll}/u, (c) => c.toUpperCase()), role: "a made-up character" }; }
+  const { name, role } = characterOf(s.scenarioId, s.characterId);
+  return { name, first: name.split(" ")[0]!, role };
+}
 export const characterOf = (scenarioId: ScenarioId, id: string): Character => {
   const found = SCENARIOS[scenarioId].characters.find((c) => c.id === id);
   if (!found) throw new Error(`Unknown character ${id}`);
