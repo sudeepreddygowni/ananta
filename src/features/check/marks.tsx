@@ -8,6 +8,8 @@ const PATHS = {
   item: <path d="M4 4.5h12v11H4zM4 8h12M7.5 8v7.5" />,
   dont: <><circle cx="10" cy="10" r="7.25" /><path d="m5 5 10 10" /></>,
   place: <><path d="M10 17s5.5-5 5.5-9a5.5 5.5 0 0 0-11 0c0 4 5.5 9 5.5 9z" /><circle cx="10" cy="8" r="1.9" /></>,
+  condition: <><path d="M5 3.5v13M5 7h6a3 3 0 0 1 3 3v2.5" /><path d="m11.25 10.5 2.75 2.75 2.75-2.75" /></>,
+  words: <path d="M4 6h12M4 10h12M4 14h7" />,
   mic: <><rect x="7.25" y="2.75" width="5.5" height="9" rx="2.75" /><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.25" /></>,
   done: <rect x="5.5" y="5.5" width="9" height="9" rx="1.5" />,
   sound: <><path d="M3 8v4h2.75L9.5 15.5v-11L5.75 8z" /><path d="M12.5 7.5a3.6 3.6 0 0 1 0 5M14.75 5.25a6.7 6.7 0 0 1 0 9.5" /></>,

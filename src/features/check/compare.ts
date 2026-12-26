@@ -1,5 +1,5 @@
 import { type Fact, type Line, type Side, type Why } from "@/schemas/check";
-import { clausesOf, has, negationsIn, readSide, SIZEWORD, type Read, type Reading } from "./facts";
+import { clausesOf, has, leftOver, negationsIn, readSide, SIZEWORD, type Read, type Reading } from "./facts";
 import { alike, isA, termsOf, type Likeness } from "./glossary";
 import { numbersIn, tokensOf } from "./numbers";
 
@@ -14,11 +14,13 @@ export const LIKELY = 0.8;
 export type Options = { /** The one part that was asked about, when it was only one. */ asked?: string[] | null; /** Probabilities that two phrases mean the same, by part. */ scores?: Readonly<Record<string, number>> };
 
 const wording = (how: Likeness, score: number | undefined): Outcome => (how === "same" ? same : how === "other" ? different : how === "less" ? unsure("vague") : score === undefined || score >= LIKELY ? unsure("score") : unsure("vague"));
-const doubt = (r: Reading): Outcome | null => (r.forget ? unsure("either") : r.rough ? unsure("rough") : r.numbers.length > 1 && r.fact.kind !== "item" && r.fact.kind !== "dont" ? unsure("two") : null);
+const doubt = (r: Reading): Outcome | null => (r.forget ? unsure("either") : r.rough ? unsure("rough") : r.numbers.length > 1 && r.fact.kind !== "item" && r.fact.kind !== "dont" && r.fact.kind !== "condition" ? unsure("two") : null);
 
 function weigh(a: Reading, b: Reading, o: Options): Outcome {
   const kind = a.fact.kind, d = doubt(b) ?? doubt(a), score = o.scores?.[a.fact.id], alone = o.asked?.length === 1 && o.asked[0] === a.fact.id;
   if (d) return d;
+  // Two conditions are never the same by a rule. Only the very same words are, or two people who both say so.
+  if (kind === "condition") return [...a.numbers].sort().join() !== [...b.numbers].sort().join() ? different : a.quote.toLowerCase() === b.quote.toLowerCase() ? same : score === undefined || score >= LIKELY ? unsure("score") : unsure("vague");
   if (kind === "time") {
     if (a.clock && !b.clock) return { verdict: "missing", why: "nonumber" };
     if (a.clock && b.clock && (a.clock.h % 12 !== b.clock.h % 12 || a.clock.m !== b.clock.m)) return different;
@@ -71,7 +73,7 @@ export function compare(said: Pick<Side, "text" | "language" | "facts">, answer:
   // Then what is left over on both sides, when there is only one way to pair it.
   for (const a of S.readings) {
     if (pairs.has(a)) continue;
-    const left = S.readings.filter((x) => x.fact.kind === a.fact.kind && !pairs.has(x)), rest = of(a).filter((b) => likeness(a, b) !== "other" || ["size", "time", "place", "item"].includes(a.fact.kind));
+    const left = S.readings.filter((x) => x.fact.kind === a.fact.kind && !pairs.has(x)), rest = of(a).filter((b) => likeness(a, b) !== "other" || ["size", "time", "place", "item", "condition"].includes(a.fact.kind));
     const best = rest.length === 1 && left.length === 1 ? rest[0] : rest.length > 1 || left.length > 1 ? rest.find((b) => likeness(a, b) === "less" && left.filter((x) => likeness(x, b) === "less").length === 1) : undefined;
     if (best) take(a, best);
   }
@@ -96,20 +98,47 @@ export function compare(said: Pick<Side, "text" | "language" | "facts">, answer:
       if (mentions(H, a.terms, true).length) return line(unsure("vague"));
       return line(missing);
     }
+    if (a.fact.kind === "condition") return line(missing);
     const spoke = a.fact.kind === "size" ? has(SIZEWORD, H.text, H.language) : a.terms.size > 0 && mentions(H, a.terms).length > 0;
     return line(spoke ? { verdict: "missing", why: "nonumber" } : missing);
   });
+  // “Chairs to the hall, tables to the shop”: with two places, each must still belong to the same thing. The nearest one in its own part of the sentence does.
+  const places = S.readings.filter((r) => r.fact.kind === "place");
+  if (places.length > 1) for (const a of places) {
+    const b = pairs.get(a), l = lines.find((x) => x.id === a.fact.id); if (!b || l?.verdict !== "same") continue;
+    const owner = (r: Read, p: Reading) => { const c = clausesOf(r.text, r.language).find((x) => p.start >= x.start && p.start < x.end); return r.readings.filter((x) => (x.fact.kind === "quantity" || x.fact.kind === "item") && !!c && x.start >= c.start && x.start < c.end).sort((x, y) => Math.min(Math.abs(p.start - x.end), Math.abs(x.start - p.end)) - Math.min(Math.abs(p.start - y.end), Math.abs(y.start - p.end)))[0]; };
+    const mine = owner(S, a), theirs = owner(H, b); if (mine && theirs && pairs.get(mine) !== theirs) Object.assign(l, unsure("vague"));
+  }
   const extra = (heard: Fact, why: Why) => lines.push({ id: `x${lines.length + 1}`, said: null, heard, ...unsure(why) });
   for (const b of free) {
-    const numeric = ["quantity", "size", "time"].includes(b.fact.kind) || (b.fact.kind === "place" && b.nums.length > 0);
+    const numeric = ["quantity", "size", "time", "condition"].includes(b.fact.kind) || (b.fact.kind === "place" && b.nums.length > 0);
     const repeats = !numeric && S.readings.some((a) => (a.fact.kind === "dont") === (b.fact.kind === "dont") && ["same", "less"].includes(alike(a.terms, b.terms))), within = !numeric && b.fact.kind !== "dont" && S.readings.some((a) => a.fact.kind === "dont" && ["same", "less"].includes(alike(a.terms, b.terms)));
-    if (!repeats && !within) extra({ ...b.fact, quote: b.quote.slice(0, 120) }, "extra");
+    if (!repeats && !within) extra({ ...b.fact, quote: b.quote.slice(0, 120) }, b.fact.kind === "condition" ? "condition" : "extra");
   }
   if (!short) for (const s of H.stray) extra({ id: "f0", kind: s.why === "loose" ? "quantity" : "dont", quote: s.quote.slice(0, 120), about: null }, s.why);
+  if (!short) { const w = others(S, H, !o.asked || o.asked.includes(REST)); if (w) lines.push(w); }
   // An answer from which nothing can be read never counts as agreement.
   if (!S.readings.length) extra({ id: "f0", kind: "item", quote: H.text.slice(0, 120), about: null }, "nothing");
   return lines;
 }
 
+/** The one line for all the words that no part covers. */
+export const REST = "rest";
+const joined = (r: Read, t = leftOver(r)) => t.map((x, i) => `${i && t[i - 1]!.end + 1 < x.start ? "… " : ""}${r.text.slice(x.start, x.end)}`).join(" ").slice(0, 120);
+export const restOf = (side: Pick<Side, "text" | "language" | "facts">): Fact => { const r = readSide(side); return { id: REST, kind: "words", quote: joined(r) || r.text.slice(0, 120), about: null }; };
+/**
+ * Words that nobody put into a part still have to come back. If one is gone, new or replaced, both people look at it, so a gap in what was
+ * found never reads as “no difference”. A verb may be left out of an answer, but not swapped for another.
+ */
+function others(S: Read, H: Read, whole: boolean): ReturnType<typeof compare>[number] | null {
+  const kinds = (r: Read, own: boolean) => termsOf(own ? leftOver(r).map((t) => r.text.slice(t.start, t.end)).join(" ") : r.text, r.language), sure = ["side", "thing", "colour", "day"], plain = (k: string) => k.replace("~", "");
+  const lost = (a: Reading["terms"], b: Reading["terms"]) => { const have = new Set([...b.keys()].map(plain)); return [...a].filter(([k]) => !have.has(plain(k))); };
+  const gone = lost(kinds(S, true), kinds(H, false)), added = lost(kinds(H, true), kinds(S, false)), is = (l: typeof gone, ...k: string[]) => l.some(([, x]) => k.includes(x)), swapped = is(gone, "action") && is(added, "action");
+  const real = (l: typeof gone) => l.some(([, x]) => x !== "action"), clash = sure.some((k) => is(gone, k) && is(added, k));
+  if (!clash && !swapped && !(whole && (real(gone) || real(added)))) return null;
+  const quote = joined(H), heard: Fact | null = quote ? { id: REST, kind: "words", quote, about: null } : null;
+  return { id: REST, said: { id: REST, kind: "words", quote: joined(S) || S.text.slice(0, 120), about: null }, heard, ...(clash ? different : whole && is(gone, ...sure) && !real(added) ? missing : unsure("score")) };
+}
+
 /** The phrases that a probability may be asked about: only things and places, never a number, a unit, a time or a “don't” itself. */
-export const phrases = (lines: Pick<Line, "id" | "said" | "heard" | "why">[]) => lines.flatMap((l) => (l.why === "score" && l.said && l.heard ? [{ id: l.id, a: l.said.about ?? l.said.quote, b: l.heard.about ?? l.heard.quote }] : []));
+export const phrases = (lines: Pick<Line, "id" | "said" | "heard" | "why">[]) => lines.flatMap((l) => (l.why === "score" && l.said && l.heard && l.id !== REST ? [{ id: l.id, a: l.said.about ?? l.said.quote, b: l.heard.about ?? l.heard.quote }] : []));

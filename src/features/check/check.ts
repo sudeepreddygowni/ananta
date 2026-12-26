@@ -1,6 +1,6 @@
 import { newId } from "@/features/simulation/session";
 import { MAX_ROUNDS, type Check, type CheckLanguage, type Fact, type Line, type Party, type Side, type Step } from "@/schemas/check";
-import { compare, phrases } from "./compare";
+import { compare, phrases, REST, restOf } from "./compare";
 import { blockers, readSide } from "./facts";
 import { clean, numbersIn } from "./numbers";
 
@@ -34,16 +34,19 @@ export const canApprove = (said: Side) => blockers(readSide(said)).length === 0;
 
 /** Whether the translation kept every part. Each part of the message then carries the name of the part it came from. */
 export function link(said: Side, message: Side, scores: Scores = {}): { ok: true; message: Side; likely: string[] } | { ok: false; lines: ReturnType<typeof compare> } {
-  const lines = compare(said, message, { scores }), likely = lines.filter((l) => l.why === "score" && scores[l.id] !== undefined).map((l) => l.id);
+  const lines = compare(said, message, { scores }), likely = lines.filter((l) => l.why === "score" && (scores[l.id] !== undefined || l.id === REST)).map((l) => l.id);
   if (lines.some((l) => isOpen(l) && !likely.includes(l.id)) || !said.facts.length) return { ok: false, lines };
-  const facts = lines.flatMap((l) => { const own = message.facts.find((f) => f.id === l.heard?.id); return own ? [{ ...own, id: l.id }] : []; });
+  // Words that no part covers can only be looked at by people, so they are carried along and stay open.
+  const facts = lines.filter((l) => l.id !== REST).flatMap((l) => { const own = message.facts.find((f) => f.id === l.heard?.id); return own ? [{ ...own, id: l.id }] : []; });
   return facts.length === said.facts.length ? { ok: true, message: { ...message, facts }, likely } : { ok: false, lines };
 }
 
 const fresh = { speaker: false, listener: false }, rank = ["different", "missing", "unsure", "same"];
 /** Puts a new answer beside the message. A later answer settles only the parts that were asked about, but it can open any part again. */
 function weigh(c: Check, side: Side, scores: Scores): Line[] {
-  const now = compare(c.message!, side, { asked: c.asked, scores }).map((l) => ({ ...l, said: c.said.facts.find((f) => f.id === l.id) ?? null })), before = c.lines;
+  const now = compare(c.message!, side, { asked: c.asked, scores }).map((l) => ({ ...l, said: l.id === REST ? restOf(c.said) : (c.said.facts.find((f) => f.id === l.id) ?? null) })), before = c.lines;
+  // Nothing could vouch for the translation of these words, so both people see them once, also when they came back unchanged.
+  if (c.likely.includes(REST) && !c.asked && !now.some((l) => l.id === REST)) now.push({ id: REST, said: restOf(c.said), heard: restOf(side), verdict: "unsure", why: "score" });
   const full = (l: (typeof now)[number], old?: Line): Line => {
     // A probability stood in for the translation of this part, so both people look at it.
     const held = l.verdict === "same" && c.likely.includes(l.id) && !(old?.meant.length === 2) ? { verdict: "unsure" as const, why: "score" as const } : {}, line = { ...l, ...held, round: c.round, meant: [], cleared: false };
@@ -51,7 +54,7 @@ function weigh(c: Check, side: Side, scores: Scores): Line[] {
   };
   const parts = !c.asked || !before.length ? now.map((l) => full(l)) : [
     ...before.filter((l) => l.said).map((old) => { const l = now.find((x) => x.id === old.id); return l && (c.asked!.includes(old.id) || (l.verdict !== "missing" && isOpen(l))) ? full(l, old) : old; }),
-    ...now.filter((l) => !l.said).map((l) => full(l)),
+    ...now.filter((l) => !l.said || (isOpen(l) && !before.some((x) => x.id === l.id))).map((l) => full(l)),
   ];
   return parts.map((l, i) => (l.said ? l : { ...l, id: `x${i + 1}` })).sort((a, b) => rank.indexOf(a.verdict) - rank.indexOf(b.verdict));
 }

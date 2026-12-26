@@ -15,7 +15,7 @@ const STEADY: Engine = { model: CHAT_MODEL, cost: chatCost, extra: { temperature
 
 export const factsPrompt = (language: FactsRequest["language"]) => [
   `You copy parts out of one short sentence about everyday work. It is in ${languageName(language)}.`,
-  "List every part of these kinds, and no other: quantity (how many or how much of something), item (which thing to use, such as a colour or a type), size (a size or a measurement label), place (where), time (a time or a day), dont (something that must not be done).",
+  "List every part of these kinds, and no other: quantity (how many or how much of something), item (which thing to use, such as a colour or a type), size (a size or a measurement label), place (where), time (a time or a day), dont (something that must not be done), condition (what has to happen or be true first, with its word such as if, only after or once).",
   "quote is copied from the sentence letter by letter, in its own language. Never translate, correct, shorten a number or write a number in another way.",
   "A quantity's quote holds its number, its unit and the thing. A time's quote holds the time of day and words such as before or after. A dont's quote holds the word that forbids it.",
   "about is copied too: for a quantity the thing that is counted, for a time what happens then, for a dont the thing or action that is forbidden. For the other kinds it is null.",

@@ -9,7 +9,7 @@ const Id = z.string().regex(/^[\w-]{1,64}$/);
 export const /** What a person may write or say, in characters. */ MAX_WORDS = 200, /** A translation or an answer can run longer. */ MAX_TEXT = 400, MAX_FACTS = 8, MAX_ROUNDS = 3;
 
 export const CheckLanguage = z.enum(["en-IN", "hi-IN", "te-IN"]);
-export const FactKind = z.enum(["quantity", "item", "size", "place", "time", "dont"]);
+export const FactKind = z.enum(["quantity", "item", "size", "place", "time", "dont", /** What has to be true first, or what it depends on. */ "condition", /** Words that no other part covers. Only the comparison makes this one. */ "words"]);
 /** One part of a sentence that can be compared. Both texts are copied from the sentence, never written anew. */
 export const Fact = z.strictObject({ id: Id, kind: FactKind, quote: z.string().min(1).max(120), /** What it is about: the thing counted, or what not to do. */ about: z.string().min(1).max(80).nullable() });
 export const Side = z.strictObject({ language: CheckLanguage, text: Said(MAX_TEXT), input: z.enum(["voice", "text", "sample", "translation"]), facts: z.array(Fact).max(MAX_FACTS), source: Source });
@@ -27,7 +27,7 @@ export const Check = z.strictObject({
   format: z.literal("ananta.check"), version: z.literal(1), id: Id, createdAt: z.iso.datetime(), updatedAt: z.iso.datetime(),
   /** The example it came from, and which prepared answer it uses. Null for people's own words. */ sample: z.strictObject({ id: z.enum(["garment", "kitchen"]), path: z.enum(["match", "number", "open"]) }).nullable(),
   speaker: CheckLanguage, listener: CheckLanguage, step: Step, /** Where to go back to after stopping. */ from: Step.nullable(), said: Side, message: Side.nullable(),
-  /** Parts whose translation only a probability vouches for. Both people have to look at them. */ likely: z.array(Id).max(MAX_FACTS),
+  /** Parts whose translation only a probability vouches for. Both people have to look at them. */ likely: z.array(Id).max(MAX_FACTS + 1),
   /** What they are saying back, before they confirmed the words. */ draft: Side.nullable(), heard: z.array(Side).max(MAX_ROUNDS), lines: z.array(Line).max(24), /** The parts asked about in this round. Null in the first. */ asked: z.array(Id).max(24).nullable(),
   round: z.number().int().min(1).max(MAX_ROUNDS), agreed: z.strictObject({ speaker: z.boolean(), listener: z.boolean() }),
 }).refine((c) => c.step !== "agreed" || (c.agreed.speaker && c.agreed.listener && c.lines.length > 0 && c.lines.every((l) => l.verdict === "same")), "Nothing is confirmed while a part is open");

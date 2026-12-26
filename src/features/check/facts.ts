@@ -1,5 +1,5 @@
 import { MAX_FACTS, type CheckLanguage, type Fact, type FactKind, type Why } from "@/schemas/check";
-import { isA, isSmall, known, termsOf, unitOf, type Term } from "./glossary";
+import { isA, isPlace, isSmall, known, termsOf, unitOf, type Term } from "./glossary";
 import { clean, numbersIn, tokensOf, type Num } from "./numbers";
 
 /**
@@ -19,8 +19,14 @@ const FIXED = "no|sorry|i mean|wait|actually|rather|not", FIXED_HI = "नही�
 const FIX = either(FIXED, FIXED_HI, FIXED_TE, (s) => `^[\\s,.…-]*(?:(?:${s})[\\s,.…-]*)+$`), ALONE = either(FIXED, FIXED_HI, FIXED_TE, (s) => `^(?:${s})$`), is = (r: By<RegExp>, text: string, l: CheckLanguage) => text.search(r[l]) >= 0;
 const NEG = words("don't|dont|do not|does not|doesn't|won't|wont|will not|not|never|without|avoid|can't|cannot|can not|shouldn't|mustn't|no|nobody|nothing|neither|nor", "मत|नहीं|न|ना|बिना|नही", "వద్దు|వద్దని|కాదు|కూడదు|లేకుండా|లేదు|[\\p{L}\\p{M}]+(?:కూడదు|వద్దు|ొద్దు|గొద్దు)");
 const FORGET = words("forget|fail|miss", "भूल\\S*|भूलना|भूलिए", "మర్చిపో\\S*|మరిచిపో\\S*|మరచిపో\\S*");
-const IF = words("if|unless|except|otherwise|in case|or else", "अगर|यदि|वरना|नहीं तो|सिवाय|को छोड़कर|के अलावा", "ఒకవేళ|తప్ప|లేకపోతే|లేదంటే|అయితే|మినహా");
-const BEFORE = words("before|by|until|till|no later than", "से पहले|पहले|तक", "లోపు|లోగా|లోపల|కల్లా|ముందు|వరకు"), AFTER = words("after|later than|from", "के बाद|बाद", "తర్వాత|తరువాత|నుంచి|నుండి");
+/** Words with which an instruction goes no further until it is said more clearly: two ways to do it, an exception, or an “if”. */
+const STOP = words("if|unless|except|otherwise|in case|or else", "अगर|यदि|वरना|नहीं तो|सिवाय|को छोड़कर|के अलावा", "ఒకవేళ|తప్ప|లేకపోతే|లేదంటే|అయితే|మినహా");
+const ELSE = words("except|otherwise|or else", "वरना|नहीं तो|सिवाय|को छोड़कर|के अलावा", "తప్ప|లేకపోతే|లేదంటే|మినహా");
+/** What comes first, or what it depends on. The words follow the marker here … */
+const WHEN = words("(?:only |but )?(?:if|when|whenever|after|once(?=\\s+(?:the|you|i|we|he|she|they|it|all|every\\w*|my|your|this|that|these|those|\\w+\\s+(?:is|are|has|have))\\b))|only then|unless|provided(?: that)?|providing(?: that)?|on (?:the )?condition(?: that)?|as long as|so long as|as soon as|depending on|subject to|in case|while|until|till|before", "अगर|यदि|जब तक|जब भी|जब|बशर्ते|शर्त", "ఒకవేళ");
+/** … and stand before it here. In Telugu it is often only the ending of the verb. */
+const DONE = words("(?!)", "के बाद|बाद|से पहले|तभी|तब|[\\p{L}\\p{M}]+ने पर|[\\p{L}\\p{M}]+ते ही", "తర్వాతే|తర్వాతనే|తర్వాత|తరువాతే|తరువాతనే|తరువాత|అప్పుడే|అప్పుడు|షరతు[\\p{L}\\p{M}]*|అయితే|[\\p{L}\\p{M}]+(?:స్తే|ితే|య్యాక|య్యాకే|ినప్పుడు|ినప్పుడే|గానే|ేవరకు|ేదాకా)|(?!అంటే|కంటే)[\\p{L}\\p{M}]+ంటే|(?:[\\p{L}\\p{M}]+ే )(?:ముందు|వరకు|దాకా)");
+const BEFORE = words("before|by|until|till|no later than", "से पहले|पहले|तक", "లోపు|లోగా|లోపల|కల్లా|ముందు|వరకు"), AFTER = words("after|later than|from", "के बाद|बाद", "తర్వాతే|తర్వాత|తరువాత|నుంచి|నుండి");
 const NIGHT = words("night|tonight", "रात", "రాత్రి"), AM = words("morning|am|a\\.m", "सुबह|सवेरे", "ఉదయం|పొద్దున|తెల్లవారుజామున"), PM = words("afternoon|evening|pm|p\\.m|noon", "शाम|दोपहर", "సాయంత్రం|మధ్యాహ్నం");
 const NOON = words("noon|midday", "दोपहर", "మధ్యాహ్నం");
 const JOINED = /^\s*(?:-|–|to|से|నుంచి|నుండి|or|या|లేదా)\s*$/iu;
@@ -91,7 +97,7 @@ function widen(text: string, l: CheckLanguage, start: number, end: number, kind:
 export function readFact(fact: Fact, text: string, l: CheckLanguage, taken: { start: number; end: number }[] = []): Reading | null {
   let at = plainAt(text, fact.quote); while (at >= 0 && taken.some((t) => t.start === at)) at = plainAt(text, fact.quote, at + 1);
   if (at < 0) at = plainAt(text, fact.quote); if (at < 0) return null;
-  const { start, end } = fact.kind === "dont" || fact.kind === "item" ? { start: at, end: at + fact.quote.length } : widen(text, l, at, at + fact.quote.length, fact.kind), quote = text.slice(start, end), nums = numbersIn(text, l).filter((x) => inside(x, { start, end }));
+  const { start, end } = fact.kind === "dont" || fact.kind === "item" || fact.kind === "condition" ? { start: at, end: at + fact.quote.length } : widen(text, l, at, at + fact.quote.length, fact.kind), quote = text.slice(start, end), nums = numbersIn(text, l).filter((x) => inside(x, { start, end }));
   const near = nums[0] ? tokensOf(text.slice(nums.at(-1)!.end, nums.at(-1)!.end + 24)).slice(0, 1) : [], units = tokensOf(quote).map((t) => unitOf(t.text, l)).filter(Boolean);
   let clock: Reading["clock"] = null, half: Reading["half"] = null;
   if (fact.kind === "time") {
@@ -99,17 +105,57 @@ export function readFact(fact: Fact, text: string, l: CheckLanguage, taken: { st
     const x = nums[0]; clock = x ? (x.clock ?? (Number.isInteger(x.value) && x.value <= 24 ? { h: x.value, m: 0 } : null)) : has(NOON, quote, l) ? { h: 12, m: 0 } : null;
     if (clock && clock.h > 12) { clock = { h: clock.h - 12, m: clock.m }; half = "pm"; }
   }
-  const about = fact.about ?? "", terms = fact.kind === "item" ? termsOf(quote, l, { numbers: true }) : fact.kind === "dont" ? termsOf(about || quote, l, { numbers: true }) : fact.kind === "place" ? termsOf(quote, l) : fact.kind === "time" ? new Map([...termsOf(`${about} ${quote}`, l)].filter(([k, v]) => v === "day" || k === "@start" || k === "@finish")) : fact.kind === "size" ? termsOf(about, l) : termsOf(about, l);
-  return { fact, quote, start, end, nums, numbers: [...new Set(nums.map((x) => x.value))], rough: fact.kind !== "item" && fact.kind !== "dont" && has(ROUGH, quote, l), unit: units[0] ?? (fact.kind === "quantity" ? unitOf(near[0]?.text ?? "", l) : null), relation: has(AFTER, quote, l) ? "after" : has(BEFORE, quote, l) ? "before" : null, half, clock, terms, forget: fact.kind === "dont" && has(FORGET, text.slice(clausesOf(text, l).find((c) => at >= c.start && at < c.end)?.start ?? start, end), l) };
+  const about = fact.about ?? "", terms = fact.kind === "item" || fact.kind === "condition" ? termsOf(quote, l, { numbers: true }) : fact.kind === "dont" ? termsOf(about || quote, l, { numbers: true }) : fact.kind === "place" ? termsOf(quote, l) : fact.kind === "time" ? new Map([...termsOf(`${about} ${quote}`, l)].filter(([k, v]) => v === "day" || k === "@start" || k === "@finish")) : fact.kind === "size" ? termsOf(about, l) : termsOf(about, l);
+  return { fact, quote, start, end, nums, numbers: [...new Set(nums.map((x) => x.value))], rough: fact.kind !== "item" && fact.kind !== "dont" && fact.kind !== "condition" && has(ROUGH, quote, l), unit: units[0] ?? (fact.kind === "quantity" ? unitOf(near[0]?.text ?? "", l) : null), relation: has(AFTER, quote, l) ? "after" : has(BEFORE, quote, l) ? "before" : null, half, clock, terms, forget: fact.kind === "dont" && has(FORGET, text.slice(clausesOf(text, l).find((c) => at >= c.start && at < c.end)?.start ?? start, end), l) };
+}
+
+/** The words of every condition in the sentence, from its marker to where that thought ends. A clock time or a day with “before” is a time, not a condition. */
+export function conditionsIn(text: string, l: CheckLanguage, times: { start: number; end: number }[] = []) {
+  const clauses = clausesOf(text, l), out: { start: number; end: number }[] = [], says = (a: number, b: number, m: { start: number; end: number }) => termsOf(`${text.slice(a, Math.max(a, m.start))} ${text.slice(Math.min(b, m.end), b)}`, l, { numbers: true }).size > 0;
+  const t = tokensOf(text), nums = numbersIn(text, l), timed = (s: string) => [AM, PM, NIGHT, NOON, TIMEWORD].some((r) => has(r, s, l)) || isA(s, l, "day");
+  // “Before 4 in the afternoon”, “4 बजे के बाद”: a clock time or a day right beside the word, whoever found it or didn't.
+  const clock = (m: { start: number; end: number }) => {
+    if (l !== "en-IN") { const p = t.filter((x) => x.end <= m.start).at(-1); return !!p && (timed(p.text) || nums.some((n) => n.end === p.end)); }
+    const next = t.find((x) => x.start >= m.end && x.text !== "the"), n = next && nums.find((x) => x.start === next.start), then = n ? t.find((x) => x.start >= n.end && !/^(?:in|the|at|on)$/.test(x.text)) : undefined;
+    return !!next && (timed(next.text) || (!!n && (!!n.clock || !then || timed(then.text) || isSmall(then.text, l) || !clauses.some((c) => inside(n, c) && inside(then, c)))));
+  };
+  // “Later” and “after that” only say what comes next. “Only then” (तभी, అప్పుడే) still ties it to what was said before.
+  const next = (m: { text: string; start: number; end: number }) => (l === "hi-IN" && /^बाद$/u.test(m.text) && /^\s*में(?![\p{L}\p{M}])/u.test(text.slice(m.end))) || (/^(?:बाद|तब|తర్వాత|తరువాత|అప్పుడు)$/u.test(m.text) && !text.slice(clauses.find((c) => m.start >= c.start && m.start < c.end)?.start ?? 0, m.start).trim());
+  for (const [marks, first] of [[finds(WHEN, text, l), true], [finds(DONE, text, l), false]] as const) for (const m of marks) {
+    if (clock(m) || (!first && next(m)) || times.some((t) => m.start < t.end && m.end > t.start)) continue;
+    let i = clauses.findIndex((c) => m.start >= c.start && m.start < c.end); if (i < 0) i = clauses.findLastIndex((c) => c.end <= m.start);
+    const c = clauses[i] ?? { start: 0, end: text.length }; let start = first ? m.start : Math.min(c.start, m.start), end = first ? Math.max(c.end, m.end) : m.end;
+    // “I check it, and only then …”: what it depends on was said just before.
+    if (!says(start, end, m) || (first && /then$/i.test(m.text))) { start = says(c.start, m.start, m) ? c.start : (clauses[i - 1]?.start ?? c.start); if (first && /then$/i.test(m.text)) end = m.end; }
+    if (end - start > 120) { if (first) end = start + 120; else start = end - 120; }
+    const over = out.find((x) => start < x.end && end > x.start && Math.max(end, x.end) - Math.min(start, x.start) <= 120); if (over) { over.start = Math.min(start, over.start); over.end = Math.max(end, over.end); } else out.push({ start, end });
+  }
+  return out;
+}
+/** Where, as far as our own words know it: a place, a side, or both. “The back gate”, “गेट के पीछे”, “on the left”. */
+export function placesIn(text: string, l: CheckLanguage) {
+  const t = tokensOf(text), out: { start: number; end: number }[] = [], clauses = clausesOf(text, l), side = (i: number) => !!t[i] && isA(t[i]!.text, l, "side") && !(l === "en-IN" && ((t[i]!.text === "right" && /^(?:away|now|after|before)$/.test(t[i + 1]?.text ?? "")) || (t[i]!.text === "left" && /^(?:is|are|was|over)$/.test(t[i - 1]?.text ?? "")))), nums = numbersIn(text, l), counted = (i: number) => nums.some((n) => i > 0 && n.end === t[i - 1]!.end && n.end <= t[i]!.start) && !nums.some((n) => t[i + 1] && n.start === t[i + 1]!.start);
+  // “4 windows”: straight after a number it is counted, and says nothing about where.
+  const where = (i: number) => !!t[i] && ((isPlace(t[i]!.text, l) && !counted(i)) || side(i));
+  const near = (a: number, b: number) => clauses.some((c) => inside(t[a]!, c) && inside(t[b]!, c)) && !nums.some((x) => x.start >= t[a]!.end && x.end <= t[b]!.start);
+  for (let i = 0; i < t.length; i++) {
+    if (!where(i)) continue; const from = i; let last = i;
+    for (let k = i + 1; k < t.length && k <= last + 3 && near(i, k); k++) { if (where(k)) last = k; else if (!isSmall(t[k]!.text, l)) break; }
+    // “The back verandah”: a side of something we don't know by name.
+    if (![...Array(last - from + 1).keys()].some((k) => isPlace(t[from + k]!.text, l))) for (let k = last + 1; k <= last + 2 && t[k] && near(i, k); k++) if (!isSmall(t[k]!.text, l)) { if (!isA(t[k]!.text, l, "action", "use") && !unitOf(t[k]!.text, l)) last = k; break; }
+    out.push({ start: t[from]!.start, end: t[last]!.end }); i = last;
+  }
+  return out;
 }
 
 export type Found = { kind: string; quote: string; about: string | null };
-/** Keeps only parts that are really in the sentence, each one once. What is dropped leaves its number or its “don't” without an owner, and that shows. */
+/** Keeps only parts that are really in the sentence, each one once, and adds a condition or a known place that nobody listed. What is dropped leaves its number or its “don't” without an owner, and that shows. */
 export function checkFacts(text: string, l: CheckLanguage, found: Found[]): { facts: Fact[]; dropped: number } {
   const facts: Fact[] = [], used: (Reading & { claims: string })[] = []; let dropped = 0;
   const trim = (s: string) => clean(s).replace(/^[\s"“”,.;:]+|[\s"“”,.;:।]+$/g, "");
-  for (const f of found.slice(0, 24)) {
-    const kind = (["quantity", "item", "size", "place", "time", "dont"] as const).find((k) => k === f.kind), quote = trim(f.quote), at = quote ? plainAt(text, quote) : -1, drop = () => { dropped++; };
+  // Conditions are always cut by our own rules, so that one side never holds more of the sentence than the other.
+  for (const f of found.filter((x) => x.kind !== "condition").slice(0, 24)) {
+    const kind = (["quantity", "item", "size", "place", "time", "dont", "condition"] as const).find((k) => k === f.kind), quote = trim(f.quote), at = quote ? plainAt(text, quote) : -1, drop = () => { dropped++; };
     if (!kind || at < 0 || quote.length > 120 || facts.length >= MAX_FACTS) { drop(); continue; }
     let about = f.about ? trim(f.about) : null;
     const c = clausesOf(text, l).filter((x) => x.end > at && x.start < at + quote.length), sentence = { start: c[0]?.start ?? 0, end: c.at(-1)?.end ?? text.length }, a = about ? plainAt(text, about, sentence.start) : -1;
@@ -130,6 +176,9 @@ export function checkFacts(text: string, l: CheckLanguage, found: Found[]): { fa
     if (clash >= 0) { if (rank(kind) <= rank(used[clash]!.fact.kind)) { drop(); continue; } facts.splice(clash, 1); used.splice(clash, 1); dropped++; }
     facts.push(r.fact); used.push({ ...r, claims: kind });
   }
+  const add = (kind: FactKind, x: { start: number; end: number }) => { if (facts.length >= MAX_FACTS) { dropped++; return; } const r = readFact({ id: `f${facts.length + 1}`, kind, quote: text.slice(x.start, x.end), about: null }, text, l); if (r) { facts.push(r.fact); used.push({ ...r, claims: kind }); } };
+  for (const x of conditionsIn(text, l, used.filter((u) => u.fact.kind === "time"))) add("condition", x);
+  for (const x of placesIn(text, l)) if (!used.some((u) => (x.start < u.end && x.end > u.start) || (u.fact.about && u.fact.about.includes(text.slice(x.start, x.end))))) add("place", x);
   return { facts: facts.map((f, i) => ({ ...f, id: `f${i + 1}` })), dropped };
 }
 
@@ -140,20 +189,23 @@ export function readSide(side: { text: string; language: CheckLanguage; facts: F
   const stray: Read["stray"] = [], around = (x: { start: number; end: number }) => { const c = clausesOf(text, l).find((k) => inside(x, k)); return (c && c.end - c.start <= 60 ? text.slice(c.start, c.end) : text.slice(x.start, x.end)).trim(); };
   for (const x of numbersIn(text, l)) if (!readings.some((r) => inside(x, r))) stray.push({ why: "loose", quote: text.slice(x.start, x.end) });
   for (const x of negationsIn(text, l)) if (!readings.some((r) => r.fact.kind === "dont" && inside(x, r))) stray.push({ why: "extrano", quote: around(x) });
-  for (const x of finds(IF, text, l)) stray.push({ why: "condition", quote: around(x) });
+  for (const x of finds(ELSE, text, l)) stray.push({ why: "condition", quote: around(x) });
+  // Found by nobody, or no room left for it.
+  for (const x of conditionsIn(text, l, readings.filter((r) => r.fact.kind === "time"))) if (!readings.some((r) => r.fact.kind === "condition" && x.start < r.end && x.end > r.start)) stray.push({ why: "condition", quote: text.slice(x.start, x.end) });
   return { text, language: l, readings, stray };
 }
 
-/** Words of the sentence that no part covers. They are shown, so nobody thinks they were checked. */
-export function unread(r: Read): string[] {
-  return tokensOf(r.text).filter((t) => !isSmall(t.text, r.language) && !isA(t.text, r.language, "action", "use") && !r.readings.some((x) => inside(t, x) || (x.fact.about && x.fact.about.toLowerCase().includes(t.text)))).map((t) => r.text.slice(t.start, t.end)).filter((w, i, all) => all.indexOf(w) === i);
-}
+/** Words of the sentence that no part covers, in their order. */
+export const leftOver = (r: Read) => tokensOf(r.text).filter((t) => !isSmall(t.text, r.language) && !isA(t.text, r.language, "use") && !r.readings.some((x) => inside(t, x) || (x.fact.about && x.fact.about.toLowerCase().includes(t.text))) && !numbersIn(r.text, r.language).some((n) => inside(t, n)));
+/** The same, as they were written. They are shown, so nobody thinks a rule checked them. */
+export const unread = (r: Read): string[] => leftOver(r).filter((t) => !isA(t.text, r.language, "action")).map((t) => r.text.slice(t.start, t.end)).filter((w, i, all) => all.indexOf(w) === i);
 
 export type Blocker = { id: string | null; why: Why; quote: string };
 /** What the person who gives the instruction has to make clearer before it goes any further. */
 export function blockers(r: Read): Blocker[] {
   const out: Blocker[] = r.readings.flatMap((x): Blocker[] => {
     const add = (why: Why) => [{ id: x.fact.id, why, quote: x.quote }];
+    if (x.fact.kind === "condition") return has(STOP, x.quote, r.language) ? add("condition") : [];
     if (x.forget) return add("either"); if (x.numbers.length > 1 && NUMERIC.concat("place").includes(x.fact.kind)) return add(x.rough || JOINED.test(r.text.slice(x.nums[0]!.end, x.nums[1]!.start)) ? "rough" : "two");
     if (x.rough) return add("rough"); if (x.fact.kind === "time" && x.clock && !x.half) return add("noday"); if (x.fact.kind === "size" && !x.numbers.length && !termsOf(x.quote, r.language).size) return add("nonumber");
     if (x.fact.kind === "quantity" && !x.terms.size && !x.unit) return add("loose");
