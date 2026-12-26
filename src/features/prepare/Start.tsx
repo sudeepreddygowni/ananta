@@ -9,9 +9,11 @@ import { getStore } from "@/lib/storage";
 import { Situation, type Preparation, type Topic } from "@/schemas/prepare";
 import { comingUp, titleOf, whoAndWhen } from "./card";
 import { EXAMPLES, situationOf } from "./examples";
+import { LiveBar, useLiveMode } from "./LiveBar";
 import { onEnter, Text, TheySpeak } from "./parts";
 import { addTopic, readyCount, start, ticked } from "./preparation";
 import { refuse } from "./refuse";
+import { waitingForLines } from "./usePreparation";
 import look from "./look.module.css";
 import s from "./Start.module.css";
 
@@ -28,7 +30,7 @@ const focus = (id: Field) => document.getElementById(id)?.focus();
 
 export function Start() {
   const router = useRouter(), [form, setForm] = useState<Form>(EMPTY), [wrong, setWrong] = useState<Partial<Record<Field, string>>>({}), [no, setNo] = useState<string | null>(null), [busy, setBusy] = useState(false);
-  const heading = useRef<HTMLHeadingElement>(null);
+  const live = useLiveMode(), heading = useRef<HTMLHeadingElement>(null);
   const [saved, setSaved] = useState<Preparation[]>([]), [removing, setRemoving] = useState<Preparation | null>(null);
 
   useEffect(() => {
@@ -54,6 +56,7 @@ export function Start() {
       const made = start(read.data, form.example), p = form.example ? addTopic(made, form.example) : made;
       await (await getStore()).savePreparation(p);
       try { sessionStorage.removeItem(DRAFT); } catch { /* nothing kept */ }
+      if (live.on) waitingForLines.add(p.id);
       router.push(`/prepare/${p.id}`);
     } catch { setNo(NO_STORAGE); setBusy(false); }
   };
@@ -64,7 +67,7 @@ export function Start() {
   const next: Record<Field, () => void> = { who: () => focus("want"), want: () => focus("dread"), dread: () => void go() };
 
   return (
-    <main id="main" tabIndex={-1} className={look.look}><div className={look.page}><div className={s.start}>
+    <main id="main" tabIndex={-1} className={look.look}><LiveBar live={live} /><div className={look.page}><div className={s.start}>
       <div>
         <h1 ref={heading} tabIndex={-1}>Get ready for a hard conversation</h1>
         <p className={s.lead}>Hear what they might say. Find your answer. Take it with you on one page.</p>
@@ -77,9 +80,9 @@ export function Start() {
               onChange={(e) => { edit({ [a.id]: e.target.value }); setWrong((w) => ({ ...w, [a.id]: undefined })); setNo(null); }} onKeyDown={onEnter(next[a.id])} />
             {wrong[a.id] && <p className={look.wrong} id={`${a.id}-w`}>{wrong[a.id]}</p>}
           </div>)}
-          <div className={s.line}><span className={look.label} aria-hidden="true">They speak</span><TheySpeak value={form.language} onChange={(language) => edit({ language })} /></div>
+          <div className={s.line}><span className={look.label} aria-hidden="true">They speak</span><TheySpeak value={form.language} onChange={(language) => edit({ language })} live={live.on} /></div>
           {no && <div className={s.refused}><Notice tone="error">{no}</Notice></div>}
-          <div className={`${s.line} ${s.send}`}><Button type="submit" disabled={busy}>Find the hard moments</Button><p className={look.small}>A role is enough. You don&apos;t need names. It is saved in this browser, and no AI model reads it.</p></div>
+          <div className={`${s.line} ${s.send}`}><Button type="submit" disabled={busy}>Find the hard moments</Button><p className={look.small}>A role is enough. You don&apos;t need names. {live.on ? "It is saved in this browser, and it goes to Sarvam AI to find lines." : "It is saved in this browser, and no AI model reads it."}</p></div>
         </form>
       </div>
       <aside><h2>Or start from an example</h2><p className={look.small}>It fills in the form.</p>

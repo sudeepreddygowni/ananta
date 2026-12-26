@@ -76,14 +76,14 @@ export function ClipPlayer(p: ClipProps) {
 }
 
 /** Asks once before something that can't be undone. */
-export function Confirm({ open, title, children, confirm, onConfirm, onClose }: { open: boolean; title: string; children: ReactNode; confirm: string; onConfirm: () => void; onClose: () => void }) {
+export function Confirm({ open, title, children, confirm, onConfirm, onClose, starts = false }: { /** It begins something, and takes nothing away. */ starts?: boolean; open: boolean; title: string; children: ReactNode; confirm: string; onConfirm: () => void; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null), id = useId();
   useEffect(() => { const d = ref.current; if (open && !d?.open) d?.showModal(); if (!open && d?.open) d.close(); }, [open]);
   return (
     <dialog ref={ref} className={s.dialog} aria-labelledby={id} onClose={onClose}>
       <h2 id={id}>{title}</h2>
       {children}
-      <div><Button kind="danger" onClick={onConfirm}>{confirm}</Button><Button kind="secondary" onClick={onClose} autoFocus>Keep it</Button></div>
+      <div><Button kind={starts ? "primary" : "danger"} onClick={onConfirm} autoFocus={starts}>{confirm}</Button><Button kind="secondary" onClick={onClose} autoFocus={!starts}>{starts ? "Not now" : "Keep it"}</Button></div>
     </dialog>
   );
 }

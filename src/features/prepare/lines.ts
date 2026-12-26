@@ -6,7 +6,9 @@ import { plainText } from "@/lib/markup";
 import { PushKind, type Situation } from "@/schemas/prepare";
 import { same } from "./preparation";
 
-const Suggested = z.object({ text: z.string().max(600).transform(plainText).pipe(z.string().min(8).max(160)), kind: PushKind.catch("doubts") });
+/** A model sometimes leaves the quotes and commas of its own JSON around a line. */
+const tidy = (t: string) => t.replace(/^[\s",]+|[\s",]+$/g, "").replace(/^“([^“”]*)”$/, "$1");
+const Suggested = z.object({ text: z.string().max(600).transform((t) => tidy(plainText(t))).pipe(z.string().min(8).max(160)), kind: PushKind.catch("doubts") });
 /** Advice to the person, where a line of the other person belongs. */
 const ADVICE = /\byou (?:should|could|can) (?:say|tell|answer|reply|respond|mention)\b/i;
 const MOST = 5;

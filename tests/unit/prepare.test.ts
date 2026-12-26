@@ -67,7 +67,9 @@ describe("a preparation", () => {
   it("takes an exchange from a whole conversation once, and only when asked", () => {
     const p = addTopic(start(situation()), "raise"), x = { sessionId: "s", nodeId: "n1", they: "And who takes over?", you: "Asha, from Monday." };
     const under = keepExchange(p, x, p.lines[0]!.id); expect(under.lines[0]!.answers).toMatchObject([{ text: x.you, fromTalk: { sessionId: "s", nodeId: "n1" } }]); expect(keepExchange(under, x, p.lines[0]!.id)).toEqual(under);
-    const fresh = keepExchange(p, x, "new"); expect(fresh.lines.at(-1)).toMatchObject({ text: x.they, from: "conversation", on: true }); expect(keepExchange(fresh, x, "new")).toEqual(fresh); expect(Preparation.safeParse(fresh).success).toBe(true);
+    expect(under.lines[0]!.chosen).toBe(under.lines[0]!.answers[0]!.id); // keeping it puts it on the card
+    const had = choose(addAnswer(p, p.lines[0]!.id, { text: "Mine.", input: "text", helped: false }, "a1"), p.lines[0]!.id, "a1"); expect(keepExchange(had, x, p.lines[0]!.id).lines[0]!.chosen).toBe("a1"); // but never in place of one they chose
+    const fresh = keepExchange(p, x, "new"); expect(fresh.lines.at(-1)!.chosen).toBeTruthy(); expect(fresh.lines.at(-1)).toMatchObject({ text: x.they, from: "conversation", on: true }); expect(keepExchange(fresh, x, "new")).toEqual(fresh); expect(Preparation.safeParse(fresh).success).toBe(true);
   });
   it("grows to eight ticked lines with what conversations bring back, and no further", () => {
     let p = start(situation()); for (let i = 0; i < 5; i++) p = addLine(p, `Line number ${i}`, "you");

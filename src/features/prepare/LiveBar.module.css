@@ -1,0 +1,8 @@
+.bar { box-sizing: border-box; width: calc(100% - 80px); max-width: 1080px; margin: 18px auto 0; padding: 14px 18px; border: 1px solid var(--edge); border-radius: 16px; background: var(--panel); font-size: 15px; line-height: 1.45; display: grid; gap: 8px; }
+.bar[data-on] { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding-block: 8px; }
+.bar :global(form), .bar > div { font-size: 15px; }
+.agree { display: flex; align-items: center; gap: 10px; min-height: 36px; font-weight: 500; cursor: pointer; }
+.agree input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--ink); }
+@media (max-width: 1023px) { .bar { width: calc(100% - 56px); } .agree { min-height: 44px; } }
+@media (max-width: 639px) { .bar { width: calc(100% - 32px); padding: 12px 14px; } }
+@media print { .bar { display: none; } }
