@@ -10,22 +10,25 @@ import { clean, numbersIn } from "./numbers";
  */
 type Scores = Readonly<Record<string, number>>;
 export type Action =
+  | { do: "restate"; said: Side; sample: Check["sample"] } // the instruction itself was put right, so everything after it starts over
   | { do: "approve" } // the speaker says the parts are right
   | { do: "translated"; message: Side; scores?: Scores }
   | { do: "ready" } | { do: "putAway" } | { do: "hearAgain" }
-  | { do: "answer"; side: Side } | { do: "redo" } | { do: "ownWords"; scores?: Scores } | { do: "notSure" }
+  | { do: "answer"; side: Side } | { do: "redo" } | { do: "ownWords"; /** The same words, with the parts found in them. */ side?: Side; scores?: Scores } | { do: "notSure" }
   | { do: "clarify" } | { do: "sameMeaning"; id: string; who: Party } | { do: "fixAnswer" }
   | { do: "agree"; who: Party } | { do: "disagree" } | { do: "leaveOpen" } | { do: "stop" } | { do: "goBack" };
 
 export const isOpen = (l: Pick<Line, "verdict">) => l.verdict !== "same";
 export const openLines = (c: Check) => c.lines.filter(isOpen);
+/** In the order they were said. Anything that wasn't in the instruction comes last. */
+export const asSaid = <T,>(text: string, list: readonly T[], quote: (x: T) => string | undefined): T[] => { const at = (x: T) => { const q = quote(x), i = q === undefined ? -1 : text.indexOf(q); return i < 0 ? text.length : i; }; return [...list].sort((a, b) => at(a) - at(b)); };
 export const lastRound = (c: Check) => c.round >= MAX_ROUNDS;
 /** The words as they are kept and compared: one spelling, so that a part can always be found in them again. */
 export const sideOf = (language: CheckLanguage, text: string, input: Side["input"], facts: Fact[], source: Side["source"]): Side => ({ language, text: clean(text), input, facts, source });
 
-export function newCheck(said: Side, listener: CheckLanguage, sample: Check["sample"], now = new Date()): Check {
+export function newCheck(said: Side, listener: CheckLanguage, sample: Check["sample"], now = new Date(), id = newId()): Check {
   const at = now.toISOString();
-  return { format: "ananta.check", version: 1, id: newId(), createdAt: at, updatedAt: at, sample, speaker: said.language, listener, step: "confirm", from: null, said, message: null, likely: [], draft: null, heard: [], lines: [], asked: null, round: 1, agreed: { speaker: false, listener: false } };
+  return { format: "ananta.check", version: 1, id, createdAt: at, updatedAt: at, sample, speaker: said.language, listener, step: "confirm", from: null, said, message: null, likely: [], draft: null, heard: [], lines: [], asked: null, round: 1, agreed: { speaker: false, listener: false } };
 }
 export const canApprove = (said: Side) => blockers(readSide(said)).length === 0;
 
@@ -53,11 +56,12 @@ function weigh(c: Check, side: Side, scores: Scores): Line[] {
   return parts.map((l, i) => (l.said ? l : { ...l, id: `x${i + 1}` })).sort((a, b) => rank.indexOf(a.verdict) - rank.indexOf(b.verdict));
 }
 /** What a probability may be asked about before an answer is weighed. */
-export const unclearWords = (c: Check) => (c.message && c.draft ? phrases(compare(c.message, c.draft, { asked: c.asked })) : []);
+export const unclearWords = (c: Check, answer = c.draft) => (c.message && answer ? phrases(compare(c.message, answer, { asked: c.asked })) : []);
 
 export function act(c: Check, a: Action): Check {
   const at = (step: Step, more: Partial<Check> = {}): Check => ({ ...c, step, ...more }), on = (...s: Step[]) => s.includes(c.step), who = (x: Party) => ({ ...c.agreed, [x]: true });
   switch (a.do) {
+    case "restate": return on("confirm", "translate", "result") && a.said.language === c.speaker ? { ...newCheck(a.said, c.listener, a.sample, new Date(c.createdAt), c.id), updatedAt: c.updatedAt } : c;
     case "approve": return on("confirm") && canApprove(c.said) ? at("translate", { message: null, likely: [] }) : c;
     case "translated": {
       if (!on("translate") || a.message.language !== c.listener) return c;
@@ -68,7 +72,10 @@ export function act(c: Check, a: Action): Check {
     case "hearAgain": return on("answer") ? at("listen") : c;
     case "answer": return on("answer") && a.side.language === c.listener && a.side.text ? at("own", { draft: a.side }) : c;
     case "redo": return on("own") ? at("answer") : c;
-    case "ownWords": return on("own") && c.draft && c.message ? at("result", { lines: weigh(c, c.draft, a.scores ?? {}), heard: [...c.heard, c.draft].slice(-MAX_ROUNDS), draft: null, agreed: fresh }) : c;
+    case "ownWords": {
+      const side = a.side ?? c.draft; // only the words they just agreed to
+      return on("own") && c.draft && side && c.message && side.text === c.draft.text && side.language === c.listener ? at("result", { lines: weigh(c, side, a.scores ?? {}), heard: [...c.heard, side].slice(-MAX_ROUNDS), draft: null, agreed: fresh }) : c;
+    }
     case "notSure": {
       if (!on("answer") || !c.message) return c;
       const asked = c.asked ?? c.said.facts.map((f) => f.id), line = (said: Fact): Line => ({ id: said.id, said, heard: null, verdict: "unsure", why: "help", round: c.round, meant: [], cleared: false });

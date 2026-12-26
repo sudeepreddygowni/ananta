@@ -6,13 +6,13 @@ import { Said, Source } from "./index";
  * It is kept in this browser. It names nobody, scores nobody and holds no sound.
  */
 const Id = z.string().regex(/^[\w-]{1,64}$/);
-export const MAX_WORDS = 200, MAX_FACTS = 8, MAX_ROUNDS = 3;
+export const /** What a person may write or say, in characters. */ MAX_WORDS = 200, /** A translation or an answer can run longer. */ MAX_TEXT = 400, MAX_FACTS = 8, MAX_ROUNDS = 3;
 
 export const CheckLanguage = z.enum(["en-IN", "hi-IN", "te-IN"]);
 export const FactKind = z.enum(["quantity", "item", "size", "place", "time", "dont"]);
 /** One part of a sentence that can be compared. Both texts are copied from the sentence, never written anew. */
 export const Fact = z.strictObject({ id: Id, kind: FactKind, quote: z.string().min(1).max(120), /** What it is about: the thing counted, or what not to do. */ about: z.string().min(1).max(80).nullable() });
-export const Side = z.strictObject({ language: CheckLanguage, text: Said(MAX_WORDS), input: z.enum(["voice", "text", "sample", "translation"]), facts: z.array(Fact).max(MAX_FACTS), source: Source });
+export const Side = z.strictObject({ language: CheckLanguage, text: Said(MAX_TEXT), input: z.enum(["voice", "text", "sample", "translation"]), facts: z.array(Fact).max(MAX_FACTS), source: Source });
 
 export const Verdict = z.enum(["same", "different", "missing", "unsure"]);
 /** Why a part is still open. It describes the words, never the person. */
@@ -33,7 +33,7 @@ export const Check = z.strictObject({
 }).refine((c) => c.step !== "agreed" || (c.agreed.speaker && c.agreed.listener && c.lines.length > 0 && c.lines.every((l) => l.verdict === "same")), "Nothing is confirmed while a part is open");
 
 /* What the browser asks the server. No request carries the other person's facts, so no answer can be pulled towards them. */
-const Text = Said(MAX_WORDS);
+const Text = Said(MAX_TEXT);
 export const HearQuery = z.strictObject({ language: CheckLanguage });
 export const HearResponse = z.object({ text: z.string(), languageCode: z.string().nullable(), durationSec: z.number(), source: Source });
 export const FactsRequest = z.strictObject({ text: Text, language: CheckLanguage });

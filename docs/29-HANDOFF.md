@@ -4,6 +4,10 @@
 
 **What is done and what is left:** [33](33-PRODUCT-READINESS-AUDIT.md).
 
+## “Say it back”: local branch only
+
+On `say-it-back`, **never pushed**: the owner hasn't decided how the repository is protected. Built with stand-ins, paused for a comparison with existing tools. Two known defects can hide a dropped condition or a changed place ([build log](28-BUILD-LOG.md)). Next, each after a yes: fix both, then the first live run, at most 2 credits. The plan is private: `private/validation/0-PLAN.md`.
+
 ## Prepare
 
 Releases 1 and 2 are live: `/prepare` works without a model on the public site. Release 2 adds live models, on the owner's machine only. It was tested with stand-ins and in one small run with real models (1.974 credits by our count). What was built and decided is in the [build log](28-BUILD-LOG.md). The plan is kept privately on the owner's machine.

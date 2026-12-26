@@ -6,7 +6,8 @@ import { instruction, reply, SAMPLES, translateSample, type Path, type SampleId 
 import type { CheckLanguage, FactKind } from "@/schemas/check";
 
 /** What each answer must come out as was written down before the rules ran. The rules find the parts here, without a model. */
-const L: CheckLanguage[] = ["en-IN", "hi-IN", "te-IN"], side = (text: string, language: CheckLanguage) => ({ text, language, facts: findFacts(text, language).facts });
+const L: CheckLanguage[] = ["en-IN", "hi-IN", "te-IN"], read = new Map<string, Side>(), side = (text: string, language: CheckLanguage) => { const key = `${language} ${text}`, s = read.get(key) ?? { text, language, facts: findFacts(text, language).facts }; read.set(key, s); return s; };
+type Side = Parameters<typeof compare>[0];
 type Part = FactKind | `about ${string}` | "extra";
 const lines = (said: string, a: CheckLanguage, heard: string, b: CheckLanguage, asked?: string[]) => compare(side(said, a), side(heard, b), { asked });
 const part = (ls: ReturnType<typeof compare>, p: Part) => (p === "extra" ? ls.filter((l) => !l.said) : ls.filter((l) => l.said && (l.said.kind === p || l.said.about === p.slice(6)))).map((l) => (l.why ? `${l.verdict}:${l.why}` : l.verdict)).join(" ");
@@ -51,7 +52,7 @@ describe.each(Object.keys(SAMPLES) as SampleId[])("the %s sample", (id) => {
       expect(open(got), `${a} ${b} slot ${slot} ${n}`).toHaveLength(1);
     }
     expect(tried).toBeGreaterThan(1000);
-  });
+  }, 20_000); // thousands of comparisons: a second alone, longer beside other work
 });
 
 describe("a short answer", () => {

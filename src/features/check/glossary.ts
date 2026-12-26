@@ -1,5 +1,5 @@
 import type { CheckLanguage } from "@/schemas/check";
-import { clean, numbersIn, tokensOf, type Token } from "./numbers";
+import { clean, numbersIn, tokensOf } from "./numbers";
 
 /**
  * A short list of everyday words that mean the same in three languages. It is not a dictionary and not complete.
@@ -71,4 +71,3 @@ export function alike(a: Map<string, Term["kind"]>, b: Map<string, Term["kind"]>
   if (inB === a.size && a.size) return "more";
   return "unknown";
 }
-export const wordAt = (t: Token[], i: number) => t[i]?.text ?? "";
