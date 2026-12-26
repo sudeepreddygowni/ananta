@@ -55,7 +55,7 @@ The tests below run **on fixtures and recorded voices**. Verified means the crit
 | P0-8 | Feedback with evidence | Every observation quotes text found in the transcript and links to its turn |
 | P0-9 | Voice Lab: same script, two voices | Both clips keep their text, settings, latency, duration and characters; controls match the verified API only |
 | P0-10 | Voice Lab: blind A/B with ratings | Order is randomised, labels stay hidden until submission, results export as JSON and CSV |
-| P0-11 | Fixture mode | All flows run with no network and show the Fixture label |
+| P0-11 | Fixture mode | All flows run with no network and show the Sample label |
 | P0-12 | Session deletion and export | Deleting removes nodes and audio from IndexedDB; export opens as valid JSON |
 | P0-13 | Credit protection | Turn, length, duration and budget limits are enforced on the server; the kill switch stops live calls |
 | P0-14 | Guided, Practice and Challenge | One engine and one configuration; Challenge asks harder questions, and the server refuses help; all three branch and end in a review |

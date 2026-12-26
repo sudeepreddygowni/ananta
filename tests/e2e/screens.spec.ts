@@ -126,7 +126,7 @@ test("without WebGL the artwork becomes a still picture and nothing breaks", asy
   await page.addInitScript(() => { const o = HTMLCanvasElement.prototype.getContext as (...a: unknown[]) => unknown; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...a: unknown[]) { return a[0] === "webgl2" ? null : o.apply(this, a); } as never; });
   await page.goto("/");
   await expect.poll(() => blue(page, "canvas")).toBeGreaterThan(5000);
-  await expect(page.getByRole("link", { name: "Start a conversation" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Start a conversation" })).toHaveAttribute("href", "/prepare");
 });
 
 test("the conversation map answers to pointer, keyboard and list", async ({ page }) => {

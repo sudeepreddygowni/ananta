@@ -26,7 +26,7 @@ The official format will be announced on Discord. Update this list when it appea
 - [x] Mayura, Document AI and Dictate have each worked with a real request (25 Dec)
 - [ ] Demo code works, and is given to judges only
 - [ ] Balance covers judging; automatic top-up is off
-- [ ] Fixture labels visible; research page contains real results only
+- [ ] Sample labels visible; research page contains real results only
 
 ## Demo video (aim for 2 to 3 minutes unless told otherwise)
 

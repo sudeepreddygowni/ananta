@@ -16,7 +16,8 @@ describe("budgets", () => {
     expect(budgets(env)).toMatchObject({ totalMilli: 20_000, developmentMilli: 15_000, researchMilli: 5_000 });
     expect(budgets({ ANANTA_GLOBAL_BUDGET_CREDITS: "90" })).toMatchObject({ totalMilli: 90_000, developmentMilli: 90_000, researchMilli: 0 });
   });
-  it.each([[{}], [{ ANANTA_GLOBAL_BUDGET_CREDITS: "801" }], [{ ANANTA_GLOBAL_BUDGET_CREDITS: "5", ANANTA_RESEARCH_BUDGET_CREDITS: "5" }], [{ ANANTA_GLOBAL_BUDGET_CREDITS: "5", ANANTA_RESEARCH_BUDGET_CREDITS: "lots" }]])("is null when the settings make no sense: %o", (bad) => expect(budgets(bad)).toBeNull());
+  it("allows the shares the owner approved: 165 for development and 75 for research", () => expect(budgets({ ANANTA_GLOBAL_BUDGET_CREDITS: "240", ANANTA_RESEARCH_BUDGET_CREDITS: "75" })).toMatchObject({ developmentMilli: 165_000, researchMilli: 75_000 }));
+  it.each([[{}], [{ ANANTA_GLOBAL_BUDGET_CREDITS: "241" }], [{ ANANTA_GLOBAL_BUDGET_CREDITS: "5", ANANTA_RESEARCH_BUDGET_CREDITS: "5" }], [{ ANANTA_GLOBAL_BUDGET_CREDITS: "5", ANANTA_RESEARCH_BUDGET_CREDITS: "lots" }]])("is null when the settings make no sense: %o", (bad) => expect(budgets(bad)).toBeNull());
 });
 
 describe("paid scripts", () => {

@@ -42,7 +42,7 @@ export function ReadIn({ text, from, owner, via, style, usual, name, written, di
           </div>
           {busy && <p role="status" className={s.note}>Translating into {languageName(to)}</p>}
           {problem && <Notice tone="error">{problem}</Notice>}
-          {got && <div role="status"><p className={s.text} lang={got.latin ? `${htmlLang(got.to)}-Latn` : htmlLang(got.to)}>{got.text}</p><p className={s.note}><SourceLabel source={got.source}>{got.source === "live" ? "Translated by Sarvam Mayura" : "Fixture translation"}</SourceLabel> {got.source === "live" ? "Not checked by a person." : "Written beforehand, not by a model. Not checked by a fluent reader."}</p></div>}
+          {got && <div role="status"><p className={s.text} lang={got.latin ? `${htmlLang(got.to)}-Latn` : htmlLang(got.to)}>{got.text}</p><p className={s.note}><SourceLabel source={got.source}>{got.source === "live" ? "Translated by Sarvam Mayura" : "Sample translation"}</SourceLabel> {got.source === "live" ? "Not checked by a person." : "Written beforehand, not by a model. Not checked by a fluent reader."}</p></div>}
         </div>
       )}
     </div>

@@ -38,7 +38,7 @@ export function Help({ session, state, previousLine, draft, onUse, onExample, on
 
   return (
     <ScrollRegion className={s.help} aria-label="Help with your answer" aria-busy={!now}>
-      <div className={s.top}><h2>Hint</h2><SourceLabel source={session.source}>{live ? "Written by a model" : "Fixture help"}</SourceLabel><ExplainIn value={explanation} onChange={onExplain} live={live} choices={live ? undefined : explainedInSample(session.scenarioId)} /></div>
+      <div className={s.top}><h2>Hint</h2><SourceLabel source={session.source}>{live ? "Written by a model" : "Sample help"}</SourceLabel><ExplainIn value={explanation} onChange={onExplain} live={live} choices={live ? undefined : explainedInSample(session.scenarioId)} /></div>
       {!now && <p className="quiet">Finding a hint</p>}
       {now && "problem" in now && <Notice tone="error" action={<Button kind="secondary" onClick={() => setTries((n) => n + 1)}>Try again</Button>}>{now.problem}</Notice>}
       {now && "help" in now && (

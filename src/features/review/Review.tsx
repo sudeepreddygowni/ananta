@@ -85,7 +85,7 @@ function Loaded({ session, nodes, goTo, audioFor, assess, explainIn }: Loaded & 
   const back = (e: MouseEvent) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); void carryOn(); };
   const remove = async () => { stop(); await (await getStore()).deleteSession(session.id); router.push("/scenarios"); };
   const lines = (title: string, points: Point[], missing = false) => (points.length ? [title, ...points.map((p) => `- ${explainQuestion(p.question, "en-IN").label} ${counted(p)} You said: “${p.quote}”${missing ? ` ${explainQuestion(p.question, "en-IN").tip}` : ""}`), ""] : []);
-  const saveText = () => download(`ananta-${session.scenarioId}.txt`, [`${scenario.title} with ${who.name}. Simulated conversation, ${live ? "written by Sarvam models" : "fixture data"}.`, "", ...path.flatMap((n) => [...(n.user ? [`You: ${n.user.text}`] : []), `${first}: ${n.character.text}`, ""]), outcomeSentence(session.scenarioId, end.state), "", ...lines("What worked", sum.strengths), ...lines("Work on next", sum.improve, true), ...(wanted.length ? ["What the job asked for", ...wanted.map((r) => `- ${r.text}: ${r.shown ? `shown at ${turnName(nodes, r.shown.nodeId)}, “${r.shown.quote}”` : "not shown yet"}`)] : [])].join("\n"), "text/plain");
+  const saveText = () => download(`ananta-${session.scenarioId}.txt`, [`${scenario.title} with ${who.name}. Simulated conversation, ${live ? "written by Sarvam models" : "sample data"}.`, "", ...path.flatMap((n) => [...(n.user ? [`You: ${n.user.text}`] : []), `${first}: ${n.character.text}`, ""]), outcomeSentence(session.scenarioId, end.state), "", ...lines("What worked", sum.strengths), ...lines("Work on next", sum.improve, true), ...(wanted.length ? ["What the job asked for", ...wanted.map((r) => `- ${r.text}: ${r.shown ? `shown at ${turnName(nodes, r.shown.nodeId)}, “${r.shown.quote}”` : "not shown yet"}`)] : [])].join("\n"), "text/plain");
 
   return (
     <main id="main" tabIndex={-1} className={s.page}>
@@ -125,7 +125,7 @@ function Loaded({ session, nodes, goTo, audioFor, assess, explainIn }: Loaded & 
       {wanted.length > 0 && (
         <section className={s.wanted} aria-labelledby="wanted">
           <h2 id="wanted">What the job asked for</h2>
-          <p className={s.note}><SourceLabel source={session.source}>{live ? "Judged by a model" : "Fixture feedback"}</SourceLabel> {live ? "It only looks at what you said here. It can be wrong." : "Matched by words you share with the job description. No model read your answers."}</p>
+          <p className={s.note}><SourceLabel source={session.source}>{live ? "Judged by a model" : "Sample feedback"}</SourceLabel> {live ? "It only looks at what you said here. It can be wrong." : "Matched by words you share with the job description. No model read your answers."}</p>
           <dl>{wanted.map((r) => (
             <div key={r.id} data-shown={!!r.shown}>
               <dt>{r.text}</dt>
@@ -155,7 +155,7 @@ function Loaded({ session, nodes, goTo, audioFor, assess, explainIn }: Loaded & 
           {node.user && (
             <section className={s.feedback} aria-labelledby="fb">
               <h2 id="fb">What your answer did</h2>
-              <p className={s.note}><SourceLabel source={node.source}>{node.source === "live" ? "Judged by a model" : "Fixture feedback"}</SourceLabel> {node.source === "live" ? "A Sarvam model answered each question. The percentage is how sure it was, not a mark. It can be wrong." : "Pattern rules wrote this, with fixed percentages. No model read your answer."}</p>
+              <p className={s.note}><SourceLabel source={node.source}>{node.source === "live" ? "Judged by a model" : "Sample feedback"}</SourceLabel> {node.source === "live" ? "A Sarvam model answered each question. The percentage is how sure it was, not a mark. It can be wrong." : "Pattern rules wrote this, with fixed percentages. No model read your answer."}</p>
               {learnIn !== spoken.explanation && <p className={s.note}>These questions are not written in {languageName(spoken.explanation)} yet, so they are in English.</p>}
               <ExplainIn value={learnIn} onChange={(l) => void explainIn(l)} live={live} choices={live ? undefined : explainedInSample(session.scenarioId)} />
               {node.judgements.length === 0 ? <Notice action={<Button kind="secondary" onClick={() => void assess(node.id).catch(() => setProblem(session.source === "live" ? "Feedback didn't load. Your live access may have ended." : "Feedback didn't load. Try again in a moment."))}>Get feedback</Button>}>Feedback for this turn hasn&apos;t arrived.</Notice> : (

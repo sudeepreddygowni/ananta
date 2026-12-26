@@ -143,7 +143,7 @@ export function Atlas() {
           <blockquote>{node.character.text}</blockquote>
           <p className={s.offer}>{offer(node)}{node.state.outcome !== "open" && `, ${ENDED[node.state.outcome]}`}</p>
         </div>
-        <p className={s.small}><SourceLabel>Fixture</SourceLabel> A sample made by the app&apos;s own rules.</p>
+        <p className={s.small}><SourceLabel>Sample</SourceLabel> Made by the app&apos;s own rules.</p>
       </div>
       <details className={s.list}><summary>Read the map as a list</summary><GraphOutline nodes={SAMPLE} focusId={id} onSelect={choose} /></details>
     </section>

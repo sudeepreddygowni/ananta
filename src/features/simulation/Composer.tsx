@@ -154,7 +154,7 @@ export function Composer({ session, state, previousLine, busy, onSend, onExplain
         )}
       </form>
       <div className={s.foot}>
-        {heard ? <p><SourceLabel source={heard.source}>{live ? "Written down by a model" : "Fixture transcript"}</SourceLabel> {live ? "Check the words before you send." : "This is an example, not what you said. Edit it before you send."}{mine && <><PlayButton small id={mine.id} load={async () => mine.bytes} label="your recording" /> Hear yourself</>}</p>
+        {heard ? <p><SourceLabel source={heard.source}>{live ? "Written down by a model" : "Sample transcript"}</SourceLabel> {live ? "Check the words before you send." : "This is an example, not what you said. Edit it before you send."}{mine && <><PlayButton small id={mine.id} load={async () => mine.bytes} label="your recording" /> Hear yourself</>}</p>
           : <SourceLabel source={session.source} />}
       </div>
     </div>

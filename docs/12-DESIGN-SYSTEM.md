@@ -25,7 +25,7 @@ The logo is the **Horizon mark**, chosen by the owner. Do not redraw it, add ver
 | `--cobalt` | `#1535FF` | The active thing, primary action, focus | 6.2 (5.1 on stone) |
 | `--deep` | `#101B70` | The other branch in comparisons | 13.1 |
 | `--alert` | `#B3261E` | Errors, recording | 5.8 |
-| `--caution` | `#8A4B00` | Fixture label, "Unclear" | 6.0 |
+| `--caution` | `#8A4B00` | Sample label, "Unclear" | 6.0 |
 
 Cobalt means "active" and nothing else. Colour never carries meaning alone: branches also differ by line style (solid, dashed) and label (A, B). Light theme only in the MVP.
 
@@ -98,7 +98,7 @@ The conversation map is a dial (`src/features/graph/layout.ts`). Rings are turns
 | Map point | current, on path, other branch, open fork |
 | Status line | waiting, speaking, recording, transcribing, thinking, looking back, branching, problem, finished |
 | Judgement row | clear, unclear, dropped (not rendered) |
-| Source label | Fixture, Live, Latest voice |
+| Source label | Sample, Live, Latest voice |
 | Field, select, segmented control | rest, focus, error, disabled |
 | Notice | info, error with an action |
 

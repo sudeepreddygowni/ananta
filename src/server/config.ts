@@ -7,8 +7,8 @@ type Env = Record<string, string | undefined>;
 
 const credits = (value: string | undefined): number | null => { const n = Number(value); return value?.trim() && Number.isFinite(n) && n > 0 && n <= 100_000 ? Math.floor(n * 1000) : null; };
 
-/** The owner set aside 800 of the 1,100 credits for this project on 25 December 2026. No setting can raise the total above it. */
-export const PROJECT_CEILING_CREDITS = 800;
+/** What the owner approved: 165 credits for development (125, and 40 from the reserve on 26 December 2026) and 75 for research. No setting can raise the total above it. */
+export const PROJECT_CEILING_CREDITS = 240;
 
 export type Budgets = { totalMilli: number; developmentMilli: number; /** For the latest checkpoint of Sarvam's TTS model and the study's clips. */ researchMilli: number; requestMilli: number };
 /** How the total is shared. Research has nothing until it is given a share, and the share always comes out of development's. */

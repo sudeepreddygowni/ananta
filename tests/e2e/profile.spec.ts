@@ -116,6 +116,6 @@ test("P11 a slow document is found again after a reload, and is sent once", asyn
   await about(page); await expect(file(page)).toBeDisabled(); await page.getByRole("checkbox", { name: /These details are mine/ }).check(); await file(page).setInputFiles(cv());
   await expect(page.getByText(/You can reload this page/)).toBeVisible(); await about(page); ready = true;
   await page.getByRole("checkbox", { name: /These details are mine/ }).check(); await page.getByRole("button", { name: "Check again" }).click();
-  await expect(detail(page, 1)).toHaveValue("SQL"); await expect(page.getByText(/Part of the file could not be read/)).toBeVisible(); await expect(page.getByText("Fixture")).toHaveCount(0);
+  await expect(detail(page, 1)).toHaveValue("SQL"); await expect(page.getByText(/Part of the file could not be read/)).toBeVisible(); await expect(page.getByText("Sample")).toHaveCount(0);
   expect(seen.filter((c) => c.path.includes("document?")).length).toBe(1); expect(seen.map((c) => c.body).join()).not.toContain("cv.pdf");
 });

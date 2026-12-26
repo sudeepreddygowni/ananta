@@ -40,7 +40,7 @@ export function Discover() {
     <main id="main" tabIndex={-1} className={p.page}>
       <div className={s.head}>
         <div><h1 className={p.title}>What would you like to practise?</h1><p className={p.lead}>Prepare for the conversations that matter. Someone answers back, and you can go back and try again.</p></div>
-        <p className={s.mode}>{active ? <SourceLabel source="live">Live</SourceLabel> : <SourceLabel>Fixture</SourceLabel>} {active ? "Real models answer you." : "Sample conversations, with real recorded voices."}</p>
+        <p className={s.mode}>{active ? <SourceLabel source="live">Live</SourceLabel> : <SourceLabel>Sample</SourceLabel>} {active ? "Real models answer you." : "They follow fixed rules, with real recorded voices."}</p>
       </div>
       {last && (
         <Link href={`/simulation/${last.session.id}`} className={s.resume}>

@@ -6,6 +6,7 @@ Newest first. Record facts only: what was done, the evidence, and what failed.
 
 | Date | Run | Estimated | Actual (dashboard) | Approved by |
 | --- | --- | --- | --- | --- |
+| 26 Dec 2026 | **Allocation changed:** 40 credits moved from the reserve to development. Development 165 (85.885 left), research 75 (72.48 left), reserve 860 | n/a | Nothing sent | Owner. Each paid batch still needs its own yes |
 | 26 Dec 2026 | Prepare, Phases 1 to 5, and a dry run of the capability check | 0 | Nothing sent | Not needed. The check, up to 16 requests and 3 credits, is approved once a fluent reader has accepted its mixed line |
 | 25 Dec 2026 | Phase 07, the private review and everything free for the study | 0 | Nothing sent | Not needed. 30 more clips, up to 7.036 credits, are approved once the owner has finished the review |
 | 25 Dec 2026 | **Dashboard read at about 20:44 IST** | n/a | **80.34 spent, 1,019.66 left** | n/a |
@@ -44,6 +45,16 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 | @playwright/test, @axe-core/playwright | Browser and accessibility tests |
 | @electric-sql/pglite | Development only: runs the real spending SQL in tests, and counts spending in a local file |
 | pg, with its types | Talks to a shared PostgreSQL. Plain, widely used, and works with Neon without tying the app to it |
+
+## 26 December 2026: Release 1
+
+**Approved by the owner:** publishing Release 1, the landing button to Prepare (D-13), "Sample" in place of "Fixture" (D-14), and moving 40 credits to development (D-08).
+
+- The landing button keeps its words and its look, and opens `/prepare`.
+- People now read "Sample". In data it stays `source: "fixture"`, so nothing that was saved changes.
+- The ceiling in the code went down from 800 credits to 240, the sum of what is approved.
+- **Checks are silent.** Chromium starts with `--mute-audio`. WebKit has no such switch, so the test fixture turns each clip's sound off as it starts. Position, length, seeking, volume and events are still the real ones. The app itself is unchanged. `tests/unit/silence.test.ts` keeps it so.
+- Correction: the message of commit `274857a` says that everything stays in the browser. An answer goes to our own server for its notes and isn't kept there. The page says so.
 
 ## 26 December 2026: Prepare, on the branch `prepare-2.0`
 

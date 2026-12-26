@@ -12,6 +12,8 @@
 | Research with the latest checkpoint of Sarvam's TTS model | 75 | 2.52 as counted, at the planning price |
 | Reserve | 900 | 0 |
 
+**Changed on 26 December 2026.** The owner moved 40 credits from the reserve to development. Development is now 165, research 75, the reserve 860. This is an internal allocation: every paid batch still needs a manifest and its own yes.
+
 These are ceilings, not targets. No personal money is spent, and credits are never bought.
 
 ## Is one credit one rupee?
@@ -38,7 +40,7 @@ A typical 10-turn session costs about ₹7. A 12-turn session at every ceiling c
 
 Written and tested. Not active, because live mode is off.
 
-**Hard ceiling in code: 800 credits.** `ANANTA_GLOBAL_BUDGET_CREDITS` above that is refused, which keeps 300 of the reported 1,100 in reserve. Research access has its own code and its own pool inside the ceiling.
+**Hard ceiling in code: 240 credits,** the sum the owner approved. `ANANTA_GLOBAL_BUDGET_CREDITS` above that is refused, which keeps 860 of the 1,100 in reserve. It was 800 until 26 December 2026. Research access has its own code and its own pool inside the ceiling.
 
 | Limit | Default |
 | --- | --- |

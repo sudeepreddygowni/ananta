@@ -24,7 +24,7 @@ export function newSession(setup: Setup, seed = crypto.getRandomValues(new Uint3
   };
 }
 
-const NOTICE = "Fixture data. The character's lines, transcripts and feedback were produced by fixed rules, not by a Sarvam model.";
+const NOTICE = "Sample data. The character's lines, transcripts and feedback were produced by fixed rules, not by a Sarvam model.";
 
 /** The person's details, the job description and what they told us about their own situation stay out of the file. What was said is in it. */
 export const buildExport = ({ plan, ...session }: Session, nodes: ConversationNode[]): SessionExport => ({
