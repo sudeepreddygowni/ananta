@@ -27,7 +27,7 @@ export function Start() {
   const router = useRouter(), live = useLiveMode(LIVE_KEY), [id] = useState(newId), via = useMemo<Via>(() => (live.on ? { source: "live", conversation: id } : FIXTURE), [live.on, id]);
   const [mine, setMine] = useState<CheckLanguage>("en-IN"), [theirs, setTheirs] = useState<CheckLanguage>("hi-IN"), [text, setText] = useState(() => instruction("garment", "en-IN")), [path, setPath] = useState<Path>("number"), [spoken, setSpoken] = useState(false);
   const [busy, setBusy] = useState(false), [problem, setProblem] = useState<Word | null>(null), [blocked, setBlocked] = useState(false), [earlier, setEarlier] = useState<Check[]>([]), [removing, setRemoving] = useState<Check | null>(null), heading = useRef<HTMLHeadingElement>(null);
-  const u = mine, sample = sampleOf(text, mine), heard = useCallback((t: string) => { setText(t.slice(0, MAX_WORDS)); setSpoken(true); setProblem(t.length > MAX_WORDS ? "long" : null); }, []), voice = useVoice(mine, u, via, heard), listening = voice.rec.status !== "idle";
+  const u = mine, sample = sampleOf(text, mine), heard = useCallback((t: string) => { setText(t.length > MAX_WORDS ? "" : t); setSpoken(t.length > 0 && t.length <= MAX_WORDS); setProblem(t.length > MAX_WORDS ? "long" : null); }, []), voice = useVoice(mine, u, via, heard), listening = voice.rec.status !== "idle";
   useEffect(() => { void getStore().then((x) => x.listChecks()).then(setEarlier, () => setBlocked(true)); }, []);
 
   const speakIn = (l: CheckLanguage) => { setMine(l); setProblem(null); if (sample) setText(instruction(sample.id, l, sample.v)); };

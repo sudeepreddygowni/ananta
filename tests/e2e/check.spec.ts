@@ -88,6 +88,14 @@ test.describe("with pretend live answers", () => {
     await page.goto("/check"); await page.getByRole("checkbox", { name: /I agree to send/ }).check(); return { seen, fail, state };
   }
   const speak = async (page: Page, l: CheckLanguage) => { await press(page, "speak", l); await page.waitForTimeout(1300); await press(page, "done", l); };
+  test("an overlong transcript cannot submit a truncated prefix", async ({ page }) => {
+    const s = await live(page, { heard: ["Pack 7 shirts. " + "a".repeat(200) + " Do not send them."] });
+    await speak(page, EN);
+    await expect(page.locator("#words")).toHaveValue("");
+    await press(page, "usewords", EN);
+    await title(page, "t2", EN);
+    expect(s.seen).toEqual(["check/hear"]);
+  });
   test("one whole journey by voice: every request is asked for once", async ({ page }) => {
     const back = "मुझे नीले कपड़े से साइज़ 36 की 40 कमीज़ें काटनी हैं, शाम 4 बजे से पहले। लाल रोल इस्तेमाल नहीं करना है।"; const s = await live(page, { heard: [instruction("garment", EN), back, "साइज़ 38"] }); await expect(view(page).locator("input[name=path]")).toHaveCount(0);
     await page.locator("#words").fill(""); await speak(page, EN); await expect(page.locator("#words")).toHaveValue(instruction("garment", EN)); await press(page, "usewords", EN); await title(page, "t3", EN); await expect(view(page)).toContainText("Live"); await press(page, "yes3", EN);

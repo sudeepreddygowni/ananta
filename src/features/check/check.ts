@@ -28,7 +28,7 @@ export const sideOf = (language: CheckLanguage, text: string, input: Side["input
 
 export function newCheck(said: Side, listener: CheckLanguage, sample: Check["sample"], now = new Date(), id = newId()): Check {
   const at = now.toISOString();
-  return { format: "ananta.check", version: 1, id, createdAt: at, updatedAt: at, sample, speaker: said.language, listener, step: "confirm", from: null, said, message: null, likely: [], draft: null, heard: [], lines: [], asked: null, round: 1, agreed: { speaker: false, listener: false } };
+  return { format: "ananta.check", version: 1, engine: 2, id, createdAt: at, updatedAt: at, sample, speaker: said.language, listener, step: "confirm", from: null, said, message: null, likely: [], draft: null, heard: [], lines: [], asked: null, round: 1, agreed: { speaker: false, listener: false } };
 }
 export const canApprove = (said: Side) => blockers(readSide(said)).length === 0;
 
@@ -52,7 +52,15 @@ function weigh(c: Check, side: Side, scores: Scores): Line[] {
     const held = l.verdict === "same" && c.likely.includes(l.id) && !(old?.meant.length === 2) ? { verdict: "unsure" as const, why: "score" as const } : {}, line = { ...l, ...held, round: c.round, meant: [], cleared: false };
     return { ...line, cleared: !isOpen(line) && !!old && (old.cleared || isOpen(old)) };
   };
-  const parts = !c.asked || !before.length ? now.map((l) => full(l)) : [
+  // An edit replaces the previous response. In a follow-up, only an explicit
+  // exclusive restatement of the full task can withdraw prior additions.
+  const additions = before.filter(l => !l.said && isOpen(l));
+  const exclusive = /^(?:only |सिर्फ़? |केवल |కేవలం )/iu.test(side.text) || /(?: మాత్రమే| ही)[.।!]?$/u.test(side.text);
+  const replaced = additions.length > 0 && (exclusive || !c.asked)
+    && compare(c.message!, side).every(l => !isOpen(l)) && !c.likely.length;
+  const retained = replaced ? [] : additions.filter(l => !now.some(n => !n.said && n.heard?.kind === l.heard?.kind && n.heard?.quote === l.heard?.quote));
+  const parts = !c.asked || !before.length ? [...retained, ...now.map((l) => full(l))] : [
+    ...retained,
     ...before.filter((l) => l.said).map((old) => { const l = now.find((x) => x.id === old.id); return l && (c.asked!.includes(old.id) || (l.verdict !== "missing" && isOpen(l))) ? full(l, old) : old; }),
     ...now.filter((l) => !l.said || (isOpen(l) && !before.some((x) => x.id === l.id))).map((l) => full(l)),
   ];
@@ -82,7 +90,7 @@ export function act(c: Check, a: Action): Check {
     case "notSure": {
       if (!on("answer") || !c.message) return c;
       const asked = c.asked ?? c.said.facts.map((f) => f.id), line = (said: Fact): Line => ({ id: said.id, said, heard: null, verdict: "unsure", why: "help", round: c.round, meant: [], cleared: false });
-      return at("result", { draft: null, agreed: fresh, lines: [...c.said.facts.filter((f) => asked.includes(f.id)).map(line), ...c.lines.filter((l) => l.said && !asked.includes(l.id))] });
+      return at("result", { draft: null, agreed: fresh, lines: [...c.said.facts.filter((f) => asked.includes(f.id)).map(line), ...c.lines.filter((l) => !l.said || l.id === REST || !asked.includes(l.id))] });
     }
     case "clarify": return on("result") && openLines(c).length && !lastRound(c) ? at("handover", { round: c.round + 1, asked: openLines(c).map((l) => l.id), agreed: fresh }) : c;
     case "sameMeaning": {
@@ -90,9 +98,9 @@ export function act(c: Check, a: Action): Check {
       return at("result", { agreed: fresh, lines: c.lines.map((l) => { if (l.id !== a.id || l.why !== "score" || l.meant.includes(a.who)) return l; const meant = [...l.meant, a.who]; return meant.length === 2 ? { ...l, meant, verdict: "same" as const, why: null, cleared: true } : { ...l, meant }; }) });
     }
     // The person who answered puts their own words right. It is the same round, and everything is compared again.
-    case "fixAnswer": return on("result") && c.heard.length ? at("answer", { draft: c.heard.at(-1)!, heard: c.heard.slice(0, -1), agreed: fresh }) : c;
+    case "fixAnswer": return on("result") && c.heard.length ? at("answer", { asked: c.lines.some(l => !l.said) ? null : c.asked, draft: c.heard.at(-1)!, heard: c.heard.slice(0, -1), agreed: fresh }) : c;
     case "agree": {
-      if (!on("result") || !c.lines.length || openLines(c).length) return c;
+      if (c.engine !== 2 || !on("result") || !c.lines.length || openLines(c).length) return c;
       const agreed = who(a.who); return at(agreed.speaker && agreed.listener ? "agreed" : "result", { agreed });
     }
     case "disagree": return on("result") ? at("open", { from: "result", agreed: fresh }) : c;

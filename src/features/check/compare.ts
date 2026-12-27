@@ -1,6 +1,7 @@
 import { type Fact, type Line, type Side, type Why } from "@/schemas/check";
 import { clausesOf, has, leftOver, negationsIn, readSide, SIZEWORD, type Read, type Reading } from "./facts";
 import { alike, isA, termsOf, type Likeness } from "./glossary";
+import { sizeComparison } from "./sizes";
 import { numbersIn, tokensOf } from "./numbers";
 
 /**
@@ -14,7 +15,7 @@ export const LIKELY = 0.8;
 export type Options = { /** The one part that was asked about, when it was only one. */ asked?: string[] | null; /** Probabilities that two phrases mean the same, by part. */ scores?: Readonly<Record<string, number>> };
 
 const wording = (how: Likeness, score: number | undefined): Outcome => (how === "same" ? same : how === "other" ? different : how === "less" ? unsure("vague") : score === undefined || score >= LIKELY ? unsure("score") : unsure("vague"));
-const doubt = (r: Reading): Outcome | null => (r.forget ? unsure("either") : r.rough ? unsure("rough") : r.numbers.length > 1 && r.fact.kind !== "item" && r.fact.kind !== "dont" && r.fact.kind !== "condition" ? unsure("two") : null);
+const doubt = (r: Reading): Outcome | null => (r.forget ? unsure("either") : r.rough ? unsure("rough") : r.nums.length > 1 && r.fact.kind !== "item" && r.fact.kind !== "dont" && r.fact.kind !== "condition" ? unsure("two") : null);
 
 function weigh(a: Reading, b: Reading, o: Options): Outcome {
   const kind = a.fact.kind, d = doubt(b) ?? doubt(a), score = o.scores?.[a.fact.id], alone = o.asked?.length === 1 && o.asked[0] === a.fact.id;
@@ -57,16 +58,19 @@ function mentions(r: Read, terms: Reading["terms"], partly = false) {
 /** A short answer to one question, such as “38”. It belongs to the only part that was asked about. */
 function bare(heard: Read, a: Reading): Reading | null {
   const nums = numbersIn(heard.text, heard.language);
-  if (nums.length !== 1 || !a.numbers.length || heard.readings.some((r) => r.fact.kind !== "quantity") || tokensOf(heard.text).length > 3) return null;
+  if (nums.length !== 1 || !["quantity", "size"].includes(a.fact.kind) || !a.numbers.length || heard.readings.some((r) => r.fact.kind !== "quantity") || tokensOf(heard.text).length > 3) return null;
+  // No discarded qualifiers, signs, negations, units or trailing question marks.
+  if (heard.text.replace(/[.।!]$/u, "").trim() !== heard.text.slice(nums[0]!.start, nums[0]!.end)) return null;
   const quote = heard.text.replace(/[.।!]+$/, ""), fact: Fact = { ...a.fact, id: "f1", quote, about: null }, [r] = readSide({ text: heard.text, language: heard.language, facts: [fact] }).readings;
   return r ?? null;
 }
 
 export function compare(said: Pick<Side, "text" | "language" | "facts">, answer: Pick<Side, "text" | "language" | "facts">, o: Options = {}): Pick<Line, "id" | "said" | "heard" | "verdict" | "why">[] {
   const S = readSide(said), H = readSide(answer), free = new Set(H.readings), pairs = new Map<Reading, Reading>(), take = (a: Reading, b: Reading) => { pairs.set(a, b); free.delete(b); };
-  const only = o.asked?.length === 1 ? S.readings.find((r) => r.fact.id === o.asked![0]) : undefined, short = only && bare(H, only);
+  const sizeOwner = sizeComparison(S, H);
+  const only = o.asked?.length === 1 ? S.readings.find((r) => r.fact.id === o.asked![0]) : undefined, short = only && !(sizeOwner && only.fact.kind === "size") && bare(H, only);
   if (only && short) { free.clear(); pairs.set(only, short); }
-  const likeness = (a: Reading, b: Reading): Likeness => (a.fact.kind === "size" ? "same" : a.fact.kind === "time" ? alike(a.terms, b.terms) : alike(a.terms, b.terms)), of = (a: Reading) => [...free].filter((b) => b.fact.kind === a.fact.kind);
+  const likeness = (a: Reading, b: Reading): Likeness => (a.fact.kind === "size" ? sizeOwner?.(a, b) ?? "same" : alike(a.terms, b.terms)), of = (a: Reading) => [...free].filter((b) => b.fact.kind === a.fact.kind);
   const value = (r: Reading) => (r.fact.kind === "time" ? `${r.clock?.h}:${r.clock?.m}:${r.half}` : r.numbers.join());
   // First what is surely about the same thing, and of those the ones with the same value.
   for (const exact of [true, false]) for (const a of S.readings) { if (pairs.has(a)) continue; const b = of(a).find((x) => likeness(a, x) === "same" && (!exact || value(x) === value(a))); if (b) take(a, b); }
@@ -80,8 +84,10 @@ export function compare(said: Pick<Side, "text" | "language" | "facts">, answer:
   const lines: ReturnType<typeof compare> = S.readings.map((a) => {
     const b = pairs.get(a), line = (x: Outcome, heard: Reading | null = b ?? null) => ({ id: a.fact.id, said: a.fact, heard: heard && { ...heard.fact, quote: heard.quote.slice(0, 120) }, ...x });
     if (b) {
+      if (a.fact.kind === "size" && sizeOwner && sizeOwner(a, b) !== "same") return line(unsure("vague"));
+      if (["size", "quantity"].includes(a.fact.kind) && b.nums.length === 1 && /[?？]|\b(?:maybe|unsure|perhaps|uncertain|or)\b|शायद|బహుశా|(?:^|\s)(?:या|లేదా)(?:\s|$)/iu.test(H.text)) return line(unsure("either"));
       const again = [...free].filter((x) => x.fact.kind === a.fact.kind && (a.fact.kind === "size" || a.fact.kind === "time" || a.fact.kind === "place" || likeness(a, x) === "same") && !S.readings.some((s) => s !== a && s.fact.kind === a.fact.kind && likeness(s, x) === "same" && a.fact.kind !== "size"));
-      if (S.readings.filter((s) => s.fact.kind === a.fact.kind).length === 1 && again.length) { for (const x of again) free.delete(x); if (again.some((x) => value(x) !== value(b))) return { ...line(unsure("two")), heard: { ...b.fact, quote: [b, ...again].map((x) => x.quote).join(" / ").slice(0, 120) } }; }
+      if (S.readings.filter((s) => s.fact.kind === a.fact.kind).length === 1 && again.length) { for (const x of again) free.delete(x); if (a.fact.kind === "size" || again.some((x) => value(x) !== value(b))) return { ...line(unsure("two")), heard: { ...b.fact, quote: [b, ...again].map((x) => x.quote).join(" / ").slice(0, 120) } }; }
       return line(weigh(a, b, o));
     }
     if (a.fact.kind === "dont") {

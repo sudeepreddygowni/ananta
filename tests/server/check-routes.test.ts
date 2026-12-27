@@ -41,7 +41,19 @@ describe("POST /api/check/facts", () => {
     expect([await code(await ask("Take one tablet after food")), await code(await ask("బిజలీ కరెంటు పని", "te-IN")), (await ask("x".repeat(401))).status, (await ask("Bring 5 chairs", "ta-IN")).status, (await ask("")).status]).toEqual(["refused", "refused", 400, 400, 400]); expect([s.sent.length, await s.used()]).toEqual([0, 0]);
   });
   it("sends nothing without access, from elsewhere, or over the limit", async () => { const s = await server(chat({ parts: [] })), poor = await server(chat({ parts: [] }), { limits: { ...LIMITS, requestMilli: 5 } }), b = JSON.stringify({ text: EN, language: "en-IN" }); expect([(await s.ask("facts", b, "", { cookie: "" })).status, (await s.ask("facts", b, "", { origin: "https://b.test" })).status, (await poor.ask("facts", b)).status]).toEqual([401, 403, 429]); expect([s.sent.length, poor.sent.length]).toEqual([0, 0]); });
-  it("writes nothing that was said in the log", async () => { const log = vi.spyOn(console, "info").mockImplementation(() => {}), s = await server(chat({ parts: PARTS })); await s.ask("facts", JSON.stringify({ text: EN, language: "en-IN" })); const all = log.mock.calls.flat().join(" "); expect(all).toContain("check-facts"); for (const w of ["shirts", "blue", "38"]) expect(all).not.toContain(w); });
+  it("writes nothing that was said in the log", async () => {
+    const log = vi.spyOn(console, "info").mockImplementation(() => {}), s = await server(chat({ parts: PARTS }));
+    await s.ask("facts", JSON.stringify({ text: EN, language: "en-IN" }));
+    // A random UUID and elapsed time can both contain the digits of a size.
+    // Validate the complete event instead of substring matching those fields.
+    expect(log.mock.calls).toHaveLength(1);
+    expect(log.mock.calls[0]).toHaveLength(1);
+    expect(JSON.parse(log.mock.calls[0]![0])).toEqual({
+      requestId: expect.stringMatching(/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/),
+      route: "check-facts", status: 200, ms: expect.any(Number), mode: "live",
+      settled: "charged", estimateMilli: expect.any(Number), actualMilli: expect.any(Number),
+    });
+  });
 });
 
 describe("POST /api/check/hear", () => {

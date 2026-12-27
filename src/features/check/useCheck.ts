@@ -25,7 +25,12 @@ export function useCheck(id: string) {
     let here = true;
     const load = async () => {
       if (waiting.current) return;
-      const found = await (await getStore()).getCheck(id);
+      let found = await (await getStore()).getCheck(id);
+      // Reload may interrupt the IndexedDB write after the message was hidden.
+      // Only the round number survives synchronously, never the message.
+      if (found?.step === "listen" && sessionStorage.getItem("check.hidden." + id) === String(found.round)) {
+        found = act(found, { do: "putAway" });
+      }
       if (!here || waiting.current || (latest.current && found && found.updatedAt <= latest.current.updatedAt)) return;
       latest.current = found; setC(found); setView(found ? "ready" : "missing");
     };
@@ -40,6 +45,13 @@ export function useCheck(id: string) {
     const next = act(now, a); if (next === now) return;
     const checked = Check.safeParse({ ...next, updatedAt: new Date(Math.max(Date.now(), Date.parse(now.updatedAt) + 1)).toISOString() });
     if (!checked.success) { setProblem("err_failed"); return; }
+    if (a.do === "putAway" || a.do === "hearAgain") {
+      try {
+        const key = "check.hidden." + now.id;
+        if (a.do === "putAway") sessionStorage.setItem(key, String(now.round));
+        else sessionStorage.removeItem(key);
+      } catch { setView("blocked"); return; }
+    }
     latest.current = checked.data; setC(checked.data); setProblem(null); setChanged(null); waiting.current++;
     saving.current = saving.current.then(async () => { await (await getStore()).saveCheck(checked.data); setUnsaved(false); }).catch(() => setUnsaved(true)).finally(() => { waiting.current--; });
   }, []);

@@ -2,8 +2,8 @@
 import { useCallback, useState } from "react";
 import { useRecorder } from "@/features/simulation/useRecorder";
 import { askHear, type Via } from "@/lib/api";
-import { PROBLEMS } from "@/lib/recorder";
-import type { CheckLanguage } from "@/schemas/check";
+import { MAX_SECONDS, PROBLEMS } from "@/lib/recorder";
+import { MAX_TEXT, type CheckLanguage } from "@/schemas/check";
 import { problemOf } from "./steps";
 import { say, type Word } from "./words";
 
@@ -13,7 +13,7 @@ export function useVoice(language: CheckLanguage, u: CheckLanguage, via: Via | n
   const [word, setWord] = useState<Word | null>(null);
   const read = useCallback(async (wav: ArrayBuffer) => {
     setWord(null); if (via?.source !== "live") { setWord("err_closed"); return null; }
-    try { const { text } = await askHear(wav, language, via); if (text.trim()) onWords(text.trim()); else setWord("nothing"); } catch (e) { setWord(problemOf(e)); }
+    try { const { text, durationSec } = await askHear(wav, language, via); if (durationSec >= MAX_SECONDS || text.trim().length > MAX_TEXT) { onWords(""); setWord("long"); } else if (text.trim()) onWords(text.trim()); else setWord("nothing"); } catch (e) { setWord(problemOf(e)); }
     return null;
   }, [language, via, onWords]);
   const rec = useRecorder(read);

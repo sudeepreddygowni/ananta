@@ -24,7 +24,7 @@ export const Line = z.strictObject({
 });
 export const Step = z.enum(["confirm", "translate", "handover", "listen", "answer", "own", "result", "agreed", "open", "stopped"]);
 export const Check = z.strictObject({
-  format: z.literal("ananta.check"), version: z.literal(1), id: Id, createdAt: z.iso.datetime(), updatedAt: z.iso.datetime(),
+  format: z.literal("ananta.check"), version: z.literal(1), engine: z.literal(2).optional(), id: Id, createdAt: z.iso.datetime(), updatedAt: z.iso.datetime(),
   /** The example it came from, and which prepared answer it uses. Null for people's own words. */ sample: z.strictObject({ id: z.enum(["garment", "kitchen"]), path: z.enum(["match", "number", "open"]) }).nullable(),
   speaker: CheckLanguage, listener: CheckLanguage, step: Step, /** Where to go back to after stopping. */ from: Step.nullable(), said: Side, message: Side.nullable(),
   /** Parts whose translation only a probability vouches for. Both people have to look at them. */ likely: z.array(Id).max(MAX_FACTS + 1),
