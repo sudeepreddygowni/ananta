@@ -59,6 +59,8 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
   const last = path.at(-1)!;
   // Challenge keeps its promise: no help until the conversation is over. The sample has other languages for two scenarios.
   const usual = resolveLanguages(session).explanation, readable = (modeOf(session) !== "challenge" || place.state.outcome !== "open") && (live || (sampledIn(session.scenarioId).length > 1 && !session.plan));
+  const explore = modeOf(session)!=="challenge" && session.scenarioId==="scope";
+  const branched = nodes.some(n=>n.branch.kind==="word-fork");
   const hasNext = childrenOf(nodes, place.id).length > 0;
   const canReply = place.state.outcome === "open" && (retry !== null || !hasNext);
   const clip = useClip(last.id), waitingForPress = clip?.status === "blocked";
@@ -137,7 +139,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
         </div>
 
         <ScrollRegion className={s.script} box={script} aria-label="Transcript">
-          {nodes.length === 1 && !pending && <div className={s.scene}><p>{own ? `This is a made-up character, not ${who.name}. It can't know what the real person thinks.` : scenario.setting}</p><p><b>Your goal</b> {own ? own.want : scenario.goal}</p>{live && !own && <ReadIn text={`${scenario.setting} ${scenario.goal}`} from="en-IN" owner={session.id} via={viaOf(session)} style="formal" usual={usual} name="the scene" />}</div>}
+          {nodes.length === 1 && !pending && <div className={s.scene}><p>{own ? `This is a made-up character, not ${who.name}. It can't know what the real person thinks.` : explore ? "A fictional client wants a mobile app added to your website project." : scenario.setting}</p><p><b>Your goal</b> {own ? own.want : scenario.goal}</p>{live && !own && <ReadIn text={`${scenario.setting} ${scenario.goal}`} from="en-IN" owner={session.id} via={viaOf(session)} style="formal" usual={usual} name="the scene" />}</div>}
           <ol>
             {path.map((n) => (
               <li key={n.id} data-now={n === last && !pending ? true : undefined}>
@@ -170,6 +172,10 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
           {waitingForPress && <p className="quiet">Your browser wants a press before it plays sound. Press Play to hear {first}.</p>}
           {error && <Notice tone="error">{error.message}{error.retryable ? " Press Send to try again." : ""}{locked ? " This conversation is live, so it can't carry on without access. Your reply is still here." : ""}</Notice>}
           {locked && <LiveAccess access={access} />}
+          {explore && !retry && !pending && mic==="idle" && place.user && <div className={s.fork}>
+            <button type="button" onClick={()=>startRetry(place.id)}>↶ Rewind {turnName(nodes,place.id)}</button>
+            {branched?<ButtonLink href={`/review/${session.id}#compare`}>Compare replies <Icon name="arrow"/></ButtonLink>:<span>Try another reply. Both paths stay.</span>}
+          </div>}
           {retry && <Notice action={<TextButton onClick={leaveRetry}>Keep the first answer</TextButton>}>You&apos;re back at turn {turnName(nodes, retry)}. Answer it another way. Your first answer stays in branch {branchName(nodes, retry)}.</Notice>}
           {canReply ? <Composer key={place.id} session={session} state={place.state} previousLine={place.character.text} onExplain={(l) => void explainIn(l)} busy={!!pending} onVoice={setMic} onSend={send} autoFocus={retry !== null} />
             : hasNext ? (

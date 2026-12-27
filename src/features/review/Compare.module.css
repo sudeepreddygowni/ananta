@@ -2,6 +2,7 @@
 .compare h2 { font-size: clamp(25px, 2.4vw, 34px); font-weight: 560; letter-spacing: -0.04em; line-height: 1.1; }
 .picks, .sides { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5) clamp(24px, 4vw, 64px); }
 .picks { margin-top: 18px; }
+.pick { min-width:0 }
 .pick select { width: 100%; min-height: 48px; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: none; font-size: 17px; font-weight: 520; padding: 0 2px; }
 .picks .pick:nth-child(1) select { border-color: var(--cobalt); }
 .pickTwo { margin-top: var(--s5); font-size: 19px; }
@@ -12,11 +13,12 @@
 .sides > div { min-width: 0; border-top: 3px solid var(--cobalt); }
 .sides > [data-side="b"] { border-top-style: dashed; border-color: var(--ink); }
 .path { display: grid; gap: var(--s5); padding: var(--s4) 0; }
-.said { font-size: clamp(18px, 1.5vw, 22px); font-weight: 500; line-height: 1.24; letter-spacing: -0.022em; }
+.said:target,.said:focus {outline:2px solid var(--cobalt);outline-offset:4px;background:var(--tint)}
+.said {scroll-margin-top:100px;overflow-wrap:anywhere; font-size: clamp(18px, 1.5vw, 22px); font-weight: 500; line-height: 1.24; letter-spacing: -0.022em; }
 .said:not(:lang(en)) { letter-spacing: 0; line-height: 1.5; }
 .said mark { background: none; color: var(--cobalt); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.16em; }
 [data-side="b"] .said mark { color: var(--ink); }
-.path blockquote { margin: var(--s3) 0 0; color: var(--ink-2); font-size: 17px; line-height: 1.45; }
+.path blockquote {overflow-wrap:anywhere; margin: var(--s3) 0 0; color: var(--ink-2); font-size: 17px; line-height: 1.45; }
 .end { font-size: 17px; font-weight: 540; line-height: 1.35; padding-top: var(--s3); border-top: var(--line); }
 .table { margin-top: 28px; font-size: 16px; }
 .table th, .table td { text-align: left; font-weight: 400; padding: var(--s3) var(--s4) var(--s3) 0; border-top: var(--line); width: 30%; }
@@ -27,3 +29,4 @@
 .table tr[data-differs] td:last-child { color: var(--ink); }
 .caveat { margin-top: var(--s5); font-size: 15.5px; color: var(--ink-2); max-width: 44em; }
 @media (max-width: 599px) { .picks, .sides { gap: var(--s5) var(--s4); } .said { font-size: 18px; } .path blockquote, .end { font-size: 15px; } .table { font-size: 15px; } .table th, .table td { padding-right: var(--s2); } }
+.further summary{cursor:pointer;display:flex;align-items:center;min-height:48px;font-weight:540}.further{overflow-wrap:anywhere}

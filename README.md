@@ -1,6 +1,12 @@
 <h1><picture><source media="(prefers-color-scheme: dark)" srcset="public/brand/ananta-logo-white.svg"><img src="public/brand/ananta-logo-black.svg" alt="Ananta" width="320"></picture></h1>
 
-**Experience the conversation before it happens.**
+**One conversation. Many possibilities.**
+
+Experience a difficult conversation, rewind a turn and compare what two replies might communicate. Try the fictional client call on the home page, then take an edited line into Prepare. [Sample limits, observer guide and comparison protocol](docs/possibilities.md).
+
+This branch is a local evolution of the original simulator. The public deployment and screenshots below describe the earlier release. No new deployment or human validation is implied.
+
+## Earlier release
 
 Ananta is a multilingual conversation simulator with a speech experiment lab. You practise a hard conversation with a character who has their own goals. When a moment goes badly, you go back to that turn, say something else, and see where it leads. Both versions stay on the map, so you can compare them.
 

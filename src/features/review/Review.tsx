@@ -95,7 +95,7 @@ function Loaded({ session, nodes, goTo, audioFor, assess, explainIn }: Loaded & 
     <main id="main" tabIndex={-1} className={s.page}>
       <div className={s.head}>
         <p className={s.what}>{titleOf(session)} with {who.name}{branches.length > 1 ? `, branch ${branchName(nodes, end.id)}` : ""}</p>
-        <h1>{outcomeSentence(session.scenarioId, end.state)}</h1>
+        <h1>{session.scenarioId==="scope" && branches.length>1?"Explore your alternatives":outcomeSentence(session.scenarioId, end.state)}</h1>
         <div className={s.tools}>
           {replaying ? <Button onClick={stop}>Stop replay</Button> : <Button onClick={replay} disabled={silent > 0} aria-describedby={silent ? "silent" : undefined}>Replay this path</Button>}
           <ButtonLink kind="secondary" href={`/simulation/${session.id}`} onClick={back}>Back to the conversation</ButtonLink>
@@ -108,6 +108,7 @@ function Loaded({ session, nodes, goTo, audioFor, assess, explainIn }: Loaded & 
         {problem && <Notice tone="error">{problem}</Notice>}
       </div>
 
+      {session.scenarioId==="scope" && branches.length > 1 && <Compare session={session} nodes={nodes} />}
       <section className={s.sum} aria-label="Summary of this path">
         <div>
           <h2>What worked</h2>
@@ -213,8 +214,8 @@ function Loaded({ session, nodes, goTo, audioFor, assess, explainIn }: Loaded & 
         </div>
       </div>
 
-      {branches.length > 1 ? <Compare session={session} nodes={nodes} />
-        : <section className={s.invite}><h2>What if you had said something else?</h2><p>Go back to any turn and answer it another way. Both paths stay here, side by side.</p><ButtonLink href={`/simulation/${session.id}?retry=${node.user ? node.id : said[0]!.id}`}>Answer a turn differently</ButtonLink></section>}
+      {session.scenarioId!=="scope" && branches.length>1 && <Compare session={session} nodes={nodes} />}
+      {branches.length === 1 && <section className={s.invite}><h2>What if you had said something else?</h2><p>Go back to any turn and answer it another way. Both paths stay here, side by side.</p><ButtonLink href={`/simulation/${session.id}?retry=${node.user ? node.id : said[0]!.id}`}>Answer a turn differently</ButtonLink></section>}
 
       <section className={s.hidden}>
         <h2>{session.own ? "What this character was listening for" : <>What {first} wasn&apos;t telling you</>}</h2>

@@ -76,3 +76,7 @@
 }
 @media (max-width: 599px) { .you { max-width: 94%; } }
 @media (max-height: 640px) { .script li[data-now] .them blockquote { font-size: 21px; } .script { padding-block: var(--s3); } }
+.fork{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px 10px;background:var(--tint);border-left:3px solid var(--cobalt);padding:5px 12px;font-size:15px}
+.fork button{color:var(--cobalt);min-height:42px;font-weight:550}
+.fork a[data-kind]{padding:0 10px;font-size:15px;min-height:40px}
+@media(max-width:380px){.fork{padding:4px 6px;font-size:14px}.fork span{display:none}.fork a[data-kind]{font-size:14px;padding:0 6px}}

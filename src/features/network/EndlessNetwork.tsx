@@ -35,6 +35,7 @@ export function EndlessNetwork({ tags, className, tagClassName, frame, start }: 
     return {
       resize(size) { s.current.size = [size.width, size.height]; field.resize(size); },
       draw(now, dt) {
+        if (!canvas.current) return REST;
         const st = s.current, quiet = still(), [w, h] = st.size;
         st.born ||= now;
         const age = now - st.born;
@@ -61,7 +62,7 @@ export function EndlessNetwork({ tags, className, tagClassName, frame, start }: 
         st.waves = quiet ? [] : st.waves.filter((v) => now - v.t < 2600).slice(-2);
         st.touch.on = quiet ? 0 : follow(st.touch.on, st.touch.want, dt, 7);
 
-        const box = frame(w, h), gone = quiet ? 0 : ease(-canvas.current!.getBoundingClientRect().top / h);
+        const box = frame(w, h), gone = quiet ? 0 : ease(-canvas.current.getBoundingClientRect().top / h);
         const wave = (v?: Wave) => { if (!v) return [0, 0, 0, 0]; const t = (now - v.t) / 1000; return [...v.from, 0.2 + t * 2.3, v.power * ease(t, 0, 0.12) * (1 - ease(t, 1.5, 2.6))]; };
         const grown = quiet ? 99 : age > GROW ? 99 : 0.35 + ease(age, 0, GROW) * 7;
         field.draw({ DISC: [box.x, box.y, box.r * (1 + gone * 0.22)], BACK: inverse(st.view), WAVE_A: wave(st.waves[0]), WAVE_B: wave(st.waves[1]), TOUCH: [...st.touch.at, st.touch.on], GROWN: grown, TIME: (now / 1000) % 1000 });

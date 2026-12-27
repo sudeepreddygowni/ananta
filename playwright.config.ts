@@ -8,7 +8,7 @@ export default defineConfig({
   use: { headless: true, baseURL: live ?? `http://localhost:${port}`, trace: "retain-on-failure", actionTimeout: 7_000 },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, permissions: ["microphone"], launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required", "--mute-audio"] } } },
-    { name: "webkit-phone", testMatch: /journeys|check|prepare|study|profile|lab/, grep: /@phone/, use: { ...devices["iPhone 14"] } },
+    { name: "webkit-phone", testMatch: /possibilities|journeys|check|prepare|study|profile|lab/, grep: /@phone/, use: { ...devices["iPhone 14"] } },
   ],
   ...(!live && { webServer: { command: `npx next start --port ${port}`, url: `http://localhost:${port}`, reuseExistingServer: !process.env.CI, env: { ANANTA_PROVIDER_MODE: "mock", ANANTA_MOCK_DELAY_MS: "60" } } }),
 });

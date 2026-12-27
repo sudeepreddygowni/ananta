@@ -36,3 +36,4 @@
   .record svg, .hint svg { display: none; }
   .send { padding-inline: 12px; }
 }
+.example{color:var(--cobalt);font-size:15px;text-decoration:underline;text-underline-offset:4px;min-height:34px}

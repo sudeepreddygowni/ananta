@@ -8,8 +8,8 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", displ
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://ananta-two.vercel.app"),
-  title: { default: "Ananta: experience the conversation before it happens", template: "%s · Ananta" },
-  description: "Practise the conversations that matter: interviews, negotiations, vivas, pitches and hard talks. Go back to any turn, answer differently, and compare what happens.",
+  title: { default: "Ananta · One conversation. Many possibilities.", template: "%s · Ananta" },
+  description: "Experience a difficult conversation, rewind any turn and compare what your words could mean. Explore interviews, negotiations and more across languages.",
   openGraph: { siteName: "Ananta", type: "website" },
   twitter: { card: "summary_large_image" },
 };

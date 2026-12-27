@@ -22,7 +22,7 @@ const CRITERIA = [
   ["Speed and cost", "Time to make each clip, failures, and characters used. Never mixed with the time a browser takes to load it."],
 ];
 const LIMITS = [
-  "The two systems do not share a speaker. A result compares a system with its voice, never a model alone.",
+  "Both systems used the same configured speaker name within each evaluated language. Underlying speaker identity and acoustic equivalence remain unverified.",
   "A delivery suggested only by the words says as much about the line as about the voice. It is reported apart from one the model was asked for.",
   "The names are hidden, but a listener who knows a voice may still recognise it. So may anyone who inspects the page's files.",
   "A small group of volunteers can show a direction. It can't speak for everyone.",
@@ -50,6 +50,7 @@ export default function Research() {
   return (
     <main id="main" tabIndex={-1} className={s.page}>
       <h1>Does it matter how a practice partner sounds?</h1>
+      <p>In a separate proposed study, listeners would hear a reply once and describe what was offered, by when and under which conditions. We would compare recall with the original words and ask how the delivery came across. No listener findings are available.</p>
       <section className={s.status} aria-labelledby="status">
         <h2 id="status">Nothing has been measured yet.</h2>
         <dl>{STATUS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
