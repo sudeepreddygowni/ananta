@@ -1,8 +1,8 @@
 .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s4) var(--s6); }
 .mode { display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: var(--ink-2); }
-.resume { margin-top: var(--s5); display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 4px var(--s4); padding: 13px 16px; border-radius: var(--r-l); background: var(--tint); color: var(--ink); font-size: 15.5px; text-decoration: none; }
+.resume { margin-top: var(--s5); display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 4px var(--s4); padding: 13px 16px; color: var(--ink); font-size: 15.5px; text-decoration: none; }
 .resume + .resume { margin-top: 8px; }
-.resume:hover { background: color-mix(in srgb, var(--tint) 82%, var(--cobalt)); }
+.resume:hover .resumeName { color: var(--cobalt); text-decoration: underline; text-underline-offset: .22em; }
 .resumeName { font-weight: 540; }
 .resumeLine { color: var(--ink-2); }
 .resume svg { color: var(--cobalt); }
@@ -17,7 +17,7 @@
 .words strong { font-size: 19px; font-weight: 550; letter-spacing: -0.025em; line-height: 1.2; }
 .words span { font-size: 15.5px; line-height: 1.42; color: var(--ink-2); max-width: 30em; }
 .item svg { color: var(--ink-3); opacity: 0; transition: opacity 0.12s; margin-top: 2px; }
-.item:hover, .item:focus-visible { background: var(--paper); }
+.item:hover strong, .item:focus-visible strong { color: var(--cobalt); text-decoration: underline; text-underline-offset: .22em; }
 .item[data-on] svg, .item:hover svg { opacity: 1; }
 .item[data-on] strong { color: var(--cobalt); }
 .item[data-on] svg { color: var(--cobalt); }

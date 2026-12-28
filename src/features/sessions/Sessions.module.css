@@ -1,6 +1,6 @@
 .views { margin-top: var(--s5); display: flex; gap: 6px; }
 .views button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 13px; border-radius: var(--r); font-size: 15px; font-weight: 500; color: var(--ink-2); }
-.views button:hover { background: var(--paper); }
+.views button:hover { color: var(--cobalt); text-decoration: underline; text-underline-offset: .22em; }
 .views button[aria-pressed="true"] { background: var(--wash); color: var(--ink); }
 .empty { margin-top: var(--s5); padding-top: var(--s5); border-top: var(--rule); display: grid; justify-items: start; gap: var(--s4); color: var(--ink-2); }
 .list { margin-top: var(--s4); border-top: var(--rule); }

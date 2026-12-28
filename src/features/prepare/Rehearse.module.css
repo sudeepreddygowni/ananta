@@ -2,7 +2,7 @@
 .list > p { margin-bottom: 8px; }
 .lines { display: grid; gap: 2px; margin: 0 -12px; }
 .goLine { width: 100%; display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; padding: 11px 12px; border-radius: 12px; font-size: 15px; line-height: 1.4; }
-.goLine:hover { background: #f4f2ec; }
+.goLine:hover { color: var(--cobalt); text-decoration: underline; text-underline-offset: .22em; }
 .goLine[aria-current] { background: var(--wash); }
 .n { padding-top: 1px; font-size: 13.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .n svg { color: var(--cobalt); margin: 1px 0 0 -3px; }
@@ -31,9 +31,9 @@
 .tool { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 13px 0 10px; border-radius: 20px; font-size: 14.5px; font-weight: 480; color: var(--ink-2); white-space: nowrap; }
 .tool:hover { color: var(--cobalt); }
 .tool[aria-expanded="true"] { background: var(--wash); color: var(--ink); }
-.pop { margin: 0 8px 4px; padding: 6px; border-radius: 12px; background: var(--wash); }
+.pop { margin: 0 8px 4px; padding: 6px; }
 .pop button { width: 100%; padding: 8px 10px; border-radius: 8px; font-size: 15px; }
-.pop button:hover { background: var(--wash-2); }
+.pop button:hover { color: var(--cobalt); text-decoration: underline; text-underline-offset: .22em; }
 .under { margin-top: 8px; }
 .kept { margin-top: 34px; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 12px; align-items: stretch; }

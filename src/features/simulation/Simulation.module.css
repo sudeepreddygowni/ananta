@@ -33,7 +33,7 @@
 @keyframes wait { from { transform: scaleX(1); } to { transform: scaleX(4); } }
 .dock { flex: none; padding: var(--s3) var(--side) var(--s2); max-height: 66svh; overflow-y: auto; }
 .dock > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); max-width: 45rem; margin: 0 auto; }
-.choices { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); padding: 16px 18px 18px; border: 1px solid var(--hairline); border-radius: var(--r-xl); background: #fff; margin-bottom: var(--s3); }
+.choices { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); padding: 17px 19px 19px; margin-bottom: var(--s3); }
 .choices p { flex: 1 1 100%; font-size: 18px; line-height: 1.4; letter-spacing: -0.01em; }
 .choices svg { width: 18px; height: 18px; }
 .voice { font-size: 14.5px; color: var(--ink-2); }
@@ -76,7 +76,8 @@
 }
 @media (max-width: 599px) { .you { max-width: 94%; } }
 @media (max-height: 640px) { .script li[data-now] .them blockquote { font-size: 21px; } .script { padding-block: var(--s3); } }
-.fork{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px 10px;background:var(--tint);border-left:3px solid var(--cobalt);padding:5px 12px;font-size:15px}
+.fork{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px 10px;padding:5px 12px 5px 15px;font-size:15px}
 .fork button{color:var(--cobalt);min-height:42px;font-weight:550}
+.fork button:hover { text-decoration:underline; text-underline-offset:.22em }
 .fork a[data-kind]{padding:0 10px;font-size:15px;min-height:40px}
 @media(max-width:380px){.fork{padding:4px 6px;font-size:14px}.fork span{display:none}.fork a[data-kind]{font-size:14px;padding:0 6px}}

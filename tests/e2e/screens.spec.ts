@@ -151,3 +151,35 @@ test("E44 a table takes a Tab stop only while part of it is out of view", async 
   await page.setViewportSize({ width: 1600, height: 900 }); await page.goto("/research"); const table = page.getByRole("region", { name: /Languages, and how far/ }).filter({ has: page.locator("> table") }).last();
   await expect(table).not.toHaveAttribute("tabindex", "0"); await page.setViewportSize({ width: 375, height: 800 }); await expect(table).toHaveAttribute("tabindex", "0");
 });
+
+for (const [width, height] of [[390, 844], [1366, 900]] as const) {
+  test(`Horizon text stays transparent through its wrappers at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const targets = [
+      page.getByText("What did I just promise?", { exact: true }),
+      page.getByRole("link", { name: "Prepare your own conversation", exact: true }).first(),
+      page.locator("header nav a").first(),
+    ];
+    for (const target of targets) {
+      await expect(target).toBeVisible();
+      await target.hover({ force: true });
+      const patches = await target.evaluate((element) => {
+        const found: string[] = [];
+        for (let node: Element | null = element; node && node !== document.body; node = node.parentElement) {
+          for (const part of [null, "::before", "::after"]) {
+            const style = getComputedStyle(node, part);
+            if (part && style.content === "none") continue;
+            if (style.backgroundColor !== "rgba(0, 0, 0, 0)" || style.backgroundImage !== "none" ||
+                style.boxShadow !== "none" || style.borderWidth !== "0px") {
+              found.push(node.tagName + "." + node.className + (part ?? ""));
+            }
+          }
+        }
+        return found;
+      });
+      expect(patches).toEqual([]);
+    }
+    await expect(page.getByRole("button", { name: /Try a client call/ })).toHaveCSS("background-color", "rgb(21, 53, 255)");
+  });
+}

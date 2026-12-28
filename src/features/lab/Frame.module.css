@@ -17,7 +17,7 @@
 .sheet .panel { flex: 1; }
 
 .rail { position: sticky; top: 8px; width: 56px; height: calc(100svh - 16px); display: flex; flex-direction: column; align-items: center; padding: 16px 0 13px; border-radius: 12px; background: var(--panel); overflow: hidden auto; scrollbar-width: none; }
-.mark { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border: 1px solid var(--edge); border-radius: 8px; }
+.mark { width: 32px; height: 32px; flex: none; display: grid; place-items: center;  }
 .mark svg { width: 19px; height: 19px; }
 .rail nav { display: grid; gap: 4px; margin-top: 29px; }
 .rail .foot { margin-top: auto; padding-top: 12px; }
@@ -34,7 +34,7 @@
 .plan { width: max-content; max-width: 170px; margin-top: 5px; padding: 0 8px; border-radius: 10px; background: var(--paper); font-size: 12px; line-height: 20px; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fold { position: absolute; left: 188px; top: 16px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 16px; }
 .row { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border-radius: 18px; text-decoration: none; }
-.row:hover, .fold:hover { background: #f7f5ef; }
+.row:hover, .fold:hover { color: var(--cobalt); text-decoration: underline; text-underline-offset: .22em; }
 .row[data-quiet] { color: var(--ink-2); }
 .row[aria-current] { background: var(--wash); }
 .menu li + li { margin-top: 2px; }
