@@ -1,4 +1,5 @@
 "use client";
+import { readReply } from "@/features/implications/read";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { TextButton } from "@/components/ui";
 import { htmlLang, resolveLanguages } from "@/features/languages/registry";
@@ -33,6 +34,9 @@ export function Observatory({ session, nodes, focusId, onSelect, onAgain, classN
   const dial = layoutDial(nodes, max), place = new Map(dial.points.map((p) => [p.id, p])), items = outline(nodes), path = new Set(pathTo(nodes, focusId).map((n) => n.id)), reached = Math.max(...dial.points.map((p) => p.turn));
   const focus = byId(nodes, focusId), covered = focus.state.topicsCovered, fresh = nodes.length === 1;
   const shown = (over && nodes.find((n) => n.id === over)) || focus, changes = changedAt(scenarioId, nodes, shown);
+
+  const cues = shown.user && scenarioId==="scope" && lang.input==="en-IN" && session.mode!=="challenge"
+    ? [...new Set(readReply(shown.user.text,scenarioId).findings.map(f=>f.topic))] : [];
 
   const onKey = (e: KeyboardEvent, node: ConversationNode) => {
     const siblings = node.parentId ? childrenOf(nodes, node.parentId) : [node], i = siblings.indexOf(node);
@@ -85,6 +89,7 @@ export function Observatory({ session, nodes, focusId, onSelect, onAgain, classN
           <>
             <p className={s.turn}><b>{turnName(nodes, shown.id)}</b>{changes.length ? <span>{changes.join(". ")}</span> : shown.parentId && <span>Nothing new covered</span>}</p>
             <p className={s.words} lang={htmlLang(shown.user ? lang.input : session.language)}>{shown.user?.text ?? shown.character.text}</p>
+            {cues.length>0 && <p className={s.key}>Check wording · {cues.join(" · ")}</p>}
             {onAgain && shown === focus && focus.parentId && <TextButton onClick={() => onAgain(focus.id)}>Try another answer here</TextButton>}
           </>
         )}

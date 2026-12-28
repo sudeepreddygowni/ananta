@@ -1,6 +1,7 @@
 import type { ConversationNode, Experiment, Judgement, ListeningTest, Session, SpeechVariant } from "@/schemas";
 import type { Profile, Translation } from "@/schemas/profile";
 import type { Preparation } from "@/schemas/prepare";
+import type { Check } from "@/schemas/check";
 import type { StudyRun } from "@/schemas/study";
 
 /**
@@ -32,6 +33,13 @@ export interface AnantaStore {
   /** Rejects after the preparation was deleted, so a late save never brings it back. */
   savePreparation(p: Preparation): Promise<void>;
   deletePreparation(id: string): Promise<void>;
+
+  /** Instructions that two people went through together, the newest first. Kept like preparations, and deleted for good. */
+  listChecks(): Promise<Check[]>;
+  getCheck(id: string): Promise<Check | null>;
+  /** Rejects after the check was deleted, so a late save never brings it back. */
+  saveCheck(c: Check): Promise<void>;
+  deleteCheck(id: string): Promise<void>;
 
   putAudio(key: string, owner: string, bytes: ArrayBuffer): Promise<void>;
   getAudio(key: string): Promise<ArrayBuffer | null>;

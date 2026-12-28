@@ -32,7 +32,7 @@ export type Engine = { model: string; cost: (tokensIn: number, tokensOut: number
 const CONVERSATIONS: Engine = { model: CHAT_MODEL, cost: chatCost };
 export async function ask(client: Client, messages: Message[], schema: z.ZodType, maxTokens: number, ctx?: CallContext, engine: Engine = CONVERSATIONS): Promise<string> {
   const res = await client.post("/v2/chat/completions", {
-    model: engine.model, ...engine.extra, messages: messages.map((m, n) => (n ? m : { ...m, content: `${m.content}\n${shape(schema)}` })), max_tokens: engine.maxTokens ?? maxTokens, temperature: 0.6,
+    model: engine.model, temperature: 0.6, ...engine.extra, messages: messages.map((m, n) => (n ? m : { ...m, content: `${m.content}\n${shape(schema)}` })), max_tokens: engine.maxTokens ?? maxTokens,
     response_format: { type: "json_object" },
   }, Answer, ctx);
   if (res.usage) ctx?.report({ milli: engine.cost(res.usage.prompt_tokens, res.usage.completion_tokens) });

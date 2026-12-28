@@ -4,7 +4,7 @@ import ts from "eslint-config-next/typescript";
 const config = [
   ...next,
   ...ts,
-  { ignores: [".next/**", "node_modules/**", "private/**", "playwright-report/**", "test-results/**", "next-env.d.ts"] },
+  { ignores: [".next/**", "node_modules/**", "private/**", ".trail/**", "playwright-report/**", "test-results/**", "next-env.d.ts"] },
   {
     // The browser talks to our own API only. Providers stay on the server.
     files: ["src/app/**/*.tsx", "src/components/**", "src/features/**"],

@@ -4,7 +4,7 @@ import { DeliveryIntent, Language } from "@/schemas";
 const Delivery = z.strictObject({ before: z.string().max(80).default(""), after: z.string().max(80).default(""), controls: z.record(z.string(), z.number()).default({}) });
 
 /**
- * The private description of the latest checkpoint of Sarvam's TTS model. Only this shape is public. Real values live in SARVAM_LATEST_TTS_CONFIG,
+ * The private description of Sarvam's latest TTS model. Only this shape is public. Real values live in SARVAM_LATEST_TTS_CONFIG,
  * and nothing here says what they are.
  */
 const Shape = z.strictObject({

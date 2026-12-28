@@ -58,7 +58,7 @@
   .side, .frame[data-folded] .unfold { display: none; }
   .panel, .frame[data-folded] .panel { border-radius: 12px; }
   .opener { position: absolute; z-index: 2; left: 16px; top: 64px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; color: var(--ink-2); }
-  .opener:hover { background: var(--wash); color: var(--ink); }
+  .opener:hover { color: var(--cobalt); }
   .rail nav:not(.foot), .frame[data-folded] .unfold + nav { margin-top: 64px; }
 }
 /* Phone: no strip. The menu button joins the page's own header. */

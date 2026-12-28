@@ -28,11 +28,17 @@ export function Composer({ session, state, previousLine, busy, onSend, onExplain
   /** The last recording, kept in memory until the reply is sent, so the person can hear it. */
   const [mine, setMine] = useState<{ id: string; bytes: ArrayBuffer } | null>(null);
   const live = session.source === "live";
+  const sampleScope = !live && session.scenarioId === "scope";
   const field = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => { if (autoFocus) field.current?.focus({ preventScroll: true }); }, [autoFocus]);
 
   const read = useCallback(async (wav: ArrayBuffer) => {
+    if (session.scenarioId === "scope" && session.source === "fixture") {
+      setMine({ id: crypto.randomUUID(), bytes: wav });
+      requestAnimationFrame(() => field.current?.focus());
+      return null;
+    }
     const began = performance.now(), t = await askTranscript(wav, { scenarioId: session.scenarioId, language: input, topics: state.topicsCovered, turn: state.turn }, viaOf(session));
     if (!t.text.trim()) return PROBLEMS.silent;
     setText(t.text); setFrom(null); setMine({ id: `mine-${crypto.randomUUID()}`, bytes: wav });
@@ -49,12 +55,12 @@ export function Composer({ session, state, previousLine, busy, onSend, onExplain
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape" && status === "recording") { e.preventDefault(); cancel(); return; }
       const t = e.target as HTMLElement;
-      if (e.code !== "Space" || e.repeat || busy || t.closest("button, a, input, textarea, select, dialog")) return;
+      if (sampleScope || e.code !== "Space" || e.repeat || busy || t.closest("button, a, input, textarea, select, dialog")) return;
       if (status === "recording") { e.preventDefault(); void stop(); } else if (status === "idle") { e.preventDefault(); void start(); }
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [busy, cancel, start, stop, status]);
+  }, [busy, cancel, start, stop, status, sampleScope]);
 
   const send = async () => {
     const value = text.trim();
@@ -70,6 +76,7 @@ export function Composer({ session, state, previousLine, busy, onSend, onExplain
       {problem && <Notice tone="error" action={unread ? <Button kind="secondary" onClick={() => void again(unread)}>Try again</Button> : undefined}>{problem}</Notice>}
       {unfilled && <Notice tone="error">Fill in the parts in [brackets] first. Only you know them.</Notice>}
       {helping && status !== "recording" && <Help session={session} state={state} previousLine={previousLine} draft={text} onUse={startFrom} onExplain={onExplain} onExample={isPlayable(input) ? () => startFrom(sampleReply({ scenarioId: session.scenarioId, language: input }, state), []) : undefined} />}
+      {sampleScope && mode!=="challenge" && status==="idle" && !text && state.turn===0 && <button type="button" className={s.example} onClick={()=>startFrom(autoFocus?"I can show a prototype Friday. The full app needs a separate quote.":"Sure, we can get that in by Friday.",[])}>Try an editable example</button>}
       <form className={s.surface} data-voice={status} onSubmit={(e) => { e.preventDefault(); void send(); }}>
         {status === "recording" ? (
           <div className={s.recording}>
@@ -84,10 +91,10 @@ export function Composer({ session, state, previousLine, busy, onSend, onExplain
           <>
             <label htmlFor="reply" className="sr">Your reply</label>
             <textarea id="reply" ref={field} rows={2} maxLength={1200} value={text} lang={htmlLang(input)} disabled={status !== "idle"}
-              placeholder={status === "asking" ? "Waiting for permission to use the microphone" : status === "reading" ? "Reading your recording" : "Speak, or type your reply"}
+              placeholder={status === "asking" ? "Waiting for permission to use the microphone" : status === "reading" ? "Reading your recording" : sampleScope ? "Type the words you’d use" : "Speak, or type your reply"}
               onChange={(e) => { setText(e.target.value); setUnfilled(false); if (!e.target.value.trim()) setFrom(null); }} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } }} />
             <div className={s.row}>
-              <button type="button" className={s.record} onClick={() => void start()} disabled={busy || status !== "idle"} aria-label={heard ? "Record again" : "Speak your reply"}><Icon name="mic" /><span>{heard ? "Again" : "Speak"}</span></button>
+              <button type="button" className={s.record} onClick={() => void start()} disabled={busy || status !== "idle"} aria-label={sampleScope?"Rehearse with local recording":heard ? "Record again" : "Speak your reply"}><Icon name="mic" /><span>{sampleScope?"Rehearse":heard ? "Again" : "Speak"}</span></button>
               {mode === "challenge" ? !heard && <span className={s.none}>No help in Challenge. Your review comes after.</span>
                 : <button type="button" className={s.hint} aria-expanded={helping} disabled={busy || status !== "idle"} onClick={() => setHelping(!helping)} aria-label={helping ? "Hide help" : "Help me answer"}><Icon name="hint" /><span>{helping ? "Hide help" : <>Help<i> me answer</i></>}</span></button>}
               <Button type="submit" className={s.send} disabled={busy || !text.trim()}>Send<Icon name="up" /></Button>
@@ -96,7 +103,7 @@ export function Composer({ session, state, previousLine, busy, onSend, onExplain
         )}
       </form>
       <div className={s.foot}>
-        {heard ? <p><SourceLabel source={heard.source}>{live ? "Written down by a model" : "Sample transcript"}</SourceLabel> {live ? "Check the words before you send." : "This is an example, not what you said. Edit it before you send."}{mine && <><PlayButton small id={mine.id} load={async () => mine.bytes} label="your recording" /> Hear yourself</>}</p>
+        {sampleScope ? <p>{mine && <><PlayButton small id={mine.id} load={async () => mine.bytes} label="your recording" /> Hear yourself · </>}Sample · Rehearse records locally for playback. Type your reply. No live transcription.</p> : heard ? <p><SourceLabel source={heard.source}>{live ? "Written down by a model" : "Sample transcript"}</SourceLabel> {live ? "Check the words before you send." : "This is an example, not what you said. Edit it before you send."}{mine && <><PlayButton small id={mine.id} load={async () => mine.bytes} label="your recording" /> Hear yourself</>}</p>
           : <SourceLabel source={session.source} />}
       </div>
     </div>

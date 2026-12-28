@@ -2,6 +2,7 @@ import type { z } from "zod";
 import { AssessResponse, AssistResponse, Capabilities, TranscribeResponse, TurnResponse, type AssessRequest, type AssistRequest, type AudioSource, type Language, type Source, type SpeechRequest, type TurnRequest } from "@/schemas";
 import { DescribeResponse, DocumentResponse, PlanResponse, TranslateResponse, type PlanRequest, type TranslateRequest } from "@/schemas/profile";
 import { LinesResponse, type LinesRequest } from "@/schemas/prepare";
+import { FactsResponse, HearResponse, MatchResponse, type CheckLanguage, type FactsRequest, type MatchRequest } from "@/schemas/check";
 import { playRecording, recordingOf } from "./recordings";
 import { call, CallError, json, read, sameSource, type Via } from "./request";
 
@@ -19,6 +20,10 @@ export const askCollect = (ticket: string, via: Via) => post("/api/document/coll
 export const askDescribe = (wav: ArrayBuffer, language: Language, via: Via) => post(`/api/describe?language=${language}`, { method: "POST", headers: { "content-type": "audio/wav" }, body: wav }, DescribeResponse, via);
 export const askPlan = (body: PlanRequest, via: Via) => post("/api/plan", json(body), PlanResponse, via);
 export const askLines = (body: LinesRequest, via: Via) => post("/api/lines", json(body), LinesResponse, via);
+/** Writes down what somebody said, in the language they chose. */
+export const askHear = (wav: ArrayBuffer, language: CheckLanguage, via: Via) => post(`/api/check/hear?language=${language}`, { method: "POST", headers: { "content-type": "audio/wav" }, body: wav }, HearResponse, via);
+export const askFacts = (body: FactsRequest, via: Via) => post("/api/check/facts", json(body), FactsResponse, via);
+export const askMatch = (body: MatchRequest, via: Via) => post("/api/check/match", json(body), MatchResponse, via);
 export const askCapabilities = (via: Via) => post("/api/capabilities", {}, Capabilities, via);
 /** Live, a model speaks the line now. Otherwise only a recording of exactly this line will do, and a line without one stays silent. */
 export const askSpeech = async (body: SpeechRequest, via: Via): Promise<{ bytes: ArrayBuffer; latencyMs: number; costMilli: number; source: AudioSource }> => {

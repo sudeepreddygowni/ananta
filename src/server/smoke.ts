@@ -21,7 +21,7 @@ export type SmokeResult = {
 
 /** What may be shown or shared about a request: no identifiers, no warning text, nothing the provider wrote. */
 export const sanitised = ({ outcome, reason, requests, chars, estimatedCredits, status, latencyMs, audioSec, sound, seen, warnings }: SmokeResult) => ({
-  model: "The latest checkpoint of Sarvam's TTS model", outcome, reason, requests, chars, estimatedCredits, status, latencyMs, audioSec, ...(sound && { sound, silent: sound.peak < 0.02 }),
+  model: "Sarvam's latest TTS model", outcome, reason, requests, chars, estimatedCredits, status, latencyMs, audioSec, ...(sound && { sound, silent: sound.peak < 0.02 }),
   ...(seen && { billingFacts: [...seen.fields, ...seen.headers].some((x) => /credit|cost|bill|charge|usage|balance/i.test(x)) }), ...(warnings && { warnings: warnings.length }),
 });
 

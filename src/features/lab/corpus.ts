@@ -20,7 +20,7 @@ export const SAMPLE: Spec = {
   id: "sample-1", kind: "sample", languages: ["en-IN", "hi-IN", "hi-en", "te-IN"], sides: { a: plain, b: { ...plain, speaker: "two" } }, by: "wording",
   singles: ["EN-2", "EN-4", "HI-1", "HI-4", "MX-2", "MX-3", "TE-1", "TE-4"].map((scriptId) => ({ scriptId, condition: plain })),
 };
-/** Bulbul against the latest checkpoint of Sarvam's TTS model, and four lines whose words suit any delivery, each spoken three ways. */
+/** Bulbul against Sarvam's latest TTS model, and four lines whose words suit any delivery, each spoken three ways. */
 export const experimental = (id: string): Spec => ({
   id, kind: "experimental", languages: ["en-IN", "hi-IN", "hi-en"], sides: { a: plain, b: { ...plain, voice: "latest" } }, by: "control",
   singles: DELIVERY_SCRIPTS.flatMap(({ id: scriptId }) => (["neutral", "warm", "firm"] as const).map((delivery) => ({ scriptId, condition: { ...plain, voice: "latest", delivery } }))),

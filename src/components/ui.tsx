@@ -8,9 +8,9 @@ import s from "./ui.module.css";
 
 export { PlayIcon, SourceLabel };
 
-type Kind = "primary" | "secondary" | "danger";
-export const Button = ({ kind = "primary", ...p }: ComponentProps<"button"> & { kind?: Kind }) => <button type="button" {...p} data-kind={kind} className={`${s.button} ${p.className ?? ""}`} />;
-export const ButtonLink = ({ kind = "primary", ...p }: ComponentProps<typeof Link> & { kind?: Kind }) => <Link {...p} data-kind={kind} className={`${s.button} ${p.className ?? ""}`} />;
+type Kind = "media" | "primary" | "secondary" | "danger";
+export const Button = ({ kind = "primary", ...p }: ComponentProps<"button"> & { kind?: Kind }) => <button type="button" {...p} data-kind={kind} className={`${s.button} ${kind === "secondary" ? "subaction" : ""} ${p.className ?? ""}`} />;
+export const ButtonLink = ({ kind = "primary", ...p }: ComponentProps<typeof Link> & { kind?: Kind }) => <Link {...p} data-kind={kind} className={`${s.button} ${kind === "secondary" ? "subaction" : ""} ${p.className ?? ""}`} />;
 export const TextButton = (p: ComponentProps<"button">) => <button type="button" {...p} className={`${s.link} ${p.className ?? ""}`} />;
 
 export function Notice({ tone = "info", children, action }: { tone?: "info" | "error"; children: ReactNode; action?: ReactNode }) {
@@ -76,14 +76,14 @@ export function ClipPlayer(p: ClipProps) {
 }
 
 /** Asks once before something that can't be undone. */
-export function Confirm({ open, title, children, confirm, onConfirm, onClose, starts = false }: { /** It begins something, and takes nothing away. */ starts?: boolean; open: boolean; title: string; children: ReactNode; confirm: string; onConfirm: () => void; onClose: () => void }) {
+export function Confirm({ open, title, children, confirm, onConfirm, onClose, starts = false, keep = "Keep it" }: { /** The way out, in the language of the page. */ keep?: string; /** It begins something, and takes nothing away. */ starts?: boolean; open: boolean; title: string; children: ReactNode; confirm: string; onConfirm: () => void; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null), id = useId();
   useEffect(() => { const d = ref.current; if (open && !d?.open) d?.showModal(); if (!open && d?.open) d.close(); }, [open]);
   return (
     <dialog ref={ref} className={s.dialog} aria-labelledby={id} onClose={onClose}>
       <h2 id={id}>{title}</h2>
       {children}
-      <div><Button kind={starts ? "primary" : "danger"} onClick={onConfirm} autoFocus={starts}>{confirm}</Button><Button kind="secondary" onClick={onClose} autoFocus={!starts}>{starts ? "Not now" : "Keep it"}</Button></div>
+      <div><Button kind={starts ? "primary" : "danger"} onClick={onConfirm} autoFocus={starts}>{confirm}</Button><Button kind="secondary" onClick={onClose} autoFocus={!starts}>{starts ? "Not now" : keep}</Button></div>
     </dialog>
   );
 }

@@ -1,5 +1,7 @@
 # 02. Product requirements
 
+> Historical milestone. See [ANANTA — One conversation. Many possibilities.](../README.md) for the current product, sample walkthrough and research status.
+
 IDs are referenced by the test plan (21) and implementation plan (24).
 
 ## Status, 26 December 2026
@@ -16,7 +18,7 @@ The tests below run **on fixtures and recorded voices**. Verified means the crit
 | P0-6 | Verified | U3, U4, E5 |
 | P0-7 | Verified | E5b |
 | P0-8 | Implemented | U7 and E6 pass. Real feedback ran live, but nobody has judged its quality |
-| P0-9 | Implemented | E7 and E19 pass with recorded Bulbul voices. Bulbul's one documented control, pace, works live. The latest model's controls are untested |
+| P0-9 | Implemented | E7 and E19 pass with recorded Bulbul voices. Bulbul's one documented control, pace, works live. Controls for Sarvam's latest TTS model are unverified |
 | P0-10 | Verified, with recorded voices | U12 checks in `lab.test.ts`, E7 |
 | P0-11 | Verified | E9. Needs our own server, but no outside service |
 | P0-12 | Verified | I5, E8 |
@@ -34,7 +36,7 @@ The tests below run **on fixtures and recorded voices**. Verified means the crit
 | P1-9 Interview about your own work, from a CV | Verified on fixtures | P1, P2, P5, P10, P11, `documentFile.test.ts`, `profile.test.ts`. Four invented CVs were read for real ([record](../experiments/integration/2026-12-25-products.md)). No real person's |
 | P1-10 The same without a CV, spoken or typed | Verified on fixtures | P3, P4, `profile.test.ts`. Three short recordings were sorted for real ([record](../experiments/integration/2026-12-25-products.md)) |
 | P0-22 Prepare for your own conversation | Verified on fixtures and recorded voices | E50 to E61 in `prepare.spec.ts`, `prepare.test.ts` (unit and storage). Released on 26 December 2026. No person outside the project has used it |
-| P0-23 Prepare with live models | Implemented. Answered real requests on 26 December 2026, with a synthetic voice. No person has spoken to it | P1 to P11 in `prepare-live.spec.ts`, `tests/server/prepare.test.ts`, `own.test.ts`. On the branch `prepare-live`, not merged |
+| P0-23 Prepare with live models | Implemented. Answered real requests on 26 December 2026, with a synthetic voice. No person has spoken to it | P1 to P11 in `prepare-live.spec.ts`, `tests/server/prepare.test.ts`, `own.test.ts`. Published in `8c5a5cb`; live models stay off on the public site |
 | P1-1 | Verified | U5, E6 |
 | P1-2 | Not built | |
 | P1-3 | Implemented | U8 passes. Needs real probabilities |

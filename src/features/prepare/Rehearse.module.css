@@ -29,7 +29,8 @@
 .row { display: flex; align-items: center; gap: 4px; padding: 6px 8px 8px; }
 .row > :last-child { margin-left: auto; }
 .tool { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 13px 0 10px; border-radius: 20px; font-size: 14.5px; font-weight: 480; color: var(--ink-2); white-space: nowrap; }
-.tool:hover, .tool[aria-expanded="true"] { background: var(--wash); color: var(--ink); }
+.tool:hover { color: var(--cobalt); }
+.tool[aria-expanded="true"] { background: var(--wash); color: var(--ink); }
 .pop { margin: 0 8px 4px; padding: 6px; border-radius: 12px; background: var(--wash); }
 .pop button { width: 100%; padding: 8px 10px; border-radius: 8px; font-size: 15px; }
 .pop button:hover { background: var(--wash-2); }
@@ -56,7 +57,7 @@
   .list { display: none; }
   .phoneline { display: flex; align-items: center; gap: 6px; margin: -6px 0 22px; }
   .phoneline b { min-width: 92px; text-align: center; font-weight: 540; font-size: 15px; }
-  .phoneline button { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--edge); border-radius: 22px; background: var(--panel); }
+  .phoneline button { width: 44px; height: 44px; display: grid; place-items: center; color: var(--cobalt); }
   .phoneline button:disabled { color: #b9b7ad; }
   .phoneline button:first-child svg { transform: rotate(180deg); }
   .phonewhole { display: block; }

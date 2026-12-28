@@ -86,7 +86,7 @@ function Said({ line }: { line: HardLine }) {
     <h2 className={s.said} id="line" tabIndex={-1} lang={htmlLang(language)}>{line.text}</h2>
     {!line.means && on && language !== "en-IN" && <ReadIn key={line.id} text={line.text} from={language} owner={p.id} via={via} style="everyday" usual="en-IN" name="the line" />}
     {line.means && (means ? <p className={s.meaning}>{line.means}</p> : <Text onClick={() => setMeans(true)}>Show in English</Text>)}
-    <div className={s.player}>{!recorded && on && !bytes ? <div className={s.say}><Pill disabled={making} onClick={() => void say()}>{making ? "Making the voice" : "Hear this line"}</Pill>{failed && <p role="alert">{failed}</p>}</div>
+    <div className={s.player}>{!recorded && on && !bytes ? <div className={s.say}><Pill data-media="" disabled={making} onClick={() => void say()}>{making ? "Making the voice" : "Hear this line"}</Pill>{failed && <p role="alert">{failed}</p>}</div>
       : !recorded && !bytes ? <p>{line.common ? "This line has no recording yet, so it stays silent. Read it aloud the way they would." : "There's no recording of your own line, so it stays silent. Read it aloud the way they would."}</p>
       : failed ? <p>{failed} <Text onClick={() => void load()}>Try again</Text></p> : <AudioPlayer id={id} bytes={bytes} name="the line" waiting="Loading the recording" />}</div>
     {recorded ? <p className={s.source}>Prerecorded with Sarvam&apos;s Bulbul</p> : bytes && <p className={s.source}>An AI voice, made with Sarvam&apos;s Bulbul. It isn&apos;t theirs.</p>}

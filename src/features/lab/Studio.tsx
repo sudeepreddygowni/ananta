@@ -60,7 +60,7 @@ export function Studio({ source, voices, line, setLine, voice: c, setVoice, onSo
   const id = `studio:${want}`, name = c.voice === "stable" ? speakerOf(language, c.speaker).name : speakerLabel(c, language);
   // The unreleased model's sound stays private, so it can be heard but not saved.
   const file = c.voice === "stable" ? `ananta-${line.id}-${name.toLowerCase()}${live ? "" : "-prerecorded"}.wav` : undefined;
-  const cost = price === null ? "The latest model's price is not published, so the cost can't be shown." : `About ${price.toFixed(2)} credits.`;
+  const cost = price === null ? "The price of Sarvam's latest TTS model is not published, so the cost can't be shown." : `About ${price.toFixed(2)} credits.`;
   const message = busy ? "Making the clip. This can take a few seconds." : !text ? "Write something, or choose a line above."
     : live ? (able ? `Nothing made for these words yet. ${cost}` : `${model.label} can't speak ${languageName(language)}. No other language or voice will be used instead.`)
     : recorded ? "Loading the recording" : "These words haven't been recorded. This version plays the ready lines only.";

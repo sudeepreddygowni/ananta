@@ -6,6 +6,8 @@ Newest first. Record facts only: what was done, the evidence, and what failed.
 
 | Date | Run | Estimated | Actual (dashboard) | Approved by |
 | --- | --- | --- | --- | --- |
+| 26 Dec 2026 | “Say it back”, first live run: 8 text requests, each sent once | At most 0.393 | 0.259 by the app's own count. Dashboard not read. Development 83.652 left | Owner, 8 requests, up to 0.4 credits |
+| 26 Dec 2026 | “Say it back”, built with stand-ins, and a dry run of its first live run | 0 | Nothing sent | Not needed. The run, at most 2 credits with one voice journey, waits for its own yes |
 | 26 Dec 2026 | Release 2 tried with real models on this machine, in four parts: suggested lines, a voice, a synthetic spoken answer, notes, help, translation and two short conversations | At most 3.5 | 1.974 by the app's own count. Dashboard not read. Development 83.911 left | Owner, up to 5 credits together |
 | 26 Dec 2026 | **Allocation changed:** 40 credits moved from the reserve to development. Development 165 (85.885 left), research 75 (72.48 left), reserve 860 | n/a | Nothing sent | Owner. Each paid batch still needs its own yes |
 | 26 Dec 2026 | Prepare with live models, built with stand-ins, and a dry run of the quality run | 0 | Nothing sent | Not needed |
@@ -16,7 +18,7 @@ Newest first. Record facts only: what was done, the evidence, and what failed.
 | 25 Dec 2026 | Study pilot, 8 clips in two voices | At most 2.388 | 1.20 | Owner, 8 requests, up to 2.388 credits |
 | 25 Dec 2026 | **Dashboard read at about 19:54 IST** | n/a | **72.68 spent, 1,027.32 left** | n/a |
 | 25 Dec 2026 | Phase 06B, building and testing on fixtures | 0 | Nothing sent | Not needed |
-| 25 Dec 2026 | One request to the latest checkpoint of Sarvam's TTS model, 33 characters | 0.132 | At most that | Owner, exactly one request, up to 2 credits |
+| 25 Dec 2026 | One request to Sarvam's latest TTS model, 33 characters | 0.132 | At most that | Owner, exactly one request, up to 2 credits |
 | 25 Dec 2026 | **Dashboard read at about 19:06 IST** | n/a | **72.65 spent, 1,027.35 left.** The running totals of 74.5 below were estimates, about 1.9 too high | n/a |
 | 25 Dec 2026 | Phase 06A, preparation only | 0 | Nothing sent | Not needed |
 | 25 Dec 2026 | Phase 05 | 0 | Nothing sent. Running total still about 74.5 | Not needed |
@@ -47,6 +49,50 @@ See the status table in [02](02-PRODUCT-REQUIREMENTS.md).
 | @playwright/test, @axe-core/playwright | Browser and accessibility tests |
 | @electric-sql/pglite | Development only: runs the real spending SQL in tests, and counts spending in a local file |
 | pg, with its types | Talks to a shared PostgreSQL. Plain, widely used, and works with Neon without tying the app to it |
+
+## 26 December 2026: “Say it back”, on the local branch `say-it-back`
+
+**Status: Implemented. Not verified, not published. One small live run, text only.** Work stopped here on the owner's request, to compare the idea with existing tools first.
+
+**Done**
+
+- `/check`: two people, two languages, one instruction. The speaker confirms its parts, the listener says it back without seeing them, fixed rules compare, and both agree or it stays open. English, Hindi and Telugu.
+- Three sample paths, people's own typed words in one language, up to three rounds, corrections on both sides, stop and refuse, saving in this browser, deletion.
+- Live routes for hearing, finding parts and comparing words, built with `route()`. A failed live step never turns into the sample version.
+- `npm run sayback` lists the first live run: 8 requests, at most 0.393 credits.
+
+**Evidence**
+
+- 1,257 unit, server and integration tests passed. Types, lint and scan: no problems.
+- Browser tests, silent: 168 of 169 passed. The new ones cover the sample paths, own words, the hidden answer, stop, deletion, keyboard, a pretend live journey, four widths and axe.
+- **E22, the listening study, failed once** in that run (“Not heard yet”). Repeated alone it passed 6 of 6. Nothing it uses was changed. Probably the loaded machine; not proven.
+
+**Two defects found offline, fixed the same evening in `5828cef`**
+
+- **A dropped condition could pass.** “Only after”, “once”, “provided that” and their Hindi and Telugu forms are now parts of their own. Rules call two of them the same only when the words are identical. An “if” in an instruction still stops it at the first step.
+- **A changed place could pass.** Sides such as front and back, left and right, and inside and outside are now compared, also when no model found them. With two places, each must stay with its own thing.
+- **Words that no part covers** used to be shown only to the speaker. Now both people look at them when they come back changed, or after a translation.
+- The new tests (`tests/unit/check-gaps.test.ts`) use their own sentences. 1,318 unit, server and integration tests and the 22 silent browser tests of this feature passed. The full browser run wasn't repeated.
+
+**First live run, 8 requests, text only** ([record](../experiments/check/2026-12-26-first-run.json))
+
+- **Nothing wrong was called the same.** Four of seven cases came out exactly as written down beforehand. The other three asked for more clarification than needed, or stopped.
+- Hindi: the right answer matched. The lost “don't” was caught, with one needless extra question.
+- **Telugu is weak.** The model joined “2కి 6 కిలోల” into one part and left out the time. Both swapped quantities were still caught, but six parts stayed open.
+- **The translation to Telugu didn't keep its parts:** it left “kitchen” and “kilos” in English and replaced the word for dal. The rules stopped it. A real English to Telugu check may often stop there.
+- Prism put all three pairs on the right side: 0.97, 0.03 and 0.08. Three pairs don't test the limit.
+
+**Still open**
+
+- The list of risky work is short. Hindi and Telugu wording is an unread draft. The limit for comparing words is an untested guess.
+
+## 26 December 2026: Release 2 published, in sample mode
+
+Pull request 5, approved by the owner and merged as `8c5a5cb` after every GitHub check passed. No credits spent.
+
+- **Checked on the live site, headless and muted:** 22 of 22 browser tests: Prepare from a situation to a printed card, a rehearsal with a branch and a review, an interview in Telugu, the Voice Lab, and five of them in a phone-sized WebKit browser.
+- **Live models stay off:** `/api/access` says unavailable, live speech is refused with 503, and `/lab/review` is absent.
+- **Unchanged since Release 1:** the files of the landing page and the Voice Lab.
 
 ## 26 December 2026: Release 2 with real models
 
@@ -216,7 +262,7 @@ Approved by the owner: the pilot, the product tests and a release in sample mode
 
 Written before the entry above, when nothing had been pushed.
 
-**The one approved request to the latest checkpoint of Sarvam's TTS model worked.** 33 characters, neutral. Clean sound, no warnings, played to the end in Chromium. It was not repeated. Nobody has judged the sound yet.
+**The one approved request to Sarvam's latest TTS model worked.** 33 characters, neutral. Clean sound, no warnings, played to the end in Chromium. It was not repeated. Nobody has judged the sound yet.
 
 **Built, all on fixtures. No paid request was sent for any of it.**
 
@@ -248,11 +294,11 @@ Written before the entry above, when nothing had been pushed.
 
 **No new package was added.** Pages in a PDF are counted by our own code. It agreed with macOS on 137 of 137 system PDFs.
 
-## 25 December 2026: Phase 06A, ready for the first request to the latest checkpoint of Sarvam's TTS model
+## 25 December 2026: Phase 06A, ready for the first request to Sarvam's latest TTS model
 
 No request was sent and no credit was spent. Phase 05 is live as commit `6c122aa`, and its CI passed.
 
-**Answered by the organiser:** we may use the model, and in public it is called "the latest checkpoint of Sarvam's TTS model". The exact price is not confirmed. Whether its audio may be shared is not settled, so it stays private.
+**Answered by the organiser:** we may use the model, and in public it is called "Sarvam's latest TTS model". The exact price is not confirmed. Whether its audio may be shared is not settled, so it stays private.
 
 | Changed | Test |
 | --- | --- |
@@ -288,7 +334,7 @@ What is verified and what is not: [31](31-COMPLETION-MATRIX.md).
 **Built**
 
 - The listening study at `/lab/study`: shared clips with checksums, a blind list apart from its key, one versioned questionnaire, two attention checks, resuming, and an export with a checksum.
-- `npm run corpus`, and a stand-in for the latest checkpoint of Sarvam's TTS model that never plays in the app.
+- `npm run corpus`, and a stand-in for Sarvam's latest TTS model that never plays in the app.
 - `npm run study` applies the rules in [17](17-EVALUATION-METHODOLOGY.md), and writes JSON and Markdown.
 - `npm run smoke:tts` shows the plan first, needs the owner's words, and keeps a copy of the record with nothing private in it.
 
@@ -298,13 +344,13 @@ What is verified and what is not: [31](31-COMPLETION-MATRIX.md).
 - The quick blind test stays as it was. Its answers are never added to the study's.
 - An experimental set of clips is served only on the machine that made it.
 
-**Not done:** no request to the latest checkpoint of Sarvam's TTS model, no listeners, no public live access, no video. S3 is put aside. While cleaning up a test server, the local live app was stopped by mistake and restarted within two minutes. Nothing was lost.
+**Not done:** no request to Sarvam's latest TTS model, no listeners, no public live access, no video. S3 is put aside. While cleaning up a test server, the local live app was stopped by mistake and restarted within two minutes. Nothing was lost.
 
 ## 25 December 2026: Day 1 checkpoint
 
 - **Accepted provisionally.** The owner is testing `c03eb39` by hand. CI passed on it and on `6db2ec1`. The app did not change here.
 - **Study prepared, not run.** A runbook in [16](16-TTS-EXPERIMENT-PROTOCOL.md), with four gaps to settle, and `npm run study`, which counts listeners' exported tests offline. Tests: `tests/unit/study.test.ts`. Rehearsed on two scripted sessions through the real screens, with recorded Bulbul voices and no live request.
-- **No credits used,** and no request to the latest checkpoint of Sarvam's TTS model.
+- **No credits used,** and no request to Sarvam's latest TTS model.
 
 ## 25 December 2026: Phase 04.6, more conversations and one workspace
 
@@ -320,7 +366,7 @@ What is verified and what is not: [31](31-COMPLETION-MATRIX.md).
 
 ## 25 December 2026: real voices in place of tones
 
-- **Defect, reported by the owner.** The sample version played one soft sine note per word (`src/providers/mock/tone.ts`) wherever a voice was expected: conversation, review replay, both sides of the Voice Lab, the blind test and the landing page. The Lab and the landing page also named one set of tones "The latest checkpoint of Sarvam's TTS model". Decoding, file types and provider choice were not at fault. The tests passed because they only checked for a valid WAV file.
+- **Defect, reported by the owner.** The sample version played one soft sine note per word (`src/providers/mock/tone.ts`) wherever a voice was expected: conversation, review replay, both sides of the Voice Lab, the blind test and the landing page. The Lab and the landing page also named one set of tones "Sarvam's latest TTS model". Decoding, file types and provider choice were not at fault. The tests passed because they only checked for a valid WAV file.
 - **Fix.** The tone generator is deleted. 254 sample lines were recorded with Bulbul v4 flash (`npm run record`, dry run first, no retries). The sample dialogue was cut to a set that can be recorded, so it no longer reads a person's own figures back. A line without a recording is silent, with the reason shown. Tones that older versions saved in a browser are never played.
 - **Speech, not just sound.** 55 clips went back through speech to text: every one held the words on the screen, apart from the way numbers are written and small spellings ([results](../experiments/integration/2026-12-25-voices.json)). This found that Bulbul spells "résumé" out as letters. The opening line now says "CV", and live text drops the accents.
 - **Live, in Chrome with a simulated microphone.** English, Hindi and Telugu: heard, answered, spoken. A replay after a reload and the first branch each played their own clip, and nothing was asked for twice. Review replay was confirmed in English and Hindi.
@@ -354,7 +400,7 @@ Evidence: [integration checks](../experiments/integration/2026-12-25.md).
 **Not done**
 
 - Real microphone, real phones and judgement by a fluent person.
-- The latest checkpoint of Sarvam's TTS model. Neither a price nor a free allowance was found in public pages or in the private document.
+- Sarvam's latest TTS model. Neither a price nor a free allowance was found in public pages or in the private document.
 - Live mode on the public site.
 
 | Release | |
@@ -407,7 +453,7 @@ Evidence: [integration checks](../experiments/integration/2026-12-25.md).
 
 ## 25 December 2026: Phase 03C, voice preparation without a request
 
-The owner summarised the private documentation for the latest checkpoint of Sarvam's TTS model. The document itself was not found on this machine, so nothing private is configured and the details stay in `private/`.
+The owner summarised the private documentation for Sarvam's latest TTS model. The document itself was not found on this machine, so nothing private is configured and the details stay in `private/`.
 
 **Done:** delivery mapping on the server, markup refused in all spoken text, two voices with no switching between them, a longer time limit for the latest model, request identifiers and warning counts in the log, languages read from private settings, and a script for one paid request.
 
@@ -423,7 +469,7 @@ The owner summarised the private documentation for the latest checkpoint of Sarv
 
 - **Gateway.** Every provider route now goes through one function. It caps size while reading, checks origin and schema, stops at a time limit or when the visitor leaves, and logs no words. There are no automatic retries.
 - **Access and spending.** Signed two-hour access that can be cancelled, limits on guessing, and reservations at four levels. The SQL is written and tested in an embedded PostgreSQL. It has not been applied to any database.
-- **Providers.** A fifth interface, for answer help. Adapters for Saaras, 105B, Prism, Bulbul and the latest checkpoint of Sarvam's TTS model, written from public documentation. `LIVE_APPROVED` is false, so nothing can reach them.
+- **Providers.** A fifth interface, for answer help. Adapters for Saaras, 105B, Prism, Bulbul and Sarvam's latest TTS model, written from public documentation. `LIVE_APPROVED` is false, so nothing can reach them.
 - **Languages.** One registry ([30](30-LANGUAGE-CAPABILITIES.md)) and four separate choices.
 - **Experience.** Guided, Practice and Challenge; a shorter setup; help with an answer; feedback in English, Hindi or Telugu; five kinds of feedback question for each scenario, with the exact test shown.
 - **Scenarios as data**, and a run plan for the Voice Lab.

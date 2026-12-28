@@ -11,7 +11,7 @@ How does expressive synthetic speech affect the perceived realism and usefulness
 | | S1. System comparison | S2. Intended vs perceived delivery | S3. Value inside a simulation |
 | --- | --- | --- | --- |
 | Asks | Which voice do listeners prefer for the same line? | Do listeners hear the delivery we intended? | Does voice, and contextual delivery, add realism and usefulness over text? |
-| Conditions | **A** `bulbul:v4-flash`, **B** the latest checkpoint of Sarvam's TTS model | Neutral, warm, firm; same words, same voice | Text only; neutral voice; contextual delivery |
+| Conditions | **A** `bulbul:v4-flash`, **B** Sarvam's latest TTS model | Neutral, warm, firm; same words, same voice | Text only; neutral voice; contextual delivery |
 | Material | 12 scripts | 4 lines whose words suit any delivery | 3 dialogue excerpts |
 | Clips | 12 × 2 systems = 24 | 4 × 3 = 12 | Not built |
 | Listener task | Blind pair: prefer the first, the second or no difference, then rate each clip | Name the delivery heard, or "can't tell", and rate naturalness, warmth and firmness | Rate realism and usefulness for practice, 1 to 7 |
@@ -35,7 +35,7 @@ Expectations stated in advance: B is preferred more often than A; firm and neutr
 ## Known confounds
 
 - **Voice identity. The two systems do not share a speaker.** Confirmed on 25 December 2026. S1 compares *system plus voice*, never "the model" alone, and no result may be worded otherwise. The study report prints this by itself whenever the two sides differ in model.
-- **Delivery control.** S2 depends on what the latest checkpoint of Sarvam's TTS model really offers. A delivery asked for through the model's documented controls is marked `control` in the answer key. One suggested only by the words is marked `wording`, and the two are never added together. We do not call either an emotion setting. Because the API ignores unknown fields silently, first prove that a control changes the audio: same text, extreme values, compare duration and waveform.
+- **Delivery control.** S2 depends on what Sarvam's latest TTS model really offers. A delivery asked for through the model's documented controls is marked `control` in the answer key. One suggested only by the words is marked `wording`, and the two are never added together. We do not call either an emotion setting. Because the API ignores unknown fields silently, first prove that a control changes the audio: same text, extreme values, compare duration and waveform.
 - **Repeat variation.** Synthesis is not guaranteed to be identical between calls. We make each clip once, so we can't say how much one take differs from the next. That is a limit of every result.
 
 ## Objective measures
@@ -63,7 +63,7 @@ Optional (P2): transcribe each clip with Saaras and compare it with the script. 
 
 ## Stop rules and minimum result
 
-If the latest checkpoint of Sarvam's TTS model is unavailable by 27 December, 6 PM IST, run S1 between two Bulbul voices or settings, describe it exactly as that, and tell the organisers in the feedback form. The submission is still valid with S1 alone and five listeners.
+If Sarvam's latest TTS model is unavailable by 27 December, 6 PM IST, run S1 between two Bulbul voices or settings, describe it exactly as that, and tell the organisers in the feedback form. The submission is still valid with S1 alone and five listeners.
 
 ## The shared clips
 
@@ -72,7 +72,7 @@ Everybody hears the same files. Nothing is synthesised while a listener waits.
 | Part | What it is |
 | --- | --- |
 | Sample set | `sample-1`: 32 real Bulbul recordings from two speakers. Already published with the site, free to use, for rehearsing the study and for people to try it |
-| Experimental set | `exp-1`: Bulbul against the latest checkpoint of Sarvam's TTS model, 36 clips. **Not made.** It will stay in `private/corpora/`, is served only by this machine to this machine, and answers 404 on the public site |
+| Experimental set | `exp-1`: Bulbul against Sarvam's latest TTS model, 36 clips. **Not made.** It will stay in `private/corpora/`, is served only by this machine to this machine, and answers 404 on the public site |
 | Blind list | What the listener's page loads: opaque clip names, the text, language, length, size and SHA-256 of each clip, and one checksum over the whole list |
 | Answer key | A separate file: which voice and delivery made each clip, how the delivery was asked for, and how long the provider took to make it. The listener's page never loads it. The key for an experimental set never leaves this machine |
 
@@ -105,7 +105,7 @@ Steps 1 to 3 are done (25 December 2026). Step 5 needs the owner's yes in chat.
 7. **Listeners.** One person at a time on this machine, with headphones, in Chrome at `http://localhost:3200/lab/study?corpus=exp-1`. Each saves a file. Put it in `experiments/listeners/`, which Git ignores.
 8. **Count.** `npm run study -- --out=NAME` writes a JSON file and a Markdown summary into `experiments/runs/`, which Git also ignores. Publishing them is a separate decision.
 
-If the latest checkpoint of Sarvam's TTS model can't be used in time, run the same study with `sample-1` and describe it as what it is: two speakers of one released model.
+If Sarvam's latest TTS model can't be used in time, run the same study with `sample-1` and describe it as what it is: two speakers of one released model.
 
 ## Guide for a session with a real listener
 

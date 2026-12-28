@@ -18,3 +18,7 @@
   .go { justify-content: center; }
   .tag { font-size: 14px; padding: 8px 10px; }
 }
+.caption,.more,.act [role=alert]{background:var(--paper);padding:3px 6px;line-height:1.25}
+.caption{font-size:18px;font-weight:550}
+.more{font-size:15px;pointer-events:auto}
+@media(max-width:899px){.act{text-align:center;gap:6px}.word{font-size:min(30.6vw,22svh)}}

@@ -43,7 +43,7 @@
 | S3, value inside a simulation | Missing | Put aside. See [16](16-TTS-EXPERIMENT-PROTOCOL.md) |
 | Findings | Missing | No listeners yet |
 
-## The latest checkpoint of Sarvam's TTS model
+## Sarvam's latest TTS model
 
 | Feature | Status | Evidence, or what is missing |
 | --- | --- | --- |

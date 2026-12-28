@@ -1,8 +1,9 @@
 .button { border-radius: var(--button-r, var(--r)); display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: var(--button-h, 48px); padding: 0 var(--button-x, 22px); font-size: var(--button-f, 17px); font-weight: var(--button-w, 520); letter-spacing: var(--button-s, -0.01em); text-decoration: none; background: var(--cobalt); color: var(--paper); transition: background 0.16s, color 0.16s; }
 .button:hover { background: var(--ink); }
 .button:active { background: var(--deep); }
-.button[data-kind="secondary"] { background: none; color: var(--ink); box-shadow: inset 0 0 0 1px var(--button-ring, var(--ink)); }
-.button[data-kind="secondary"]:hover { background: var(--button-over, var(--ink)); color: var(--button-over-ink, var(--paper)); }
+.button[data-kind="media"] { background: none; color: var(--ink); box-shadow: inset 0 0 0 1px var(--button-ring, var(--ink)); }
+.button[data-kind="media"]:hover { background: var(--button-over, var(--ink)); color: var(--button-over-ink, var(--paper)); }
+.button[data-kind="secondary"] { color: var(--ink); background: none; border-radius: 0; padding-inline: var(--action-inset); text-decoration: underline; text-decoration-color: var(--action-line); }
 .button[data-kind="danger"] { background: none; color: var(--alert); box-shadow: inset 0 0 0 1px var(--alert); }
 .button[data-kind="danger"]:hover { background: var(--alert); color: var(--paper); }
 .button:disabled { background: var(--button-off, var(--stone)); color: var(--ink-2); box-shadow: none; }

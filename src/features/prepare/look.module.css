@@ -21,7 +21,9 @@
 .tab[aria-disabled] { color: var(--ink-3); cursor: default; }
 
 .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 0 16px; border: 1px solid var(--edge); border-radius: 19px; background: var(--panel); font-size: 14.5px; font-weight: 480; white-space: nowrap; text-decoration: none; }
-.pill:hover { border-color: #b9b7ad; }
+.pill:is(button,a):not([aria-pressed="true"]):not([data-media]) { border: none; border-radius: 0; color: var(--ink); background: none; min-height: 44px; padding-inline: var(--action-inset); text-decoration: underline; text-decoration-color: var(--action-line); text-underline-offset: .24em; }
+.pill:is(button,a):not([aria-pressed="true"]):not([data-media]):enabled:hover, a.pill:hover { color: var(--cobalt); text-decoration-color: currentColor; }
+.pill:disabled { opacity: .65; }
 .pill[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .pill svg { color: var(--ink-2); }
 .text { min-height: 32px; display: inline-flex; align-items: center; gap: 7px; font-size: 14.5px; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: #b9b7ad; text-underline-offset: 0.25em; }

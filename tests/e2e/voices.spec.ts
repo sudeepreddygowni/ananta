@@ -49,7 +49,7 @@ test("V3 the Lab compares two recorded speakers in each language, and never play
   await expect.poll(async () => (await heard(page)).length).toBe(8);
   const all = await heard(page); all.forEach(isSpeech); for (let i = 0; i < 8; i += 2) expect(all[i]!.seconds).not.toBe(all[i + 1]!.seconds);
   // The model nobody can use is named with its reason, and cannot be chosen.
-  await expect(page.getByRole("option", { name: /latest checkpoint.*Nothing is played in its place/ })).toBeDisabled();
+  await expect(page.getByRole("option", { name: /latest TTS model.*Nothing is played in its place/ })).toBeDisabled();
   await page.getByRole("textbox", { name: "The line both voices say" }).fill("Words that nobody recorded.");
   await expect(page.getByRole("button", { name: "Play voice A", exact: true })).toHaveCount(0); await expect(page.getByText(/Only the ready lines were recorded/)).toBeVisible();
 });
