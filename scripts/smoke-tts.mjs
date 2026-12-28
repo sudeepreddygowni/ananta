@@ -1,4 +1,4 @@
-// One paid request to the latest checkpoint of Sarvam's TTS model, run by hand on the owner's machine. Never part of the site, the tests or CI.
+// One paid request to Sarvam's latest TTS model, run by hand on the owner's machine. Never part of the site, the tests or CI.
 //   npm run smoke:tts                          shows how many requests it would send, how long, and the cost when it is known. Sends nothing.
 //   npm run smoke:tts -- --assume=N            shows the same plan at a guessed price of N credits per 1,000 characters. Only for the plan: it can't be sent with.
 //   npm run smoke:tts -- --rehearse            goes through the whole path against a stand-in. Sends nothing, costs nothing.

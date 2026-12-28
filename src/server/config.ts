@@ -10,7 +10,7 @@ const credits = (value: string | undefined): number | null => { const n = Number
 /** What the owner approved: 165 credits for development (125, and 40 from the reserve on 26 December 2026) and 75 for research. No setting can raise the total above it. */
 export const PROJECT_CEILING_CREDITS = 240;
 
-export type Budgets = { totalMilli: number; developmentMilli: number; /** For the latest checkpoint of Sarvam's TTS model and the study's clips. */ researchMilli: number; requestMilli: number };
+export type Budgets = { totalMilli: number; developmentMilli: number; /** For Sarvam's latest TTS model and the study's clips. */ researchMilli: number; requestMilli: number };
 /** How the total is shared. Research has nothing until it is given a share, and the share always comes out of development's. */
 export function budgets(env: Env = process.env): Budgets | null {
   const totalMilli = credits(env.ANANTA_GLOBAL_BUDGET_CREDITS), researchMilli = env.ANANTA_RESEARCH_BUDGET_CREDITS?.trim() ? credits(env.ANANTA_RESEARCH_BUDGET_CREDITS) : 0;

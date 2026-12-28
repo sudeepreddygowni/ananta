@@ -18,7 +18,7 @@ export class Refused extends Error { constructor(readonly limit: Exclude<HoldRes
 
 /**
  * Lets a script on the owner's machine spend from the same counter, under the same limits and the same off switch, as the app.
- * "research" is for the latest checkpoint of Sarvam's TTS model and the study's clips. "demo" is development with the released models.
+ * "research" is for Sarvam's latest TTS model and the study's clips. "demo" is development with the released models.
  */
 export async function openMeter({ store, kind, name, budgets, runCredits, now = Date.now }: { store: UsageStore; kind: AccessKind; name: string; budgets: Budgets; /** What the owner approved for this run. */ runCredits: number; now?: () => number }): Promise<{ spend: Spend; close(): Promise<void> }> {
   const accessId = `script-${name}-${crypto.randomUUID()}`.slice(0, 64), runMilli = Math.floor(runCredits * 1000);

@@ -67,7 +67,7 @@ export function Implications({session,left,right,prompt,english}:Props){
       </section>)}</>:<p className={s.note}>{english?"No supported cues found. Check both replies yourself.":"Compare the original words above. Automatic wording checks are limited to English. Check the meaning with a fluent speaker."}</p>}
     <fieldset className={s.keep} disabled={busy}>
       <legend>Take a line into your conversation</legend>
-      <div className={s.buttons}>{sides.map(side=><button key={side.name} type="button" onClick={()=>edit(side.node.user!.text)}>Use {side.name}</button>)}</div>
+      <div className={s.buttons}>{sides.map(side=><button className="subaction" key={side.name} type="button" onClick={()=>edit(side.node.user!.text)}>Use {side.name}</button>)}</div>
       <label>What I want to say<textarea maxLength={1200} value={draft} onChange={e=>edit(e.target.value)} placeholder="Choose either reply or write your own." rows={3}/></label>
       <label>A question to ask · optional<input value={ask} maxLength={300} onChange={e=>{setAsk(e.target.value);setSaved("")}} placeholder={english?question:"What still needs checking?"}/></label>
       <p className={s.note}>Saves a separate practice card in Prepare on this browser. Nothing is sent to anyone.</p>

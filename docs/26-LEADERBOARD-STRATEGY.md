@@ -22,9 +22,9 @@ Reviews take about 3 hours and stop between 12 AM and 8 AM. Send updates by 8 PM
 Owner publishes; Claude may draft. Tag @SarvamAI and @SarvamForDevs, use #SarvamYearEndHackathon, then submit the link in the form.
 
 1. **26 Dec: the fork.** A short clip: one interview answer, one retry, two paths. If only fixtures exist, say so in the post.
-2. **28 Dec: a finding.** One honest result from the Voice Lab, with the number of listeners. Get the organiser's answer to Q5 before including any audio from the latest checkpoint of Sarvam's TTS model.
+2. **28 Dec: a finding.** One honest result from the Voice Lab, with the number of listeners. Get the organiser's answer to Q5 before including any audio from Sarvam's latest TTS model.
 
-Always write "the latest checkpoint of Sarvam's TTS model". Never show its name, settings or documentation.
+Always write "Sarvam's latest TTS model". Never show its name, settings or documentation.
 
 ## Daily evidence checklist
 

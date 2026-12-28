@@ -50,7 +50,7 @@ export function Compare({ source, voices, line: script, setLine, a, b, setA, set
   const unsaid = live && !closed ? [...new Set([a, b].filter((c) => !supports(language, c.voice, latestIn)).map((c) => voices.find((v) => v.key === c.voice)!.label))] : [];
   const samePerson = a.speaker === b.speaker && voices.some((v) => v.sameSpeaker?.some((x) => x.language === language && x.speaker === (a.speaker ?? "one")));
   const prices = [a, b].map((c) => estimateSpeechCredits(line.length, c.voice)), known = prices.reduce<number>((n, p) => n + (p ?? 0), 0).toFixed(2);
-  const estimate = prices.every((p) => p !== null) ? `${known} credits for both clips` : `${known} credits, plus the latest model, whose price is not published`;
+  const estimate = prices.every((p) => p !== null) ? `${known} credits for both clips` : `${known} credits, plus Sarvam's latest TTS model, whose price is not published`;
 
   /** Recordings share one shelf, so browsing them keeps at most one copy of each. A live pair owns its sound. */
   const make = async (id: string): Promise<Pair> => {
@@ -138,7 +138,7 @@ export function Compare({ source, voices, line: script, setLine, a, b, setA, set
           {live && !ready ? <button type="button" className={t.primary} onClick={() => void makeLive()} disabled={busy || !line || unsaid.length > 0 || !!closed}>{busy ? "Generating" : "Generate both clips"}</button>
             : !live && unrecorded ? <button type="button" className={t.primary} onClick={() => setLine(recordedLine(language))}>Use a recorded line</button>
             : <button type="button" className={t.primary} onClick={both} disabled={!ready}>Play A, then B</button>}
-          {active && <Button kind="secondary" onClick={swap}>Switch to {other.toUpperCase()} at this point</Button>}
+          {active && <Button kind="media" onClick={swap}>Switch to {other.toUpperCase()} at this point</Button>}
         </div>
       </div>
       <div className={s.notes}>

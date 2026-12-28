@@ -10,7 +10,7 @@ import { NAMES, say, type Word } from "./words";
 import s from "./check.module.css";
 
 export const LANGUAGES: CheckLanguage[] = ["en-IN", "hi-IN", "te-IN"];
-export const Btn = ({ kind, mark, children, ...p }: ComponentProps<"button"> & { kind?: "main" | "plain" | "ghost" | "done"; mark?: MarkName }) => <button type="button" {...p} className={s.btn} data-kind={kind}>{mark && <Mark name={mark} />}<span>{children}</span></button>;
+export const Btn = ({ kind, mark, children, ...p }: ComponentProps<"button"> & { kind?: "main" | "plain" | "ghost" | "done"; mark?: MarkName }) => <button type="button" {...p} className={s.btn} data-kind={kind} data-action={kind==="ghost" && mark==="edit" ? "edit" : undefined}>{mark && <Mark name={mark} />}<span>{children}</span></button>;
 export const Actions = ({ children }: { children: ReactNode }) => <div className={s.actions}>{children}</div>;
 export const Ways = ({ children }: { children: ReactNode }) => <div className={s.ways}>{children}</div>;
 /** A title, and the same words small for the other person when both are looking. */

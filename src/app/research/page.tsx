@@ -34,15 +34,15 @@ const { pilot, study, latest, credits } = FIGURES;
 const STATUS = [
   ["Protocol and questions", "Written, before any clip was made"],
   ["Listening study", "Working, with 32 prerecorded Bulbul clips"],
-  ["Clips for the study of the latest checkpoint of Sarvam's TTS model", `${study.made} of ${study.planned} made, ${study.waiting} waiting for a check of the words by a fluent reader and a private review`],
+  ["Clips for the study of Sarvam's latest TTS model", `${study.made} of ${study.planned} made, ${study.waiting} waiting for a check of the words by a fluent reader and a private review`],
   ["Pilot clips", `${pilot.made}, four lines in each of two systems. ${study.made} of them count for the study`],
-  ["Recordings made with the latest checkpoint", `${latest.made}: four pilot clips and one test line. All private`],
+  ["Recordings made with Sarvam's latest TTS model", `${latest.made}: four pilot clips and one test line. All private`],
   ["Listeners", String(FIGURES.listeners)], ["Findings", "None yet"],
   ["Credits used on research", `${credits.counted.toFixed(2)} of ${credits.approved}, by our own count. The exact price isn't confirmed`],
 ];
 const WORK = [
   ["The listening study", "Described above and below. Its questions, lines and rules were fixed before any clip existed, and don't change.", `${study.made} of ${study.planned} clips`],
-  ["A capability check", "Eight short requests to find out whether the latest checkpoint can do what Prepare would need from it. It decides what we build. It is too small to prove anything about preference.", "Not run"],
+  ["A capability check", "Eight short requests to find out whether Sarvam's latest TTS model can do what Prepare would need from it. It decides what we build. It is too small to prove anything about preference.", "Not run"],
   ["A study of work lines", "Do people hear the delivery we asked for, in lines somebody might really be told at work? It would have its own lines, clips and answers, and never share a count with the first study.", "Proposed"],
 ];
 
@@ -75,7 +75,7 @@ export default function Research() {
       </section>
       <section className={s.split} aria-labelledby="expect">
         <h2 id="expect">What we expect, written first</h2>
-        <div className={s.big}><p>Listeners will more often choose the latest checkpoint of Sarvam&apos;s TTS model over Bulbul. Firm and neutral will be mixed up more than warm. A voice that fits the moment will feel more real than text, and only a little more useful.</p><p className="quiet">Being wrong about any of these is a finding.</p></div>
+        <div className={s.big}><p>Listeners will more often choose Sarvam&apos;s latest TTS model over Bulbul. Firm and neutral will be mixed up more than warm. A voice that fits the moment will feel more real than text, and only a little more useful.</p><p className="quiet">Being wrong about any of these is a finding.</p></div>
       </section>
       <section className={s.split} aria-labelledby="criteria">
         <h2 id="criteria">What counts</h2>

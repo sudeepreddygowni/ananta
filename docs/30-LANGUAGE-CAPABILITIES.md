@@ -2,7 +2,7 @@
 
 `src/features/languages/registry.ts` is the source of truth, and `tests/unit/languages.test.ts` checks it. Read from Sarvam's public documentation on 25 December 2026.
 
-**Documented means Sarvam's pages say so. Tried once for real in all 12:** speech to text, conversation and the released voice ([record](../experiments/integration/2026-12-25.md)). Nobody fluent has judged them, and the latest checkpoint of Sarvam's TTS model has spoken a few lines in English, Hindi, mixed Hindi and English, and Telugu.
+**Documented means Sarvam's pages say so. Tried once for real in all 12:** speech to text, conversation and the released voice ([record](../experiments/integration/2026-12-25.md)). Nobody fluent has judged them, and Sarvam's latest TTS model has spoken a few lines in English, Hindi, mixed Hindi and English, and Telugu.
 
 | Languages | Speech to text | Dialogue | Released voice | Latest TTS model | In the app today |
 | --- | --- | --- | --- | --- | --- |

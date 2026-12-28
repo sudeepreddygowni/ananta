@@ -8,9 +8,9 @@ import s from "./ui.module.css";
 
 export { PlayIcon, SourceLabel };
 
-type Kind = "primary" | "secondary" | "danger";
-export const Button = ({ kind = "primary", ...p }: ComponentProps<"button"> & { kind?: Kind }) => <button type="button" {...p} data-kind={kind} className={`${s.button} ${p.className ?? ""}`} />;
-export const ButtonLink = ({ kind = "primary", ...p }: ComponentProps<typeof Link> & { kind?: Kind }) => <Link {...p} data-kind={kind} className={`${s.button} ${p.className ?? ""}`} />;
+type Kind = "media" | "primary" | "secondary" | "danger";
+export const Button = ({ kind = "primary", ...p }: ComponentProps<"button"> & { kind?: Kind }) => <button type="button" {...p} data-kind={kind} className={`${s.button} ${kind === "secondary" ? "subaction" : ""} ${p.className ?? ""}`} />;
+export const ButtonLink = ({ kind = "primary", ...p }: ComponentProps<typeof Link> & { kind?: Kind }) => <Link {...p} data-kind={kind} className={`${s.button} ${kind === "secondary" ? "subaction" : ""} ${p.className ?? ""}`} />;
 export const TextButton = (p: ComponentProps<"button">) => <button type="button" {...p} className={`${s.link} ${p.className ?? ""}`} />;
 
 export function Notice({ tone = "info", children, action }: { tone?: "info" | "error"; children: ReactNode; action?: ReactNode }) {

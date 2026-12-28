@@ -70,7 +70,7 @@
 
 Records: [first four products](../experiments/integration/2026-12-25.md), [the others](../experiments/integration/2026-12-25-products.md). **No live request was made for this redesign.** The code between the screens and the providers did not change. Token Factory's open-weight models are not used, and are not claimed.
 
-## The experiment: the latest checkpoint of Sarvam's TTS model
+## The experiment: Sarvam's latest TTS model
 
 | Requirement | State |
 | --- | --- |

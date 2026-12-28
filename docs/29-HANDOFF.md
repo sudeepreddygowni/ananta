@@ -1,5 +1,7 @@
 # 29. Handoff
 
+> Historical milestone. See [ANANTA — One conversation. Many possibilities.](../README.md) for the current product, sample walkthrough and research status.
+
 **Updated:** 26 December 2026, after publishing Release 2 in sample mode. **Phase:** everything free is ready for the listening study, and it waits for the owner's private review. The study's pilot clips are made. Translation, interviews about your own work and spoken descriptions work on fixtures and have answered their first real requests. **Credits:** 80.34 spent, 1,019.66 left, read from the dashboard. See [20](20-CREDIT-MANAGEMENT.md).
 
 **What is done and what is left:** [33](33-PRODUCT-READINESS-AUDIT.md).
@@ -61,7 +63,7 @@ Requirement status is in [02](02-PRODUCT-REQUIREMENTS.md), evidence is in the [b
 
 ## Biggest risks
 
-1. The latest checkpoint of Sarvam's TTS model works for this account, but its clips and its listeners are still missing. The hackathon track depends on them, so they come before anything else.
+1. Sarvam's latest TTS model works for this account, but its clips and its listeners are still missing. The hackathon track depends on them, so they come before anything else.
 2. The words and voices have not been judged by fluent people.
 3. A public site with a key can be drained by strangers. The protection is written, but it works only with a shared database. The database exists. **No key goes to Vercel until the owner approves public live access.**
 

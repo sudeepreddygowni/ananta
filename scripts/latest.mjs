@@ -1,4 +1,4 @@
-// Opens the latest checkpoint of Sarvam's TTS model once the provider has confirmed what it costs. Sends nothing and prints no private value.
+// Opens Sarvam's latest TTS model once the provider has confirmed what it costs. Sends nothing and prints no private value.
 //   npm run latest                                          shows what is ready
 //   npm run latest -- --price=N --source="who said so"      records a confirmed price, in credits per 1,000 characters
 //   npm run latest -- --planning=N --source="why"           sets a careful guess that credits are set aside by, until the price is confirmed

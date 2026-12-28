@@ -73,7 +73,7 @@ test("S7 on a phone the sections are on the page, settings open and close, and f
   await expect(play(page)).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole("complementary", { name: "Settings" })).toHaveCount(0);
   const open = page.getByRole("button", { name: "Settings", exact: true }), panel = page.getByRole("dialog", { name: "Settings" }); await open.click(); await expect(panel).toBeVisible();
-  await panel.getByRole("slider", { name: "Listening speed" }).fill("1.25"); await panel.getByRole("slider", { name: "Volume" }).fill("0.5"); await expect(panel.getByRole("option", { name: /latest checkpoint.*[Nn]ot open yet/ })).toBeDisabled(); await expect(panel.getByRole("option", { name: /^Live voices/ })).toBeDisabled();
+  await panel.getByRole("slider", { name: "Listening speed" }).fill("1.25"); await panel.getByRole("slider", { name: "Volume" }).fill("0.5"); await expect(panel.getByRole("option", { name: /latest TTS model.*[Nn]ot open yet/ })).toBeDisabled(); await expect(panel.getByRole("option", { name: /^Live voices/ })).toBeDisabled();
   await panel.getByRole("button", { name: "Close settings" }).click(); await expect(panel).toHaveCount(0); await expect(open).toBeFocused();
   await play(page).click(); await expect.poll(async () => (await sound(page)).rate).toBe(1.25);
   await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "Compare Voices" }).click(); await expect(page.getByRole("heading", { level: 1, name: "Compare Voices" })).toBeVisible();
@@ -127,7 +127,7 @@ test.describe("live", () => {
   const pretend = async (page: Page) => {
     const said: { text: string; voice: string; settings: object }[] = [], state = { fail: false };
     await page.route("**/api/access", (r) => r.fulfill({ json: { available: true, active: true, expiresAt: "2030-01-01T10:00:00.000Z", kind: "research", creditsLeft: 30 } }));
-    await page.route("**/api/capabilities*", (r) => r.fulfill({ json: { source: "live", voices: [{ key: "stable", label: "Bulbul", note: "n", languages: ["en-IN", "ta-IN"], controls: [{ id: "pace", label: "Pace", min: 0.5, max: 2, step: 0.05, default: 1, note: "n" }] }, { key: "latest", label: "The latest checkpoint of Sarvam's TTS model", note: "n", controls: [], languages: ["en-IN"] }] } }));
+    await page.route("**/api/capabilities*", (r) => r.fulfill({ json: { source: "live", voices: [{ key: "stable", label: "Bulbul", note: "n", languages: ["en-IN", "ta-IN"], controls: [{ id: "pace", label: "Pace", min: 0.5, max: 2, step: 0.05, default: 1, note: "n" }] }, { key: "latest", label: "Sarvam's latest TTS model", note: "n", controls: [], languages: ["en-IN"] }] } }));
     await page.route("**/api/speech*", (r) => { const b = JSON.parse(r.request().postData()!); said.push(b); return state.fail ? r.fulfill({ status: 502, json: { error: { code: "provider_down", message: "The voice is not answering.", retryable: true, requestId: "x" } } }) : r.fulfill({ body: wav, contentType: "audio/wav", headers: { "x-ananta-source": "live", "x-ananta-voice": b.voice, "x-ananta-cost": "100" } }); });
     return { said, state };
   };
@@ -143,8 +143,8 @@ test.describe("live", () => {
     await expect(page.getByRole("alert").filter({ hasText: /./ })).toBeVisible(); await page.waitForTimeout(500); expect(said).toHaveLength(1); expect(await starts(page)).toBe(0); await expect(play(page)).toHaveCount(0);
   });
   test("S14 the unreleased model's sound has no download, an unknown price is said, and a language it can't speak is refused", async ({ page }) => {
-    const { said } = await pretend(page); await page.goto("/lab"); await page.getByRole("combobox", { name: "Language" }).selectOption({ label: "English" }); await page.getByRole("combobox", { name: "Model" }).selectOption({ label: "The latest checkpoint of Sarvam's TTS model" });
-    await expect(page.getByText(/price is not published, so the cost/)).toBeVisible(); await expect(page.getByRole("combobox", { name: "Delivery" })).toBeVisible();
+    const { said } = await pretend(page); await page.goto("/lab"); await page.getByRole("combobox", { name: "Language" }).selectOption({ label: "English" }); await page.getByRole("combobox", { name: "Model" }).selectOption({ label: "Sarvam's latest TTS model" });
+    await expect(page.getByText(/price of Sarvam's latest TTS model is not published, so the cost/)).toBeVisible(); await expect(page.getByRole("combobox", { name: "Delivery" })).toBeVisible();
     await page.getByRole("button", { name: "Generate speech" }).click(); await expect(play(page)).toBeEnabled(); await expect(page.getByRole("button", { name: "Download" })).toHaveCount(0);
     await page.getByRole("combobox", { name: "Language" }).selectOption({ label: "Tamil" }); await expect(page.getByText(/can't speak Tamil/)).toBeVisible(); await expect(page.getByRole("button", { name: "Generate speech" })).toBeDisabled(); expect(said).toHaveLength(1);
   });

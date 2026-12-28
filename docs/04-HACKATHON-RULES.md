@@ -37,7 +37,7 @@ Points appear after a person approves the update or post. **Same points: whoever
 1. The 10 feedback points are **not** discretionary community points. They come from one feedback form.
 2. Commits count by day, so each of the five days matters.
 3. **Token Factory and Sarvam Prism are each listed as separate products.** The page describes Token Factory as open-weight models. On the public leaderboard, most projects credited with Sarvam 105B are not credited with Token Factory, so using 105B or Prism does not earn it. ANANTA does not use it.
-4. The form does not list the latest checkpoint of Sarvam's TTS model. ANANTA uses four listed products without relying on it: Saaras, Sarvam 105B, Bulbul and Sarvam Prism.
+4. The form does not list Sarvam's latest TTS model. ANANTA uses four listed products without relying on it: Saaras, Sarvam 105B, Bulbul and Sarvam Prism.
 
 ## Open questions for the owner to settle
 
@@ -47,7 +47,7 @@ Points appear after a person approves the update or post. **Same points: whoever
 | Q2 | May we reuse code, artwork or designs made before 25 December? | `#rules` | Reuse nothing; write new code and artwork |
 | Q3 | Are AI coding assistants allowed, and must we disclose them? | `#rules` | Disclose in the README |
 | Q4 | What are the judging criteria? | `#rules` | Optimise for usefulness, depth of Sarvam use, craft and honesty |
-| Q5 | May a public video or site play audio from the latest checkpoint of Sarvam's TTS model? May the repo show its request fields? | Organiser email | Neither, except in private feedback |
-| Q6 | Does the latest checkpoint of Sarvam's TTS model count as Bulbul or separately? | Organiser | Do not claim it as an extra product |
+| Q5 | May a public video or site play audio from Sarvam's latest TTS model? May the repo show its request fields? | Organiser email | Neither, except in private feedback |
+| Q6 | Does Sarvam's latest TTS model count as Bulbul or separately? | Organiser | Do not claim it as an extra product |
 | Q7 | In which timezone are commit days counted, and does an unpushed commit count once pushed? | Discord | Commit and push before 11 PM IST |
 | Q8 | Is the owner's registered email on the leaderboard? Luma shows registration as closed | Leaderboard page | Check today; updates are refused otherwise |

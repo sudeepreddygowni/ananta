@@ -2,7 +2,7 @@
 
 ## What we protect, in order
 
-1. The Sarvam key and credits. 2. The private details of the latest checkpoint of Sarvam's TTS model. 3. People's voices and words.
+1. The Sarvam key and credits. 2. The private details of Sarvam's latest TTS model. 3. People's voices and words.
 
 ## Data handling
 
@@ -65,7 +65,7 @@ Before recording a video: use the deployed build, close developer tools, hide bo
 
 ## Logging
 
-Log: request ID, route, status, duration, character count, audio seconds, estimated credits, error code. Never log: text, transcripts, audio, headers, keys, request bodies, or anything that names the latest checkpoint of Sarvam's TTS model.
+Log: request ID, route, status, duration, character count, audio seconds, estimated credits, error code. Never log: text, transcripts, audio, headers, keys, request bodies, or anything that names Sarvam's latest TTS model.
 
 ## Before any real CV
 

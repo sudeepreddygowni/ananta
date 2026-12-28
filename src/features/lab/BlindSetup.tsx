@@ -48,7 +48,7 @@ export function BlindSetup({ source, voices, a, b }: { source: Source; voices: V
       <section className={t.card} aria-label="Start">
         <div className={t.said}><div>
           {!chosen.length ? <p>Choose at least one language.</p> : closed ? <p>One of these voices is not open yet. Choose another in Compare Voices.</p> : same ? <p>Both voices are the same. Change one of them in Compare Voices first.</p>
-            : source === "live" ? <p>This makes {run.clips} live clips. {run.credits === null ? "The cost can't be worked out, because the latest model's price is not published." : `About ${run.credits.toFixed(2)} credits.`}{run.unconfirmed.length > 0 && ` Not every voice can speak ${run.unconfirmed.join(", ")}.`}</p>
+            : source === "live" ? <p>This makes {run.clips} live clips. {run.credits === null ? "The cost can't be worked out, because the price of Sarvam's latest TTS model is not published." : `About ${run.credits.toFixed(2)} credits.`}{run.unconfirmed.length > 0 && ` Not every voice can speak ${run.unconfirmed.join(", ")}.`}</p>
             : <p>Prerecorded voices. Use headphones if you can, and stop whenever you like: your answers are kept in this browser.</p>}
           {run.problems.filter((x) => x.startsWith("More than")).map((x) => <p key={x}>{x}</p>)}
         </div></div>

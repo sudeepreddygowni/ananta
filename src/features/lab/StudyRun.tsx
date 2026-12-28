@@ -105,7 +105,7 @@ function SoundCheck({ language, done, onDone }: { language: Language; done: bool
   return (
     <section className={s.choose} aria-label="Sound check">
       <p>Play this sentence and set your device to a comfortable level. Then leave it there until the last question.</p>
-      <div className={s.next}><Button kind="secondary" onClick={() => (on ? player.pause() : void player.play(id, load, { onEnd: onDone }).then(() => setFailed(false), () => setFailed(true)))}>{on ? "Pause" : "Play the sound check"}</Button><p className="quiet" aria-live="polite">{failed ? "It didn't load. Try again." : done ? "Heard to the end." : "Not heard yet."}</p></div>
+      <div className={s.next}><Button kind="media" onClick={() => (on ? player.pause() : void player.play(id, load, { onEnd: onDone }).then(() => setFailed(false), () => setFailed(true)))}>{on ? "Pause" : "Play the sound check"}</Button><p className="quiet" aria-live="polite">{failed ? "It didn't load. Try again." : done ? "Heard to the end." : "Not heard yet."}</p></div>
     </section>
   );
 }

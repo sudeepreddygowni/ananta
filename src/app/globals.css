@@ -8,6 +8,7 @@
   --cobalt: #1535ff; --deep: #101b70; /* The working side of the app: a near-white page, and quiet washes and lines on it. */ --surface: #fbfaf7; --wash: #e8e6de; --hairline: #dcdad1; --line: 1px solid var(--hairline); --tint: #eceefb; --bar: 54px; --alert: #b3261e; --caution: #8a4b00;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px; --s9: 112px;
   --side: clamp(18px, 2.8vw, 44px);
+  --action-inset: 5px; --action-line: color-mix(in srgb, currentColor 40%, transparent);
   --rule: 1px solid var(--ink);
   --hair: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
   --header: 60px;
@@ -49,3 +50,12 @@ html[data-still] *, html[data-still] *::before, html[data-still] *::after { anim
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Quiet actions share a baseline cue. Their hit area is independent of the text. */
+.subaction {
+  min-width: 44px; min-height: 44px; padding-inline: var(--action-inset);
+  color: var(--ink); text-decoration: underline; text-decoration-color: var(--action-line);
+  text-underline-offset: .24em; text-decoration-thickness: 1px;
+}
+.subaction:is(:hover, :active):not(:disabled) { color: var(--cobalt); text-decoration-color: currentColor; }
+.subaction:disabled { color: var(--ink-2); text-decoration: none; }

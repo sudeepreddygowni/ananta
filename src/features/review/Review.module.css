@@ -2,7 +2,7 @@
 .head { padding: clamp(24px, 3.4vw, 52px) var(--side) var(--s5); display: grid; gap: 10px; border-bottom: var(--line); }
 .what { font-size: 15.5px; color: var(--ink-2); }
 .head h1 { font-size: clamp(29px, 3.1vw, 44px); font-weight: 560; letter-spacing: -0.045em; line-height: 1.06; max-width: 21em; }
-.tools button[data-kind], .tools a[data-kind] { min-height: 44px; font-size: 16px; padding: 0 18px; }
+.tools button[data-kind]:not([data-kind="secondary"]), .tools a[data-kind]:not([data-kind="secondary"]) { min-height: 44px; font-size: 16px; padding: 0 18px; }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); margin-top: var(--s3); }
 .sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: var(--line); }
 .sum > div { padding: var(--s5) clamp(18px, 2.4vw, 40px); display: grid; align-content: start; justify-items: start; gap: var(--s3); font-size: 16px; line-height: 1.45; }

@@ -38,7 +38,7 @@ export function SayIt({ disabled, onClip, onBusy }: { disabled: boolean; onClip:
           <span className="data" role="timer" aria-live={left <= 8 ? "polite" : "off"}>{left} s left</span>
           <TextButton onClick={() => { recording.current?.cancel(); end(); }}>Cancel</TextButton>
         </div>
-      ) : <Button kind="secondary" disabled={disabled || at === "asking"} onClick={() => void start()}>{at === "asking" ? "Waiting for permission" : "Say it"}</Button>}
+      ) : <Button kind="media" disabled={disabled || at === "asking"} onClick={() => void start()}>{at === "asking" ? "Waiting for permission" : "Say it"}</Button>}
       {problem && <div className={s.wide}><Notice tone="error">{problem}</Notice></div>}
     </>
   );
