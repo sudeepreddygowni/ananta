@@ -25,7 +25,7 @@
   .work, .work[data-settings] { grid-template-rows: 64px auto minmax(0, 1fr); }
   .sections { grid-column: 1 / -1; display: flex; gap: 4px; padding: 0 28px; overflow-x: auto; scrollbar-width: none; }
   .sections a { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 22px; font-size: 14px; letter-spacing: 0.012em; color: var(--ink-2); text-decoration: none; }
-  .sections a:hover { background: #f7f5ef; }
+  .sections a:hover { color: var(--cobalt); text-decoration: underline; text-underline-offset: .22em; }
   .sections a[aria-current] { background: var(--wash); color: var(--ink); }
   .sections a:focus-visible { outline-offset: -2px; }
   .near { display: none; }

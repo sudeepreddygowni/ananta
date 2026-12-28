@@ -15,7 +15,8 @@
 .hint i { font-style: normal; white-space: pre; }
 .hint:hover { color: var(--cobalt); text-decoration: underline; text-underline-offset: .24em; }
 .hint[aria-expanded="true"] { background: var(--wash); color: var(--ink); }
-.record:disabled, .hint:disabled { background: var(--wash); color: var(--ink-3); }
+.record:disabled { background: var(--wash); color: var(--ink-3); }
+.hint:disabled { color: var(--ink-3); }
 .none { font-size: 14px; line-height: 1.3; color: var(--ink-2); padding-left: 6px; }
 .send, .last { margin-left: auto; }
 .send { min-height: 44px; padding: 0 12px 0 16px; border-radius: var(--r-l); gap: 6px; font-size: 16px; }

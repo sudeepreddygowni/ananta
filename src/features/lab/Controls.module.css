@@ -18,9 +18,9 @@
 .face { width: 20px; height: 20px; flex: none; border-radius: 50%; background: var(--cobalt); fill: none; stroke: var(--panel); stroke-width: 1.7; stroke-linecap: round; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { display: inline-flex; align-items: center; gap: 6px; height: var(--chip); padding: 0 12px; border-radius: 20px; background: var(--wash); font-size: 14px; letter-spacing: 0.012em; white-space: nowrap; text-decoration: none; cursor: pointer; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: var(--chip); padding: 0 12px; border-radius: 20px; font-size: 14px; letter-spacing: 0.012em; white-space: nowrap; text-decoration: none; cursor: pointer; }
 .chip:is(button,a):not([aria-pressed="true"],[aria-current]) { background: none; border-radius: 0; padding-inline: var(--action-inset); }
-.chip:is(button,a):hover { color: var(--cobalt); text-decoration: underline; text-underline-offset: .24em; }
+.chip:hover { color: var(--cobalt); text-decoration: underline; text-underline-offset: .24em; }
 .chip[aria-pressed="true"], .chip[aria-current], .chip:has(input:checked) { background: var(--wash-2); }
 .chip:has(input:focus-visible) { outline: 2px solid var(--cobalt); outline-offset: 2px; }
 .meta { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; letter-spacing: 0.03em; color: var(--soft); white-space: nowrap; }
