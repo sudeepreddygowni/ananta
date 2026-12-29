@@ -66,6 +66,8 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
   const clip = useClip(last.id), waitingForPress = clip?.status === "blocked";
   const speechKey = clipOf(last, session.voice)?.audioKey ?? null, heard = hears(session, last);
 
+  const textOnly = !live && session.scenarioId === "scope" && session.voice === "stable" && !heard;
+
   const play = useCallback((nodeId: string) => { setVoiceError(false); void player.play(nodeId, audioFor(nodeId)).catch(() => setVoiceError(true)); }, [audioFor]);
 
   useEffect(() => { setSound(readSound()); setVolume(readVolume()); player.setVolume(readVolume()); return () => player.stop(); }, []); // eslint-disable-line react-hooks/set-state-in-effect -- reads a browser-only preference
@@ -92,6 +94,9 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
   }, [pending]);
 
   const send = async (user: UserReply) => {
+    // Cancel the previous clip, including a pending load, before a text-only turn.
+    player.stop();
+    setVoiceError(false);
     setError(null); setPending({ text: user.text, since: performance.now() });
     try {
       const node = await reply(user, retry);
@@ -139,7 +144,7 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
         </div>
 
         <ScrollRegion className={s.script} box={script} aria-label="Transcript">
-          {nodes.length === 1 && !pending && <div className={s.scene}><p>{own ? `This is a made-up character, not ${who.name}. It can't know what the real person thinks.` : explore ? "A fictional client wants a mobile app added to your website project." : scenario.setting}</p><p><b>Your goal</b> {own ? own.want : scenario.goal}</p>{live && !own && <ReadIn text={`${scenario.setting} ${scenario.goal}`} from="en-IN" owner={session.id} via={viaOf(session)} style="formal" usual={usual} name="the scene" />}</div>}
+          {nodes.length === 1 && !pending && <div className={s.scene}><p>{own ? `This is a made-up character, not ${who.name}. It can't know what the real person thinks.` : explore ? "A fictional client wants an app added to your website project. Reply, then rewind to compare another answer." : scenario.setting}</p><p><b>Your goal</b> {own ? own.want : scenario.goal}</p>{live && !own && <ReadIn text={`${scenario.setting} ${scenario.goal}`} from="en-IN" owner={session.id} via={viaOf(session)} style="formal" usual={usual} name="the scene" />}</div>}
           <ol>
             {path.map((n) => (
               <li key={n.id} data-now={n === last && !pending ? true : undefined}>
@@ -166,15 +171,15 @@ function Workspace({ session, nodes, goTo, reply, audioFor, explainIn, speakWith
         </ScrollRegion>
 
         <div className={s.dock}><div>
-          {!pending && <ClipPlayer id={last.id} audioKey={speechKey} load={audioFor(last.id)} disabled={!heard} label={`${first}'s line`} onError={() => setVoiceError(true)} />}
-          {!live && !pending && <p className={s.voice}>{heard ? <SourceLabel source="recorded">Prerecorded voice</SourceLabel> : silence(session, first)}</p>}
+          {!pending && !textOnly && <ClipPlayer id={last.id} audioKey={speechKey} load={audioFor(last.id)} disabled={!heard} label={`${first}'s line`} onError={() => setVoiceError(true)} />}
+          {!live && !pending && <p className={s.voice}>{heard ? <SourceLabel source="recorded">Prerecorded voice</SourceLabel> : textOnly ? "Text only · No recording for this reply." : silence(session, first)}</p>}
           {voiceError && <Notice tone="error" action={<Button kind="secondary" onClick={() => play(last.id)}>Retry audio</Button>}>The voice didn&apos;t load. The words above are complete, so you can carry on.</Notice>}
           {waitingForPress && <p className="quiet">Your browser wants a press before it plays sound. Press Play to hear {first}.</p>}
           {error && <Notice tone="error">{error.message}{error.retryable ? " Press Send to try again." : ""}{locked ? " This conversation is live, so it can't carry on without access. Your reply is still here." : ""}</Notice>}
           {locked && <LiveAccess access={access} />}
           {explore && !retry && !pending && mic==="idle" && place.user && <div className={s.fork}>
             <button type="button" onClick={()=>startRetry(place.id)}>↶ Rewind {turnName(nodes,place.id)}</button>
-            {branched?<ButtonLink href={`/review/${session.id}#compare`}>Compare replies <Icon name="arrow"/></ButtonLink>:<span>Try another reply. Both paths stay.</span>}
+            {branched?<ButtonLink href={`/review/${session.id}#compare`}>Compare replies <Icon name="arrow"/></ButtonLink>:<span>Rewind to compare a second reply.</span>}
           </div>}
           {retry && <Notice action={<TextButton onClick={leaveRetry}>Keep the first answer</TextButton>}>You&apos;re back at turn {turnName(nodes, retry)}. Answer it another way. Your first answer stays in branch {branchName(nodes, retry)}.</Notice>}
           {canReply ? <Composer key={place.id} session={session} state={place.state} previousLine={place.character.text} onExplain={(l) => void explainIn(l)} busy={!!pending} onVoice={setMic} onSend={send} autoFocus={retry !== null} />

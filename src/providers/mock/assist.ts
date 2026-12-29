@@ -4,6 +4,7 @@ import { explainedInSample, isExplained, isPlayable, sampledIn, resolveLanguages
 import { ProviderError } from "@/lib/http";
 import { TOPICS } from "@/features/simulation/engine/reducer";
 import { phrasesFor, STEPS } from "./coaching";
+import { clientHint } from "./client";
 import { isTalk, TALKS } from "./talks";
 import type { AnswerAssistant } from "../types";
 
@@ -97,7 +98,8 @@ export const mockAssistant: AnswerAssistant = {
     if (isTalk(settings.scenarioId)) {
       // Help with the question that was just asked. The character may have moved on while an earlier topic is still open.
       const id = settings.scenarioId, open = (n: number) => !state.topicsCovered.includes(TOPICS[id][n]!), asked = TALKS[id].topics.findIndex((t, n) => open(n) && [t.ask, t.push].some((q) => q && previousLine.endsWith(q)));
-      const at = asked >= 0 ? asked : TOPICS[id].findIndex((_, n) => open(n)), t = TALKS[id].topics.at(at)!;
+      const contextual = id === "scope" ? clientHint(previousLine) : -1;
+      const at = contextual >= 0 ? contextual : asked >= 0 ? asked : TOPICS[id].findIndex((_, n) => open(n)), t = TALKS[id].topics.at(at)!;
       if (!explainedInSample(id).includes(explainIn) || !sampledIn(id).includes(input)) throw new ProviderError("unsupported_language");
       return {
         hint: t.hint, why: t.why, explainedIn: explainIn, steps: t.steps, phrases: TALKS[id].phrases.map(([phrase, meaning]) => ({ phrase, meaning })), rewrites: [],
