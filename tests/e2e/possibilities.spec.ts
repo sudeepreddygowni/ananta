@@ -89,3 +89,40 @@ test("local rehearsal keeps typed words and never uploads microphone input",asyn
   expect((await saved(page)).nodes.find(n=>n.user)?.user?.transcript).toBeUndefined();
   expect(calls).not.toContain("/api/transcribe");
 });
+
+test("Farah responds to the chosen offer and rewind sends only the parent path", async ({page}) => {
+  const turns: {history:{user:string|null}[];state:{turn:number}}[] = [];
+  page.on("request", req => {
+    if (new URL(req.url()).pathname === "/api/turn") turns.push(req.postDataJSON());
+  });
+  await page.goto("/");
+  const button = (name:RegExp) => page.getByRole("button",{name});
+  await button(/Try a client call/).click();
+  const reaction = () => page.locator("blockquote").last();
+  const a = "Yes, I'll build the app.";
+  const b = "I can deliver the full app for ₹25,000 by Friday.";
+  const c = "I can show a prototype by Friday, not the full app.";
+  await say(page,a);
+  await expect(reaction()).toContainText("included");
+  await expect(page.getByText("Prerecorded voice")).toBeVisible();
+  await say(page,"Actually, the app costs ₹12,000 extra.");
+  await button(/Answer differently, turn A1/).click();
+  await say(page,b);
+  await expect(reaction()).toContainText("total or an addition");
+  await expect(page.getByText(/Text only · No recording/)).toBeVisible();
+  await expect(page.getByRole("slider",{name:/Position in Farah/})).toHaveCount(0);
+  await button(/Rewind B1/).click();
+  await say(page,c);
+  await expect(reaction()).toContainText("test order");
+  expect(turns.map(t=>t.state.turn)).toEqual([0,1,0,0]);
+  expect(turns.map(t=>t.history.map(h=>h.user))).toEqual([[null],[null,a],[null],[null]]);
+  await page.reload();
+  await page.getByRole("link",{name:/Compare replies/}).click();
+  await expect(page.getByRole("link",{name:/B1 · I can deliver/}).first()).toBeVisible();
+  await expect(page.getByText(/Excluded · full app/)).toBeVisible();
+  const picker=page.getByRole("combobox",{name:"First path"});
+  await picker.selectOption({label:"Branch A, to A2"});
+  await expect(page.locator('[id^="words-"]').first()).toHaveText(a);
+  await expect(page.locator('[id^="words-"]').last()).toHaveText(c);
+  expect((await saved(page)).nodes.filter(n=>n.user)).toHaveLength(4);
+});

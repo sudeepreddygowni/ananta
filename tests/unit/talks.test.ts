@@ -7,6 +7,7 @@ import { RULES } from "@/features/scenarios/rules";
 import { sampleReply } from "@/features/scenarios/samples";
 import { applyTurn, initialState } from "@/features/simulation/engine/reducer";
 import { recordingOf } from "@/lib/recordings";
+import { clientText } from "@/providers/mock/client";
 import { mockProviders } from "@/providers/mock";
 import { characterPrompt } from "@/providers/sarvam/chat";
 import { ScenarioId, type ScenarioState, type SessionSettings } from "@/schemas";
@@ -59,10 +60,11 @@ describe.each(talks)("the sample version of %s", (id) => {
     for (const previousLine of lines.slice(0, 4)) hints.add((await mockProviders.assistant.suggest({ settings, state: initialState(id), previousLine, draft: "", explainIn: "en-IN" })).hint);
     expect(hints.size).toBeGreaterThan(1);
   });
-  it("only says lines that were recorded in the first character's voice", async () => {
+  it("uses recordings in the first voice or an explicit text-only client line", async () => {
     const speaker = SCENARIOS[id].characters[0]!.speaker, replies = [(s: ScenarioState) => sampleReply(settings, s), () => "Fine.", () => "I think we can do it well.", () => "Sorry, what do you mean?", (s: ScenarioState) => (s.turn % 2 ? sampleReply(settings, s) : "Fine.")];
     for (const seed of [1, 2, 3]) for (const difficulty of ["steady", "firm", "tough"] as const) for (const r of replies) for (const text of [openingLine(settings), ...(await play({ ...settings, seed, difficulty }, r)).lines])
-      expect(recordingOf({ text, language: "en-IN", speaker }), text).not.toBeNull();
+      if (id === "scope" && clientText.includes(text)) expect(recordingOf({ text, language: "en-IN", speaker })).toBeNull();
+      else expect(recordingOf({ text, language: "en-IN", speaker }), text).not.toBeNull();
   });
   it("gives help that follows the topic, with gaps and no invented figures", async () => {
     const hints = new Set<string>(), { topics } = RULES[id];

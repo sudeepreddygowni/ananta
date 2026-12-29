@@ -52,6 +52,15 @@ describe("character", () => {
     expect(body).toMatchObject({ model: "sarvam-105b-conversations", max_tokens: 600, response_format: { type: "json_object" } });
     expect(body.messages[0]!.content).toMatch(/Telugu/); expect(t.sent[0]!.headers.get("api-subscription-key")).toBe("test-only"); expect(t.seen.milli).toBe(35);
   });
+  it("passes Farah the selected path, objective, quoted facts and unresolved-question instructions", async () => {
+    const t = setup(CHAT(JSON.stringify(turn({dialogue:"Which screens can we try?"}))));
+    const history = [{ user:null, character:"Can we add an app?" }, { user:"A prototype on Friday.", character:"What's included?" }];
+    const state = { ...initialState("scope"), topicsCovered:["option"], facts:[{nodeId:"one",claim:"Timing",quote:"on Friday"}] };
+    await t.p.character.respond({ settings:{...settings,scenarioId:"scope",characterId:"farah",language:"en-IN"}, state, history, reply:"Checkout only." },t.ctx);
+    const {messages} = t.sent[0]!.body as {messages:{role:string;content:string}[]};
+    for (const cue of ["Farah","same price","on Friday","unresolved","prototype","Covered so far: option"]) expect(messages[0]!.content).toContain(cue);
+    expect(messages.slice(1).map(m=>m.content)).toEqual(["Can we add an app?","A prototype on Friday.","What's included?","Checkout only."]);
+  });
   it("keeps the person's words out of the instructions", async () => {
     const t = setup(CHAT(JSON.stringify(turn()))); await t.p.character.respond(respond, t.ctx);
     const { messages } = t.sent[0]!.body as { messages: { role: string; content: string }[] };
